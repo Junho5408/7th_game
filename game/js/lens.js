@@ -4,7 +4,7 @@ import * as THREE from 'three';
 const F = `varying vec2 v; uniform sampler2D map; uniform vec2 res, at; uniform float bloom, split, zoom, block, dark, ink, heat, top;
 vec3 px(vec2 p){ return textureLod(map, p, 0.).rgb; }
 // one coarse level, smoothed so that its squares never show
-vec3 far(vec2 p, float l){ vec2 o = exp2(l) / res * .5; vec3 c = textureLod(map, p + o, l).rgb + textureLod(map, p - o, l).rgb + textureLod(map, p + vec2(o.x, -o.y), l).rgb + textureLod(map, p + vec2(-o.x, o.y), l).rgb; c *= .25; return c * smoothstep(.40, 1.05, max(c.r, max(c.g, c.b))); }
+vec3 far(vec2 p, float l){ vec2 o = exp2(l) / res * .85; vec3 c = textureLod(map, p + o, l).rgb + textureLod(map, p - o, l).rgb + textureLod(map, p + vec2(o.x, -o.y), l).rgb + textureLod(map, p + vec2(-o.x, o.y), l).rgb; c *= .25; return c * smoothstep(.40, 1.05, max(c.r, max(c.g, c.b))); }
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main(){ vec2 p = v; if (block > .5) p = (floor(p * res / block) + .5) * block / res; vec2 d = p - at; float asp = res.x / res.y, R = length(d * vec2(asp, 1.));
   if (ink > .5) { // the same picture torn outwards and cut to black and white; the three colours are cut a little apart, so the edges flare

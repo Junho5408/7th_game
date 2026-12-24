@@ -12,7 +12,7 @@ def shoulderw(P):          # cloth over the shoulder follows the collarbone and 
     return w
 t = np.linspace(-1.35, 1.35, 61); z = np.linspace(-2.35, -7.0, 48); T_, Z_ = np.meshgrid(t, z); P = torso(T_, Z_).reshape(-1, 3); C.add('Bust', P, grid(61, 48), 'Bust', shoulderw, uvbox(bb, P[:, 0], P[:, 2]), centre=V(0, .3, -4.5))
 # jacket: two fronts that meet below the bust, and a back
-VX = lambda z: mono(z, [-2.2, -2.7, -3.3, -4.0, -4.6, -5.1, -5.55, -5.8, -6.6, -8.8], [.98, 1.12, 1.16, 1.03, .80, .48, .12, .0, -.32, -.40])      # neckline: x of the edge
+VX = lambda z: mono(z, [-2.2, -2.7, -3.3, -4.0, -4.6, -5.1, -5.55, -5.8, -6.6, -8.8], [1.14, 1.24, 1.24, 1.08, .84, .52, .14, .0, -.32, -.40])      # neckline: x of the edge
 zj = np.r_[np.linspace(-2.2, -5.7, 34), np.linspace(-5.85, -8.8, 18)]; EDGE = {}
 def tedge(z, x, s):   # angle at which the torso surface reaches x
     g = np.linspace(-1.5, 1.5, 241); q = torso(g, np.full(241, z), .07)[:, 0]; return np.interp(x, q, g)
@@ -32,13 +32,13 @@ P, F = around(-7.12, -8.42, .13, 0, 2 * np.pi, 97, 7); C.add('Waist', P, F, 'Whi
 for z in (-7.16, -8.38): C.tube(f'WaistRim{z}', torso(np.linspace(0, 2 * np.pi, 97), np.full(97, z), .16), .04, .04, 'White', trunk, 6, caps=False, line='soft', lw=.018)
 BZ = -7.82; tb0, tb1 = tedge(BZ, -.42, 1), 1.75; P, F = around(BZ + .30, BZ - .30, .21, tb0, tb1, 40, 5); C.add('Belt', P, F, 'Black', trunk, None, 'dark', .024)
 for i, x in enumerate((-.22, 1.42, 1.68)): C.ball(f'BeltStud{i}', torso(tedge(BZ, x, 1), BZ, .27), .045, 'Pearl', trunk, 8, 6)
-b0 = torso(tedge(BZ, .62, 1), BZ, .32); a = np.linspace(0, 2 * np.pi, 41); C.tube('BuckleRing', b0 + np.c_[.42 * np.cos(a), .06 * np.cos(a), .42 * np.sin(a)], .055, .055, 'Bronze', trunk, 8, caps=False, line='dark', lw=.018)
-C.tube('BuckleRing2', b0 + np.c_[.20 + .30 * np.cos(a), -.06 + .10 * np.cos(a), .26 * np.sin(a)], .042, .042, 'Bronze', trunk, 8, caps=False, line='dark', lw=.016); C.tube('BuckleTongue', [b0 + V(-.40, -.05, .02), b0 + V(.0, -.12, -.02), b0 + V(.42, -.04, -.12)], [.05, .06, .03], .035, 'Bronze', trunk, 8, line='dark', lw=.014); C.ball('BuckleDisc', b0 + V(-.02, .05, 0), (.34, .06, .34), 'Black', trunk, 16, 8)
+b0 = torso(tedge(BZ, .50, 1), BZ, .32); a = np.linspace(0, 2 * np.pi, 41); C.tube('BuckleRing', b0 + np.c_[.45 * np.cos(a), .05 * np.cos(a), .45 * np.sin(a)], .070, .060, 'Bronze', trunk, 8, caps=False, line='dark', lw=.018)
+C.tube('BuckleRing2', b0 + np.c_[.50 + .34 * np.cos(a), .10 - .16 * np.cos(a), .02 + .34 * np.sin(a)], .055, .050, 'Bronze', trunk, 8, caps=False, line='dark', lw=.016); C.tube('BuckleTongue', [b0 + V(-.10, -.02, .40), b0 + V(.12, -.14, .0), b0 + V(.30, -.10, -.34)], [.05, .06, .03], .035, 'Bronze', trunk, 8, line='dark', lw=.014); C.ball('BuckleDisc', b0 + V(-.02, .05, 0), (.34, .06, .34), 'Black', trunk, 16, 8)
 def curls(name, o, k, w8, mat='Silver', on=None, r=.045, flip=1, line='dark'):
     """Raised filigree laid on a surface: on(x, z) -> point."""
     A_ = np.linspace(0, 4.6, 18); L = [[(0, -.5), (-.05, -.2), (-.03, .05)] + [(.23 + .20 * (1 - t / 5.4) * math.cos(t + 2.7), .24 + .20 * (1 - t / 5.4) * math.sin(t + 2.7)) for t in A_], [(-.05, -.15), (0, -.3)] + [(.17 - .15 * (1 - t / 5.4) * math.cos(t + 2.2), -.22 + .15 * (1 - t / 5.4) * math.sin(t + 2.2)) for t in A_], [(-.03, .05), (-.16, .25), (-.10, .5)], [(-.05, -.2), (-.22, -.1), (-.28, .08), (-.17, .14)], [(-.05, -.2), (-.25, -.32), (-.20, -.46)]]
     for i, l in enumerate(L): P = spline([on(o[0] + flip * a * k, o[1] + b * k) for a, b in l], 8 * len(l) if len(l) < 9 else 60); C.tube(f'{name}{i}', P, np.array([.6, 1, 1, .5]) * r, np.array([.6, 1, 1, .5]) * r, mat, w8, 7, line=line, lw=.014)
-curls('BeltScroll', (-1.02, BZ - .02), 1.12, trunk, 'Silver', lambda x, z: torso(tedge(z, x, 1), z, .205), .050)
+curls('BeltScroll', (-1.06, BZ - .02), 1.34, trunk, 'Silver', lambda x, z: torso(tedge(z, x, 1), z, .245), .066)
 # ---------------------------------------------------------------- arms
 def armw(S, soft=.9):
     m = V(SG[S], 1, 1); d1, d2 = nrm(EL - S0), nrm(WR - EL)
@@ -59,11 +59,11 @@ def armtube(name, S, prof, mat, w8=None, n=28, m=None, fold=None, uvs=(1, 1), ou
     P = np.vstack(P) * V(SG[S], 1, 1); F = grid(n + 1, m); T_ = tris(F); ctr = np.repeat(c * V(SG[S], 1, 1), n + 1, 0)[T_[:, 0]]; fn = np.cross(P[T_[:, 1]] - P[T_[:, 0]], P[T_[:, 2]] - P[T_[:, 0]]); T_ = T_ if np.sum(fn * (P[T_].mean(1) - ctr)) > 0 else T_[:, ::-1]; return C.add(name, P, T_, mat, w8 or armw(S), uv, k.pop('line', 'dark'), k.pop('lw', .024), fix=False, **k)
 rip = lambda n, a, ph=0.: (lambda g, u: a * np.cos(g * n + ph + 1.2 * np.sin(g * 2 + ph)))
 # her left: a long sleeve that swells below the elbow and is gathered above the wrist
-armtube('SleeveL', 'L', [(.0, .50), (.05, .74), (.13, .92), (.25, .95), (.36, .90), (.45, .90), (.55, 1.10), (.63, 1.28), (.69, 1.26), (.735, .98), (.765, .60)], 'SleeveL', n=36, m=52, fold=lambda g, u: .035 * np.cos(g * 7 + 2 * u) * sm(.5, .74, u) + .04 * np.sin(u * 60 + g) * np.exp(-((u - .47) / .06) ** 2), squash=.95)
+armtube('SleeveL', 'L', [(.0, .50), (.05, .70), (.13, .80), (.25, .80), (.36, .78), (.45, .83), (.55, 1.10), (.63, 1.28), (.69, 1.26), (.735, .98), (.765, .60)], 'SleeveL', n=36, m=52, fold=lambda g, u: .035 * np.cos(g * 7 + 2 * u) * sm(.5, .74, u) + .04 * np.sin(u * 60 + g) * np.exp(-((u - .47) / .06) ** 2), squash=.95)
 armtube('CuffL', 'L', [(.755, .58), (.765, .68), (.80, 1.02), (.855, 1.34)], 'White', n=48, m=8, fold=lambda g, u: .22 * np.cos(g * 8 + 1.1 * np.sin(g * 3)) * sm(.76, .85, u)); armtube('CuffInL', 'L', [(.855, 1.31), (.80, .92), (.775, .50)], 'CuffIn', n=48, m=6, fold=lambda g, u: .22 * np.cos(g * 8 + 1.1 * np.sin(g * 3)) * sm(.76, .85, u), line=None); armtube('CuffTieL', 'L', [(.748, .60), (.757, .64), (.768, .60)], 'Silver', n=28, m=5)
 armtube('GloveL', 'L', [(.70, .46), (.80, .43), (.90, .35), (.97, .30), (1.0, .295)], 'White', n=20, m=16, line='soft')
 # her right: a short puff tied with black flowers, a frill below it, then the black glove
-armtube('SleeveR', 'R', [(.0, .50), (.05, .74), (.13, .92), (.24, 1.10), (.32, 1.36), (.395, 1.34), (.445, .90), (.47, .64)], 'SleeveR', n=36, m=36, fold=lambda g, u: .04 * np.cos(g * 7) * sm(.28, .46, u), v01=(1, .22), squash=.95)
+armtube('SleeveR', 'R', [(.0, .50), (.05, .70), (.13, .80), (.24, .93), (.32, 1.16), (.395, 1.18), (.445, .90), (.47, .64)], 'SleeveR', n=36, m=36, fold=lambda g, u: .04 * np.cos(g * 7) * sm(.28, .46, u), v01=(1, .22), squash=.95)
 armtube('FrillR', 'R', [(.455, .62), (.48, .80), (.53, 1.18), (.61, 1.58)], 'White', n=56, m=9, fold=lambda g, u: .24 * np.cos(g * 8 + .6 + 1.1 * np.sin(g * 3)) * sm(.47, .58, u)); armtube('FrillInR', 'R', [(.61, 1.55), (.53, 1.08), (.49, .55)], 'CuffIn', n=56, m=7, fold=lambda g, u: .24 * np.cos(g * 8 + .6 + 1.1 * np.sin(g * 3)) * sm(.47, .58, u), line=None); armtube('BandR', 'R', [(.440, .74), (.452, .84), (.478, .84), (.49, .70)], 'Black', n=28, m=6)
 armtube('ArmSkinR', 'R', [(.40, .50), (.62, .48)], 'Skin', n=18, m=8, line=None); armtube('GloveR', 'R', [(.535, .505), (.55, .535), (.62, .55), (.72, .52), (.82, .43), (.92, .35), (1.0, .345)], 'Glove', n=24, m=28, uvs=(1, 1), v01=(1.9, .3)); armtube('GloveRimR', 'R', [(.532, .53), (.538, .56), (.546, .53)], 'Black', n=24, m=5)
 def onarm(u, g, off, S):   # a point on the arm surface: g = 0 outside, pi/2 in front
@@ -86,10 +86,10 @@ for S, s in SG.items():
         c = spline(np.array(P) * m, 18); rr = np.array([r[0], r[0], r[1], r[1] * .97, r[2], r[2] * .9, r[3]]) * (1 if S == 'L' else 1.05); C.tube(f'{n}{S}', c, rr, rr * .95, mat, fingw(n, S), 10, side=Ha * m, line=ln, lw=.016)
         if S == 'R':
             d = nrm(c[-1] - c[-4]); bend = -Hn * m; L_ = CL[n][0]; sp = Ha * m * CL[n][1]; cl = spline([c[-5], c[-1] + d * .15, c[-1] + d * L_ * .35 - bend * .10 + sp * .10, c[-1] + d * L_ * .70 + bend * .20 + sp * .32, c[-1] + d * L_ + bend * 1.05 + sp * .60], 16); C.tube(f'Claw{n}', cl, [r[2] * 1.2, r[2] * 1.6, r[2] * 1.45, r[2] * .8, .008], [r[2] * 1.15, r[2] * 1.2, r[2] * .9, r[2] * .5, .008], 'Claw', f'{n}c_R', 8, morph=dict(sheathe=np.tile(c[-3], (16 * 9, 1))), uv=np.c_[np.tile(np.linspace(0, 1, 9), 16), np.repeat(np.linspace(1, 0, 16), 9)], side=Ha * m, line='dark', lw=.014)
-            bk = Hn * m; C.tube(f'Ring{n}', c[2:5], r[1] * 1.18, r[1] * 1.18, 'Gold', fingw(n, S), 10, side=Ha * m, line='dark', lw=.012)
-            for j, (q, e, k) in enumerate(((3, 11, 1.0), (9, 17, 1.05))): C.tube(f'Plate{n}{j}', [c[q] + bk * r[1] * .7, (c[q] + c[e]) / 2 + bk * r[1] * 1.35, c[e] + bk * r[1] * 1.5, c[e] + (c[e] - c[q]) * .45 + bk * r[1] * 2.6], [r[1] * .45, r[1] * .85 * k, r[1] * .6, .005], [.03, .06, .05, .005], 'Gold', fingw(n, S), 8, side=Ha * m, line='dark', lw=.012)
-            if n != 'thumb': back_ = Hn * m; C.tube(f'Tendon{n}', [WR * m + FD * m * .1 + back_ * .30, c[0] - d * .5 + back_ * .27, c[1] + back_ * .15], .020, .020, 'Gold', hw, 6, line='dark', lw=.010)
-for a, b in ((.2, .85), (.75, .55)): C.tube(f'Knuckle{a}', [(WR + FD * (.55 + a * .5) + Ha * x + Hn * (.25 - .12 * abs(x))) * V(-1, 1, 1) for x in np.linspace(-.46, .46, 9)], .022, .022, 'Gold', hw, 6, line='dark', lw=.010)
+            bk = Hn * m; C.tube(f'Ring{n}', c[2:5], r[1] * 1.18, r[1] * 1.18, 'GoldDark', fingw(n, S), 10, side=Ha * m, line='dark', lw=.012)
+            for j, (q, e, k) in enumerate(((3, 11, 1.0), (9, 17, 1.05))): C.tube(f'Plate{n}{j}', [c[q] + bk * r[1] * .7, (c[q] + c[e]) / 2 + bk * r[1] * 1.35, c[e] + bk * r[1] * 1.5, c[e] + (c[e] - c[q]) * .75 + bk * r[1] * 2.7], [r[1] * .6, r[1] * 1.12 * k, r[1] * .8, .005], [.04, .09, .07, .005], 'GoldDark', fingw(n, S), 8, side=Ha * m, line='dark', lw=.012)
+            if n != 'thumb': back_ = Hn * m; C.tube(f'Tendon{n}', [WR * m + FD * m * .1 + back_ * .30, c[0] - d * .5 + back_ * .27, c[1] + back_ * .15], .020, .020, 'GoldDark', hw, 6, line='dark', lw=.010)
+for a, b in ((.2, .85), (.75, .55)): C.tube(f'Knuckle{a}', [(WR + FD * (.55 + a * .5) + Ha * x + Hn * (.25 - .12 * abs(x))) * V(-1, 1, 1) for x in np.linspace(-.46, .46, 9)], .022, .022, 'GoldDark', hw, 6, line='dark', lw=.010)
 # ---------------------------------------------------------------- legs
 LG = table([(-10.4, 1.36, .12, 1.40, 1.45, 1.75), (-12.0, 1.44, .06, 1.40, 1.42, 1.62), (-13.5, 1.50, .02, 1.32, 1.34, 1.46), (-15.0, 1.56, -.02, 1.20, 1.22, 1.28), (-17.0, 1.61, -.06, 1.02, 1.05, 1.05), (-18.8, 1.65, -.08, .83, .88, .80), (-19.7, 1.67, -.08, .77, .85, .70), (-20.6, 1.70, -.03, .75, .74, .80), (-22.0, 1.76, .10, .83, .70, 1.06), (-23.2, 1.81, .20, .82, .66, 1.06), (-24.8, 1.85, .34, .69, .56, .84), (-26.4, 1.87, .48, .51, .46, .58), (-27.6, 1.88, .57, .425, .42, .47), (-28.3, 1.89, .60, .42, .48, .48), (-29.0, 1.89, .55, .42, .60, .50)])
 def leg(t, z, off=0.): cx, cy, rx, rf, rb = np.moveaxis(LG(z), -1, 0); s, c = np.sin(t), np.cos(t); return np.stack([cx + (rx + off) * s, cy - np.where(c > 0, rf + off, rb + off) * c, np.broadcast_to(z, np.shape(cx))], -1)
@@ -108,7 +108,7 @@ for S, s in SG.items():
     for q in (-1, 1): C.tube(f'AnkStrap{S}{q}', leg(a, -28.12 + q * .30 * np.sin(a), .05) * m, .045, .02, 'Silver', legw(S), 6, caps=False, line='dark', lw=.012)
     o = leg(np.array([0.]), np.array([-27.65]), .08)[0] * m
     for i, (dx, dz) in enumerate(((.20, .20), (-.20, .20), (.13, -.17), (-.13, -.17), (0, -.45))): C.tube(f'AnkF{S}{i}', [o, o + V(dx * .6, -.05, dz * .6), o + V(dx, .02, dz)], [.03, .07, .01], [.02, .03, .01], 'Gold', legw(S), 6, line='dark', lw=.010)
-    for i, q in enumerate((-1, 1)): o = foot(np.array(-1.42), np.array(0.), .10) * m; C.tube(f'ShoeBow{S}{i}', [o, o + V(q * .24, -.03, .14), o + V(q * .50, .03, .05)], [.05, .18, .05], [.03, .05, .02], 'Black', 'toe_' + S, 8, side=V(0, .5, 1), line='dark', lw=.012)
+    for i, q in enumerate((-1, 1)): o = foot(np.array(-1.42), np.array(0.), .10) * m; C.tube(f'ShoeBow{S}{i}', [o, o + V(q * .13, -.03, .07), o + V(q * .26, .02, .03)], [.04, .09, .03], [.03, .05, .02], 'Black', 'toe_' + S, 8, side=V(0, .5, 1), line='dark', lw=.012)
     C.ball('ShoePearl' + S, foot(np.array(-1.42), np.array(0.), .15) * m, .07, 'Pearl', 'toe_' + S, 8, 6)
     sh = [leg(np.array([a]), np.array([b]), .012)[0] * m for a, b in ((.05, -19.15), (.30, -19.45), (.36, -19.85), (.18, -20.15))]; C.tube('KneeLine' + S, spline(sh, 14), [.004, .022, .018, .003], .008, 'SkinDim', legw(S), 5)
 # garter tracery painted in relief on her right thigh
@@ -124,13 +124,14 @@ def pillow(name, L, o, a, b, n, d, mat, w8, bend=None, uvk=1., lw=.022, m=7, wav
         for r in np.linspace(1, 0, m):
             q = c + (Q - c) * r; h = d * math.sqrt(1 - r ** 2) * (1 if sg > 0 else back_); q3 = o + np.outer(q[:, 0], a) + np.outer(q[:, 1], b) + np.outer(sg * h * (1 + waves * np.cos(np.arctan2(*(Q - c).T) * 5)) + (np.array([bend(*e) for e in q]) if bend else 0), n); P.append(q3); uv += [(.5 + .5 * e[0] / ex[0] * uvk, .5 + .5 * e[1] / ex[1] * uvk) for e in q]
     P = np.vstack(P); F1 = grid(K, m); F2 = [tuple(i + K * m for i in f)[::-1] for f in F1]; T_ = tris(F1 + F2); fn = np.cross(P[T_[:len(F1) * 2][:, 1]] - P[T_[:len(F1) * 2][:, 0]], P[T_[:len(F1) * 2][:, 2]] - P[T_[:len(F1) * 2][:, 0]]).sum(0); return C.add(name, P, T_ if fn @ n > 0 else T_[:, ::-1], mat, w8, uv, 'dark', lw, fix=False)
-KN = V(1.46, -1.60, -2.62); sw = lambda P: shoulderw(np.asarray(P)); fx, fz, fn_ = nrm(V(1, .18, .0)), V(0, -.15, 1), nrm(V(.12, -1, .1))
-def leafs(name, L, o, d, mat='Scarf', bend=None, k=1.): pillow(name, L, o, fx, fz, fn_, d, mat, sw, bend, k, lw=.020)
+BS = .92; KN = V(1.34, -1.66, -2.88); sw = lambda P: shoulderw(np.asarray(P)); fx, fz, fn_ = nrm(V(1, .18, .0)), V(0, -.15, 1), nrm(V(.12, -1, .1))
+def leafs(name, L, o, d, mat='Scarf', bend=None, k=1.): pillow(name, [(a * BS, b * BS) for a, b in L], o, fx, fz, fn_, d, mat, sw, bend, k, lw=.020)
 soft = lambda L: [q for a, b in zip(L, L[1:] + L[:1]) for q in (tuple(np.array(a) * .84 + np.array(b) * .16), tuple(np.array(a) * .5 + np.array(b) * .5), tuple(np.array(a) * .16 + np.array(b) * .84))]      # rounded corners
 sharp = lambda L: [q for a, b in zip(L, L[1:] + L[:1]) for q in (a, tuple(np.array(a) * .93 + np.array(b) * .07), tuple(np.array(a) * .5 + np.array(b) * .5), tuple(np.array(a) * .07 + np.array(b) * .93))]      # keeps corners
 leafs('BowIn', soft([(-.06, .20), (-.70, .40), (-1.40, .38), (-1.95, .10), (-1.62, -.62), (-1.10, -1.42), (-.62, -1.05), (-.06, -.20)]), KN, .34, bend=lambda x, y: -.08 - .05 * x * x)
-leafs('BowOut', soft([(.06, .20), (.42, .84), (1.10, 1.50), (1.68, 1.22), (1.98, .62), (2.24, -.02), (1.45, -.34), (.62, -.34), (.06, -.18)]), KN, .40, bend=lambda x, y: -.03 - .20 * x * x)
+leafs('BowOut', soft([(.06, .20), (.42, .84), (1.10, 1.50), (1.68, 1.22), (1.98, .62), (2.24, -.02), (1.45, -.34), (.62, -.34), (.06, -.18)]), KN, .36, bend=lambda x, y: -.03 - .10 * max(0, x) - .34 * x * x - .34 * max(0, y))
 leafs('BowTailA', sharp([(-.14, .0), (.10, .0), (.44, -.95), (.40, -1.75), (.02, -2.55), (-.42, -1.60), (-.44, -.75)]), KN + V(-.02, .02, -.08), .06, bend=lambda x, y: .16 * sm(0, -1.0, y) - .10 * sm(-1.0, -2.4, y))
-leafs('BowTailB', sharp([(-.02, .02), (.18, .02), (.85, -.72), (1.42, -1.62), (1.62, -2.35), (.96, -1.80), (.38, -.92)]), KN + V(.06, .06, -.06), .06, bend=lambda x, y: .06 * sm(0, -1.2, y))
+leafs('BowTailB', sharp([(-.02, .02), (.18, .02), (.85, -.72), (1.42, -1.62), (1.62, -2.35), (.96, -1.80), (.38, -.92)]), KN + V(.06, .06, -.06), .06, bend=lambda x, y: .06 * sm(0, -1.2, y) - .16 * max(0, x))
 C.ball('BowKnot', KN + V(0, -.10, 0), (.19, .15, .27), 'Scarf', sw, 12, 8, line='dark', lw=.02)
 C.tube('BowPin', [KN + V(-.05, -.28, -.18), KN + V(.05, -.30, -.42)], [.10, .05], .05, 'Gold', sw, 8, line='dark', lw=.012); curls('GloveScroll', (0, 0), 1., armw('L'), 'Silver', lambda x, z: onarm(.885 - z * .10, .35 + x * 1.5, .37 - .3 * max(0, .85 - (.885 - z * .10)) * 0, 'L')[0], .028); C.ball('BowGem', KN + V(0, -.32, -.16), .08, 'Silver', sw, 8, 6, line='dark', lw=.012)
+o = leg(np.array([.25]), np.array([-27.60]), .16)[0] * V(-1, 1, 1); flower('AnkleR', o, V(-.25, -1, .1), .46, False, legw('R'), 5, .4, .3)      # the black flower on her right ankle

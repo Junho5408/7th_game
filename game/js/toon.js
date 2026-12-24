@@ -16,7 +16,7 @@ export const shared = {
   uLight: { value: LIGHT }, uFill: { value: FILL }, uFaceLight: { value: L0 },
   uPal: { value: null }, uLines: { value: [] },
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowRange: { value: 1 }, uShadowTexel: { value: 1 / 2048 }, uShadowBias: { value: .02 },
-  uLineMin: { value: 0 }, uFistOpen: { value: 0 }, uFlash: { value: 0 }, uAura: { value: 0 }, uClock: { value: 0 }, uRim: { value: 0 }, uGraze: { value: .1 }, uFlashColor: { value: new THREE.Color(1, 0.05, 0.12) },
+  uLineMin: { value: 0 }, uFistOpen: { value: 0 }, uFlash: { value: 0 }, uAura: { value: 0 }, uClock: { value: 0 }, uDim: { value: 0 }, uDimRim: { value: new THREE.Color(.10, .32, 1.) }, uRim: { value: 0 }, uGraze: { value: .1 }, uFlashColor: { value: new THREE.Color(1, 0.05, 0.12) },
 };
 
 // one row of eight texels per material
@@ -85,7 +85,7 @@ float n2(vec2 p){ return .5 * sn2(p) + .5; }
 const FRAG = /* glsl */`
 #include <common>
 precision highp int;
-uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform vec3 uLips; uniform vec4 uGaze, uPress; uniform vec3 uPressed; uniform sampler2D uEye; uniform float uFistOpen, uFlash, uCheek, uWink, uSquint, uGrin, uSulk, uHush, uAsh, uGraze, uRim, uAura, uClock;
+uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform vec3 uLips; uniform vec4 uGaze, uPress; uniform vec3 uPressed; uniform sampler2D uEye; uniform float uFistOpen, uFlash, uCheek, uWink, uSquint, uGrin, uSulk, uHush, uAsh, uGraze, uRim, uAura, uClock, uDim; uniform vec3 uDimRim;
 varying vec3 vN, vRaw, vRest, vW; varying vec2 vUv2; flat varying int vMat;
 ${SHADOW_GLSL}
 #ifdef HAIR
@@ -199,6 +199,7 @@ void main(){
     c = mix(c, lin(70., 26., 34.), smoothstep(1.15, .75, length((s - vec2(365.5, 413.)) / vec2(1.7, 3.6))) * k * (1. - uPressed.z)); // just the dark far corner of it, before
   }
 #endif
+  if (uDim > 0.) { float e = 1. - abs(dot(normalize(n), normalize(cameraPosition - vW))); c = c * mix(vec3(1.), vec3(.15, .155, .24), uDim) + uDimRim * uDim * smoothstep(.62, .95, e) * .55; }      // she stands in the dark, a cold light behind her
   gl_FragColor = vec4(c, 1.);
   #include <colorspace_fragment>
 }`;

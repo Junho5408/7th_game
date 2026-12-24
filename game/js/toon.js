@@ -11,7 +11,7 @@ export const shared = {
   uLight: { value: LIGHT }, uFill: { value: FILL }, uFaceLight: { value: L0 },
   uPal: { value: null }, uLines: { value: [] },
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowRange: { value: 1 }, uShadowTexel: { value: 1 / 2048 }, uShadowBias: { value: .02 },
-  uLineMin: { value: 0 }, uFistOpen: { value: 0 }, uFlash: { value: 0 }, uRim: { value: 0 }, uGraze: { value: .1 }, uFlashColor: { value: new THREE.Color(1, 0.05, 0.12) },
+  uLineMin: { value: 0 }, uFistOpen: { value: 0 }, uFlash: { value: 0 }, uAura: { value: 0 }, uRim: { value: 0 }, uGraze: { value: .1 }, uFlashColor: { value: new THREE.Color(1, 0.05, 0.12) },
 };
 
 // one row of eight texels per material
@@ -134,7 +134,7 @@ const LINE_VERT = /* glsl */`
 #include <common>
 #include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>
-attribute vec4 _mat; attribute vec4 _ol; uniform float uLineMin; uniform vec3 uLines[4]; varying vec3 vC; varying float vFront;
+attribute vec4 _mat; attribute vec4 _ol; uniform float uLineMin, uFlash, uAura; uniform vec3 uLines[4], uFlashColor; varying vec3 vC; varying float vFront;
 void main(){
   vec3 objectNormal = _ol.xyz; vC = uLines[int(_mat.y + .5)];
   #include <morphnormal_vertex>
@@ -147,7 +147,8 @@ void main(){
   vec3 d = normalize(mat3(modelMatrix) * objectNormal); vFront = dot(d, normalize(cameraPosition - w.xyz));
   // hundreds of strands would turn to noise far away, so their lines grow softer instead of staying one pixel wide
   float hair = step(abs(_mat.y - 2.), .5) * step(1e-6, uLineMin) * smoothstep(40., 110., distance(w.xyz, cameraPosition)); vC = mix(vC, vec3(.50, .40, .49), hair * .75);
-  w.xyz += d * max(wd, min(far * (1. - .45 * hair), wd * 2.6)); gl_Position = projectionMatrix * viewMatrix * w;
+  float glow = max(_mat.y < .5 ? uFlash : 0., uAura * (_mat.y > 1.5 && _mat.y < 2.5 ? .45 : .9)); vC = mix(vC, mix(uFlashColor, vec3(1.), .18) * 1.5, min(1., glow)); // charged: the ink line turns to light
+  w.xyz += d * max(wd, min(far * (1. - .45 * hair), wd * 2.6)) * (1. + glow * 1.5); gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 const LINE_FRAG = /* glsl */`
 varying vec3 vC; varying float vFront;

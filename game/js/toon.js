@@ -8,7 +8,7 @@ export const LIGHT = fromBlender(L0.x, L0.y, L0.z);
 const FILL = fromBlender(0.45, 0.75, 0.55).normalize();
 
 export const shared = {
-  uCheek: { value: 0 }, uWink: { value: 0 }, uSquint: { value: 0 }, uGrin: { value: 0 }, uSulk: { value: 0 }, uHush: { value: 0 },
+  uCheek: { value: 0 }, uWink: { value: 0 }, uSquint: { value: 0 }, uGrin: { value: 0 }, uSulk: { value: 0 }, uAsh: { value: 0 }, uLips: { value: new THREE.Vector3() }, uHush: { value: 0 },
   uLight: { value: LIGHT }, uFill: { value: FILL }, uFaceLight: { value: L0 },
   uPal: { value: null }, uLines: { value: [] },
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowRange: { value: 1 }, uShadowTexel: { value: 1 / 2048 }, uShadowBias: { value: .02 },
@@ -81,7 +81,7 @@ float n2(vec2 p){ return .5 * sn2(p) + .5; }
 const FRAG = /* glsl */`
 #include <common>
 precision highp int;
-uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform float uFistOpen, uFlash, uCheek, uWink, uSquint, uGrin, uSulk, uHush, uGraze, uRim, uAura, uClock;
+uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform vec3 uLips; uniform float uFistOpen, uFlash, uCheek, uWink, uSquint, uGrin, uSulk, uHush, uAsh, uGraze, uRim, uAura, uClock;
 varying vec3 vN, vRaw, vRest, vW; varying vec2 vUv2; flat varying int vMat;
 ${SHADOW_GLSL}
 #ifdef HAIR
@@ -110,8 +110,8 @@ void main(){
     float lo = .62 + .95 * n1d(U * 4.6), hi = 1.22 + .5 * n1(U * 3.1), ring = ramp(Z, lo, lo + .035) * (1. - ramp(Z, hi - .16, hi));
     float inhead = (1. - ramp(abs(vRest.x), 1.62, 1.80)) * (1. - ramp(vRest.y, 1.72, 1.90)); ring *= inhead * ramp(n1(U * 2.3), .40, .50);
     float nape = (1. - ramp(Z, -.75, .45)) * ramp(vRest.y, .35, .95) * inhead; c = mix(c, lin(206.,184.,202.), nape * .70);
-    c = mix(c, vec3(1., .991, 1.), ring * ramp(dot(n, normalize(cameraPosition - vW)), .45, .72) * lit * .85 * (1. - .72 * uHush));
-    c *= mix(vec3(1.), vec3(.87, .84, .86), uHush); // the close shot on air: soft grey silver instead of white
+    c = mix(c, vec3(1., .991, 1.), ring * ramp(dot(n, normalize(cameraPosition - vW)), .45, .72) * lit * .85 * (1. - .72 * max(uHush, uAsh)));
+    c *= mix(vec3(1.), vec3(.87, .84, .86), max(uHush, uAsh)); // the close shot on air: soft grey silver instead of white
   }
 #endif
   else {
@@ -130,8 +130,14 @@ void main(){
         A = mix(A, A * vec3(1., .835, .845), disc * uCheek * (i == 0 ? 1. : .30));
         if (i == 0) { float dirc = dot(normalize(q), vec2(-1., -.02)), fold = smoothstep(.010 + px, .002, abs(R - .497)) * smoothstep(.86, .97, dirc); A = mix(A, vec3(.42, .14, .13), fold * uCheek * .85); vec2 h = (q - vec2(-.02, .27)) * mat2(.94, .34, -.34, .94); A = mix(A, vec3(1., .985, .97), smoothstep(1., .55, length(h / vec2(.11, .034))) * uCheek * .35); } }
       // a tiny flat mouth: level along the top, its far corner turned down, a sliver of teeth underneath
-      float w = .215, x = (m.x - .045) / w, top = .030 + .016 * sin(x * 2.2) - .095 * pow(smoothstep(-.55, -1.05, x), 1.4), in_ = step(abs(x), 1.), ln = smoothstep(.0135 + px, .004, abs(m.y - top)) * smoothstep(1.06, .96, abs(x));
-      float low = top - .055 * smoothstep(-1., -.45, x) * smoothstep(1., .75, x); float teeth = in_ * smoothstep(px, -px, m.y - top) * smoothstep(-px, px, m.y - low); A = mix(A, vec3(1., .985, .975), teeth * sulk); A = mix(A, vec3(.24, .06, .07), ln * sulk);
+      float shutm = sulk * (1. - smoothstep(.02, .10, uLips.x)) * (1. - uLips.z); float w = .235, x = (m.x - .055) / w, top = .030 + .016 * sin(x * 2.2) - .095 * pow(smoothstep(-.55, -1.05, x), 1.4), in_ = step(abs(x), 1.), ln = smoothstep(.0135 + px, .004, abs(m.y - top)) * smoothstep(1.06, .96, abs(x));
+      float low = top - .078 * smoothstep(-1., -.45, x) * smoothstep(1., .75, x); float teeth = in_ * smoothstep(px, -px, m.y - top) * smoothstep(-px, px, m.y - low); A = mix(A, vec3(1., .985, .975), teeth * shutm); A = mix(A, vec3(.24, .06, .07), ln * shutm);
+      if (uLips.x > .02) { // grumbling: a dark red mouth, wavy when she is startled, with a fang at its near corner. uLips: how far open, how jagged, how pursed
+        float W = mix(.205, .27, uLips.y), X = (m.x - .035) / W, wob = .010 * uLips.y * sin(X * 8.5 + .6), up = .050 + .012 * cos(X * 3.) + wob - .035 * (1. - .7 * uLips.y) * X * X, lo = up - .245 * uLips.x * pow(max(0., 1. - pow(abs(X), 4.)), .55) * (1. - .18 * X) + wob * .6, in_ = step(abs(X), 1.) * smoothstep(-px, px, up - m.y) * smoothstep(-px, px, m.y - lo);
+        vec3 M = mix(vec3(.31, .020, .035), vec3(.60, .10, .12), smoothstep(.05, -.04, m.y - mix(lo, up, .42)) ); float f1 = step(m.y, up) * smoothstep(px, -px, abs(X + .66) * W - .048 * (1. - (up - m.y) / .105)), f2 = step(m.y, up) * smoothstep(px, -px, abs(X - .72) * W - .024 * (1. - (up - m.y) / .045)), e = smoothstep(.013 + px, .003, min(abs(m.y - up), abs(m.y - lo))) * smoothstep(1.05, .98, abs(X));
+        float k = min(1., uLips.x * 9.); A = mix(A, M, in_ * k); A = mix(A, vec3(.22, .03, .05), e * k); A = mix(A, vec3(1., .97, .96), max(f1, f2) * k); }
+      if (uLips.z > .01) { // a little kiss of a mouth: pale pink lips pushed out, a dark dot between them
+        vec2 q = m - vec2(.02, -.01); A = mix(A, vec3(.97, .47, .52), smoothstep(1.1, .45, length((q - vec2(.035, 0.)) / vec2(.15, .115))) * uLips.z * .62); A = mix(A, vec3(1., .93, .92), smoothstep(1., .4, length((q - vec2(.06, .045)) / vec2(.065, .022))) * uLips.z * .7); A = mix(A, vec3(.30, .05, .07), smoothstep(1. + px * 20., .8, length((q + vec2(.055, 0.)) / vec2(.030, .050 + .012 * sin(q.x * 40.)))) * uLips.z); }
     }
 #endif
 #ifdef FACE

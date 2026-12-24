@@ -23,7 +23,7 @@ export async function loadCharacter(url, onProgress) {
   g.animations.forEach((c, i) => { const e = json.animations[i].extras; clips[c.name] = { clip: c, live: new THREE.AnimationClip(c.name, c.duration, c.tracks.filter(t => !sec.has(t.name.split('.')[0]))), ...e }; });
   const face = v => {
     for (const p of Object.values(parts)) { const d = p.mesh.morphTargetDictionary; if (d) for (const k in d) p.mesh.morphTargetInfluences[d[k]] = v[k] || 0; }
-    for (const t of parts.Hammer.twins) t.visible = v.weapon > .5; for (const t of parts.Phone.twins) t.visible = v.phone > .5; shared.uFistOpen.value = 1 - v.fist; shared.uCheek.value = v.cheek || 0; shared.uWink.value = Math.min(1, (v.wink || 0) * 1.6 + (v.joy || 0) + Math.max(0, (v.blink || 0) - .6) * 2.5);
+    for (const t of parts.Hammer.twins) t.visible = v.weapon > .5; for (const t of parts.Phone.twins) t.visible = v.phone > .5; shared.uFistOpen.value = 1 - v.fist; shared.uCheek.value = v.cheek || 0; { const s = (v.joy || 0) * 1.3 + Math.max(0, (v.blink || 0) - .6) * 2.5; shared.uSquint.value = Math.min(1, s); shared.uWink.value = Math.min(1, s + (v.wink || 0) * 1.6); }
   };
   let tris = 0; for (const p of Object.values(parts)) tris += p.mesh.geometry.index.count / 3;
   return { root, scene: g.scene, parts, bones: byName, springs, clips, face, depth, tris, propsAt(name, t, out = {}) { const c = clips[name], a = c.props, n = a.blink.length, f = Math.min(n - 1, Math.max(0, t * 30)), i = Math.floor(f), u = f - i, j = Math.min(n - 1, i + 1); for (const k of PROPS) out[k] = a[k][i] * (1 - u) + a[k][j] * u; return out; } };

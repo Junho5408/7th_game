@@ -1,0 +1,53 @@
+"""The white-hat lady: every measure below was read off the turnaround sheet (front, right side, back)."""
+import sys, os, hashlib, inspect, pickle; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(HERE)]
+from kit import *; import paint as A
+SH = Sheet(px=17.8, chin=177, front=187.6, side=757)
+OUT = os.environ.get('OUT', HERE + '/out'); os.makedirs(OUT, exist_ok=True)
+def cached(n, *a):
+    """Pictures are only painted again when their code changes."""
+    src = open(A.__file__).read(); src = src[:src.index('def face(')] + inspect.getsource(getattr(A, n)); k = f'{OUT}/{n}{"".join(map(str, a))}_{hashlib.md5(src.encode()).hexdigest()[:8]}.pkl'
+    if not os.path.exists(k): p = getattr(A, n)(*a); pickle.dump((p.box, p.done()) if isinstance(p, Paint) else (None, p), open(k, 'wb'))
+    return pickle.load(open(k, 'rb'))
+def uvbox(b, x, y): return np.c_[(np.asarray(x) - b[0]) / (b[1] - b[0]), (np.asarray(y) - b[2]) / (b[3] - b[2])]
+
+C = Character(); R = C.rig; W = C.w; SG = {'L': 1, 'R': -1}
+# ================================================================ skeleton
+S0, EL, WR = V(2.02, .50, -3.10), V(4.75, .62, -7.15), V(7.15, .25, -11.35)
+FD = nrm(V(.44, -.05, -.90)); HIPJ, KNEE, ANK, BALL, FLOOR = V(1.35, .10, -11.2), V(1.66, -.08, -19.7), V(1.88, .62, -28.4), V(1.90, -1.35, -30.3), -31.
+R.bone('root', (0, 0, FLOOR), (0, 1, FLOOR)); R.bone('hips', (0, 0, -9.7), (0, -.3, -7.7), 'root'); R.bone('spine', (0, -.35, -7.7), (0, -.25, -6.1), 'hips'); R.bone('chest', (0, -.2, -6.1), (0, .25, -2.4), 'spine'); R.bone('neck', (0, .28, -2.4), (0, .15, -1.3), 'chest'); R.bone('head', (0, .15, -1.25), (0, .15, 2.6), 'neck')
+for S, s in SG.items():
+    m = V(s, 1, 1); R.bone('clavicle_' + S, V(.4, .4, -2.7) * m, S0 * m, 'chest'); R.bone('upperarm_' + S, S0 * m, EL * m, 'clavicle_' + S); R.bone('forearm_' + S, EL * m, WR * m, 'upperarm_' + S); R.bone('hand_' + S, WR * m, (WR + FD * 1.2) * m, 'forearm_' + S)
+    R.bone('thigh_' + S, HIPJ * m, KNEE * m, 'hips'); R.bone('shin_' + S, KNEE * m, ANK * m, 'thigh_' + S); R.bone('foot_' + S, ANK * m, BALL * m, 'shin_' + S); R.bone('toe_' + S, BALL * m, V(1.9, -2.4, -30.8) * m, 'foot_' + S)
+# the hand: d points along the fingers, a across the palm (index finger side), n out of the back of the hand
+Ha = V(-.72, -.70, 0); Ha = nrm(Ha - FD * (Ha @ FD)); Hn = np.cross(FD, Ha); Hn *= np.sign(Hn[0]); FING = []      # the thumb looks forwards and in
+for i, (o, ln) in enumerate(((.33, 1.18), (.11, 1.34), (-.11, 1.26), (-.32, .98))): p = WR + FD * (1.18 - .05 * abs(i - 1.2)) + Ha * o; FING.append((f'finger{i + 1}', [p, p + (FD + Ha * o * .30) * ln * .42 + Hn * .03, p + (FD + Ha * o * .32) * ln * .75 - Hn * .02, p + (FD + Ha * o * .32) * ln - Hn * .10], [.125, .120, .105, .06]))
+tb = WR + FD * .30 + Ha * .26; FING.append(('thumb', [tb, tb + FD * .42 + Ha * .36 - Hn * .06, tb + FD * .86 + Ha * .56 - Hn * .12, tb + FD * 1.22 + Ha * .62 - Hn * .14], [.15, .145, .12, .06]))
+for S, s in SG.items():
+    m = V(s, 1, 1)
+    for n, P, r in FING: P = [q * m for q in P]; R.bone(f'{n}a_{S}', P[0], P[1], 'hand_' + S); R.bone(f'{n}b_{S}', P[1], P[2], f'{n}a_{S}'); R.bone(f'{n}c_{S}', P[2], P[3], f'{n}b_{S}')
+
+# ================================================================ paint
+wh = dict(base=(242, 242, 249), shade=(190, 184, 216), thr=.10); tw = (194, 188, 220); SK, SKS = (254, 237, 230), (246, 200, 192)
+C.line('dark', (38, 32, 46)); C.line('skin', (150, 84, 88)); C.line('hair', (30, 26, 33)); C.line('soft', (92, 86, 110))
+fb, ft = (-1.6, 1.6, -1.6, 1.6), cached('face')[1]
+C.mat('Face', SK, (250, 214, 212), thr=-.30, soft=.02, cast=0, proxy=True, tex=ft, q=95); C.mat('Lid', SK, (250, 214, 212), thr=-.30, soft=.02, cast=0, proxy=True, tex=cached('face', True)[1])
+C.mat('Lash', (44, 28, 44), (36, 22, 38), cast=0); C.mat('Skin', SK, SKS, thr=.02, cast=1.2); C.mat('SkinDim', (243, 200, 196), (232, 178, 178), cast=0); C.mat('MouthIn', (150, 50, 62), (130, 40, 54), cast=0)
+C.mat('White', **wh); C.mat('CuffIn', (186, 182, 206), (150, 146, 180), cast=0); C.mat('Glow', (64, 160, 255), (50, 130, 250), cast=0); C.mat('Band', (56, 56, 66), (40, 40, 50), cast=.3); C.mat('Silver', (206, 206, 216), (160, 158, 182), spec=((250, 250, 255), .93), cast=.3); C.mat('Pearl', (222, 224, 234), (164, 164, 190), spec=((255, 255, 255), .90), cast=0); C.mat('Gold', (180, 148, 98), (104, 80, 58), spec=((250, 232, 190), .92), cast=.2); C.mat('Black', (50, 46, 56), (30, 27, 36), thr=.12, spec=((112, 108, 130), .95)); C.mat('Amber', (232, 150, 44), (176, 92, 24), spec=((255, 232, 170), .90), cast=0); C.mat('Blue', (46, 60, 214), (30, 34, 140), spec=((150, 180, 255), .92), cast=0)
+bb, bt = cached('bust'); jb, jt = cached('jacket'); kb, kt = cached('skirt'); pb, pt = cached('panel'); nb, nt_ = cached('brim'); ub, ut = cached('brim', False); gb, gt = cached('tailtip')
+C.mat('Bust', shade=(236, 190, 190), tex=bt, cast=1.2); C.mat('Jacket', shade=tw, thr=.08, tex=jt, cast=.8); C.mat('SleeveL', shade=tw, thr=.12, tex=cached('sleeve')[1], wrap=True); C.mat('SleeveR', shade=tw, thr=.12, tex=cached('sleeve', False)[1], wrap=True); C.mat('Skirt', shade=tw, thr=.06, tex=kt, cast=.6); C.mat('Drape', shade=tw, thr=-.9, tex=kt, cast=0); C.mat('Panel', shade=tw, tex=pt, cast=.6); C.mat('Lining', shade=(150, 150, 190), thr=-.2, tex=cached('lining')[1], cast=0)
+C.mat('Brim', shade=tw, tex=nt_, cast=.9); C.mat('Under', shade=(226, 220, 240), thr=-.5, tex=ut, cast=0, fill=False); C.mat('Crown', shade=tw, tex=cached('crown')[1], cast=.9, wrap=True)
+C.mat('Hair', shade=(176, 168, 186), thr=.0, soft=.05, tex=cached('hair')[1], cast=.5, wrap=True, spec=((128, 122, 134), .965)); C.mat('HairBlue', shade=(196, 190, 224), thr=-.3, soft=.1, tex=cached('hair', True)[1], cast=0, wrap=True)
+C.mat('Glove', shade=(150, 144, 172), tex=cached('veins')[1], wrap=True, spec=((120, 120, 150), .95)); C.mat('Claw', shade=(200, 190, 230), tex=cached('claw')[1], cast=0, spec=((255, 255, 255), .93)); C.mat('Tail', shade=(150, 146, 180), tex=cached('tailskin')[1], wrap=True, cast=.2); C.mat('TailTip', shade=(200, 200, 230), thr=-.4, tex=gt, cast=0); C.mat('PetalBlue', shade=(168, 160, 196), tex=cached('petal', True)[1], cast=.15); C.mat('PetalBlack', shade=(160, 154, 180), tex=cached('petal', False)[1], cast=.15); C.mat('Scarf', shade=(190, 184, 214), tex=cached('scarf')[1], cast=.5)
+
+# ================================================================ head
+exec(open(HERE + '/head.py').read())
+exec(open(HERE + '/body.py').read())
+exec(open(HERE + '/skirt.py').read())
+if __name__ == '__main__':
+    if os.path.exists(HERE + '/moves.py') and '--still' not in sys.argv: import moves; moves.make(C)
+    
+    SW = dict(back=dict(w=10, rel=.6, air=.22, keep=.30, hang=.55), side=dict(w=12, rel=.7, air=.18, keep=.2, hang=.5), skirt=dict(w=13, rel=.8, air=.30, keep=.55, hang=.0), front=dict(w=12, rel=.7, air=.4, keep=.6, hang=.2), tail=dict(w=10, rel=1.2, air=.10, keep=.1, hang=.0))
+    for c in C.rig.chains.values(): c['sway'] = SW[c['kind']]
+    C.extras['caps'] = [['thigh_L', 1.35, .95], ['thigh_R', 1.35, .95], ['shin_L', .95, .55], ['shin_R', .95, .55], ['hips', 1.9, 1.9], ['spine', 1.75, 1.75], ['chest', 1.75, 1.6], ['upperarm_L', .9, .8], ['upperarm_R', .9, .8]]
+    C.glb(OUT + '/lady.glb')
+    if '--blend' in sys.argv: C.blend(OUT + '/lady.blend')

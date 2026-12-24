@@ -1,0 +1,41 @@
+// Hair, cloth and tail of a kit-made character, solved live. Every chain carries its own feel (rig.chains[..].sway):
+// w how stiffly it returns, rel / air how much it is damped by the body / by the air, keep how much of its rest direction stays upright, hang how far it hangs down.
+import { Quaternion, Vector3 } from 'three';
+const V = () => new Vector3(), b = V(), c = V(), d = V(), e = V(), tip = V(), Q = new Quaternion(), R = new Quaternion(), DOWN = new Vector3(0, -1, 0), back = V(), mid = V(), last = V();
+const END = [1], MID = [1, .66, .33];   // where along a link it is tested: cloth is long, a knee fits between two joints
+export class Sway {
+  constructor(m, floor = .25) {
+    this.bones = m.bones; this.root = m.scene; this.up = m.bones.root.parent; this.floor = floor; this.L = []; this.caps = (m.caps || []).map(([n, r0, r1]) => ({ b: m.bones[n], tail: this.off(m.rig.bones[n]), r0, r1, p: V(), q: V() })); this.wind = V(); this.chest = m.bones.chest; this.behind = V(); this.pull = null; this.t = 0;
+    for (const [name, ch] of Object.entries(m.rig.chains)) this.L.push({ name, ...ch.sway, kind: ch.kind, amt: 1, links: ch.bones.map((n, i) => { const B = m.rig.bones[n], o = this.off(B); return { b: m.bones[n], dir: o.clone().normalize(), len: o.length(), p: V(), v: V(), i, n: ch.bones.length }; }) });
+    for (const C of this.L) if (C.kind === 'back' || C.kind === 'tail') for (const k of C.links) this.behind.add(k.dir); this.mirror(m); this.behind.normalize();
+  }
+  mirror(m) { const up = this.off(m.rig.bones.chest).normalize(), b = this.behind; b.addScaledVector(up, -b.dot(up)); b.x = 0; }   // straight back, in the axes the model was built in
+  off([h, t]) { return new Vector3(t[0] - h[0], t[1] - h[1], t[2] - h[2]); }
+  reset() { this.fresh = true; }
+  // call after the body pose is set. pull: { chain, to: [points], k } draws a chain (the tail) towards a curve in the world
+  step(dt) {
+    this.root.updateWorldMatrix(true, true); this.t += dt; const n = Math.min(4, Math.max(1, Math.ceil(dt * 60))), h = Math.min(dt, .066) / n; this.up.getWorldQuaternion(R); for (const k of this.caps) { k.p.setFromMatrixPosition(k.b.matrixWorld); k.q.copy(k.tail).applyMatrix4(k.b.matrixWorld); }
+    for (const kind of ['back']) for (let i = 0; !this.fresh; i++) {   // the long hair moves as one mass: every strand is drawn towards the common swing
+      const K = this.L.filter(C => C.kind === kind && C.links[i] && C.links[i].t).map(C => C.links[i]); if (!K.length) break; d.set(0, 0, 0); e.set(0, 0, 0); for (const k of K) { d.add(b.copy(k.p).sub(k.t)); e.add(k.v); } d.divideScalar(K.length); e.divideScalar(K.length); const q = 1 - Math.pow(.02, dt * 12); for (const k of K) { k.p.lerp(b.copy(k.t).add(d), q); k.v.lerp(e, q); }
+    }
+    for (const C of this.L) {
+      const { w, rel, air, keep, hang, links } = C, pull = this.pull && this.pull.chain === C.name ? this.pull : null; const par = links[0].b.parent; par.getWorldQuaternion(Q); 
+      for (const k of links) {
+        const g = (k.i + 1) / k.n; const head = k.h ||= V(); head.copy(k.b.position); k.i ? head.applyQuaternion(Q).add(tip) : head.applyMatrix4(par.matrixWorld); // head of this link in the world
+        c.copy(k.dir).applyQuaternion(Q); d.copy(k.dir).applyQuaternion(R); c.lerp(d, keep); if (hang) c.lerp(DOWN, hang * g * .8); c.normalize(); let W = w;
+        if (C.kind === 'tail') { const s = Math.sin(this.t * 1.7 - k.i * .55) * .10 * g, u = Math.sin(this.t * 1.15 - k.i * .5) * .07 * g; d.set(1, 0, 0).applyQuaternion(R); c.addScaledVector(d, s).addScaledVector(DOWN, u).normalize(); }
+        c.multiplyScalar(k.len).add(head); if (pull) { c.lerp(pull.to[k.i], pull.k); W = w + 14 * pull.k; }
+        if (this.fresh) { k.p.copy(c); k.v.set(0, 0, 0); if (k.t) k.t.copy(c); }
+        k.t ||= c.clone(); for (let j = 1; j <= n; j++) { d.copy(k.t).lerp(c, j / n); b.copy(d).sub(k.p).multiplyScalar(W * W * h); e.copy(c).sub(k.t).divideScalar(Math.max(1e-4, h * n)); const kr = 2 * rel * W * .6 * h, ka = 2 * air * W * .25 * h; k.v.add(b); k.v.lerp(e, kr / (1 + kr)); k.v.lerp(this.wind, ka / (1 + ka)); e.copy(k.p); k.p.addScaledVector(k.v, h); k.p.sub(head).setLength(k.len).add(head); if (!pull || pull.k < .5) this.push(k, C, head); const bend = C.kind === 'tail' ? .90 : C.kind === 'back' || C.kind === 'side' ? .84 : 0; if (bend && k.i && !(pull && pull.k > .2)) { d.copy(k.p).sub(head).normalize(); const f = d.dot(last); if (f < bend) { d.addScaledVector(last, (bend - f) * 2.4).normalize(); k.p.copy(head).addScaledVector(d, k.len); } } k.v.copy(k.p).sub(e).divideScalar(h); if (k.v.lengthSq() > 4e4) k.v.setLength(200); }
+        k.t.copy(c); d.copy(k.p).sub(head).normalize(); last.copy(d); b.copy(k.dir).applyQuaternion(Q); const pq = Q.clone(), sw = new Quaternion().setFromUnitVectors(b, d); Q.premultiply(sw); k.b.quaternion.copy(pq.invert().multiply(Q)); tip.copy(head); }
+    }
+    this.fresh = false; this.root.updateMatrixWorld(true);
+  }
+  push(k, C, head) {   // keep the link's end out of the body and above the floor
+    for (const s of this.caps) { const arm = s.b.name.startsWith('upper'); if (arm && C.kind !== 'side' && C.kind !== 'back') continue; if (C.kind === 'tail' && !/hips|thigh/.test(s.b.name)) continue; const x = s.q.x - s.p.x, y = s.q.y - s.p.y, z = s.q.z - s.p.z, l = x * x + y * y + z * z; for (const m of C.kind === 'skirt' ? MID : END) { const px = head.x + (k.p.x - head.x) * m, py = head.y + (k.p.y - head.y) * m, pz = head.z + (k.p.z - head.z) * m; let u = ((px - s.p.x) * x + (py - s.p.y) * y + (pz - s.p.z) * z) / l; u = Math.min(1, Math.max(0, u)); const r = s.r0 + (s.r1 - s.r0) * u + (C.kind === 'skirt' ? (/thigh/.test(s.b.name) ? .95 : .5) : .12), X = px - s.p.x - x * u, Y = py - s.p.y - y * u, Z = pz - s.p.z - z * u, D = Math.hypot(X, Y, Z); if (D < r && D > 1e-3) { const q = (r - D) / D / m; k.p.x += X * q; k.p.y += Y * q; k.p.z += Z * q; } } }
+    const kind = C.kind; if ((kind === 'side' || kind === 'back') && this.chest) { back.copy(this.behind).transformDirection(this.chest.matrixWorld); mid.setFromMatrixPosition(this.chest.matrixWorld); const s = (k.p.x - mid.x) * back.x + (k.p.y - mid.y) * back.y + (k.p.z - mid.z) * back.z, lim = kind === 'side' ? -.9 + k.i * .5 : .6 + k.i * .35; if (s < lim) k.p.addScaledVector(back, (lim - s) * .8); } // hair hangs down her back, not through the chest
+    if ((kind === 'side' || kind === 'back')) { const top = head.y + k.len * (kind === 'side' ? -.45 : .1); if (k.p.y > top) k.p.y = top; } // hair never stands up through the hat
+    if (kind === 'tail') { const par = C.links[0].b.parent; back.copy(C.links[k.n - 1].dir).transformDirection(par.matrixWorld).setY(0).normalize(); mid.setFromMatrixPosition(par.matrixWorld); const s = (k.p.x - mid.x) * back.x + (k.p.z - mid.z) * back.z, lim = 1.6 + k.i * .55; if (s < lim) k.p.addScaledVector(back, lim - s); const top = mid.y - .2 + k.i * .1; if (k.p.y > top) k.p.y += (top - k.p.y) * .8; } // the tail stays behind her
+    if (k.p.y < this.floor) k.p.y = this.floor; k.p.sub(head).setLength(k.len).add(head);
+  }
+}

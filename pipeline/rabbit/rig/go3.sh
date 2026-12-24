@@ -1,0 +1,1 @@
+cd /tmp/work/rig && ../v/bin/python bake3.py $1 2>&1 | grep -v "^Read\|^Info\|Saved" | tail -6 && cd ../web && ../v/bin/python pack2.py 2>&1 | tail -1 && cp out/character.glb /home/user/7th_game/game/model/character.glb

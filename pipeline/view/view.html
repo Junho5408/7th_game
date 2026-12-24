@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#3b3440}canvas{display:block}</style>
+<script type=importmap>{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type=module>
+// a neutral studio for looking at one model. view({az, el, x, y, z, h, persp}) in Blender axes: az 0 front, 90 her left; h = visible height
+import * as THREE from 'three'; import { loadModel } from '/game/js/model.js'; import { Sway } from '/game/js/sway.js'; import { LightDepth, shared } from '/game/js/toon.js';
+const q = new URLSearchParams(location.search), r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), s = new THREE.Scene(), L = new LightDepth(2048, 22); document.body.append(r.domElement); s.background = new THREE.Color('#3b3440');
+const m = await loadModel(q.get('m'), L); s.add(m.root); shared.uLineMin.value = 0; const o = new THREE.OrthographicCamera(), p = new THREE.PerspectiveCamera(); const mixer = new THREE.AnimationMixer(m.scene);
+const three = (x, y, z) => new THREE.Vector3(x, z, -y);
+window.view = ({ az = 0, el = 0, x = 0, y = 0, z = -14, h = 38, persp = 0, w = innerWidth, hh = innerHeight }) => { r.setPixelRatio(devicePixelRatio); r.setSize(w, hh); const a = az * Math.PI / 180, e = el * Math.PI / 180, t = three(x, y, z), d = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)), c = persp ? p : o, as = w / hh, D = persp ? h / 2 / Math.tan(persp * Math.PI / 360) : 120;
+  c.position.copy(t).addScaledVector(d, D); c.near = .5; c.far = 400; c.lookAt(t); if (persp) { p.fov = persp; p.aspect = as; } else { o.top = h / 2; o.bottom = -h / 2; o.right = h * as / 2; o.left = -o.right; } c.updateProjectionMatrix(); c.updateMatrixWorld(); s.updateMatrixWorld(true); L.render(r, s, three(0, 0, -14)); r.render(s, c); };
+const sway = new Sway(m, .3); window.pose = (name, t) => { mixer.stopAllAction(); if (name) { const a = mixer.clipAction(m.clips[name].clip); a.play(); a.time = Math.max(0, t - 1.2); mixer.update(0); m.root.position.y = 31; sway.reset(); for (let i = 0; i <= 72; i++) { a.time = Math.max(0, t - 1.2 + i / 60); if (m.clips[name].cyclic) a.time = (t - 1.2 + i / 60 + 20 * m.clips[name].duration) % m.clips[name].duration; mixer.update(0); sway.wind.set(0, 0, -(m.clips[name].props.speed || 0)); sway.step(1 / 60); } m.root.position.y = 0; } }; window.m = m; window.THREE = THREE; window.ready = 1;
+</script>

@@ -1,0 +1,8 @@
+// the duel's rules with real input: node dt.cjs
+const {open}=require('./play.cjs');(async()=>{const p=await open({viewport:{width:640,height:360}});await p.waitForTimeout(900);const o={};
+const go=()=>p.evaluate(()=>{dbg.hold(true);const P=dbg.player,F=dbg.film;for(let i=0;i<90;i++)dbg.step(1/60);P.energy=1;dbg.act.ult();dbg.film.tap();while(!F.duel.on)dbg.step(1/60);while(!F.duel.ready)dbg.step(1/60);return F.duel.taps}),n=()=>p.evaluate(()=>dbg.film.duel.taps),st=k=>p.evaluate(k=>{for(let i=0;i<k;i++)dbg.step(1/60)},k);
+o.none=await go();await p.keyboard.press('q');o.q=await n();await p.keyboard.press('e');await p.keyboard.press('Space');o.keys=await n();await p.mouse.click(300,150);o.click=await n();await p.keyboard.down('q');await p.keyboard.down('q');await p.keyboard.up('q');o.held=await n();
+for(let i=0;i<30&&!(await p.evaluate(()=>dbg.film.duel.won));i++){await p.keyboard.press('q');await st(8)}o.won=await p.evaluate(()=>[dbg.film.duel.won,dbg.film.duel.taps,+(dbg.film.duel.t).toFixed(2)]);await st(110);o.next=await p.evaluate(()=>[!dbg.film.duel.on,dbg.film.on,dbg.film.power,document.body.className]);
+o.end=await p.evaluate(()=>{let n=0;while(dbg.film.on&&n++<900)dbg.step(1/60);return [dbg.film.on,document.body.className,dbg.player.ch.parts.Face.mesh.morphTargetInfluences[0]]});
+o.idle=await go();o.lost=await p.evaluate(()=>{let n=0;while(dbg.film.duel.on&&n++<900)dbg.step(1/60);return [dbg.film.duel.won,+dbg.film.duel.t.toFixed(2),+dbg.film.power.toFixed(2),dbg.film.on]});await st(500);
+await go();await p.click('#skip');o.skip=await p.evaluate(()=>[dbg.film.on,document.body.className,dbg.film.duel.g.visible]);console.log(JSON.stringify(o),p.errs);await p.context().browser().close()})()

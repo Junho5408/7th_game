@@ -1,0 +1,6 @@
+#!/bin/bash
+# run.sh test[:argument] ...   runs the named checks side by side; without names, all of them in small groups
+cd "$(dirname "$0")"; export OUT=${OUT:-/tmp/check}; mkdir -p $OUT
+t(){ timeout 115 node $1.cjs $2 > $OUT/t_$1$2.txt 2>&1; c=$?; echo "== $1 $2 (exit $c)"; tail -c 700 $OUT/t_$1$2.txt; }
+all(){ for x in "$@"; do t ${x/:/ } & done; wait; }
+if [ $# -gt 0 ]; then all "$@"; else all lady:move lady:fight lady:ult lady:touch; all neck hk skf dt; all ult g5 spd jerk; all g7 ret g4a g4b sprint; fi

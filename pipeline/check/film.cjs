@@ -1,0 +1,2 @@
+// node film.cjs skill|ult|attack 0.5,1.2,2   pictures of a move at the given seconds, to lay beside video frames
+const { open } = require('./play.cjs'); const [, , mode, list] = process.argv; (async () => { const p = await open({ viewport: { width: 800, height: 450 } }); await p.evaluate(m => { dbg.hold(true); dbg.view.yaw = .8; dbg.act[m](); }, mode); let l = 0; for (const t of list.split(',').map(Number)) { await p.run(t - l); l = t; await p.snap(`${process.env.WHO || 'rabbit'}_${mode}${t.toFixed(2)}`); } console.log('ok', p.errs.length); process.exit(); })();

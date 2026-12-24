@@ -126,7 +126,7 @@ void main(){
       A = mix(A, lin(255., 236., 226.), smoothstep(1.15, .80, length(vec2(vRest.x, vRest.z + .80) / vec2(.40, .125))) * uCheek); // the smile she wears underneath
       // the full cheek: one soft pale-pink round beside the mouth, crisp towards the nose and melting into the jaw, with a wet little shine on top; the other side only warms
       for (int i = 0; i < 2; i++) { float sd = i == 0 ? 1. : -1.; vec3 d = vRest * vec3(sd, 1., 1.) - vec3(.80, -1.18, -.82); vec2 q = vec2(dot(d.xy, vec2(.85, .53)) / .92, d.z / 1.06); float R = dot(d.xy, vec2(.53, -.85)) < -.62 ? 9. : length(q), ang = dot(normalize(q), vec2(-.96, .28)), soft = mix(.20, .015, smoothstep(-.4, .6, ang)), disc = smoothstep(.500 + px, .495 - soft - px, R);
-        A = mix(A, A * vec3(.995, .862, .872), disc * uCheek * (i == 0 ? 1. : .30));
+        A = mix(A, A * vec3(1., .835, .845), disc * uCheek * (i == 0 ? 1. : .30));
         if (i == 0) { float dirc = dot(normalize(q), vec2(-1., -.02)), fold = smoothstep(.010 + px, .002, abs(R - .497)) * smoothstep(.86, .97, dirc); A = mix(A, vec3(.42, .14, .13), fold * uCheek * .85); vec2 h = (q - vec2(-.02, .27)) * mat2(.94, .34, -.34, .94); A = mix(A, vec3(1., .985, .97), smoothstep(1., .55, length(h / vec2(.11, .034))) * uCheek * .35); } }
       // a tiny flat mouth: level along the top, its far corner turned down, a sliver of teeth underneath
       float w = .215, x = (m.x - .045) / w, top = .030 + .016 * sin(x * 2.2) - .095 * pow(smoothstep(-.55, -1.05, x), 1.4), in_ = step(abs(x), 1.), ln = smoothstep(.0135 + px, .004, abs(m.y - top)) * smoothstep(1.06, .96, abs(x));
@@ -145,6 +145,11 @@ void main(){
 #endif
     c = mix(c, p2.rgb, step(P(3).a, dot(n, normalize(uLight + vec3(0., .1, 1.)))) * lit);
   }
+#ifndef FACE
+#ifndef HAIR
+  if (uCheek > 0. && vRest.z < -1.2 && vRest.z > -6.) c *= mix(vec3(1.), vec3(.36, .13, .17), min(1., uCheek) * smoothstep(-5.0, -3.5, vRest.z) * smoothstep(1.75, 1.35, length(vRest.xy))); // under the round chin the neck lies in deep shade
+#endif
+#endif
   if (type == 1 || type == 3) c = mix(c, uFlashColor * 1.25, uFlash * (.10 + .75 * pow(1. - abs(dot(n, normalize(cameraPosition - vW))), 2.)));
   // light from the glowing horizon catches the far edge of the shaded side
   if (uAura > 0.) { // charged with the skill: a hot pink edge with gold sparks running along it

@@ -1,6 +1,6 @@
 // Movement, animation blending and combat of the character.
 import * as THREE from 'three';
-import { PROPS } from './character.js'; import { shared } from './toon.js'; import { STAGE_R } from './world.js'; import { sfx } from './sound.js';
+import { PROPS } from './character.js'; import { shared } from './toon.js'; import { STAGE_R } from './stage.js'; import { sfx } from './sound.js';
 export const SPEED = { Walk: 16.4, Run: 48.8, Sprint: 75 }; const CARRY = [[0, 0], [16.4, 2.7], [48.8, 34], [75, 52]], SOLE = 25.5, HAND = new THREE.Vector3(0, 18.3, 0), GRIP = new THREE.Vector3(0, 9, 0);
 const LOOPS = ['Idle', 'BattleIdle', 'Walk', 'Run', 'Sprint'], V = () => new THREE.Vector3();
 const lerpT = (x, t) => { for (let i = 1; i < t.length; i++) if (x <= t[i][0]) { const [a, b] = [t[i - 1], t[i]]; return b[1] + (a[1] - b[1]) * (b[0] - x) / (b[0] - a[0]); } return t[t.length - 1][1]; };
@@ -57,7 +57,7 @@ export class Player {
     const f = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw)), old = this.pos.clone(); this.pos.addScaledVector(f, this.speed * dt);
     if (act && act.lunge && act.t < act.lunge) { const t = this.target, gap = t && !t.dead ? t.pos.distanceTo(this.pos) - (act.name === 'Attack' ? 25 : 20) : 7, left = Math.max(.03, (act.lunge - act.t) / act.rate); if (gap > 0) this.pos.addScaledVector(f, Math.min(gap, 60 * left) / left * dt); }
     for (const d of this.game.dummies) { if (d.dead) continue; const v = this.pos.clone().sub(d.pos).setY(0), l = v.length(), m = d.radius + 3.5; if (l < m) { this.pos.addScaledVector(l > .01 ? v.divideScalar(l) : f.clone().negate(), m - l); if (this.speed > 30) { d.om.x += f.z * dt * 22; d.om.y -= f.x * dt * 22; d.vel.addScaledVector(f, dt * 140); } } }
-    const r = Math.hypot(this.pos.x, this.pos.z); if (r > STAGE_R - 24) this.pos.multiplyScalar((STAGE_R - 24) / r); this.vel.copy(this.pos).sub(old).divideScalar(Math.max(dt, 1e-4));
+    const r = Math.hypot(this.pos.x, this.pos.z); if (r > STAGE_R - 30) this.pos.multiplyScalar((STAGE_R - 30) / r); this.vel.copy(this.pos).sub(old).divideScalar(Math.max(dt, 1e-4));
     // body language: lean into turns and starts, look at the camera when idle and towards the turn when moving
     const ease = (k, v, q) => { this[k] += (v - this[k]) * (1 - Math.exp(-q * dt)); }, turn = goal === null ? 0 : wrap(goal - this.yaw), fast = Math.min(1, this.speed / 60);
     ease('bank', locked || air ? 0 : THREE.MathUtils.clamp(-turn * .5, -.17, .17) * fast, 9); ease('pitch', locked ? 0 : THREE.MathUtils.clamp((want - this.speed) * .0022, -.07, .10), 8);

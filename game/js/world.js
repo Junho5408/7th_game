@@ -1,52 +1,13 @@
-// The stage: sky, floor, floating cards, training dummies and hit effects.
+// Training dummies and hit effects.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { LIGHT, SHADOW_GLSL, shared } from './toon.js';
-export const STAGE_R = 420;
+import { shared } from './toon.js';
 const C = h => new THREE.Color(h);
 const TAIL = '\n#include <colorspace_fragment>\n';
-const HASH = `float hh(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hh(i), hh(i+vec2(1,0)), f.x), mix(hh(i+vec2(0,1)), hh(i+vec2(1,1)), f.x), f.y); }`;
-
-export function makeSky() {
-  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { t: { value: 0 } },
-    vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * mat4(mat3(modelViewMatrix)) * vec4(position, 1.); gl_Position = p.xyww; }',
-    fragmentShader: `varying vec3 d; uniform float t; ${HASH}
-    void main(){ vec3 n = normalize(d); float y = n.y; float a = atan(n.z, n.x);
-      vec3 c = mix(vec3(.030,.034,.115), vec3(.012,.008,.040), smoothstep(.1, .8, y));
-      float neb = vn(n.xz * 3.1 + y * 4. + 9.) * .6 + vn(n.zx * 6.3 - y * 8. + 31.) * .4; c += vec3(.10,.045,.17) * smoothstep(.45, .95, neb) * smoothstep(-.05, .2, y);
-      float up = smoothstep(-.012, .004, y); c += vec3(.050,.050,.26) * exp(-max(y, 0.) * 5.5) * up + vec3(.42,.36,.85) * exp(-max(y, 0.) * 38.) * up * .75; c = mix(vec3(.010,.008,.035), c, smoothstep(-.10, -.005, y));
-      vec2 g = vec2(a * 60., asin(clamp(y,-1.,1.)) * 60.), id = floor(g), f = fract(g) - .5; float r = hh(id); vec2 o = (vec2(hh(id + 3.1), hh(id + 7.7)) - .5) * .6;
-      c += vec3(.9,.92,1.) * step(.93, r) * smoothstep(.13 * (r - .9) * 12., 0., length(f - o)) * smoothstep(.02, .15, y) * (.6 + .4 * sin(t * 2. + r * 400.));
-      gl_FragColor = vec4(c, 1.); ${TAIL} }` });
-  const s = new THREE.Mesh(new THREE.SphereGeometry(100, 48, 24), m); s.frustumCulled = false; s.renderOrder = -10; return s;
-}
-
-export function makeFloor(blobs) {
-  const m = new THREE.ShaderMaterial({ uniforms: { ...shared, uBlob: { value: blobs }, t: { value: 0 } }, defines: { NB: blobs.length },
-    vertexShader: 'varying vec3 w; void main(){ vec4 p = modelMatrix * vec4(position, 1.); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
-    fragmentShader: `varying vec3 w; uniform vec3 uBlob[NB]; uniform float t; ${SHADOW_GLSL} ${HASH}
-    float line(float x, float hw){ float f = fwidth(x) + 1e-4; return smoothstep(hw + f, hw, abs(x)) * hw / (hw + f * .5); }
-    float dia(vec2 p, vec2 s){ return abs(p.x) / s.x + abs(p.y) / s.y - 1.; }
-    void main(){ float r = length(w.xz), a = atan(w.z, w.x);
-      vec2 q = vec2(w.x / 40. + w.z / 64., w.x / 40. - w.z / 64.), id = floor(q), f = fract(q); float chk = mod(id.x + id.y, 2.), far = clamp(1. - fwidth(q.x) * 1.6, 0., 1.);
-      vec3 c = mix(vec3(.044,.042,.108), mix(vec3(.028,.027,.076), vec3(.060,.056,.140), chk), far); c *= .94 + .10 * hh(id) * far;
-      vec2 e = min(f, 1. - f); c = mix(c, vec3(.012,.011,.036), .8 * smoothstep(.012 + fwidth(q.x), .012, min(e.x, e.y)) * far);
-      vec3 gold = vec3(.50,.33,.13); c = mix(c, gold, max(line(r - 96., .55), max(line(r - 91., .22), line(r - 404., 1.2))) * .9);
-      float n = 28., sa = (fract(a / 6.2831853 * n) - .5) * 6.2831853 / n * 111.; float d1 = dia(vec2(sa, r - 111.), vec2(5., 9.)), fw = fwidth(r) / 5. + .01; c = mix(c, vec3(.30,.014,.034), smoothstep(fw, -fw, d1) * .9);
-      float d2 = dia(w.xz, vec2(17., 27.)); fw = fwidth(d2) + .001; c = mix(c, vec3(.24,.012,.030), smoothstep(fw, -fw, d2) * .9); c = mix(c, gold, line(dia(w.xz, vec2(20., 31.8)), .012) * .9);
-      c += vec3(.055,.045,.20) * smoothstep(140., 420., r) * .7; float g = exp(-abs(r - 418.) * .16); c += vec3(.55,.45,1.) * g * .7;
-      float s = covered(w, 1., 400., 1.8); for (int i = 0; i < NB; i++) { vec2 o = w.xz - uBlob[i].xy - vec2(-.05, -.9) * uBlob[i].z * .35; s = max(s, uBlob[i].z > 0. ? smoothstep(1.18, .92, length(o * vec2(1., .72)) / uBlob[i].z) : 0.); }
-      c = mix(c, c * vec3(.26,.24,.36), s);
-      gl_FragColor = vec4(c, 1.); ${TAIL} }` });
-  const f = new THREE.Mesh(new THREE.CircleGeometry(STAGE_R, 128), m); f.rotation.x = -Math.PI / 2; return f;
-}
-
 const paint = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3), k = C(c); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
-const DITHER = 'uniform float fade; void ghost(){ ivec2 q = ivec2(gl_FragCoord.xy) & 3; int m = (q.x ^ q.y) & 1, k = ((q.y & 1) | (m << 1)) << 2 | ((q.y >> 1) & 1) | ((((q.x ^ q.y) >> 1) & 1) << 1); if (float(k) + .5 < fade * 16.) discard; }\n';
 const propMat = () => new THREE.ShaderMaterial({ uniforms: { uLight: shared.uLight, hit: { value: 0 }, fade: { value: 0 } }, vertexShader: 'attribute vec3 color; varying vec3 c, n; void main(){ c = color; n = mat3(modelMatrix) * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-  fragmentShader: `${DITHER}varying vec3 c, n; uniform vec3 uLight; uniform float hit; void main(){ ghost(); float l = smoothstep(-.02, .05, dot(normalize(n), uLight)); vec3 k = mix(c * vec3(.52,.44,.66) + vec3(.01,.008,.02), c, l); gl_FragColor = vec4(mix(k, vec3(1.), hit), 1.); ${TAIL} }` });
-const propLine = fade => new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { fade }, vertexShader: 'void main(){ vec4 p = modelMatrix * vec4(position, 1.); p.xyz += normalize(mat3(modelMatrix) * normal) * clamp(distance(p.xyz, cameraPosition) * .0014, .08, .35); gl_Position = projectionMatrix * viewMatrix * p; }', fragmentShader: `${DITHER}void main(){ ghost(); gl_FragColor = vec4(.018,.012,.030,1.); ${TAIL} }` });
+  fragmentShader: `uniform float fade; varying vec3 c, n; uniform vec3 uLight; uniform float hit; void main(){ float l = smoothstep(-.02, .05, dot(normalize(n), uLight)); vec3 k = mix(c * vec3(.52,.44,.66) + vec3(.01,.008,.02), c, l); gl_FragColor = vec4(mix(k, vec3(1.), hit), 1. - fade); ${TAIL} }` });
+const propLine = fade => new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { fade }, vertexShader: 'void main(){ vec4 p = modelMatrix * vec4(position, 1.); p.xyz += normalize(mat3(modelMatrix) * normal) * clamp(distance(p.xyz, cameraPosition) * .0014, .08, .35); gl_Position = projectionMatrix * viewMatrix * p; }', fragmentShader: `uniform float fade; void main(){ gl_FragColor = vec4(.018,.012,.030,1. - fade); ${TAIL} }` });
 
 function dummyGeometry() {
   const P = [], at = (g, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz)));
@@ -61,16 +22,19 @@ function dummyGeometry() {
   P.push(paint(at(new THREE.SphereGeometry(.42, 12, 8), 0, 16.9, 5.5), '#c8202c')); P.push(paint(at(new THREE.SphereGeometry(.85, 16, 12), 0, 12.7, 6.1), '#d8ad55'));
   return mergeGeometries(P.map(g => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(k)) g.deleteAttribute(k); return g; }));
 }
-let DG;
+let DG, SG;
+// the plain set's stand-in: just a body and a head, one colour
+const plainGeometry = () => mergeGeometries([new THREE.CapsuleGeometry(6.4, 8, 10, 32).translate(0, 10.6, 0), new THREE.SphereGeometry(4.6, 28, 20).translate(0, 25.4, 0)].map(g => { g.deleteAttribute('uv'); return paint(g, '#9aa1b5'); }));
 export class Dummy {
   constructor(scene, x, z, blob) {
     DG ||= dummyGeometry(); this.g = new THREE.Group(); this.mat = propMat(); this.g.add(new THREE.Mesh(DG, this.mat), new THREE.Mesh(DG, propLine(this.mat.uniforms.fade))); scene.add(this.g); this.blob = blob; this.home = new THREE.Vector3(x, 0, z); this.radius = 8; this.maxHp = 6000;
     this.bar = new THREE.Mesh(new THREE.PlaneGeometry(13, 1), new THREE.ShaderMaterial({ transparent: true, depthTest: false, uniforms: { v: { value: 1 }, o: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; vec4 c = viewMatrix * modelMatrix * vec4(0.,0.,0.,1.); c.xy += position.xy; gl_Position = projectionMatrix * c; }', fragmentShader: `varying vec2 u; uniform float v, o; void main(){ vec3 c = u.x < v ? vec3(.83,.06,.09) : vec3(.03,.025,.05); float e = step(.02, u.x) * step(u.x, .98) * step(.22, u.y) * step(u.y, .78); gl_FragColor = vec4(mix(vec3(.01), c, e), o * .92); ${TAIL} }` })); this.bar.renderOrder = 20; scene.add(this.bar); this.reset(true);
   }
+  look(plain) { SG ||= plainGeometry(); for (const m of this.g.children) m.geometry = plain ? SG : DG; }
   reset(first) { this.hp = this.maxHp; this.pos = this.home.clone(); this.vel = new THREE.Vector3(); this.tilt = new THREE.Vector2(); this.om = new THREE.Vector2(); this.dead = 0; this.pop = first ? 1 : 0; this.flash = 0; this.seen = 0; this.g.visible = true; this.spin = Math.atan2(-this.home.x, -this.home.z); }
   hit(dir, power, dmg) { if (this.dead) return false; this.hp -= dmg; this.flash = 1; this.seen = 4; this.vel.addScaledVector(dir, power * 32); this.om.x += dir.z * power * 5.5; this.om.y += -dir.x * power * 5.5; if (this.hp <= 0) { this.dead = .001; this.vel.addScaledVector(dir, 90); this.vel.y = 85; } return true; }
   // see-through while it stands between the camera and the character
-  veil(cam, target, dt) { const a = target.clone().sub(cam), l = a.length(), o = this.pos.clone().setY(this.pos.y + 15).sub(cam), u = o.dot(a) / l, off = o.addScaledVector(a, -u / l).length(), f = this.mat.uniforms.fade; f.value += ((u > -8 && u < l - 4 && off < 14 ? .78 : 0) - f.value) * (1 - Math.exp(-10 * dt)); if (f.value < .01) f.value = 0; }
+  veil(cam, target, dt) { const a = target.clone().sub(cam), l = a.length(), o = this.pos.clone().setY(this.pos.y + 15).sub(cam), u = o.dot(a) / l, off = o.addScaledVector(a, -u / l).length(), f = this.mat.uniforms.fade; f.value += ((u > -8 && u < l - 4 && off < 14 ? .80 : 0) - f.value) * (1 - Math.exp(-10 * dt)); if (f.value < .01) f.value = 0; for (const m of this.g.children) { m.material.transparent = f.value > 0; m.renderOrder = f.value > 0 ? 3 : 0; } }
   update(dt) {
     this.flash = Math.max(0, this.flash - dt * 7); this.seen = Math.max(0, this.seen - dt); this.pop = Math.min(1, this.pop + dt * 3);
     let gone = false;
@@ -83,17 +47,6 @@ export class Dummy {
 }
 
 const SUITS = ['♥', '♦', '♠', '♣'];
-export class Cards {   // big playing cards drifting beyond the rim
-  constructor(scene) {
-    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 176; const x = cv.getContext('2d');
-    SUITS.forEach((s, i) => { const X = i * 128, red = i < 2; x.fillStyle = i === 2 ? '#26222e' : '#f7f3f6'; x.fillRect(X, 0, 128, 176); x.strokeStyle = red ? '#c2212d' : i === 2 ? '#c9a45a' : '#26222e'; x.lineWidth = 3; x.strokeRect(X + 9, 9, 110, 158); x.fillStyle = red ? '#c2212d' : i === 2 ? '#f7f3f6' : '#26222e'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '78px serif'; x.fillText(s, X + 64, 92); x.font = 'bold 20px serif'; x.fillText('AKQJ'[i], X + 24, 28); });
-    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; this.n = 34; const g = new THREE.PlaneGeometry(26, 36); g.setAttribute('kind', new THREE.InstancedBufferAttribute(new Float32Array(this.n).map((_, i) => i % 4), 1));
-    this.m = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { map: { value: t } }, vertexShader: 'attribute float kind; varying vec2 u; void main(){ u = vec2((uv.x + kind) / 4., uv.y); gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }', fragmentShader: `varying vec2 u; uniform sampler2D map; void main(){ vec3 c = texture2D(map, u).rgb; if (!gl_FrontFacing) { vec2 q = vec2(fract(u.x * 4.), u.y), e = min(q, 1. - q) * vec2(26., 36.); vec2 d = vec2(q.x * 5. + q.y * 7., q.x * 5. - q.y * 7.), f = abs(fract(d) - .5); float w = fwidth(d.x), b = min(e.x, e.y), z = fwidth(b); c = mix(vec3(.26,.014,.034), vec3(.42,.035,.06), smoothstep(.0, w, .26 - max(f.x, f.y))); c = mix(c, vec3(.62,.42,.16), smoothstep(.30 + z, .30, abs(b - 2.2))); c = mix(vec3(.88,.84,.86), c, smoothstep(1.2 - z, 1.2 + z, b)); } gl_FragColor = vec4(mix(c * vec3(.62,.58,.78), vec3(.10,.08,.24), .28), 1.); ${TAIL} }` }), this.n); this.m.frustumCulled = false; scene.add(this.m);
-    this.o = Array.from({ length: this.n }, (_, i) => { const r = Math.sin(i * 91.7) * .5 + .5, q = Math.sin(i * 37.1) * .5 + .5; return { a: i / this.n * Math.PI * 2 + r * .2, d: 470 + r * 190, h: 20 + q * 210, s: .8 + r * 1.3, p: r * 9, w: .15 + q * .35 }; }); this.d = new THREE.Object3D();
-  }
-  update(t) { this.o.forEach((o, i) => { const a = o.a + t * .006; this.d.position.set(Math.cos(a) * o.d, o.h + Math.sin(t * .5 + o.p) * 6, Math.sin(a) * o.d); this.d.rotation.set(Math.sin(t * .3 + o.p) * .35, t * o.w + o.p, .3 * Math.sin(o.p)); this.d.scale.setScalar(o.s); this.d.updateMatrix(); this.m.setMatrixAt(i, this.d.matrix); }); this.m.instanceMatrix.needsUpdate = true; }
-}
-
 export class Fx {
   constructor(scene) {
     const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 128; const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.strokeStyle = '#fff';

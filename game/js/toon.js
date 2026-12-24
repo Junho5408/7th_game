@@ -122,12 +122,15 @@ void main(){
     if (uCheek > .001 && vRest.y < -.2) { // the blown-up cheek: a flushed disc with its fold beside the mouth, and a sulky little mouth in place of the smile
       vec2 m = vec2(vRest.x + .03, vRest.z + .86); float px = length(fwidth(vRest.xz)) * .7, gone = smoothstep(1.25, .85, length(m / vec2(.36, .14)));
       A = mix(A, texture2D(uMap, vUv2 + vec2(0., .045)).rgb, gone * uCheek);
-      A = mix(A, lin(255., 233., 222.), (vRest.x > 0. ? uWink : uSquint) * smoothstep(.22, .30, abs(vRest.x)) * smoothstep(-.52, -.44, vRest.z) * smoothstep(.20, .10, vRest.z)); // nothing of the open eye shows below the shut lid
-      // both cheeks fill with one flat blush; its edge is sharp towards the nose and gives way to light along the jaw
-      for (int i = 0; i < 2; i++) { float sd = i == 0 ? 1. : -1.; vec3 d = vRest * vec3(sd, 1., 1.) - vec3(.80, -1.18, -.74); vec2 q = vec2(dot(d.xy, vec2(.85, .53)) / .94, (d.z - .03) / 1.12); float R = dot(d.xy, vec2(.53, -.85)) < -.62 ? 9. : length(q), ang = dot(normalize(q), vec2(-.99, -.10)), soft = mix(.16, .012, smoothstep(-.5, .5, ang)), disc = smoothstep(.555 + px, .550 - soft - px, R);
-        A = mix(A, A * vec3(.988, .825, .862), disc * uCheek * (i == 0 ? 1. : .9)); if (i == 0) { float fold = smoothstep(.011 + px, .003, abs(R - .552)) * smoothstep(.78, .97, dot(normalize(q), vec2(-.96, -.28))); A = mix(A, vec3(.36, .09, .09), fold * uCheek); } }
-      float x = m.x / .36, top = .070 * (1. - x * x) - .008, in_ = step(abs(x), 1.), ln = smoothstep(.012 + px, .003, abs(m.y - top)) * smoothstep(1.04, .92, abs(x)) * mix(1., .35, smoothstep(-.5, .6, x));
-      float teeth = in_ * smoothstep(px, -px, m.y - top) * smoothstep(-px, px, m.y + .080 + .03 * x); A = mix(A, vec3(1., .985, .975), teeth * uCheek); A = mix(A, vec3(.16, .03, .04), ln * uCheek);
+      A = mix(A, lin(255., 233., 222.), (vRest.x > 0. ? uWink : uSquint) * smoothstep(.22, .30, abs(vRest.x)) * smoothstep(-.62, -.52, vRest.z) * smoothstep(.20, .10, vRest.z)); // nothing of the open eye shows below the shut lid
+      A = mix(A, lin(255., 236., 226.), smoothstep(1.15, .80, length(vec2(vRest.x, vRest.z + .80) / vec2(.40, .125))) * uCheek); // the smile she wears underneath
+      // the full cheek: one soft pale-pink round beside the mouth, crisp towards the nose and melting into the jaw, with a wet little shine on top; the other side only warms
+      for (int i = 0; i < 2; i++) { float sd = i == 0 ? 1. : -1.; vec3 d = vRest * vec3(sd, 1., 1.) - vec3(.80, -1.18, -.82); vec2 q = vec2(dot(d.xy, vec2(.85, .53)) / .92, d.z / 1.06); float R = dot(d.xy, vec2(.53, -.85)) < -.62 ? 9. : length(q), ang = dot(normalize(q), vec2(-.96, .28)), soft = mix(.20, .015, smoothstep(-.4, .6, ang)), disc = smoothstep(.500 + px, .495 - soft - px, R);
+        A = mix(A, A * vec3(.995, .862, .872), disc * uCheek * (i == 0 ? 1. : .30));
+        if (i == 0) { float dirc = dot(normalize(q), vec2(-1., -.02)), fold = smoothstep(.010 + px, .002, abs(R - .497)) * smoothstep(.86, .97, dirc); A = mix(A, vec3(.42, .14, .13), fold * uCheek * .85); vec2 h = (q - vec2(-.02, .27)) * mat2(.94, .34, -.34, .94); A = mix(A, vec3(1., .985, .97), smoothstep(1., .55, length(h / vec2(.11, .034))) * uCheek * .35); } }
+      // a tiny flat mouth: level along the top, its far corner turned down, a sliver of teeth underneath
+      float w = .215, x = (m.x - .045) / w, top = .030 + .016 * sin(x * 2.2) - .095 * pow(smoothstep(-.55, -1.05, x), 1.4), in_ = step(abs(x), 1.), ln = smoothstep(.0135 + px, .004, abs(m.y - top)) * smoothstep(1.06, .96, abs(x));
+      float low = top - .055 * smoothstep(-1., -.45, x) * smoothstep(1., .75, x); float teeth = in_ * smoothstep(px, -px, m.y - top) * smoothstep(-px, px, m.y - low); A = mix(A, vec3(1., .985, .975), teeth * uCheek); A = mix(A, vec3(.24, .06, .07), ln * uCheek);
     }
 #endif
 #ifdef FACE

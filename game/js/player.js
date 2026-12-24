@@ -12,6 +12,7 @@ const lerpT = (x, t) => { for (let i = 1; i < t.length; i++) if (x <= t[i][0]) {
 const QP = new THREE.Quaternion(), QT = new THREE.Quaternion(), QY = new THREE.Quaternion(), QI = new THREE.Quaternion(), EU = new THREE.Euler(0, 0, 0, 'YXZ'), UP = new THREE.Vector3(0, 1, 0), SIDE = new THREE.Vector3(1, 0, 0);
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
+const Z = new THREE.Vector3(0, 0, 1), Y1 = new THREE.Vector3(0, 1, 0);
 export class Player {
   constructor(ch, scene, fx, game) {
     this.ch = ch; this.fx = fx; this.game = game; this.pos = V(); this.vel = V(); this.yaw = 0; this.speed = 0; this.phase = 0; this.w = { Idle: 1 }; this.time = {}; this.act = null; this.battle = 0; this.idleT = 0; this.queue = null; this.cool = 0; this.stamina = 1; this.tired = false; this.acc = 0; this.props = {}; this.armed = false; this.combo = 0; this.sprintT = 0; this.energy = 1;
@@ -95,11 +96,18 @@ export class Player {
   }
   // a shot of the ultimate: one clip, placed by hand; `cut` starts the hair and cloth afresh
   cine(name, t, at, yaw, dt, o = {}) {
-    this.w = { [name]: 1 }; this.time[name] = Math.min(t, this.ch.clips[name].duration); this.pos.set(at.x, 0, at.z); this.yaw = yaw; this.pose(); if (o.hammer === false) { this.props.weapon = 0; this.props.fist = 0; } if (o.hammer === false || o.face) this.ch.face({ ...this.props, ...o.face }); this.ch.root.position.y += at.y;
+    this.w = { [name]: 1 }; this.time[name] = Math.min(t, this.ch.clips[name].duration); this.pos.set(at.x, 0, at.z); this.yaw = yaw; this.pose(); if (o.hammer === false) { this.props.weapon = 0; this.props.fist = 0; } if (o.hammer === false || o.face) this.ch.face({ ...this.props, ...o.face }); this.ch.root.position.y += at.y; if (o.aim) this.aimHead(yaw, o.aim); else this.freeHead();
     const s = this.ch.springs; s.settle = o.settle || 0; this.wind.set(o.wx || 0, o.wy || 0, 0); if (o.cut) { s.reset(); for (let i = 0; i < 24; i++) s.update(1, 1 / 30, yaw, this.wind); this.acc = 0; }
     this.acc = Math.min(this.acc + dt * 30, 4); const n = Math.floor(this.acc); this.acc -= n; if (n) s.update(n, 1 / 30, yaw, this.wind); s.show(this.acc);
     this.ch.root.updateMatrixWorld(true); const wb = this.ch.bones['weapon.L']; this.head.copy(HAND).applyMatrix4(wb.matrixWorld); this.grip.copy(GRIP).applyMatrix4(wb.matrixWorld);
   }
+  // turn the face to exact angles against the lens (Blender axes, radians) whatever the body does; drop sinks the head into the shoulders
+  aimHead(yaw, { ry, rx, rz, k, drop = 0 }) {
+    const s = this.ch.springs, b = this.ch.bones.head, A = this.aimed ||= { q: new THREE.Quaternion(), out: new THREE.Quaternion(), p: b.position.clone(), w: new THREE.Quaternion(), e: new THREE.Euler(0, 0, 0, 'ZXY'), t: new THREE.Quaternion(), on: false };
+    if (!A.on || !b.quaternion.equals(A.out)) A.q.copy(b.quaternion); A.on = true; const up = []; for (let n = s.par.head; n; n = s.par[n]) up.unshift(n); A.w.setFromAxisAngle(Z, yaw); for (const n of up) A.w.multiply(s.bones[n].quaternion);
+    A.t.setFromEuler(A.e.set(rx, ry, rz)).multiply(A.r ||= new THREE.Quaternion().setFromRotationMatrix(s.rest.head)).premultiply(A.w.invert()); b.quaternion.copy(A.q).slerp(A.t, k); A.out.copy(b.quaternion); b.position.copy(A.p).addScaledVector(Y1, -drop * k);
+  }
+  freeHead() { const A = this.aimed; if (A?.on) { A.on = false; const b = this.ch.bones.head; if (b.quaternion.equals(A.out)) b.quaternion.copy(A.q); b.position.copy(A.p); } }
   pose() {
     const { ch, props } = this; for (const k of PROPS) props[k] = 0; const q = {};
     for (const n in this.actions) { const w = this.w[n] || 0, a = this.actions[n]; a.enabled = true; a.setEffectiveWeight(w); a.time = this.time[n]; if (w) { ch.propsAt(n, this.time[n], q); for (const k of PROPS) props[k] += q[k] * w; } }

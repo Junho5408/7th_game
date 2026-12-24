@@ -4,13 +4,15 @@ import { PROPS } from './character.js'; import { shared } from './toon.js'; impo
 export const SPEED = { Walk: 16.4, Run: 48.8, Sprint: 75 }; const CARRY = [[0, 0], [16.4, 2.7], [48.8, 34], [75, 52]], SOLE = 25.5, HAND = new THREE.Vector3(0, 18.3, 0), GRIP = new THREE.Vector3(0, 9, 0);
 const LOOPS = ['Idle', 'BattleIdle', 'Walk', 'Run', 'Sprint'], V = () => new THREE.Vector3();
 const lerpT = (x, t) => { for (let i = 1; i < t.length; i++) if (x <= t[i][0]) { const [a, b] = [t[i - 1], t[i]]; return b[1] + (a[1] - b[1]) * (b[0] - x) / (b[0] - a[0]); } return t[t.length - 1][1]; };
+const QP = new THREE.Quaternion(), QT = new THREE.Quaternion(), QY = new THREE.Quaternion(), QI = new THREE.Quaternion(), EU = new THREE.Euler(0, 0, 0, 'YXZ'), UP = new THREE.Vector3(0, 1, 0), SIDE = new THREE.Vector3(1, 0, 0);
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class Player {
   constructor(ch, scene, fx, game) {
     this.ch = ch; this.fx = fx; this.game = game; this.pos = V(); this.vel = V(); this.yaw = 0; this.speed = 0; this.phase = 0; this.w = { Idle: 1 }; this.time = {}; this.act = null; this.battle = 0; this.idleT = 0; this.queue = null; this.cool = 0; this.stamina = 1; this.tired = false; this.acc = 0; this.props = {}; this.armed = false; this.combo = 0; this.sprintT = 0;
+    ch.root.rotation.order = 'YXZ'; this.arm = 0; this.look = 0; this.lookX = 0; this.bank = 0; this.pitch = 0; this.eye = V();
     this.mixer = new THREE.AnimationMixer(ch.scene); this.actions = {}; for (const n in ch.clips) { const a = this.mixer.clipAction(ch.clips[n].live); a.play(); a.setEffectiveWeight(0); this.actions[n] = a; this.time[n] = 0; }
-    scene.add(ch.root); this.head = V(); this.grip = V(); this.wind = V(); this.pose(); for (let i = 0; i < 60; i++) ch.springs.update(1, 1 / 30, 0, this.wind); ch.springs.show(1);
+    scene.add(ch.root); { this.w = { BattleIdle: 1 }; this.pose(); this.armPose = Object.keys(ch.bones).filter(n => /^(clavicle|upperarm|forearm|hand|finger\w+|thumb\w)\.L$/.test(n)).map(n => [ch.bones[n], ch.bones[n].quaternion.clone()]); this.armProps = ch.propsAt('BattleIdle', 0); this.w = { Idle: 1 }; } this.head = V(); this.grip = V(); this.wind = V(); this.pose(); for (let i = 0; i < 60; i++) ch.springs.update(1, 1 / 30, 0, this.wind); ch.springs.show(1);
   }
   get busy() { return this.act && !this.act.free; }
   start(name, o = {}) { this.act = { name, t: o.from || 0, rate: o.rate || 1, fade: o.fade || .1, free: false, done: {}, ...o }; this.time[name] = this.act.t; this.idleT = 0; }
@@ -56,6 +58,11 @@ export class Player {
     if (act && act.lunge && act.t < act.lunge) { const t = this.target, gap = t && !t.dead ? t.pos.distanceTo(this.pos) - (act.name === 'Attack' ? 25 : 20) : 7, left = Math.max(.03, (act.lunge - act.t) / act.rate); if (gap > 0) this.pos.addScaledVector(f, Math.min(gap, 60 * left) / left * dt); }
     for (const d of this.game.dummies) { if (d.dead) continue; const v = this.pos.clone().sub(d.pos).setY(0), l = v.length(), m = d.radius + 3.5; if (l < m) { this.pos.addScaledVector(l > .01 ? v.divideScalar(l) : f.clone().negate(), m - l); if (this.speed > 30) { d.om.x += f.z * dt * 22; d.om.y -= f.x * dt * 22; d.vel.addScaledVector(f, dt * 140); } } }
     const r = Math.hypot(this.pos.x, this.pos.z); if (r > STAGE_R - 24) this.pos.multiplyScalar((STAGE_R - 24) / r); this.vel.copy(this.pos).sub(old).divideScalar(Math.max(dt, 1e-4));
+    // body language: lean into turns and starts, look at the camera when idle and towards the turn when moving
+    const ease = (k, v, q) => { this[k] += (v - this[k]) * (1 - Math.exp(-q * dt)); }, turn = goal === null ? 0 : wrap(goal - this.yaw), fast = Math.min(1, this.speed / 60);
+    ease('bank', locked || air ? 0 : THREE.MathUtils.clamp(-turn * .5, -.17, .17) * fast, 9); ease('pitch', locked ? 0 : THREE.MathUtils.clamp((want - this.speed) * .0022, -.07, .10), 8);
+    let ly = 0, lx = 0; if (!locked && !air) { if (this.speed > 4) ly = THREE.MathUtils.clamp(turn * .6, -.5, .5); else if (!(this.battle > 0)) { const e = this.eye, dx = e.x - this.pos.x, dz = e.z - this.pos.z, a = wrap(Math.atan2(dx, dz) - this.yaw); if (Math.abs(a) < 1.75) { ly = THREE.MathUtils.clamp(a * .75, -.62, .62); lx = THREE.MathUtils.clamp(-Math.atan2(e.y - 24, Math.hypot(dx, dz)) * .6, -.28, .16); } } } ease('look', ly, this.speed > 4 ? 9 : 3.2); ease('lookX', lx, 3.2);
+    ease('arm', this.battle > 0 && (!act || act.name === 'Stop' || act.name === 'Jump') ? 1 : 0, act && !['Stop', 'Jump'].includes(act.name) ? 16 : 11);
     // blend weights
     const s = this.speed, T = { Idle: 0, BattleIdle: 0, Walk: 0, Run: 0, Sprint: 0 }, idle = this.battle > 0 ? 'BattleIdle' : 'Idle';
     if (act) for (const k in T) T[k] = 0; else if (s < SPEED.Walk) { const u = s / SPEED.Walk; T[idle] = 1 - u; T.Walk = u; } else if (s < SPEED.Run) { const u = (s - SPEED.Walk) / (SPEED.Run - SPEED.Walk); T.Walk = 1 - u; T.Run = u; } else { const u = Math.min(1, (s - SPEED.Run) / (SPEED.Sprint - SPEED.Run)); T.Run = 1 - u; T.Sprint = u; } if (act) T[act.name] = 1;
@@ -74,6 +81,11 @@ export class Player {
   pose() {
     const { ch, props } = this; for (const k of PROPS) props[k] = 0; const q = {};
     for (const n in this.actions) { const w = this.w[n] || 0, a = this.actions[n]; a.enabled = true; a.setEffectiveWeight(w); a.time = this.time[n]; if (w) { ch.propsAt(n, this.time[n], q); for (const k of PROPS) props[k] += q[k] * w; } }
-    this.mixer.update(0); if (this.act && ['Sweep', 'Attack', 'Skill'].includes(this.act.name)) props.weapon = 1; ch.face(props); ch.root.position.set(this.pos.x, SOLE, this.pos.z); ch.root.rotation.y = this.yaw;
+    this.mixer.update(0); if (this.act && ['Sweep', 'Attack', 'Skill'].includes(this.act.name)) props.weapon = 1; 
+    if (this.arm > .01 && this.armPose) { for (const [b, q] of this.armPose) b.quaternion.slerp(q, this.arm); if (this.arm > .5) for (const k of ['weapon', 'fist', 'short']) props[k] = this.armProps[k]; } // the hammer stays on her shoulder while she moves
+    if (this.arm > .01 && this.armPose) { // she leans when running; bend the wrist so that the shaft keeps lying back over the shoulder instead of tipping over her hat
+      const h = ch.bones['hand.L'], m = Object.entries({ Walk: .15, Run: .64, Sprint: .8, Stop: .8, Jump: .35 }).reduce((s, [n, k]) => s + k * (this.w[n] || 0), 0); h.updateWorldMatrix(true, false); QT.setFromAxisAngle(SIDE, -this.arm * m); h.parent.getWorldQuaternion(QP); QY.setFromAxisAngle(UP, ch.root.rotation.y); QT.premultiply(QY).multiply(QI.copy(QY).invert()); h.quaternion.premultiply(QT.premultiply(QI.copy(QP).invert()).multiply(QP)); }
+    ch.face(props); ch.root.rotation.set(this.pitch, this.yaw, this.bank); ch.root.position.set(0, SOLE, 0).applyEuler(ch.root.rotation); ch.root.position.x += this.pos.x; ch.root.position.z += this.pos.z;
+    if (Math.abs(this.look) + Math.abs(this.lookX) > .004) for (const [n, k] of [['neck', .4], ['head', .6]]) { const b = ch.bones[n], P = b.parent; P.updateWorldMatrix(true, false); P.getWorldQuaternion(QP); QT.setFromEuler(EU.set(this.lookX * k, this.look * k, 0)); QT.premultiply(QY.setFromAxisAngle(UP, this.yaw)).multiply(QY.invert()); b.quaternion.premultiply(QT.premultiply(QI.copy(QP).invert()).multiply(QP)); }
   }
 }

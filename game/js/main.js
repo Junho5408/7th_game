@@ -4,8 +4,8 @@ const $ = s => document.querySelector(s), touch = matchMedia('(pointer: coarse)'
 const fail = m => { $('#load p').textContent = m; $('#load').classList.add('err'); };
 let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: $('#view'), antialias: true, powerPreference: 'high-performance' }); } catch { fail('이 브라우저에서 3D(WebGL2)를 켤 수 없어요. 다른 브라우저로 열어 주세요.'); throw new Error('no webgl'); }
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 2, 2400), sky = makeSky(), spots = [[0, -62], [-46, -96], [46, -96], [-150, 30], [150, 30], [0, 190]], blobs = spots.map(() => new THREE.Vector3()); scene.add(sky); const floor = makeFloor(blobs); scene.add(floor);
-const cards = new Cards(scene), fx = new Fx(scene), light = new LightDepth(touch ? 1536 : 2048, 28); shared.uLineMin.value = .00085; renderer.info.autoReset = false;
-let scale = 1; const size = () => { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * scale); renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 50 : 38; cam.updateProjectionMatrix(); }; addEventListener('resize', () => { size(); draw(); }); size();
+const cards = new Cards(scene), fx = new Fx(scene), light = new LightDepth(touch ? 1536 : 2048, 28); shared.uLineMin.value = .00085; shared.uRim.value = 1; renderer.info.autoReset = false;
+let scale = 1; const size = () => { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(touch ? devicePixelRatio || 1 : Math.max(1.5, devicePixelRatio || 1), 2) * scale); renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 50 : 38; cam.updateProjectionMatrix(); }; addEventListener('resize', () => { size(); draw(); }); size();
 
 const view = { yaw: .42, pitch: .07, dist: 62, zoom: 74, at: new THREE.Vector3(0, 17, 0) }; let shakeT = 0, shakeA = 0, frozen = 0, kos = 0;
 const game = { dummies: spots.map(([x, z], i) => new Dummy(scene, x, z, blobs[i])), shake(a) { shakeT = .28; shakeA = a; }, freeze(t) { frozen = t; }, ko() { $('#ko b').textContent = ++kos; },
@@ -31,10 +31,10 @@ toggle('#b-info', on => { $('#info').hidden = !on; }); toggle('#b-sound', on => 
 // ---- loop
 const want = new THREE.Vector3(), off = new THREE.Vector3(); let last = 0, clock = 0, fpsN = 0, fpsT = 0, slow = 0, hold = false;
 function step(dt) {
-  clock += dt; let d = dt; if (frozen > 0) { frozen -= dt; d = dt * .04; } if (player) player.update(d, readInput());
+  clock += dt; let d = dt; if (frozen > 0) { frozen -= dt; d = dt * .04; } if (player) { player.eye.copy(cam.position); player.update(d, readInput()); }
   for (const m of game.dummies) if (m.update(d)) { fx.burst(m.pos.clone().setY(6), 1.6); sfx.pop(); } fx.update(d); cards.update(clock); sky.material.uniforms.t.value = clock;
   view.dist += (view.zoom - view.dist) * (1 - Math.exp(-10 * dt)); const c = player ? player.pos : want.set(0, 0, 0), near = Math.max(0, 1 - (view.dist - 32) / 45); want.set(c.x, 16.5 + near * 6.5, c.z); view.at.lerp(want, 1 - Math.exp(-(player && player.speed > 60 ? 9 : 12) * dt));
-  off.set(Math.sin(view.yaw) * Math.cos(view.pitch), Math.sin(view.pitch), Math.cos(view.yaw) * Math.cos(view.pitch)); let dist = view.dist; if (off.y < 0) dist = Math.min(dist, (view.at.y - 2) / -off.y); cam.position.copy(view.at).addScaledVector(off, dist); cam.lookAt(view.at);
+  off.set(Math.sin(view.yaw) * Math.cos(view.pitch), Math.sin(view.pitch), Math.cos(view.yaw) * Math.cos(view.pitch)); const up = player && player.act && player.act.name === 'Skill' && player.act.t < 1.7 ? 1 : 0; view.pull = (view.pull || 0) + (up - (view.pull || 0)) * (1 - Math.exp(-7 * dt)); view.at.y += view.pull * 5 * (1 - Math.exp(-12 * dt)); let dist = view.dist * (1 + .16 * view.pull); if (off.y < 0) dist = Math.min(dist, (view.at.y - 2) / -off.y); cam.position.copy(view.at).addScaledVector(off, dist); cam.lookAt(view.at); if (player) for (const m of game.dummies) m.veil(cam.position, view.at, dt);
   if (shakeT > 0) { shakeT -= dt; const a = shakeA * shakeT / .28; cam.position.x += Math.sin(clock * 91) * a; cam.position.y += Math.sin(clock * 113) * a; }
   if (player) { $('#cd').style.setProperty('--c', player.cool / 6); $('#cd span').textContent = player.cool > 0 ? player.cool.toFixed(1) : ''; $('#sta').style.setProperty('--s', player.stamina); $('#sta').classList.toggle('show', player.stamina < .995); $('#sta').classList.toggle('low', player.tired); }
 }

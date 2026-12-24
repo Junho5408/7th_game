@@ -85,13 +85,15 @@ for s, S in ((1, 'L'), (-1, 'R')):
         c = np.clip(np.interp(uc, [.12, .5, .88], [0, 1, 2]), 0, 2); i = min(int(c), 1); f = c - i; a, b = (W.chain(f'back{k}_{S}', (.0, .9), W.one('head')) for k in (i, i + 1)); return lambda P: mixw(a(P), b(P), f)
     rg = np.random.default_rng(11)
     for i, (u0, end, w) in enumerate(((.05, .66, .66), (.20, .88, .76), (.37, .74, .74), (.54, 1.0, .84), (.72, .82, .78), (.88, .98, .80), (1.03, .86, .66))):     # outer layer: broad curved locks that part into points
-        vs_ = np.linspace(0, end, 11); L = [back(s, min(1.08, u0 + (.05 * math.sin(i * 2.1) * math.sin(v / end * 3.1) + .07 * (1 if i % 3 else -1) * max(0, v / end - .6)) * v), v, .05 + .09 * (i % 2)) for v in vs_]
-        lock(f'Back{S}{i}', [q for q, _ in L], w, .15, lambda p, q, L=L: L[min(10, int(round(q * 10)))][1], [.45, .74, .84, .92, .98, 1.0, 1.0, .96, .84, .60, .04], bw(min(1, u0)), n=38, lw=.022)
+        full = end; end = end * .88; vs_ = np.linspace(0, end, 11); L = [back(s, min(1.08, u0 + (.05 * math.sin(i * 2.1) * math.sin(v / end * 3.1) + .07 * (1 if i % 3 else -1) * max(0, v / end - .6)) * v), v, .05 + .09 * (i % 2)) for v in vs_]
+        lock(f'Back{S}{i}', [q for q, _ in L], w, .15, lambda p, q, L=L: L[min(10, int(round(q * 10)))][1], [.45, .74, .84, .92, .98, 1.0, 1.0, .96, .86, .66, .16], bw(min(1, u0)), n=38, lw=.022)
+        for j, (du, e, ww) in enumerate(((-.055, 1.0, .34), (.03, .93, .30), (.085, 1.05, .22))):      # the tip parts into thin strands of different length
+            e = min(1.03, full * e + .03 * ((i * 5 + j * 3) % 4 - 1.5)); L = [back(s, min(1.12, max(.02, u0 + du * (.6 + v))), v, .13 + .05 * j) for v in np.linspace(end * .62, e, 9)]; lock(f'Tip{S}{i}{j}', [q for q, _ in L], ww, .07, lambda p, q, L=L: L[min(8, int(round(q * 8)))][1], [.1, .7, 1, 1, 1, .95, .85, .62, .10], bw(min(1, u0)), n=18, vs=(.45, .05), lw=.016)
     for i, (u0, a, e, w) in enumerate(((.12, .35, .76, .26), (.45, .40, .90, .30), (.80, .38, .92, .30))):     # narrower ones on top
         L = [back(s, u0 + .05 * math.sin(v * 6 + i), v, .22) for v in np.linspace(a, e, 8)]; lock(f'Over{S}{i}', [q for q, _ in L], w, .10, lambda p, q, L=L: L[min(7, int(round(q * 7)))][1], [.05, .8, 1, 1, .9, .7, .4, .02], bw(min(1, u0)), n=24, vs=(.6, .05), lw=.018)
-    for i, u0 in enumerate(np.linspace(.10, .98, 6)):          # blue inner layer
-        end = np.interp(u0, [0, .3, .6, 1], [.66, .80, .93, .95]) - (.0, .13, .03, .17, .05, .10)[i]; L = [back(s, u0, v, -.24) for v in np.linspace(.10, end, 8)]
-        lock(f'In{S}{i}', [q for q, _ in L], .84, .06, lambda p, q, L=L: L[min(7, int(round(q * 7)))][1], [.7, .8, .9, 1, 1.08, 1.05, .85, .04], bw(u0), 'HairBlue', n=26, lw=.014)
+    for i, u0 in enumerate(np.linspace(.08, 1.0, 9)):          # blue inner layer
+        end = np.interp(u0, [0, .3, .6, 1], [.66, .80, .93, .95]) - (.0, .13, .03, .17, .05, .10, .0, .14, .04)[i]; L = [back(s, u0, v, -.24) for v in np.linspace(.10, end, 8)]
+        lock(f'In{S}{i}', [q for q, _ in L], .60, .06, lambda p, q, L=L: L[min(7, int(round(q * 7)))][1], [.9, 1, 1.05, 1.1, 1.0, .75, .45, .05], bw(u0), 'HairBlue', n=26, lw=.014)
 # amber drop at the back of the head
 C.ball('DropKnot', V(0, 1.98, .62), (.34, .20, .26), 'Black', HEAD, line='dark', lw=.016); C.ball('DropSet', V(0, 2.16, .62), (.15, .08, .17), 'Pearl', HEAD, line='dark', lw=.014)
 for s in (-1, 1): C.tube(f'DropWing{s}', [(0, 2.12, .60), (s * .45, 2.02, .66), (s * .95, 1.75, .92)], [.05, .06, .02], [.04, .04, .02], 'Gold', HEAD, 6, line='dark', lw=.010)

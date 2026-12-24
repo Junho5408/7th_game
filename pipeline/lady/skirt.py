@@ -20,7 +20,7 @@ FRONT = lambda z: mono(z, [-8.3, -10.2, -11.3, -13, -16, -18, -23, -27, -31], [3
 PAN = [('A', 0, 109, -8.35, [(0, -30.95), (.12, -30.0), (.30, -28.9), (.55, -27.5), (1, -25.6)], -20.8), ('B', 109, 158, -8.35, [(0, -29.6), (.05, -29.9), (.30, -27.6), (.44, -26.7), (.55, -27.6), (.70, -28.6), (.74, -29.6), (.93, -31.0), (1, -30.4)], -20.8), ('C', 158, 202, -8.35, [(0, -29.6), (.10, -28.7), (.22, -27.6), (.36, -26.7), (.46, -27.0), (.58, -27.5), (.70, -28.8), (.86, -30.3), (1, -29.7)], -21.0)]
 def panelgrid(s, k0, k1, hem, slit, nu, nv, z0, off, name, mat, inner):
     P = np.zeros((nv, nu, 3)); D_ = np.zeros((nv, nu)); H = np.array(hem); hz = np.interp(np.linspace(0, 1, nu), H[:, 0], H[:, 1])
-    uu_ = np.linspace(0, 1, nu); hz = hz - (.55 * np.abs(np.sin(uu_ * 9.4)) if inner and name[0] == 'A' else .22 * np.sin(uu_ * 17) * np.sin(uu_ * np.pi) if name[0] != 'A' else 0)      # the hem runs in waves
+    uu_ = np.linspace(0, 1, nu); hz = hz - ((-.75 + .55 * np.abs(np.sin(uu_ * 9.4))) if inner and name[0] == 'A' else .22 * np.sin(uu_ * 17) * np.sin(uu_ * np.pi) if name[0] != 'A' else 0)      # the hem runs in waves
     for j, v in enumerate(np.linspace(0, 1, nv)):
         for i, u in enumerate(np.linspace(0, 1, nu)):
             z = z0 + (hz[i] - z0) * v; g = (1.3 if name[0] == 'C' else .9) * max(0, (slit - z)) ** 1.15; a = FRONT(np.array([z]))[0] if k0 == 0 else k0 + g; b = k1 - g if k1 < 180 or name[0] != 'C' else k1 - g; D_[j, i] = a + (b - a) * u if s > 0 else 360 - (a + (b - a) * u); P[j, i] = cloth(D_[j, i], z, off + (.28 * math.cos(u * 15.7 + z * .3) * v ** 2 if name[0] == 'C' else 0))

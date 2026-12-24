@@ -8,7 +8,7 @@ export const LIGHT = fromBlender(L0.x, L0.y, L0.z);
 const FILL = fromBlender(0.45, 0.75, 0.55).normalize();
 
 export const shared = {
-  uCheek: { value: 0 }, uWink: { value: 0 }, uSquint: { value: 0 }, uGrin: { value: 0 }, uHush: { value: 0 },
+  uCheek: { value: 0 }, uWink: { value: 0 }, uSquint: { value: 0 }, uGrin: { value: 0 }, uSulk: { value: 0 }, uHush: { value: 0 },
   uLight: { value: LIGHT }, uFill: { value: FILL }, uFaceLight: { value: L0 },
   uPal: { value: null }, uLines: { value: [] },
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowRange: { value: 1 }, uShadowTexel: { value: 1 / 2048 }, uShadowBias: { value: .02 },
@@ -81,7 +81,7 @@ float n2(vec2 p){ return .5 * sn2(p) + .5; }
 const FRAG = /* glsl */`
 #include <common>
 precision highp int;
-uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform float uFistOpen, uFlash, uCheek, uWink, uSquint, uGrin, uHush, uGraze, uRim, uAura, uClock;
+uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform float uFistOpen, uFlash, uCheek, uWink, uSquint, uGrin, uSulk, uHush, uGraze, uRim, uAura, uClock;
 varying vec3 vN, vRaw, vRest, vW; varying vec2 vUv2; flat varying int vMat;
 ${SHADOW_GLSL}
 #ifdef HAIR
@@ -120,18 +120,18 @@ void main(){
     A = texture2D(uMap, vUv2).rgb;
 #endif
 #ifdef FACE
-    if (uCheek > .001 && vRest.y < -.2) { // the blown-up cheek: a flushed disc with its fold beside the mouth, and a sulky little mouth in place of the smile
+    if (uCheek + uSulk > .001 && vRest.y < -.2) { float sulk = min(1., max(uCheek, uSulk)); // the blown-up cheek: a flushed disc with its fold beside the mouth, and a sulky little mouth in place of the smile
       vec2 m = vec2(vRest.x + .03, vRest.z + .86); float px = length(fwidth(vRest.xz)) * .7, gone = smoothstep(1.25, .85, length(m / vec2(.36, .14)));
-      A = mix(A, texture2D(uMap, vUv2 + vec2(0., .045)).rgb, gone * uCheek);
+      A = mix(A, texture2D(uMap, vUv2 + vec2(0., .045)).rgb, gone * sulk);
       A = mix(A, lin(255., 233., 222.), (vRest.x > 0. ? uWink : uSquint) * smoothstep(.22, .30, abs(vRest.x)) * smoothstep(-.62, -.52, vRest.z) * smoothstep(.20, .10, vRest.z)); // nothing of the open eye shows below the shut lid
-      A = mix(A, lin(255., 236., 226.), smoothstep(1.15, .80, length(vec2(vRest.x, vRest.z + .80) / vec2(.40, .125))) * uCheek); // the smile she wears underneath
+      A = mix(A, lin(255., 236., 226.), smoothstep(1.15, .80, length(vec2(vRest.x, vRest.z + .80) / vec2(.40, .125))) * sulk); // the smile she wears underneath
       // the full cheek: one soft pale-pink round beside the mouth, crisp towards the nose and melting into the jaw, with a wet little shine on top; the other side only warms
       for (int i = 0; i < 2; i++) { float sd = i == 0 ? 1. : -1.; vec3 d = vRest * vec3(sd, 1., 1.) - vec3(.80, -1.18, -.82); vec2 q = vec2(dot(d.xy, vec2(.85, .53)) / .92, d.z / 1.06); float R = dot(d.xy, vec2(.53, -.85)) < -.62 ? 9. : length(q), ang = dot(normalize(q), vec2(-.96, .28)), soft = mix(.20, .015, smoothstep(-.4, .6, ang)), disc = smoothstep(.500 + px, .495 - soft - px, R);
         A = mix(A, A * vec3(1., .835, .845), disc * uCheek * (i == 0 ? 1. : .30));
         if (i == 0) { float dirc = dot(normalize(q), vec2(-1., -.02)), fold = smoothstep(.010 + px, .002, abs(R - .497)) * smoothstep(.86, .97, dirc); A = mix(A, vec3(.42, .14, .13), fold * uCheek * .85); vec2 h = (q - vec2(-.02, .27)) * mat2(.94, .34, -.34, .94); A = mix(A, vec3(1., .985, .97), smoothstep(1., .55, length(h / vec2(.11, .034))) * uCheek * .35); } }
       // a tiny flat mouth: level along the top, its far corner turned down, a sliver of teeth underneath
       float w = .215, x = (m.x - .045) / w, top = .030 + .016 * sin(x * 2.2) - .095 * pow(smoothstep(-.55, -1.05, x), 1.4), in_ = step(abs(x), 1.), ln = smoothstep(.0135 + px, .004, abs(m.y - top)) * smoothstep(1.06, .96, abs(x));
-      float low = top - .055 * smoothstep(-1., -.45, x) * smoothstep(1., .75, x); float teeth = in_ * smoothstep(px, -px, m.y - top) * smoothstep(-px, px, m.y - low); A = mix(A, vec3(1., .985, .975), teeth * uCheek); A = mix(A, vec3(.24, .06, .07), ln * uCheek);
+      float low = top - .055 * smoothstep(-1., -.45, x) * smoothstep(1., .75, x); float teeth = in_ * smoothstep(px, -px, m.y - top) * smoothstep(-px, px, m.y - low); A = mix(A, vec3(1., .985, .975), teeth * sulk); A = mix(A, vec3(.24, .06, .07), ln * sulk);
     }
 #endif
 #ifdef FACE

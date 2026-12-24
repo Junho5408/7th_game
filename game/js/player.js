@@ -13,6 +13,7 @@ const QP = new THREE.Quaternion(), QT = new THREE.Quaternion(), QY = new THREE.Q
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 const Z = new THREE.Vector3(0, 0, 1), Y1 = new THREE.Vector3(0, 1, 0);
+const QN = new THREE.Quaternion(), VX = new THREE.Vector3();
 export class Player {
   constructor(ch, scene, fx, game) {
     this.ch = ch; this.fx = fx; this.game = game; this.pos = V(); this.vel = V(); this.yaw = 0; this.speed = 0; this.phase = 0; this.w = { Idle: 1 }; this.time = {}; this.act = null; this.battle = 0; this.idleT = 0; this.queue = null; this.cool = 0; this.stamina = 1; this.tired = false; this.acc = 0; this.props = {}; this.armed = false; this.combo = 0; this.sprintT = 0; this.energy = 1;
@@ -87,7 +88,7 @@ export class Player {
     let sp = 0, sw = 0; for (const n of ['Walk', 'Run', 'Sprint']) { sp += this.w[n] * SPEED[n] * ch.clips[n].duration; sw += this.w[n]; } const pre = this.phase; if (sw > .001) this.phase += dt * Math.max(s, 6) / (sp / sw); if (!act && s > 8 && Math.floor(pre * 2 + .3) !== Math.floor(this.phase * 2 + .3)) { sfx.step(); if (s > 60) this.fx.dust(this.pos, 2); } this.phase %= 1;
     for (const n of LOOPS) { const d = ch.clips[n].duration; this.time[n] = SPEED[n] ? this.phase * d : (this.time[n] + dt) % d; } if (act) this.time[act.name] = Math.min(act.t, ch.clips[act.name].duration); else for (const n of ['Jump', ...HITS, 'Stop', 'IdlePose']) if (this.w[n]) this.time[n] = Math.min(this.time[n] + dt, ch.clips[n].duration);
     if (!act && !s && !this.battle) { this.idleT += dt; if (this.idleT > 9) { this.start('IdlePose', { fade: .3 }); this.idleT = 0; } } else if (!act) this.idleT = 0;
-    this.dt = dt; this.pose(); shared.uFlash.value = Math.max(0, shared.uFlash.value - dt * 3.5);
+    this.dt = dt; this.release(); this.pose(); shared.uFlash.value = Math.max(0, shared.uFlash.value - dt * 3.5);
     // hair, sleeves, skirt
     { const k = this.act && this.act.name === 'Skill' ? THREE.MathUtils.smoothstep(this.act.t, .60, .82) * (1 - THREE.MathUtils.smoothstep(this.act.t, 1.35, 1.65)) : 0; ch.springs.settle = k; ch.springs.flow = null; } this.acc = Math.min(this.acc + dt * 30, 4); const n = Math.floor(this.acc); this.acc -= n; const hv = Math.hypot(this.vel.x, this.vel.z), dr = hv > .5 ? lerpT(Math.min(hv, 75), CARRY) / hv : 0; this.wind.set(-this.vel.x * dr, this.vel.z * dr, 0); if (n) ch.springs.update(n, 1 / 30, this.yaw, this.wind); ch.springs.show(this.acc);
     ch.root.updateMatrixWorld(true); const wb = ch.bones['weapon.L']; this.head.copy(HAND).applyMatrix4(wb.matrixWorld); this.grip.copy(GRIP).applyMatrix4(wb.matrixWorld);
@@ -102,10 +103,10 @@ export class Player {
     this.ch.root.updateMatrixWorld(true); const wb = this.ch.bones['weapon.L']; this.head.copy(HAND).applyMatrix4(wb.matrixWorld); this.grip.copy(GRIP).applyMatrix4(wb.matrixWorld);
   }
   // turn the face to exact angles against the lens (Blender axes, radians) whatever the body does; drop sinks the head into the shoulders
-  aimHead(yaw, { ry, rx, rz, k, drop = 0 }) {
+  aimHead(yaw, { ry, rx, rz, k, drop = 0, dx = 0 }) {
     const s = this.ch.springs, b = this.ch.bones.head, A = this.aimed ||= { q: new THREE.Quaternion(), out: new THREE.Quaternion(), p: b.position.clone(), w: new THREE.Quaternion(), e: new THREE.Euler(0, 0, 0, 'ZXY'), t: new THREE.Quaternion(), on: false };
     if (!A.on || !b.quaternion.equals(A.out)) A.q.copy(b.quaternion); A.on = true; const up = []; for (let n = s.par.head; n; n = s.par[n]) up.unshift(n); A.w.setFromAxisAngle(Z, yaw); for (const n of up) A.w.multiply(s.bones[n].quaternion);
-    A.t.setFromEuler(A.e.set(rx, ry, rz)).multiply(A.r ||= new THREE.Quaternion().setFromRotationMatrix(s.rest.head)).premultiply(A.w.invert()); b.quaternion.copy(A.q).slerp(A.t, k); A.out.copy(b.quaternion); b.position.copy(A.p).addScaledVector(Y1, -drop * k);
+    A.t.setFromEuler(A.e.set(rx, ry, rz)).multiply(A.r ||= new THREE.Quaternion().setFromRotationMatrix(s.rest.head)).premultiply(A.w.invert()); b.quaternion.copy(A.q).slerp(A.t, k); A.out.copy(b.quaternion); b.position.copy(A.p).addScaledVector(Y1, -drop * k); if (dx) { A.w.identity(); for (const n of up) A.w.multiply(s.bones[n].quaternion); A.w.premultiply(QN.setFromAxisAngle(Z, yaw)).invert(); b.position.add(VX.set(dx * k, 0, 0).applyQuaternion(A.w)); }
   }
   // the right hand goes to a spot (world), elbow towards the pole; f and n: where fingers and palm point (x right, y up, z to the lens)
   reach(o) {
@@ -120,6 +121,8 @@ export class Player {
     { const goal = top.multiply(hq), ax = t.clone().sub(W(f)).normalize(), r = goal.clone().multiply(wq(h).invert()); if (r.w < 0) r.set(-r.x, -r.y, -r.z, -r.w); const an = 2 * Math.atan2(r.x * ax.x + r.y * ax.y + r.z * ax.z, r.w); turn(f, new THREE.Quaternion().setFromAxisAngle(ax, an * .45).multiply(wq(f))); turn(h, goal); }
     for (const m of M) { m.out.copy(m.q).slerp(m.b.quaternion, o.k); m.b.quaternion.copy(m.out); }
   }
+  // back from the film: whatever a shot did to the head or the arm by hand is undone before the clips take over
+  release() { this.freeHead(); this.reach(null); }
   freeHead() { const A = this.aimed; if (A?.on) { A.on = false; const b = this.ch.bones.head; if (b.quaternion.equals(A.out)) b.quaternion.copy(A.q); b.position.copy(A.p); } }
   pose() {
     const { ch, props } = this; for (const k of PROPS) props[k] = 0; const q = {};

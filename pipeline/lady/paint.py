@@ -109,7 +109,7 @@ def skirt():
     p = Paint(2048, 1536, (20, 340, -31.5, -8.2), WHITE, 1); GR, DK = np.array((96, 94, 104.)), np.array((36, 34, 42.))
     k = 13.                                                      # degrees per unit of height, keeps motifs upright
     def f(x, y, c):
-        a = (.62 * sm(-19.5, -27.0, y) + .38 * sm(-26.0, -31.0, y))[..., None]; c = c * (1 - a) + np.array((58, 54, 64.)) * a
+        a = (.42 * sm(-14.8, -21.5, y) + .58 * sm(-19.5, -26.2, y))[..., None]; c = c * (1 - a) + np.array((66, 61, 68.)) * a
         fold = .5 + .5 * np.cos(np.radians(x) * 11 + 1.3 * np.sin(np.radians(x) * 5) + y * .10); v = (sm(.45, .05, fold) * sm(-10, -14, y) * (1 - a[..., 0] * .55) * .55)[..., None]; return c * (1 - v) + c * np.array((.80, .78, .90)) * v
     p.field(f)
     for x in range(58, 320, 14): p.pen([(x, -10.5), (x + 1.5 * math.sin(x), -16), (x + 2 * math.sin(x * 2), -22)], [.004, .018, .010], (150, 144, 170), alpha=.55)
@@ -123,7 +123,7 @@ def skirt():
         for a, b in ((0, 1.75), (.17, 1.84), (.33, 2.05), (.46, 2.36)): pen([(.03 + a * .1, 2.95), (a * .62, (2.95 + b) / 2 + .02), (a, b)], [.02, .055, .10], a > 0)
         pen([(.06, 3.05), (.34, 2.92), (.58, 3.12), (.52, 3.46), (.28, 3.44), (.27, 3.24), (.40, 3.22)], [.05, .10, .11, .09, .07, .04, .02]); pen([(.80, 3.15), (.62, 3.62), (.32, 3.78), (.12, 4.15), (.0, 4.6)], [.08, .11, .09, .07, .02]); pen([(.62, 3.62), (.74, 4.05), (.56, 4.25), (.46, 4.02)], [.07, .08, .05, .02])
         pen([(.40, 3.85), (.44, 5.2), (.44, 7.5)], [.03, .05, .04]); pen([(0, 3.1), (0, 4.4), (0, 7.5)], [.05, .05, .03], False)
-    for x, z, w, c in ((87, -23.6, 1.75, (24, 21, 28)), (122, -22.6, 1.25, (38, 35, 41)), (146, -23.0, 1.15, (38, 35, 41)), (182, -23.3, .85, (58, 62, 74)), (214, -23.0, 1.15, (38, 35, 41)), (238, -22.6, 1.25, (38, 35, 41)), (273, -23.6, 1.75, (24, 21, 28))): window(x, z, w, c)
+    for x, z, w, c in ((87, -23.6, 1.75, (18, 15, 21)), (122, -22.6, 1.25, (27, 24, 30)), (146, -23.0, 1.15, (27, 24, 30)), (182, -23.3, .85, (58, 62, 74)), (214, -23.0, 1.15, (27, 24, 30)), (238, -22.6, 1.25, (27, 24, 30)), (273, -23.6, 1.75, (18, 15, 21))): window(x, z, w, c)
     return p
 
 def lining():
@@ -177,8 +177,8 @@ def hair(blue=False, ring=True):
     if not blue and not ring: p.field(lambda x, y, c: c + (26 * np.exp(-((y - .50 - .02 * np.sin(x * 9)) / .10) ** 2) * (.35 + .65 * np.sin((x % 1) * np.pi) ** 2))[..., None] * np.array((1, .96, 1.04)))      # a soft sheen where the head turns
     if not blue and ring:    # the soft grey ring of light that runs around the back of the head and across the shoulders
         for i in range(4):
-            for y, h in ((.655, .040),):
-                X = np.linspace(i + .06, i + .94, 14); Y = y + .010 * np.sin((X - i) * 9); p.poly(list(zip(X, Y + h * (.5 + .5 * np.sin((X - i) * np.pi)))) + list(zip(X, Y))[::-1], (84, 79, 88), alpha=.8)
+            for y, h in ((.655, .026),):
+                X = np.linspace(i + .06, i + .94, 14); Y = y + .010 * np.sin((X - i) * 9); p.poly(list(zip(X, Y + h * (.5 + .5 * np.sin((X - i) * np.pi)))) + list(zip(X, Y))[::-1], (86, 81, 91), alpha=.75)
     return p.done()
 
 def veins(bg=BLACK, n=9, w=512, h=1024, sheen=(74, 74, 92)):

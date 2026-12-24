@@ -55,13 +55,13 @@ flap('FlapM', [(-.5, -11.5), (.9, -11.5), (1.5, -16.5), (2.5, -22.9), (1.3, -22.
 xl = lambda z: mono(z, [-10.2, -11, -13, -16.4, -18.6], [-1.80, -1.66, -1.36, -1.0, -.95]); xr = lambda z: mono(z, [-10.2, -11.2, -13, -16.4, -18.6], [1.95, 1.86, 1.52, 1.12, .96]); R.chain('front', [V(0, -2.0, -10.4), V(.0, -2.05, -12.8), V(0, -2.0, -15.2), V(.1, -1.9, -18.2)], 'hips', kind='front')
 def edgex(z, s, f, z1): e = cloth(FRONT(np.array([z]))[0], z)[0]; k = float(sm(z1, z1 - 1.0, z)); return s * e * (1 - k) + f(np.array([z]))[0] * k + s * .02
 def front(u, z, off=0.):
-    a, b = edgex(z, -1, xl, -10.2), edgex(z, 1, xr, -11.0); x = a + (b - a) * u; up = float(sm(-11.4, -9.6, z)); f = V(x, -2.02 - .10 * math.cos(x * 1.0) - .10 * sm(-10.4, -13, z) - .07 * math.sin(x * 4 + 1) * sm(-11, -16, z) + .10 * (x / 1.6) ** 2 - off, z)
+    a, b = edgex(z, -1, xl, -10.2), edgex(z, 1, xr, -11.0); x = a + (b - a) * u; up = float(sm(-11.4, -9.6, z)); f = V(x, -2.02 - .10 * math.cos(x * 1.0) - .10 * sm(-10.4, -13, z) - .07 * math.sin(x * 4 + 1) * sm(-11, -16, z) + .10 * (x / 1.6) ** 2 - .11 * math.sin(x * 9) * sm(-14, -17.2, z) - off, z)
     if up > 0: f[1] = f[1] * (1 - up) + torso(tedge(z, x, 1), z, .10 + off)[1] * up
     return f
 def frontpanel(z0, hem0, hem1, off, name, mat, nu_=22, nv_=30, line='dark'):
     P = [];
     for v in np.linspace(0, 1, nv_):
-        for u in np.linspace(0, 1, nu_): P.append(front(u, z0 + (hem0 + (hem1 - hem0) * u ** .9 - z0) * v, off))
+        for u in np.linspace(0, 1, nu_): P.append(front(u, z0 + (hem0 + (hem1 - hem0) * u ** .9 + (.16 * math.sin(u * 13 + 1) + .09 * math.sin(u * 29)) * (1.7 if name == 'FrontUnder' else 1) - z0) * v, off))
     P = np.array(P); return C.add(name, P, grid(nu_, nv_), mat, W.chain('front', (0, .8), W.one('hips')), uvbox(pb, P[:, 0], P[:, 2]), line, .026, centre=V(0, 1, -14)), P.reshape(nv_, nu_, 3)
 _, Pw = frontpanel(-8.35, -15.6, -17.3, .02, 'FrontPanel', 'Panel'); _, Pb = frontpanel(-10.4, -16.5, -18.6, -.04, 'FrontUnder', 'Black')
 for nm, L in (('l', Pw[2:, 0]), ('r', Pw[2:, -1])): C.tube('FrontRim' + nm, L, .05, .04, 'White', W.chain('front', (0, .8), W.one('hips')), 6, line='soft', lw=.014)

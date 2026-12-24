@@ -95,7 +95,7 @@ def leg(t, z, off=0.): cx, cy, rx, rf, rb = np.moveaxis(LG(z), -1, 0); s, c = np
 def legw(S):
     def f(P): z = np.asarray(P)[:, 2]; o = np.ones(len(z)); w = mixw({'hips': o}, {'thigh_' + S: o}, sm(-10.3, -11.9, z)); w = mixw(w, {'shin_' + S: o}, sm(-18.8, -20.6, z)); return mixw(w, {'foot_' + S: o}, sm(-27.9, -28.8, z))
     return f
-FT_ = table([(1.46, -28.9, -29.40, .05), (1.40, -28.62, -29.60, .26), (1.20, -28.30, -29.80, .42), (.75, -28.0, -29.88, .47), (.25, -28.45, -30.0, .47), (-.30, -29.08, -30.28, .48), (-.80, -29.56, -30.66, .53), (-1.30, -29.92, -30.90, .575), (-1.80, -30.20, -30.98, .52), (-2.20, -30.42, -31.0, .36), (-2.48, -30.62, -31.0, .16), (-2.62, -30.78, -30.98, .03)])
+FT_ = table([(1.46, -28.9, -29.40, .05), (1.40, -28.62, -29.60, .26), (1.20, -28.30, -29.80, .42), (.75, -28.0, -29.88, .47), (.25, -28.45, -30.0, .47), (-.30, -29.08, -30.28, .48), (-.80, -29.56, -30.66, .53), (-1.30, -29.92, -30.90, .52), (-1.80, -30.18, -30.98, .43), (-2.20, -30.38, -31.0, .28), (-2.48, -30.60, -31.0, .13), (-2.62, -30.78, -30.98, .03)])
 def foot(y, g, k=0.): t, b, w = np.moveaxis(FT_(y), -1, 0); c = (t + b) / 2; h = (t - b) / 2; s, q = np.sin(g), np.cos(g); e = .82; return np.stack([1.90 + (w + k) * np.sign(s) * np.abs(s) ** e, y + 0 * g, np.maximum(c + (h + k) * np.sign(q) * np.abs(q) ** e, -31.)], -1)
 def footw(S): return lambda P: mixw(mixw({'shin_' + S: np.ones(len(P))}, {'foot_' + S: np.ones(len(P))}, sm(-27.9, -28.8, np.asarray(P)[:, 2])), {'toe_' + S: np.ones(len(P))}, sm(-1.05, -1.65, np.asarray(P)[:, 1]) * (np.asarray(P)[:, 2] < -29))
 for S, s in SG.items():
@@ -107,15 +107,15 @@ for S, s in SG.items():
     for q in (-1, 1): C.tube(f'AnkStrap{S}{q}', leg(a, -28.12 + q * .30 * np.sin(a), .05) * m, .045, .02, 'Silver', legw(S), 6, caps=False, line='dark', lw=.012)
     o = leg(np.array([0.]), np.array([-27.65]), .08)[0] * m
     for i, (dx, dz) in enumerate(((.20, .20), (-.20, .20), (.13, -.17), (-.13, -.17), (0, -.45))): C.tube(f'AnkF{S}{i}', [o, o + V(dx * .6, -.05, dz * .6), o + V(dx, .02, dz)], [.03, .07, .01], [.02, .03, .01], 'Gold', legw(S), 6, line='dark', lw=.010)
-    for i, q in enumerate((-1, 1)): o = foot(np.array(-1.42), np.array(0.), .10) * m; C.tube(f'ShoeBow{S}{i}', [o, o + V(q * .16, -.02, .10), o + V(q * .34, .02, .03)], [.04, .11, .03], [.03, .05, .02], 'Black', 'toe_' + S, 8, side=V(0, .5, 1), line='dark', lw=.012)
+    for i, q in enumerate((-1, 1)): o = foot(np.array(-1.42), np.array(0.), .10) * m; C.tube(f'ShoeBow{S}{i}', [o, o + V(q * .24, -.03, .14), o + V(q * .50, .03, .05)], [.05, .18, .05], [.03, .05, .02], 'Black', 'toe_' + S, 8, side=V(0, .5, 1), line='dark', lw=.012)
     C.ball('ShoePearl' + S, foot(np.array(-1.42), np.array(0.), .15) * m, .07, 'Pearl', 'toe_' + S, 8, 6)
     sh = [leg(np.array([a]), np.array([b]), .012)[0] * m for a, b in ((.05, -19.15), (.30, -19.45), (.36, -19.85), (.18, -20.15))]; C.tube('KneeLine' + S, spline(sh, 14), [.004, .022, .018, .003], .008, 'SkinDim', legw(S), 5)
 # garter tracery painted in relief on her right thigh
 gw = legw('R'); onl = lambda x, z: leg(np.array([.42 + x * .80 / 1.2]), np.array([-14.35 + (z + 15.2) * .74]), .055)[0] * V(-1, 1, 1)
-for i, L in enumerate(([(0, -15.72), (-.30, -15.35), (-.42, -15.05), (-.24, -14.86), (0, -15.06), (.24, -14.86), (.42, -15.05), (.30, -15.35), (0, -15.72)], [(-1.05, -15.02), (-.78, -14.92), (-.60, -14.50), (-.34, -14.62), (0, -14.80), (.34, -14.62), (.60, -14.50), (.78, -14.92), (1.05, -15.02)], [(-1.05, -15.24), (-.74, -15.28), (-.50, -15.62), (-.16, -15.98), (0, -16.55), (.16, -15.98), (.50, -15.62), (.74, -15.28), (1.05, -15.24)])): C.tube(f'Garter{i}', np.array([onl(a, b) for a, b in spline(L, 12 * len(L))]), .070, .022, 'White', gw, 6, side=V(0, 0, 1), line='soft', lw=.014)
+for i, L in enumerate(([(0, -15.72), (-.30, -15.35), (-.42, -15.05), (-.24, -14.86), (0, -15.06), (.24, -14.86), (.42, -15.05), (.30, -15.35), (0, -15.72)], [(-1.05, -15.02), (-.78, -14.92), (-.60, -14.50), (-.34, -14.62), (0, -14.80), (.34, -14.62), (.60, -14.50), (.78, -14.92), (1.05, -15.02)], [(-1.05, -15.24), (-.74, -15.28), (-.50, -15.62), (-.16, -15.98), (0, -16.95), (.16, -15.98), (.50, -15.62), (.74, -15.28), (1.05, -15.24)])): C.tube(f'Garter{i}', np.array([onl(a, b) for a, b in spline(L, 12 * len(L))]), .070, .022, 'White', gw, 6, side=V(0, 0, 1), line='soft', lw=.014)
 for i, z in enumerate((-14.23, -14.40)): C.tube(f'GarterBand{i}', leg(np.linspace(1.10, 2 * np.pi - .26, 40), np.full(40, z), .045) * V(-1, 1, 1), .055, .018, 'White', gw, 6, side=V(0, 0, 1), line='soft', lw=.014)
 # ---------------------------------------------------------------- pearls, scarf
-for i, g in enumerate(np.linspace(-2.05, 2.05, 17)): x, y = 1.02 * math.sin(g), .36 - .88 * math.cos(g); C.ball(f'Pearl{i}', V(x, y, -1.98 - .26 * math.cos(g)), .150, 'Pearl', neckw, 10, 7, line='soft', lw=.014)
+for i, g in enumerate(np.linspace(-2.05, 2.05, 17)): x, y = 1.02 * math.sin(g), .36 - .88 * math.cos(g); C.ball(f'Pearl{i}', V(x, y, -1.98 - .40 * math.cos(g) - .06), .150, 'Pearl', neckw, 10, 7, line='soft', lw=.014)
 def pillow(name, L, o, a, b, n, d, mat, w8, bend=None, uvk=1., lw=.022, m=7, waves=0., back_=.45):
     """A puffed piece of cloth: outline L in the plane (a, b) around o, thickness d along n. bend(x, y) lifts it off the plane."""
     Q = spline(list(L) + [L[0]], 6 * len(L)); c = Q.mean(0); K = len(Q); P = []; uv = []; ex = np.abs(Q).max(0)
@@ -125,9 +125,10 @@ def pillow(name, L, o, a, b, n, d, mat, w8, bend=None, uvk=1., lw=.022, m=7, wav
     P = np.vstack(P); F1 = grid(K, m); F2 = [tuple(i + K * m for i in f)[::-1] for f in F1]; T_ = tris(F1 + F2); fn = np.cross(P[T_[:len(F1) * 2][:, 1]] - P[T_[:len(F1) * 2][:, 0]], P[T_[:len(F1) * 2][:, 2]] - P[T_[:len(F1) * 2][:, 0]]).sum(0); return C.add(name, P, T_ if fn @ n > 0 else T_[:, ::-1], mat, w8, uv, 'dark', lw, fix=False)
 KN = V(1.42, -1.60, -2.86); sw = lambda P: shoulderw(np.asarray(P)); fx, fz, fn_ = nrm(V(1, .18, .0)), V(0, -.15, 1), nrm(V(.12, -1, .1))
 def leafs(name, L, o, d, mat='Scarf', bend=None, k=1.): pillow(name, L, o, fx, fz, fn_, d, mat, sw, bend, k, lw=.020)
+soft = lambda L: [q for a, b in zip(L, L[1:] + L[:1]) for q in (tuple(np.array(a) * .84 + np.array(b) * .16), tuple(np.array(a) * .5 + np.array(b) * .5), tuple(np.array(a) * .16 + np.array(b) * .84))]      # rounded corners
 sharp = lambda L: [q for a, b in zip(L, L[1:] + L[:1]) for q in (a, tuple(np.array(a) * .93 + np.array(b) * .07), tuple(np.array(a) * .5 + np.array(b) * .5), tuple(np.array(a) * .07 + np.array(b) * .93))]      # keeps corners
-leafs('BowIn', sharp([(-.06, .16), (-.55, .40), (-1.15, .44), (-1.86, .28), (-1.52, -.32), (-1.12, -1.05), (-.60, -.70), (-.06, -.16)]), KN, .17, bend=lambda x, y: -.08 - .05 * x * x)
-leafs('BowOut', sharp([(.06, .18), (.42, .82), (1.02, 1.52), (1.70, 1.34), (2.02, .58), (2.12, -.08), (1.30, -.30), (.55, -.26), (.06, -.16)]), KN, .20, bend=lambda x, y: -.03 - .20 * x * x)
+leafs('BowIn', soft([(-.06, .18), (-.75, .30), (-1.45, .22), (-2.02, -.16), (-1.66, -.62), (-1.30, -1.40), (-.72, -.98), (-.06, -.18)]), KN, .34, bend=lambda x, y: -.08 - .05 * x * x)
+leafs('BowOut', soft([(.06, .20), (.42, .84), (1.10, 1.50), (1.68, 1.22), (1.98, .62), (2.24, -.02), (1.45, -.34), (.62, -.34), (.06, -.18)]), KN, .40, bend=lambda x, y: -.03 - .20 * x * x)
 leafs('BowTailA', sharp([(-.14, .0), (.10, .0), (.44, -.95), (.40, -1.75), (.02, -2.55), (-.42, -1.60), (-.44, -.75)]), KN + V(-.02, .02, -.08), .06, bend=lambda x, y: .16 * sm(0, -1.0, y) - .10 * sm(-1.0, -2.4, y))
 leafs('BowTailB', sharp([(-.02, .02), (.18, .02), (.85, -.72), (1.42, -1.62), (1.62, -2.35), (.96, -1.80), (.38, -.92)]), KN + V(.06, .06, -.06), .06, bend=lambda x, y: .06 * sm(0, -1.2, y))
 C.ball('BowKnot', KN + V(0, -.10, 0), (.19, .15, .27), 'Scarf', sw, 12, 8, line='dark', lw=.02)

@@ -46,7 +46,7 @@ export class Springs {
     const lf = (x, a, k) => k * Math.log1p(Math.exp((x - a) / 6)) * 6, F = { L: lf(TH.L, 20, .85), R: lf(TH.R, 20, .85) }, B = { L: lf(-TH.L, 30, .6), R: lf(-TH.R, 30, .6) }, top = Math.max(F.L, F.R), bt = Math.max(B.L, B.R);
     const LIFT = [.92 * top, Math.max(F.L, .45 * top), .6 * F.L, -.5 * B.L, -B.L, -.9 * bt, -B.R, -.5 * B.R, .6 * F.R, Math.max(F.R, .45 * top)];
     for (const ch of this.chains) {
-      let [k, dr, wd] = KIND[ch.kind]; if (ch.stiff) k = dr = .55; else if (this.settle) { k += this.settle * (ch.kind === 'sleeve' ? .05 : .11); dr += this.settle * .20; } /* a held pose calms the hair */ const drag = DRAG[ch.kind], hang = HANG[ch.kind];
+      let [k, dr, wd] = KIND[ch.kind]; if (ch.stiff) k = dr = .55; else if (this.settle) { k += this.settle * (ch.kind === 'sleeve' ? .05 : .11); dr += this.settle * .20; } /* a held pose calms the hair */ if (this.flow && HANG[ch.kind]) { k = Math.max(k, .42); dr = Math.max(dr, .5); } const drag = DRAG[ch.kind], hang = HANG[ch.kind];
       let up = 0; if (ch.kind === 'sleeve') { up = smooth(-.35, .55, rotOnly(new Vector3(0, 1, 0), M['forearm.' + ch.side]).z); wd = wd * (1 - up) + up; }
       const an = this.rig.bones[ch.list[0]][2]; tmp.multiplyMatrices(M[an], restI[an]);
       ch.list.forEach((b, i) => {
@@ -54,7 +54,7 @@ export class Springs {
         if (ch.sk !== null) dw.applyAxisAngle(new Vector3(1, 0, 0), -LIFT[ch.sk] / DEG);
         if (hang) { const g = hang[Math.min(i, hang.length - 1)]; dw.multiplyScalar(1 - g).add(new Vector3(0, .12, -1).multiplyScalar(g)).normalize(); }
         if (up > 0) dw.multiplyScalar(1 - .85 * up).add(new Vector3(ch.side === 'L' ? .1 : -.1, .12, -1).multiplyScalar(.85 * up)).normalize();
-        const tg = rotOnly(dw.clone(), tmp).normalize().multiplyScalar(1 - wd).add(rotOnly(dw, this.yawM).multiplyScalar(wd)).normalize(), goal = h.clone().addScaledVector(tg, ln);
+        const tg = rotOnly(dw.clone(), tmp).normalize().multiplyScalar(1 - wd).add(rotOnly(dw, this.yawM).multiplyScalar(wd)).normalize(); if (this.flow && hang) { const f = this.flow, a = f.a[Math.min(i, f.a.length - 1)] / DEG, g = f.s || (ch.side === 'L' ? 1 : -1); tg.lerp(rotOnly(new Vector3(g * Math.cos(a), f.y || 0, Math.sin(a)), this.yawM).normalize(), f.k).normalize(); } const goal = h.clone().addScaledVector(tg, ln);
         let st = state[b], p; if (first || !st) { p = goal; st = state[b] = { p: p.clone(), v: p.clone() }; }
         else { const p0 = st.p.clone().addScaledVector(carry, drag), v0 = st.v.addScaledVector(carry, drag), soft = 1 / (1 + .1 * i); p = p0.clone().add(p0.clone().sub(v0).multiplyScalar(1 - dr)).add(goal.sub(p0).multiplyScalar(k * soft)); st.v = p0; }
         const pull = () => p.sub(h).setLength(ln).add(h); pull();

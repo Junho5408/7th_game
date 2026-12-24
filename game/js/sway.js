@@ -2,12 +2,14 @@
 // w how stiffly it returns, rel / air how much it is damped by the body / by the air, keep how much of its rest direction stays upright, hang how far it hangs down.
 import { Quaternion, Vector3 } from 'three';
 const V = () => new Vector3(), b = V(), c = V(), d = V(), e = V(), tip = V(), Q = new Quaternion(), R = new Quaternion(), DOWN = new Vector3(0, -1, 0), back = V(), mid = V(), last = V(), face = V(), sideAx = V(), sideCh = V(), RI = new Quaternion();
+// how far (degrees from straight down) each link streams out behind her at a run
+const FLOW = { back: [38, 56, 66, 66, 60], side: [22, 34, 40, 42], skirt: [30, 48, 62, 66], tail: [58, 66, 78, 92, 104, 122, 150, 165] };
 const WAY = { back: .20, side: .16, skirt: .26 };   // how far a link may lean sideways, beyond how it hangs at rest
 const SNUG = [.10, .16, .30, .46];   // the narrowest a skirt may be told to hang: how far (radians) each link may swing off its rest
 const END = [1], MID = [1, .66, .33];   // where along a link it is tested: cloth is long, a knee fits between two joints
 export class Sway {
   constructor(m, floor = .25) {
-    this.bones = m.bones; this.root = m.scene; this.up = m.bones.root.parent; this.floor = floor; this.L = []; this.caps = (m.caps || []).map(([n, r0, r1]) => ({ b: m.bones[n], tail: this.off(m.rig.bones[n]), r0, r1, p: V(), q: V() })); this.wind = V(); this.chest = m.bones.chest; this.behind = V(); this.pull = null; this.snug = 0; this.t = 0;
+    this.bones = m.bones; this.root = m.scene; this.up = m.bones.root.parent; this.floor = floor; this.L = []; this.caps = (m.caps || []).map(([n, r0, r1]) => ({ b: m.bones[n], tail: this.off(m.rig.bones[n]), r0, r1, p: V(), q: V() })); this.wind = V(); this.chest = m.bones.chest; this.behind = V(); this.pull = null; this.snug = 0; this.flow = 0; this.t = 0;
     for (const [name, ch] of Object.entries(m.rig.chains)) this.L.push({ name, ...ch.sway, kind: ch.kind, deg: ch.deg, amt: 1, links: ch.bones.map((n, i) => { const B = m.rig.bones[n], o = this.off(B); return { b: m.bones[n], dir: o.clone().normalize(), len: o.length(), p: V(), v: V(), i, n: ch.bones.length }; }) });
     this.L.sort((p, q) => (p.kind === 'tail') - (q.kind === 'tail')); this.rear = this.L.filter(C => C.kind === 'skirt' && Math.abs(C.deg - 180) < 62); const cl = this.L.filter(C => C.kind === 'skirt').sort((p, q) => p.deg - q.deg); cl.forEach((C, i) => { const n = cl[i + (C.deg < 180 ? 1 : -1)]; if (n && (n.deg < 180) === (C.deg < 180)) C.next = n; }); this.hips = m.bones.hips; this.front = V(); this.frontCh = V(); this.turn = {};   // the tail comes last: it rests on the cloth
     for (const C of this.L) if (C.kind === 'back' || C.kind === 'tail') for (const k of C.links) this.behind.add(k.dir); this.mirror(m); this.behind.normalize();
@@ -28,6 +30,7 @@ export class Sway {
       for (const k of links) {
         const g = (k.i + 1) / k.n; const head = k.h ||= V(); head.copy(k.b.position); k.i ? head.applyQuaternion(Q).add(tip) : head.applyMatrix4(par.matrixWorld); // head of this link in the world
         c.copy(k.dir).applyQuaternion(Q); d.copy(k.dir).applyQuaternion(R); c.lerp(d, keep); if (hang) c.lerp(DOWN, hang * g * .8); c.normalize(); let W = w;
+        if (this.flow > .01 && FLOW[C.kind]) { const F = FLOW[C.kind], rear = C.kind === 'skirt' ? Math.max(.12, .56 - .44 * Math.cos((C.deg || 0) * Math.PI / 180)) : 1, a = (F[Math.min(F.length - 1, k.i)] * rear + 7 * g * Math.sin(this.t * 9 - k.i * 1.1 + (C.deg || 0) * .03)) * Math.PI / 180; d.copy(C.kind === 'skirt' ? this.front : this.frontCh).setY(0).normalize().multiplyScalar(Math.sin(a)).addScaledVector(DOWN, Math.cos(a)); if (C.kind !== 'tail') { e.set(1, 0, 0).applyQuaternion(R); d.addScaledVector(e, c.dot(e) * .75); } c.lerp(d.normalize(), this.flow * (C.kind === 'skirt' && rear < .3 ? .4 : .85)).normalize(); }
         if (C.kind === 'tail') { const s = Math.sin(this.t * 1.7 - k.i * .55) * .10 * g, u = Math.sin(this.t * 1.15 - k.i * .5) * .07 * g; d.set(1, 0, 0).applyQuaternion(R); c.addScaledVector(d, s).addScaledVector(DOWN, u).normalize(); }
         if (C.kind === 'skirt') { const go = Math.min(1, Math.max(k.go || 0, this.wind.length()) / 45) * g; if (go > .02) { const a = this.t * 8.5 - k.i * 1.5 + (C.deg || 0) * .05; c.y += Math.sin(a) * .20 * go; d.set(1, 0, 0).applyQuaternion(R); c.addScaledVector(d, Math.sin(a * .8 + 1) * .06 * go).normalize(); } } // cloth in the wind runs in waves
         c.multiplyScalar(k.len).add(head); if (pull) { c.lerp(pull.to[k.i], pull.k); W = w + 14 * pull.k; }

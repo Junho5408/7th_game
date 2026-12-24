@@ -2,7 +2,7 @@
 HC, HR = V(0, -.02, 1.02), V(1.60, 1.72, 1.74)                     # skull
 nu, nv = 81, 110; ZT, ZB = 2.0, -1.42
 zz = np.linspace(0, 1, nv); zz = ZB + (ZT - ZB) * np.interp(zz, [0, .36, .74, 1], [0, (-.35 - ZB) / (ZT - ZB), (.55 - ZB) / (ZT - ZB), 1])
-FT = table([(2.0, 1.10, -.90, .15), (1.4, 1.30, -1.22, .15), (.8, 1.39, -1.36, .15), (.45, 1.385, -1.36, .15), (.1, 1.34, -1.31, .15), (-.2, 1.255, -1.34, .15), (-.45, 1.135, -1.365, .12), (-.65, 1.005, -1.385, .05), (-.85, .835, -1.39, -.12), (-1.0, .675, -1.345, -.32), (-1.12, .52, -1.29, -.52), (-1.24, .345, -1.24, -.74), (-1.33, .20, -1.20, -.88), (-1.39, .095, -1.14, -.98), (-1.42, .03, -1.08, -1.04)])
+FT = table([(2.0, 1.10, -.90, .15), (1.4, 1.30, -1.22, .15), (.8, 1.39, -1.36, .15), (.45, 1.385, -1.36, .15), (.1, 1.34, -1.31, .15), (-.2, 1.255, -1.34, .15), (-.45, 1.115, -1.365, .12), (-.65, .965, -1.385, .05), (-.85, .785, -1.39, -.12), (-1.0, .630, -1.345, -.32), (-1.12, .485, -1.29, -.52), (-1.24, .345, -1.24, -.74), (-1.33, .20, -1.20, -.88), (-1.39, .095, -1.14, -.98), (-1.42, .03, -1.08, -1.04)])
 u = np.linspace(-1, 1, nu); P = []
 for z in zz:
     w, yf, ye = FT(np.array([z]))[0]; t = u * np.pi / 2; n = 2 / mono(np.array([z]), [2.1, .9, .3, -.2, -.6, -.9, -1.2, -1.5], [2.2, 2.8, 3.6, 3.4, 3.0, 2.8, 2.6, 2.3])[0]; s = np.sign(np.sin(t)) * np.abs(np.sin(t)) ** n; c = np.abs(np.cos(t)) ** n; x = w * s; y = ye + (yf - ye) * c; ax = np.abs(x)
@@ -19,7 +19,7 @@ def skin(x, z):
         j = int(np.clip(np.searchsorted(zz, b) - 1, 0, nv - 2)); k = (b - zz[j]) / (zz[j + 1] - zz[j]); o.append(np.interp(a, FACE_P[j, :, 0], FACE_P[j, :, 1]) * (1 - k) + np.interp(a, FACE_P[j + 1, :, 0], FACE_P[j + 1, :, 1]) * k)
     return np.array(o).reshape(x.shape)
 # lids: a patch of skin rolls down over the eye; the lash is a real ledge
-UP = [(-.325, -.070), (-.27, .020), (-.14, .088), (.03, .110), (.19, .095), (.30, .045), (.365, -.015)]; SHUT = [(-.36, -.10), (-.26, -.155), (-.12, -.195), (.05, -.21), (.20, -.185), (.32, -.115), (.42, -.02)]; HAPPY = [(-.36, -.12), (-.24, -.02), (-.08, .045), (.06, .055), (.20, .02), (.32, -.06), (.42, -.14)]
+UP = [(-.330, -.078), (-.27, -.010), (-.14, .040), (.03, .062), (.19, .056), (.31, .020), (.375, -.025)]; SHUT = [(-.36, -.10), (-.26, -.155), (-.12, -.195), (.05, -.21), (.20, -.185), (.32, -.115), (.42, -.02)]; HAPPY = [(-.36, -.12), (-.24, -.02), (-.08, .045), (.06, .055), (.20, .02), (.32, -.06), (.42, -.14)]
 UP, SHUT, HAPPY = [[(x * .90, z) for x, z in L] for L in (UP, SHUT, HAPPY)]
 cv = lambda L, x: (lambda q: np.interp(x, q[:, 0], q[:, 1]))(spline(L, 200))
 for s in (-1, 1):
@@ -29,18 +29,18 @@ for s in (-1, 1):
     C.add(f'Lid{s}', base, grid(38, nz), 'Lid', HEAD, uvbox(fb, bl[:, 0], bl[:, 2]), nor=prox(bl), morph=dict(blink=bl, joy=jo), fix=False)
     T = np.linspace(0, 1, 26); lx = np.interp(T, [0, 1], [-.30, .39]); wd = np.interp(T, [0, .25, .6, .88, 1], [.05, .5, 1, .95, .12])
     def ledge(z, thick): return np.concatenate([on(lx, z + a * wd * thick, b) + V(s * d, 0, 0) * wd[:, None] for a, b, d in ((.8, -.02, 0), (1.0, .062, .018), (-.15, .050, .012), (-.7, -.02, 0))])
-    lash = ledge(cv(UP + [(.41, .03)], lx) + .012, .030); C.add(f'Lash{s}', lash, grid(26, 4), 'Lash', HEAD, morph=dict(blink=ledge(cv(SHUT, lx), .032), joy=ledge(cv(HAPPY, lx), .034)))
+    lash = ledge(cv(UP + [(.41, .03)], lx) + .014, .038); C.add(f'Lash{s}', lash, grid(26, 4), 'Lash', HEAD, morph=dict(blink=ledge(cv(SHUT, lx), .032), joy=ledge(cv(HAPPY, lx), .034)))
 q = np.linspace(-1, 1, 21)
 def mouth(o, off): return np.vstack([np.c_[q * .15, skin(q * .15, -.793 - o * k * np.sqrt(np.maximum(0, 1 - q * q))) - off, -.793 - o * k * np.sqrt(np.maximum(0, 1 - q * q))] for k in np.linspace(0, 1, 6)])
 C.add('MouthHole', mouth(.0, -.02), grid(21, 6), 'MouthIn', HEAD, morph=dict(mouth_open=mouth(.15, .012)))
 # jaw underside, ears, neck
-kk = [j for j in range(nv) if zz[j] < -.40][::-1]; F_ = FACE_P.reshape(-1, 3); E0 = F_[[j * nu for j in kk] + list(range(1, nu - 1)) + [j * nu + nu - 1 for j in kk[::-1]]]; J = []
+kk = [j for j in range(nv) if zz[j] < -.05][::-1]; F_ = FACE_P.reshape(-1, 3); E0 = F_[[j * nu for j in kk] + list(range(1, nu - 1)) + [j * nu + nu - 1 for j in kk[::-1]]]; J = []
 for t in np.linspace(0, 1, 8): a = E0 * (1 - t) + np.c_[E0[:, 0] * .4, np.full(len(E0), .0), np.full(len(E0), -1.15)] * t; a[:, 2] += .10 * np.sin(t * np.pi); J.append(a)
 C.add('Jaw', np.vstack(J), grid(len(E0), 8), 'Skin', HEAD, centre=V(0, .2, 0))
 for s in (-1, 1): C.ball(f'Ear{s}', V(s * 1.36, .12, -.02), (.10, .20, .33), 'Skin', HEAD, line='skin', lw=.012); C.ball(f'Stud{s}', V(s * 1.40, -.06, -.42), .085, 'Pearl', HEAD, line='soft', lw=.012)
 neckw = W.ladder(V(0, 0, 1), ['chest', ((-2.6, -2.1), 'neck'), ((-1.75, -1.15), 'head')])
-a = np.linspace(0, 2 * np.pi, 65); P = []; L_ = [(-3.0, 1.15), (-2.65, .84), (-2.35, .68), (-2.05, .60), (-1.75, .57), (-1.50, .575), (-1.36, .60)]
-for i, (z, r) in enumerate(L_): P += [(r * math.cos(t), .30 - .12 * (z + 2.6) / 2 + r * .95 * math.sin(t), z - max(0, i - 3) / 3 * (.46 * max(0, 1 - abs((t - 1.5 * np.pi) / .95)) ** 1.2 + .06 * math.sin(t))) for t in a]
+a = np.linspace(0, 2 * np.pi, 65); P = []; L_ = [(-3.0, 1.15), (-2.65, .84), (-2.35, .68), (-2.05, .60), (-1.70, .57), (-1.36, .575), (-1.17, .60)]
+for i, (z, r) in enumerate(L_): P += [(r * math.cos(t), .30 - .12 * (z + 2.6) / 2 + r * .95 * math.sin(t), z - max(0, i - 3) / 3 * (.36 * max(0, 1 - abs((t - 1.5 * np.pi) / .95)) ** 1.2 + .06 * math.sin(t))) for t in a]
 C.add('NeckCloth', P, grid(65, len(L_)), 'Collar', neckw, np.c_[np.tile(a / np.pi / 2, len(L_)), np.repeat([.0, .2, .38, .56, .74, .9, 1.], 65)], 'dark', .02)
 C.tube('NeckSkin', [(0, .24, -2.2), (0, .22, -1.7), (0, .16, -1.2), (0, .2, -.5)], [.50, .49, .46, .5], [.50, .48, .46, .5], 'SkinDim', neckw, 24)
 
@@ -50,13 +50,15 @@ def onhead(p, off=0.):
 def outhead(p, s=0):
     q = (np.asarray(p) - HC) / HR ** 2; q[2] *= 1 if p[2] > HC[2] else max(0, 1 - (HC[2] - p[2]) / 1.4); return nrm(q)
 CNT = [0]
-def lock(name, pts, w, th, out=outhead, prof=None, w8=HEAD, mat='Hair', n=20, hug=None, lw=.014, vs=(1, 0), line='hair', k=8):
+def lock(name, pts, w, th, out=outhead, prof=None, w8=HEAD, mat='Hair', n=20, hug=None, lw=.014, vs=(1, 0), line='hair', k=8, cut=0):
     P = spline(pts, n)
     if hug is not None:
         for i, p in enumerate(P):
             if np.linalg.norm((p - HC) / (HR + hug)) < 1 or p[2] > -.1: P[i] = onhead(p, hug) if np.linalg.norm((p - HC) / (HR + hug)) < 1 else p
         for _ in range(2): P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4
-    Q, F, uv = strand(P, w, th, out, prof, k=k); CNT[0] += 1; c = (CNT[0] % 2 * 2 if mat == 'HairF' else CNT[0] % 4); uv = np.c_[c + .06 + uv[:, 0] * .88, vs[0] + (vs[1] - vs[0]) * uv[:, 1]] * V(.25, 1)
+    Q, F, uv = strand(P, w, th, out, prof, k=k); CNT[0] += 1
+    if cut: T_ = nrm(P[-1] - P[-3]); B_ = nrm(np.cross(T_, out(P[-1], 1.))); K_ = sm(.72, 1., np.repeat(np.linspace(0, 1, n), k + 1)); Q = Q + T_ * (((Q - np.repeat(P, k + 1, 0)) @ B_) * K_ * cut)[:, None]      # the end is cut aslant
+    c = (CNT[0] % 2 * 2 if mat == 'HairF' else CNT[0] % 4); uv = np.c_[c + .06 + uv[:, 0] * .88, vs[0] + (vs[1] - vs[0]) * uv[:, 1]] * V(.25, 1)
     F += [tuple(range(k)), tuple(range((n - 1) * (k + 1), (n - 1) * (k + 1) + k))[::-1]]; return C.add(name, Q, F, mat, w8, uv, line, lw, centre=None)
 # skull cap under the hat
 aa, bb_ = np.linspace(0, 2 * np.pi, 49), np.linspace(0, 1, 16); P = []; uv = []
@@ -87,16 +89,19 @@ FR = [('N2', [(-0.82, T0), (-0.98, 1.0), (-1.06, 0.62), (-1.1, 0.12)], [(-1.24, 
       ('M2', [(-0.28, T0), (-0.46, 0.98), (-0.58, 0.52), (-0.505, 0.24), (-0.54, 0.0)], [(0.16, T0), (-0.06, 0.98), (-0.22, 0.52), (-0.375, 0.24), (-0.54, 0.0)], 2),
       ('M3', [(-0.06, T0), (-0.21, 0.95), (-0.33, 0.52), (-0.27, 0.30), (-0.31, 0.08)], [(0.34, T0), (0.17, 0.98), (-0.03, 0.54), (-0.16, 0.30), (-0.31, 0.08)], 2.8),
       ('M6', [(0.34, T0), (0.28, 1.06), (0.08, 0.72), (-0.023, 0.546), (-0.19, 0.35)], [(0.5, T0), (0.42, 1.06), (0.17, 0.72), (0.013, 0.546), (-0.19, 0.35)], 3.6)]
-for n, a, b, k in FR: card('Bang' + n, ff(a, .045 + .020 * k), ff(b, .045 + .020 * k), .09, .05, outhead, uv=2 * (int(k * 10) % 2), vs=(.62, .10), lw=.011)
+def gap(n, a, b):      # the long locks of the middle narrow early, so the skin shows between their points
+    if n[0] != 'M': return a, b
+    k = [1, 1, .84, .72, 1]; return [((q[0] + r[0]) / 2 + (q[0] - r[0]) / 2 * e, q[1]) for q, r, e in zip(a, b, k)], [((q[0] + r[0]) / 2 - (q[0] - r[0]) / 2 * e, r[1]) for q, r, e in zip(a, b, k)]
+for n, a, b, k in [(n, *gap(n, a, b), k) for n, a, b, k in FR]: card('Bang' + n, ff(a, .045 + .020 * k), ff(b, .045 + .020 * k), .09, .05, outhead, uv=2 * (int(k * 10) % 2), vs=(.62, .10), lw=.011)
 # hair over the ears: it hugs the cheek, then sweeps back behind the shoulder
-SF = [(1.02, -.98, 1.74), (1.17, -1.20, .80), (1.19, -1.16, .20), (1.26, -1.00, -.45), (1.40, -.60, -1.15), (1.54, .05, -1.95), (1.68, .80, -3.0), (1.92, 1.45, -4.3), (2.20, 2.10, -6.0), (2.42, 2.70, -7.9)]
+SF = [(1.02, -.98, 1.74), (1.17, -1.10, .80), (1.23, -.86, .20), (1.32, -.52, -.45), (1.44, -.08, -1.15), (1.56, .45, -1.95), (1.70, 1.00, -3.0), (1.92, 1.55, -4.3), (2.20, 2.10, -6.0), (2.42, 2.70, -7.9)]
 SB = [(1.50, .90, 1.74), (1.74, 1.00, .80), (1.80, 1.05, .20), (1.82, 1.15, -.45), (1.82, 1.35, -1.15), (1.82, 1.65, -1.95), (1.96, 2.00, -3.0), (2.20, 2.40, -4.3), (2.50, 2.95, -6.0), (2.74, 3.55, -7.9)]
 for s in (-1, 1):
     R.chain(f'side_{"L" if s > 0 else "R"}', [V(s * 1.55, -.2, -.6), V(s * 1.66, .55, -2.1), V(s * 1.92, 1.45, -3.8), V(s * 2.3, 2.4, -6.0), V(s * 2.55, 3.1, -8.4)], 'head', kind='side')
     w8 = W.chain(f'side_{"L" if s > 0 else "R"}', (.1, .8), W.one('head')); m = V(s, 1, 1); a, b = spline(SF, 60) * m, spline(SB, 60) * m; bow = lambda t: a * (1 - t) + b * t + np.c_[np.full(60, s), np.full(60, -.25), np.zeros(60)] * (.12 * (1 - (2 * t - 1) ** 2))
     for i, (t0, t1, e) in enumerate(((.60, 1.04, 58), (.27, .70, 60), (0, .36, 44))):
         l, r = bow(t0)[:e], bow(t1)[:e]; k = sm(.62, 1., np.linspace(0, 1, e))[:, None]; mid = (l + r) / 2; l, r = l * (1 - k) + mid * k, r * (1 - k) + mid * k; off = V(s, -.3, 0) * .035 * i
-        card(f'Side{s}{i}', l[::4] + off, r[::4] + off, .09, .09, lambda p, s=s: nrm(V(s, -.35, 0)), w8=w8, uv=(0, 1, 2)[i], vs=(1, .74), n=36, lw=.016)
+        card(f'Side{s}{i}', l[::4] + off, r[::4] + off, .09, .09, lambda p, s=s: nrm(V(s, -.35, 0)), w8=w8, uv=(1, 3, 1)[i], vs=(1, .74), n=36, lw=.016)
     lock(f'Side2{s}', [(s * 1.02, -1.22, 1.2), (s * 1.08, -1.30, .7), (s * 1.10, -1.26, .0), (s * 1.10, -1.10, -.75), (s * 1.12, -.86, -1.5), (s * 1.22, -.55, -2.25), (s * 1.34, -.25, -2.9)], .075, .05, lambda p, q, s=s: V(s, -1, 0), [.9, 1, 1, .9, .7, .4, .02], w8, 'HairF', n=26, vs=(.9, .1), lw=.012)
     lock(f'Side3{s}', [(s * 1.16, -1.05, .9), (s * 1.24, -1.12, .2), (s * 1.27, -.92, -.6), (s * 1.30, -.55, -1.4), (s * 1.42, -.1, -2.2)], .06, .04, lambda p, q, s=s: V(s, -1, 0), [.9, 1, 1, .7, .02], w8, 'HairF', n=22, vs=(.9, .1), lw=.011)
     lock(f'SideIn{s}', [(s * 1.32, -.05, .4), (s * 1.24, .15, -.9), (s * 1.20, .45, -2.2), (s * 1.62, 1.35, -3.6), (s * 2.1, 2.3, -6), (s * 2.6, 3.2, -9)], .50, .08, lambda p, q, s=s: V(s * .3, -1, 0), [1, 1, 1, 1, .9, .3], w8, 'HairBlue', n=26, line=None, vs=(1, .35))
@@ -112,11 +117,11 @@ for s, S in ((1, 'L'), (-1, 'R')):
     rg = np.random.default_rng(11)
     for i, (u0, end, w) in enumerate(((.05, .66, .66), (.20, .88, .76), (.37, .74, .74), (.54, 1.0, .84), (.72, .82, .78), (.88, .98, .80), (1.03, .86, .66))):     # outer layer: broad curved locks that part into points
         full = end; end = end * .88; vs_ = np.linspace(0, end, 11); L = [back(s, min(1.08, u0 + (.05 * math.sin(i * 2.1) * math.sin(v / end * 3.1) + .07 * (1 if i % 3 else -1) * max(0, v / end - .6)) * v), v, .05 + .09 * (i % 2)) for v in vs_]
-        lock(f'Back{S}{i}', [q for q, _ in L], w, .15, lambda p, q, L=L: L[min(10, int(round(q * 10)))][1], [.45, .74, .84, .92, .98, 1.0, 1.0, .98, .86, .54, .06], bw(min(1, u0)), n=38, lw=.022, vs=(.62, 0) if i > 4 else (1, 0))
-        for j, (du, e, ww) in enumerate(((.0, 1.0, .58), (.065, .84, .34), (-.055, .90, .28))):      # the tip parts into thin strands of different length
-            e = min(1.03, full * e + .05 * ((i * 5 + j * 3) % 4 - 1.3)); L = [back(s, min(1.12, u0 + (du - (.14 if i == 0 and j == 2 else 0)) * (.6 + v) ), v, .13 + .05 * j) for v in np.linspace(end * .62, e, 9)]; lock(f'Tip{S}{i}{j}', [q for q, _ in L], ww, .07, lambda p, q, L=L: L[min(8, int(round(q * 8)))][1], [.1, .7, 1, 1, 1, .96, .82, .50, .03], bw(min(1, u0)), n=18, vs=(.45, .05), lw=.016)
+        lock(f'Back{S}{i}', [q for q, _ in L], w, .15, lambda p, q, L=L: L[min(10, int(round(q * 10)))][1], [.45, .74, .84, .92, .98, 1.0, 1.0, 1.0, .98, .95, .90], bw(min(1, u0)), n=38, lw=.022, vs=(.62, 0) if i > 3 else (1, 0), cut=(.9, -.7, 1.1, .8, -.9, 1., -.8)[i])
+        for j, (du, e, ww) in enumerate(((.0, 1.0, .50), (.075, .86, .30))):      # below it a second, narrower lock with a cut end
+            e = min(1.03, full * e + .05 * ((i * 5 + j * 3) % 4 - 1.3)); L = [back(s, min(1.12, u0 + du * (.6 + v) ), v, .13 + .05 * j) for v in np.linspace(end * .62, e, 9)]; lock(f'Tip{S}{i}{j}', [q for q, _ in L], ww, .07, lambda p, q, L=L: L[min(8, int(round(q * 8)))][1], [.1, .7, 1, 1, 1, 1, .98, .94, .86], bw(min(1, u0)), n=18, vs=(.45, .05), lw=.018, cut=(1.2, -1.)[(i + j) % 2])
     for i, (u0, a, e, w) in enumerate(((.12, .35, .76, .26), (.45, .40, .90, .30), (.80, .38, .92, .30))):     # narrower ones on top
-        L = [back(s, u0 + .05 * math.sin(v * 6 + i), v, .22) for v in np.linspace(a, e, 8)]; lock(f'Over{S}{i}', [q for q, _ in L], w, .10, lambda p, q, L=L: L[min(7, int(round(q * 7)))][1], [.05, .8, 1, 1, .9, .7, .4, .02], bw(min(1, u0)), n=24, vs=(.6, .05), lw=.018)
+        L = [back(s, u0 + .05 * math.sin(v * 6 + i), v, .22) for v in np.linspace(a, e, 8)]; lock(f'Over{S}{i}', [q for q, _ in L], w, .10, lambda p, q, L=L: L[min(7, int(round(q * 7)))][1], [.05, .8, 1, 1, 1, .96, .9, .8], bw(min(1, u0)), n=24, vs=(.6, .05), lw=.018, cut=(1.2, -1.1, 1.)[i])
     for i, u0 in enumerate(np.linspace(.08, 1.0, 9)):          # blue inner layer
         end = np.interp(u0, [0, .3, .6, 1], [.66, .80, .93, .95]) - (.0, .13, .03, .17, .05, .10, .0, .14, .04)[i]; L = [back(s, u0, v, -.24) for v in np.linspace(.10, end, 8)]
         lock(f'In{S}{i}', [q for q, _ in L], .60, .06, lambda p, q, L=L: L[min(7, int(round(q * 7)))][1], [.9, 1, 1.05, 1.1, 1.0, .75, .45, .05], bw(u0), 'HairBlue', n=26, lw=.014)
@@ -127,12 +132,13 @@ C.ball('DropSet', V(0, 2.16, .10), (.31, .10, .31), 'Silver', HEAD, line='dark',
 C.tube('DropCord', [(0, 2.14, -.18), (0, 2.14, -.40)], .03, .03, 'Gold', HEAD, 6); C.ball('DropBead', V(0, 2.14, -.32), .08, 'Blue', HEAD, line='dark', lw=.012); C.tube('Drop', [(0, 2.15, -.55), (0, 2.16, -.72), (0, 2.16, -1.05), (0, 2.16, -1.3), (0, 2.16, -1.45)], [.03, .09, .16, .12, .02], [.03, .08, .13, .10, .02], 'Amber', HEAD, 12, line='dark', lw=.014); C.tube('DropCap', [(0, 2.15, -.52), (0, 2.155, -.70), (0, 2.155, -.82)], [.05, .11, .15], [.05, .10, .12], 'Gold', HEAD, 10, line='dark', lw=.012)
 # ---------------------------------------------------------------- horns: a hooked blade that hugs the temple
 for s in (-1, 1):
-    m = V(s, 1, 1); dn = .72 if s < 0 else 0; H = np.array([(1.80, 1.05, 1.36 - dn), (2.16, .95, 1.08 - dn * .8), (2.40, .66, .62 - dn * .35), (2.38, .22, .18), (2.20, -.30, -.12), (1.88, -.84, -.16), (1.46, -1.32, -.16), (1.20, -1.54, -.20), (.98, -1.62, -.36)]); H = even(H, 40); H[1:-1] = (H[:-2] + 2 * H[1:-1] + H[2:]) / 4; H = H * m; w = [.15, .30, .44, .52, .47, .35, .27, .19, .008]; side = np.tile(V(0, 0, 1.), (40, 1))
+    m = V(s, 1, 1); dn = .72 if s < 0 else 0; H = np.array([(1.80, 1.05, 1.36 - dn), (2.16, .95, 1.08 - dn * .8), (2.42, .66, .66 - dn * .35), (2.42, .22, .20), (2.22, -.26, -.10), (1.88, -.74, -.07), (1.50, -1.12, -.05), (1.22, -1.32, -.12), (1.00, -1.40, -.36)]); H = even(H, 40); H[1:-1] = (H[:-2] + 2 * H[1:-1] + H[2:]) / 4; H = H * m; w = [.14, .26, .35, .38, .31, .225, .185, .15, .008]; side = np.tile(V(0, 0, 1.), (40, 1))
     T = nrm(np.gradient(H, axis=0)); up = nrm(side - T * np.sum(side * T, 1, keepdims=True)); o = np.cross(T, up); o *= np.sign(np.sum(o * V(s, -.6, 0), 1, keepdims=True)); W_ = np.interp(np.linspace(0, 1, 40), np.linspace(0, 1, 9), w); sec = [(1, .05), (.45, .42), (-.10, .62), (-.70, .30), (-1, 0), (-.6, -.35), (.5, -.35)]    # a ridge runs along the outer face
     P = np.stack([H + up * (W_ * a)[:, None] + o * (W_ * b)[:, None] for a, b in sec + sec[:1]], 1).reshape(-1, 3); C.add(f'Horn{s}', P, grid(8, 40) + [tuple(range(7)), tuple(range(39 * 8, 39 * 8 + 7))[::-1]], 'Black', HEAD, line='dark', lw=.020)
     g = H + up * (W_ * -.10)[:, None] + o * (W_ * .66)[:, None]; C.tube(f'HornGold{s}', g[3:37], [.022, .036, .032, .010], [.022, .036, .032, .010], 'Gold', HEAD, 5)
-    spur = np.array([(2.34, .20, .02), (2.52, .02, -.22), (2.44, -.20, -.50), (2.16, -.50, -.72)]) * m; tip = np.array([(2.42, .55, .52 - dn * .4), (2.74, .66, .78 - dn * .6), (2.94, .80, 1.12 - dn * .8)]) * m
+    spur = np.array([(2.34, .20, .02), (2.50, .04, -.16), (2.44, -.12, -.36), (2.26, -.32, -.50)]) * m; tip = np.array([(2.42, .55, .52 - dn * .4), (2.74, .66, .78 - dn * .6), (2.94, .80, 1.12 - dn * .8)]) * m
     C.tube(f'HornSpur{s}', spur, [.30, .30, .17, .01], [.14, .14, .08, .01], 'Black', HEAD, 6, side=V(0, 1, .3), line='dark', lw=.018); C.tube(f'HornTip{s}', tip, [.30, .19, .01], [.14, .11, .01], 'Black', HEAD, 6, line='dark', lw=.018)
+    C.tube(f'HornBarb{s}', [H[34], H[36] + V(-s * .05, -.03, .05), H[36] + V(-s * .20, -.10, .03)], [.10, .07, .006], [.06, .04, .006], 'Black', HEAD, 6, line='dark', lw=.014)      # the point ends in two
     for n_, q, i in (('A', spur[:3], 21), ('B', tip[:3] * V(1, 1, 1), 14)): C.tube(f'HornVein{n_}{s}', [g[i], (g[i] + q[1]) / 2 + o[i] * .16, q[1] + o[i] * .17, q[2] + o[i] * .06], [.034, .030, .022, .004], [.034, .030, .022, .004], 'Gold', HEAD, 5)
     a = np.linspace(0, 9, 40); C.tube(f'HornCurl{s}', np.c_[s * (1.98 + .02 * a), .95 + .22 * (1 - a / 11) * np.cos(a), 1.28 - dn + .22 * (1 - a / 11) * np.sin(a)], .055, .055, 'Silver', HEAD, 6, line='dark', lw=.014)
 
@@ -140,9 +146,9 @@ for s in (-1, 1):
 HO = V(0, .16, 1.42)
 def hat(x, y, h=0.):
     """Flat hat plan (x, y seen from above, h up) -> model. The brim tips up at her left and at the front."""
-    x, y, h = np.broadcast_arrays(*map(lambda q: np.asarray(q, float), (x, y, h))); r = np.hypot(x / 6.5, y / 5.2); g = np.arctan2(x, -y); c = np.cos(g); drop = (.75 - .75 * c + .15 * c * c) * np.maximum(0, (r - .27) / .73) ** 1.35
-    n = nrm(V(-.145, .10, 1)); return HO + np.stack([x, y, .145 * x + .42 * np.cos(2 * g) * np.maximum(0, r - .3) ** 2 - 1.75 * np.maximum(0, r - .62) * np.maximum(0, c) ** 2 - drop], -1) + n * h[..., None]
-ra = np.array([.285, .33, .40, .48, .56, .64, .72, .80, .87, .93, .97, 1.0]); ta = np.linspace(0, 2 * np.pi, 97); X = (ra[:, None] * 6.5 * np.sin(ta)).ravel(); Y = (-(ra[:, None] ** .93) * 5.2 * np.cos(ta)).ravel()
+    x, y, h = np.broadcast_arrays(*map(lambda q: np.asarray(q, float), (x, y, h))); r = np.hypot(x / 6.5, y / 5.2); g = np.arctan2(x, -y); c = np.cos(g); drop = (.52 - .60 * c + .20 * c * c) * np.maximum(0, (r - .27) / .73) ** 1.35
+    n = nrm(V(-.145, .10, 1)); q = np.stack([x, y, .145 * x + .42 * np.cos(2 * g) * np.maximum(0, r - .3) ** 2 - 1.75 * np.maximum(0, r - .62) * np.maximum(0, c) ** 2 - drop], -1) + n * h[..., None]; a = math.radians(4.8); return HO + np.stack([q[..., 0], q[..., 1] * math.cos(a) + q[..., 2] * math.sin(a), q[..., 2] * math.cos(a) - q[..., 1] * math.sin(a)], -1)      # the whole hat leans back
+ra = np.array([.235, .33, .40, .48, .56, .64, .72, .80, .87, .93, .97, 1.0]); ta = np.linspace(0, 2 * np.pi, 97); X = (ra[:, None] * 6.5 * np.sin(ta)).ravel(); Y = (-(ra[:, None] ** .93) * 5.2 * np.cos(ta)).ravel()
 C.add('BrimTop', hat(X, Y, .05), grid(97, 12, flip=True), 'Brim', HEAD, uvbox(nb, X, -Y), 'dark', .035, nor=np.tile(nrm(V(-.145, .1, 1)), (len(X), 1)) * .75 + np.c_[np.sin(np.tile(ta, 12)), -np.cos(np.tile(ta, 12)), np.zeros(len(X))] * .15, fix=False)
 C.add('BrimUnder', hat(X, Y, -.03), grid(97, 12), 'Under', HEAD, uvbox(ub, X, -Y), 'dark', .03, nor=np.tile(V(0, 0, -1.), (len(X), 1)), fix=False)
 EDG = np.c_[6.5 * np.sin(ta), -5.2 * np.cos(ta)]; C.tube('BrimEdge', hat(EDG[:, 0], EDG[:, 1], .01), .055, .055, 'White', HEAD, 6, caps=False)

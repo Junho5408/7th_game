@@ -39,18 +39,13 @@ u_ = np.linspace(.20, .62, 16); hz_ = np.interp(u_, *np.array(PAN[2][4]).T); C.t
 for s, S in ((1, 'L'), (-1, 'R')): d = np.linspace(126, 136, 9); d = d if s > 0 else 360 - d; z = -26.75 - .85 * np.abs(np.linspace(-1, 1, 9)); L = cloth(d, z, .04); C.tube('Notch' + S, L, [.02, .10, .13, .10, .02], .05, 'Glow', skirtw(np.repeat(d, 7)), 6)
 # draped cascade at the back: folded cloth that zigzags down beside the tail
 BD = np.linspace(110, 250, 281)
-def flap(name, L, off, zt, zb, mat='Drape', dark=None, puff=.13):
-    """A fold of cloth lying on the skirt. L: outline as seen from behind (x to the right, z); zt..zb: which heights of the skirt's shading it shows; dark: (from, to) corner numbers of its black hem."""
-    L = [np.array(q, float) for q in L]; n = 7; Q = np.vstack([a + (b - a) * np.linspace(0, 1, n, endpoint=False)[:, None] for a, b in zip(L, L[1:] + L[:1])])
-    for _ in range(2): Q = (np.roll(Q, 1, 0) + 4 * Q + np.roll(Q, -1, 0)) / 6
-    deg = lambda q: np.array([np.interp(x, -cloth(BD, z)[:, 0][::1], BD) for x, z in q]); K = len(Q); P = []; uv = []; D = []; zs = np.linspace(Q[:, 1].min() + .04, Q[:, 1].max() - .04, 40)      # shrink towards a spine, not a point: the outlines are not convex
-    def mid(z): e = [a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) for a, b in zip(Q, np.roll(Q, -1, 0)) if (a[1] - z) * (b[1] - z) < 0]; return (min(e) + max(e)) / 2
-    ms = np.array([mid(z) for z in zs]); H_ = np.ptp(Q[:, 1]); zc = np.clip(Q[:, 1], Q[:, 1].min() + .16 * H_, Q[:, 1].max() - .16 * H_); c = np.c_[np.interp(zc, zs, ms), zc]
-    for r in np.linspace(1, 0, 9): q = c + (Q - c) * r; h = (q[:, 1] - Q[:, 1].min()) / np.ptp(Q[:, 1]); d = deg(q); P.append(cloth(d, q[:, 1], off + puff * math.sqrt(1 - r * r) + .13 * np.sin(q[:, 0] * 3.4 + q[:, 1] * 1.1))); D.append(d); uv.append(np.c_[(107 - 20) / 320 + .001 * q[:, 0], (zb + (zt - zb) * h + 31.5) / 23.3])
-    P = np.vstack(P); D = np.concatenate(D); C.add(name, P, grid(K, 9), mat, skirtw(D), np.vstack(uv), 'dark', .032, centre=V(0, .6, -18))
-    if dark: e = Q[dark[0] * n:dark[1] * n + 1]; d = deg(e); C.tube(name + 'Rim', cloth(d, e[:, 1], off + .03), [.02, .08, .09, .08, .02], .05, 'Black', skirtw(np.repeat(d, 7)), 6)
-flap('FlapL', [(-1.5, -10.6), (-.3, -10.6), (-.5, -14.5), (-1.2, -16.8), (-1.35, -17.6), (-2.6, -18.7), (-2.1, -14.5)], .14, -14.5, -23, dark=(3, 5)); flap('FlapIn', [(-1.35, -20.4), (0, -21.6), (2.4, -22.9), (1.2, -23.8), (-.65, -23.4), (-.8, -22)], .16, -19, -23.4, dark=(1, 4))
-flap('FlapM', [(-.5, -11.5), (.9, -11.5), (1.5, -16.5), (2.5, -22.9), (1.3, -22.4), (0, -21.7), (-1.0, -20.9), (-1.4, -20.2), (-.9, -19.2), (-.3, -15)], .34, -14.5, -23.5, dark=(3, 8)); flap('FlapB', [(-.3, -13.5), (.15, -14.6), (.6, -16.2), (1.05, -17.4), (.7, -18.6), (-.2, -19.1), (-1.15, -19.6), (-1.0, -18.3), (-1.25, -16.9), (-.7, -15.6)], .55, -15, -22, dark=(3, 7))
+DX, DZ = lambda X: (X - 1041) / 17.7, lambda Y: -31 + (700 - Y) / 17.7      # points of the sheet -> model, as seen from behind
+YY = np.r_[np.linspace(322, 480, 44), np.linspace(483, 582, 50)]; EL = np.interp(YY, [322, 370, 445, 480, 490, 497, 504, 514, 523, 535, 548, 562, 575, 582], [1012, 1010, 1003, 999.5, 1001, 1012, 1022, 1024, 1029.5, 1034, 1037, 1038.5, 1039.5, 1039]); ER = np.interp(YY, [322, 365, 400, 455, 497, 530, 560, 563, 566, 570, 574, 577, 582], [1066, 1069.5, 1075, 1082, 1088, 1092, 1094, 1092, 1089.5, 1084.5, 1078, 1070, 1048]); nu_ = 40
+P = []; D = []; uv = []; bump = lambda X, Y, L: max(math.exp(-((X - a) / w) ** 2 - ((Y - b) / h) ** 2) * k for a, b, w, h, k in L)
+for Y, l, r in zip(YY, EL, ER):
+    z = DZ(Y); ref = -cloth(BD, np.full(len(BD), z))[:, 0]; X = np.linspace(l, r, nu_); d = np.interp(DX(X), ref, BD) if ref[-1] > ref[0] else np.interp(DX(X), ref[::-1], BD[::-1]); e = np.minimum(1, np.minimum(np.arange(nu_), np.arange(nu_)[::-1]) / 5)
+    off = np.array([.10 + bump(x, Y, ((1016, 440, 14, 50, .32), (1048, 470, 17, 24, .55), (1060, 525, 24, 34, .60), (1068, 566, 26, 14, .30))) for x in X]) * e + .05; P.append(cloth(d, np.full(nu_, z), off[:, None] if False else 0) + (cloth(d, np.full(nu_, z), 1.) - cloth(d, np.full(nu_, z), 0.)) * off[:, None]); D.append(d); uv.append(np.c_[(X - db[0]) / (db[1] - db[0]), np.full(nu_, (-Y - db[2]) / (db[3] - db[2]))])
+C.add('Drape', np.vstack(P), grid(nu_, len(YY)), 'Drape', skirtw(np.concatenate(D)), np.vstack(uv), None, centre=V(0, .6, -18))
 # ---------------------------------------------------------------- front panel: hangs between the slits, its hem runs down to her left
 xl = lambda z: mono(z, [-10.2, -11, -13, -16.4, -18.6], [-1.80, -1.66, -1.36, -1.0, -.95]); xr = lambda z: mono(z, [-10.2, -11.2, -13, -16.4, -18.6], [1.95, 1.86, 1.52, 1.12, .96]); R.chain('front', [V(0, -2.0, -10.4), V(.0, -2.05, -12.8), V(0, -2.0, -15.2), V(.1, -1.9, -18.2)], 'hips', kind='front')
 def edgex(z, s, f, z1): e = cloth(FRONT(np.array([z]))[0], z)[0]; k = float(sm(z1, z1 - 1.0, z)); return s * e * (1 - k) + f(np.array([z]))[0] * k + s * .02

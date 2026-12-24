@@ -25,9 +25,9 @@ export class Player {
   skill() { if (this.cool > 0) return; if (this.busy && this.act.name === 'Jump' && this.act.t < .95) return; if (this.busy && !['IdlePose', 'Stop', 'Jump'].includes(this.act.name) && !this.act.landed) { this.queue = 'skill'; this.queueT = .6; return; } this.aim(80); this.cool = 6; this.battle = 6; this.queue = null; this.start('Skill', { fade: .1, rate: 1.15 }); sfx.swing(); }
   // the ultimate: main.js plays the film, then hands back here for the blow itself
   ult() { if (this.energy < 1 || (this.act && this.act.name === 'Jump' && this.act.t < .95) || !this.game.film) return; this.energy = 0; this.fx.holo.cancel(); this.game.film(); }
-  ultEnd() {
+  ultEnd(power = 0) { // how far the duel was won adds up to 60% to the blow
     this.battle = 6; this.start('Skill', { from: 1.0, fade: .02, rate: 1.05 }); Object.assign(this.act.done, { new: 1, love: 1, m1: 1, whirl: 1, hit: 1 }); this.act.landed = true; this.act.age = 9; this.w = { Skill: 1 }; this.arm = 0; this.ch.springs.reset(); this.pose(); for (let i = 0; i < 20; i++) this.ch.springs.update(1, 1 / 30, this.yaw, this.wind.set(0, 0, 0)); this.ch.springs.show(1);
-    let any = 0, kos = 0; for (const d of this.game.dummies) { if (d.dead) continue; const to = d.pos.clone().sub(this.pos).setY(0); if (to.length() > 260) continue; to.normalize(); const crit = Math.random() < .5, dmg = Math.round((4200 + Math.random() * 1400) * (crit ? 1.8 : 1)); if (d.hit(to, 2.4, dmg, { lift: 78 })) { any++; this.fx.holo.burst(d.pos.clone().setY(13), 34, 0, null); this.fx.hit(d.pos.clone().setY(14), to, 1.6, crit); this.game.damage(d.pos.clone().setY(27), dmg, crit, true); if (d.dead) { kos++; this.game.ko(); } } }
+    let any = 0, kos = 0; for (const d of this.game.dummies) { if (d.dead) continue; const to = d.pos.clone().sub(this.pos).setY(0); if (to.length() > 260) continue; to.normalize(); const crit = Math.random() < .5, dmg = Math.round((4200 + Math.random() * 1400) * (1 + power * .6) * (crit ? 1.8 : 1)); if (d.hit(to, 2.4, dmg, { lift: 78 })) { any++; this.fx.holo.burst(d.pos.clone().setY(13), 34, 0, null); this.fx.hit(d.pos.clone().setY(14), to, 1.6, crit); this.game.damage(d.pos.clone().setY(27), dmg, crit, true); if (d.dead) { kos++; this.game.ko(); } } }
     this.fx.ring(this.pos, 120, '#ff5a9a', .7); this.fx.hearts(this.pos.clone().setY(24), 26); this.fx.motes(this.pos, 12); sfx.smash(); this.game.impact({ dir: UP, kick: 1.1, shake: 1.4, zoom: -1.6, stop: any ? .06 : 0, ko: kos > 0 });
   }
   jump() { if (this.act && this.act.name === 'Jump') return; if (this.busy && !['IdlePose', 'Stop'].includes(this.act.name) && !this.act.landed) return; this.start('Jump', { from: this.speed > 20 ? .15 : .04, fade: .07, rate: 1.1, air: true }); sfx.jump(); }
@@ -95,7 +95,7 @@ export class Player {
   }
   // a shot of the ultimate: one clip, placed by hand; `cut` starts the hair and cloth afresh
   cine(name, t, at, yaw, dt, o = {}) {
-    this.w = { [name]: 1 }; this.time[name] = Math.min(t, this.ch.clips[name].duration); this.pos.set(at.x, 0, at.z); this.yaw = yaw; this.pose(); if (o.hammer === false) { this.props.weapon = 0; this.props.fist = 0; this.ch.face(this.props); } this.ch.root.position.y += at.y;
+    this.w = { [name]: 1 }; this.time[name] = Math.min(t, this.ch.clips[name].duration); this.pos.set(at.x, 0, at.z); this.yaw = yaw; this.pose(); if (o.hammer === false) { this.props.weapon = 0; this.props.fist = 0; } if (o.hammer === false || o.face) this.ch.face({ ...this.props, ...o.face }); this.ch.root.position.y += at.y;
     const s = this.ch.springs; s.settle = o.settle || 0; this.wind.set(o.wx || 0, o.wy || 0, 0); if (o.cut) { s.reset(); for (let i = 0; i < 24; i++) s.update(1, 1 / 30, yaw, this.wind); this.acc = 0; }
     this.acc = Math.min(this.acc + dt * 30, 4); const n = Math.floor(this.acc); this.acc -= n; if (n) s.update(n, 1 / 30, yaw, this.wind); s.show(this.acc);
     this.ch.root.updateMatrixWorld(true); const wb = this.ch.bones['weapon.L']; this.head.copy(HAND).applyMatrix4(wb.matrixWorld); this.grip.copy(GRIP).applyMatrix4(wb.matrixWorld);

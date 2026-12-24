@@ -2,7 +2,7 @@
 // she beats the gong of a fortune wheel, and everything goes up in a neon rabbit. Colours are written for the screen, as in holo.js.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { shared } from './toon.js'; import { sfx } from './sound.js';
+import { shared } from './toon.js'; import { Duel } from './duel.js'; import { sfx } from './sound.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), C = THREE.MathUtils.clamp, S = THREE.MathUtils.smoothstep, L = THREE.MathUtils.lerp, TAU = Math.PI * 2;
 const out3 = u => 1 - (1 - C(u, 0, 1)) ** 3, in3 = u => C(u, 0, 1) ** 3, rnd = (a, b) => a + Math.random() * (b - a);
 // cuts of the film (s)
@@ -108,18 +108,25 @@ export class Ult {
     this.spark = new THREE.Mesh(quad, mat(FLAT_V, BURST_F, { col: new THREE.Color(1, .55, .2), size: 30, k: 0, seed: 3 }, { ...ADD, depthTest: false })); this.spark.renderOrder = 8; this.spark.frustumCulled = false; g5.add(this.spark);
     this.loose = []; for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(doll, prop({ glow: .35, rim: new THREE.Color(1, .4, .5) })), dark = i % 3 === 1; if (dark) { m.geometry = this.dark ||= (() => { const g = doll.clone(), c = g.attributes.color; for (let k = 0; k < c.count; k++) if (c.getX(k) > .5) c.setXYZ(k, .17, .14, .20); else c.setXYZ(k, .95, .12, .18); return g; })(); } g5.add(m); const a = i / 9 * TAU + .3; this.loose.push({ m, d: V(Math.cos(a) * 1.35, Math.sin(a), rnd(-.5, .35)), s: rnd(3.0, 5.0), r: rnd(0, 6), w: rnd(-1, 1), far: rnd(27, 40) }); }
     this.tags = [['#2f63d8', 'WOW!! ★★★'], ['#1fb98a', '♥ ♥ ♥ +99'], ['#f0b51e', '!!  ^ω^  !!', '#7a1420'], ['#d6276a', '좋아요!!'], ['#1fb98a', '>▽< GG']].map(([bg, tx, fg], i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(15, 3.75), new THREE.MeshBasicMaterial({ map: chat(bg, tx, fg), side: THREE.DoubleSide })); g5.add(m); const q = [[-30, 21, -8, -.5], [43, 21, -10, .32], [45, 0, -4, -.12], [-40, 1, -6, .1], [-31, -15, 4, .45]][i]; m.userData.q = q; return m; });
+    this.v1 = V(); this.v2 = V(); this.duel = new Duel(this, prop, doll, this.game.dummies[0].g);
     this.veil = document.createElement('div'); this.veil.id = 'veil'; document.body.append(this.veil);
   }
   flash(c, v) { this.veil.style.background = c; this.fl = v; }
   size(w, h) { this.asp.value = this.cam.aspect = w / h; this.dirty = true; }
   start() {
-    const p = this.p; this.on = true; this.t = 0; this.shot = -1; this.done = {}; this.old = { pos: p.pos.clone(), yaw: p.yaw, w: { ...p.w }, look: p.look, lookX: p.lookX, bank: p.bank, pitch: p.pitch, arm: p.arm }; p.act = null; p.queue = null; p.look = p.lookX = p.bank = p.pitch = p.arm = 0; p.speed = 0; p.vel.set(0, 0, 0); this.shake = 0;
+    const p = this.p; this.on = true; this.power = 0; this.t = 0; this.shot = -1; this.done = {}; this.old = { pos: p.pos.clone(), yaw: p.yaw, w: { ...p.w }, look: p.look, lookX: p.lookX, bank: p.bank, pitch: p.pitch, arm: p.arm }; p.act = null; p.queue = null; p.look = p.lookX = p.bank = p.pitch = p.arm = 0; p.speed = 0; p.vel.set(0, 0, 0); this.shake = 0;
     this.scene.add(p.ch.root); document.body.classList.add('cine'); this.scatter(0); this.flash('#fff', .9); sfx.cards();
   }
   // confetti: 0 drifting towards the lens, 1 falling, 2 blown out from a point
   scatter(kind, o = V()) { this.con.visible = true; this.kind = kind; for (const b of this.bits) { if (kind === 0) { b.p.set(rnd(-46, 46), rnd(-10, 58), rnd(10, 120)); b.v.set(rnd(-3, 3), rnd(-3, 3), rnd(10, 40)); } else if (kind === 1) { b.p.set(rnd(-60, 60), rnd(0, 90), rnd(-8, 60)); b.v.set(rnd(-4, 4), rnd(-16, -7), 0); } else { const a = rnd(0, TAU), q = rnd(.3, 1); b.p.copy(o); b.v.set(Math.cos(a) * q * 150, Math.sin(a) * q * 120, rnd(-20, 70)); } } }
   look(p, at, fov, roll = 0, most = 2.1) { const c = this.cam; c.position.copy(p); c.up.set(0, 1, 0); c.lookAt(at); if (roll) c.rotateZ(roll); if (this.shake > .01) { const a = this.shake, T = this.t; c.translateX(Math.sin(T * 91) * a); c.translateY(Math.sin(T * 113 + 1) * a); } const asp = c.aspect, k = asp < 1.5 ? Math.min(1.5 / asp, most) : 1; c.fov = 2 * Math.atan(Math.tan(fov * Math.PI / 360) * k) * 180 / Math.PI; c.updateProjectionMatrix(); c.updateMatrixWorld(); }
+  // a press while the duel is on
+  tap() { return this.on && this.duel.tap(); }
   update(dt, calm = 1) {
+    if (this.duel.on || (this.t + dt >= CUT.rain && !this.done.duel)) { // the film waits at this cut until the duel is over
+      if (!this.done.duel) { this.done.duel = 1; this.t = CUT.rain; this.shot = 9; for (const g of [this.g1, this.g2, this.g3, this.g4, this.g5]) g.visible = false; this.p.ch.root.visible = true; this.con.visible = this.sparks.visible = this.top.visible = false; shared.uAura.value = 0; this.flash('#ffd6f2', .8); this.duel.start(); }
+      this.fl = Math.max(0, (this.fl || 0) - dt * 5); this.shake *= Math.exp(-7 * dt); if (this.duel.update(dt, calm)) { this.veil.style.opacity = (this.fl * (calm < 1 ? .35 : 1)).toFixed(3); return; } this.power = this.duel.power; this.duel.stop(); this.top.visible = true;
+    }
     this.t += dt; const t = this.t, p = this.p, K = CUT, past = (k, at) => t >= at && !this.done[k] && (this.done[k] = 1); if (t >= K.end) return this.finish(); this.time.value = t; this.fl = Math.max(0, (this.fl || 0) - dt * 5); this.shake *= Math.exp(-7 * dt);
     const shot = t < K.face ? 0 : t < K.rain ? 1 : t < K.wheel ? 2 : t < K.ink ? 3 : t < K.boom ? 4 : 5, cut = shot !== this.shot; this.shot = shot; const F = this.front.uniforms; F.rays.value = F.speed.value = F.ink.value = F.bars.value = F.blast.value = 0; F.at.value.set(0, 0);
     if (cut) { this.g1.visible = shot === 0; this.g2.visible = shot < 2; this.g3.visible = shot === 2; this.g4.visible = shot === 3; this.g5.visible = shot >= 4; p.ch.root.visible = shot !== 2; this.sky.uniforms.mode.value = [1, 1, 2, 3, 4, 4][shot]; }
@@ -153,6 +160,6 @@ export class Ult {
     const M = this.my ||= new THREE.Object3D(); this.bits.forEach((b, i) => { b.p.addScaledVector(b.v, dt); if (this.kind === 2) b.v.multiplyScalar(Math.exp(-3.4 * dt)); M.position.copy(b.p); M.rotation.set(b.r + t * b.w, b.r * 2 + t * b.w * .7, b.r); M.scale.setScalar(b.s); M.updateMatrix(); this.con.setMatrixAt(i, M.matrix); }); this.con.instanceMatrix.needsUpdate = true; this.veil.style.opacity = (this.fl * (calm < 1 ? .35 : 1)).toFixed(3);
   }
   draw(renderer, light, size) { if (size) this.res.value.set(size.width, size.height); if (this.p.ch.root.visible) light.render(renderer, this.scene, V(this.p.pos.x, 16 , 0)); renderer.render(this.scene, this.cam); }
-  finish() { if (!this.on) return; const p = this.p, o = this.old; this.on = false; this.home.add(p.ch.root); p.ch.root.visible = true; p.pos.copy(o.pos); p.yaw = o.yaw; p.w = o.w; for (const k of ['look', 'lookX', 'bank', 'pitch']) p[k] = o[k]; shared.uAura.value = 0; document.body.classList.remove('cine'); this.fl = 1; this.veil.style.background = '#ffe3ee'; p.ultEnd(); }
+  finish() { if (!this.on) return; const p = this.p, o = this.old; this.on = false; if (this.duel.on) { this.power = this.duel.power; this.duel.stop(); this.top.visible = true; } this.home.add(p.ch.root); p.ch.root.visible = true; p.pos.copy(o.pos); p.yaw = o.yaw; p.w = o.w; for (const k of ['look', 'lookX', 'bank', 'pitch']) p[k] = o[k]; shared.uAura.value = 0; document.body.classList.remove('cine'); this.fl = 1; this.veil.style.background = '#ffe3ee'; p.ultEnd(this.power); }
   after(dt) { if (this.fl > 0) { this.fl = Math.max(0, this.fl - dt * 2.6); this.veil.style.opacity = this.fl.toFixed(3); } }
 }

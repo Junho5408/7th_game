@@ -8,6 +8,7 @@ export const LIGHT = fromBlender(L0.x, L0.y, L0.z);
 const FILL = fromBlender(0.45, 0.75, 0.55).normalize();
 
 export const shared = {
+  uCheek: { value: 0 },
   uLight: { value: LIGHT }, uFill: { value: FILL }, uFaceLight: { value: L0 },
   uPal: { value: null }, uLines: { value: [] },
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowRange: { value: 1 }, uShadowTexel: { value: 1 / 2048 }, uShadowBias: { value: .02 },
@@ -80,7 +81,7 @@ float n2(vec2 p){ return .5 * sn2(p) + .5; }
 const FRAG = /* glsl */`
 #include <common>
 precision highp int;
-uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform float uFistOpen, uFlash, uGraze, uRim, uAura, uClock;
+uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform float uFistOpen, uFlash, uCheek, uGraze, uRim, uAura, uClock;
 varying vec3 vN, vRaw, vRest, vW; varying vec2 vUv2; flat varying int vMat;
 ${SHADOW_GLSL}
 #ifdef HAIR
@@ -116,6 +117,17 @@ void main(){
     vec4 p1 = P(1), p2 = P(2); vec3 A = p0.rgb;
 #ifdef TEX
     A = texture2D(uMap, vUv2).rgb;
+#endif
+#ifdef FACE
+    if (uCheek > .001 && vRest.y < -.2) { // the blown-up cheek: a flushed disc with its fold beside the mouth, and a sulky little mouth in place of the smile
+      vec2 m = vec2(vRest.x + .03, vRest.z + .86); float px = length(fwidth(vRest.xz)) * .7, gone = smoothstep(1.25, .85, length(m / vec2(.36, .14)));
+      A = mix(A, texture2D(uMap, vUv2 + vec2(0., .045)).rgb, gone * uCheek);
+      vec3 d = vRest - vec3(.74, -1.20, -.74); vec2 q = vec2(dot(d.xy, vec2(.85, .53)), d.z); float R = dot(d.xy, vec2(.53, -.85)) < -.55 ? 9. : length(q), ang = dot(normalize(q), vec2(-.97, -.22)), soft = mix(.17, .02, smoothstep(.1, .8, ang)), disc = smoothstep(.525 + px, .515 - soft - px, R);
+      A = mix(A, A * mix(vec3(.95, .66, .69), vec3(.98, .77, .79), smoothstep(-.45, .50, d.x + d.z * .5)), disc * uCheek * .92);
+      float fold = smoothstep(.012 + px, .004, abs(R - .515)) * smoothstep(.80, .97, ang); A = mix(A, vec3(.42, .13, .12), fold * uCheek);
+      float x = m.x / .225, top = .052 * (1. - x * x * x * x) - .026 * x - .010, in_ = step(abs(x), 1.); float ln = smoothstep(.013 + px, .004, abs(m.y - top)) * smoothstep(1.06, .92, abs(x));
+      float teeth = in_ * smoothstep(px, -px, m.y - top) * smoothstep(-px, px, m.y - top + .064 * (1. - x * x)) * smoothstep(1., .7, x + .25); A = mix(A, vec3(1., .93, .91), teeth * uCheek); A = mix(A, vec3(.30, .07, .07), ln * uCheek);
+    }
 #endif
     float lit = smoothstep(p1.a, p2.a, nl) * open; c = mix(A * p1.rgb, A, lit);
 #ifndef TEX
@@ -172,7 +184,7 @@ void main(){
 }`;
 
 export function surfaceMaterial(name, map) {
-  return new THREE.ShaderMaterial({ name, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(map ? { TEX: 1 } : {}) } });
+  return new THREE.ShaderMaterial({ name, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(map ? { TEX: 1 } : {}), ...(name === 'Face' ? { FACE: 1 } : {}) } });
 }
 export const lineMaterial = () => new THREE.ShaderMaterial({ uniforms: shared, vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
 const depthMaterial = () => new THREE.ShaderMaterial({ vertexShader: DEPTH_VERT, fragmentShader: 'void main(){ gl_FragColor = vec4(1.); }', side: THREE.DoubleSide });

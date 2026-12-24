@@ -20,7 +20,7 @@ def face(closed=False):
     p.poly([(-.035, .0), (.0, .02), (.018, -.18), (.022, -.31), (-.015, -.37), (-.045, -.30), (-.04, -.15)], (255, 251, 249), smooth=6, blur=.012, alpha=.75)      # the light on the bridge of the nose
     p.pen([(.034, -.330), (.034, -.360), (.018, -.374)], [.001, .0035, .001], (206, 158, 156), alpha=.55)
     p.disc(0, -.862, .10, .022, (246, 188, 184), blur=.022, alpha=.45)
-    p.pen([(-.225, -.796), (-.18, -.797), (-.09, -.794), (0, -.799), (.09, -.794), (.18, -.795), (.228, -.791)], [.002, .0062, .0050, .0066, .0050, .0064, .002], (152, 92, 98)); p.pen([(-.06, -.912), (0, -.918), (.06, -.911)], [.001, .005, .001], (214, 156, 152), alpha=.7)
+    p.pen([(-.268, -.796), (-.215, -.797), (-.11, -.794), (0, -.799), (.11, -.794), (.215, -.795), (.272, -.791)], [.002, .0062, .0050, .0066, .0050, .0064, .002], (152, 92, 98)); p.pen([(-.06, -.912), (0, -.918), (.06, -.911)], [.001, .005, .001], (214, 156, 152), alpha=.7)
     for s in (-1, 1):
         cx, cz = s * .765, .28; f = lambda L: [(cx + s * x * .90, cz + z) for x, z in L]; LA = (40, 24, 46)
         up = [(-.330, -.078), (-.27, -.010), (-.14, .040), (.03, .062), (.19, .056), (.31, .020), (.375, -.025)]; lo = [(.375, -.025), (.335, -.110), (.20, -.182), (-.02, -.200), (-.20, -.170), (-.325, -.070)]
@@ -42,7 +42,7 @@ def face(closed=False):
         for q in ([(-.24, .020), (-.32, .018), (-.385, -.002)], [(-.14, .070), (-.23, .084), (-.30, .072)], [(.12, .125), (.20, .155), (.26, .163)]): p.pen(f(q), [.010, .006, .001], LA)
         p.pen(f([(.375, -.035), (.335, -.122), (.19, -.194), (-.03, -.212), (-.18, -.186)]), [.016, .013, .010, .007, .002], (86, 44, 92))
         for q in ([(.30, -.145), (.345, -.190)], [(.22, -.188), (.25, -.232)], [(-.255, -.140), (-.30, -.170)]): p.pen(f(q), [.0085, .001], LA)
-    p.disc(.90, -.03, .021, .023, (30, 18, 30))                                                                                       # beauty mark under her left eye
+    p.disc(.90, -.03, .023, .025, (92, 62, 160))                                                                                       # beauty mark under her left eye
     return p.done()
 
 def bust():
@@ -176,9 +176,9 @@ def brim(top=True):
         for k in range(16):
             t = math.radians(k * 22.5 + 9); q = np.array((math.cos(t), math.sin(t))); n = np.array((-q[1], q[0])); R_ = 4.75 if k % 2 else 3.95; w = .74 if k % 2 else .52
             P = [q * 1.6 + n * w * .55, q * R_ * .62 + n * w, q * R_ * .84 + n * w * .55, q * R_, q * R_ * .84 - n * w * .55, q * R_ * .62 - n * w, q * 1.6 - n * w * .55]
-            p.poly(P, c, smooth=5, alpha=.62 if k % 2 else .50)
-            if k % 2: p.poly([q * 2.5 + n * w * .3, q * R_ * .64 + n * w * .52, q * R_ * .88, q * R_ * .64 - n * w * .52, q * 2.5 - n * w * .3], (190, 181, 212), smooth=5, alpha=.65); p.pen([q * 2.6, q * R_ * .9], [.03, .012], c, alpha=.8)
-        p.field(lambda x, y, c: c * (1 - .16 * sm(3.4, 1.8, np.hypot(x, y)))[..., None])
+            p.poly(P, c, smooth=5, alpha=.36 if k % 2 else .26)
+            if k % 2: p.poly([q * 2.5 + n * w * .3, q * R_ * .64 + n * w * .52, q * R_ * .88, q * R_ * .64 - n * w * .52, q * 2.5 - n * w * .3], (190, 181, 212), smooth=5, alpha=.4); p.pen([q * 2.6, q * R_ * .9], [.03, .012], c, alpha=.4)
+        p.field(lambda x, y, c: c * (1 - .42 * sm(3.0, 1.7, np.hypot(x, y)))[..., None])
     return p
 def crown():
     """x: degrees around, y: height 0..1 (band below .40)."""
@@ -193,14 +193,21 @@ def hair(blue=False, ring=True):
     """Four different locks side by side; v = 1 at the root."""
     p = Paint(1024, 1024, (0, 4, 0, 1), (58, 55, 61), 2)
     if blue: p.field(lambda x, y, c: c * 0 + np.stack([np.interp(1 - y, [0, .35, .60, .8, 1], q) for q in ((104, 102, 88, 52, 38), (100, 100, 90, 54, 48), (136, 146, 164, 188, 205))], -1))
-    else: p.field(lambda x, y, c: c * 0 + np.stack([np.interp(1 - y, [0, .5, 1], q) for q in ((69, 61, 56), (66, 58, 53), (69, 61, 57))], -1))
+    else: p.field(lambda x, y, c: c * 0 + np.stack([np.interp(1 - y, [0, .5, 1], q) for q in ((54, 50, 53), (51, 47, 50), (46, 44, 56))], -1))
     for i in range(4):
         for j in range(5 if blue else 2):
             u = i + .08 + .84 * rng.random(); a, b = np.sort(rng.random(2)); b = max(b, a + .25); d = .05 * (rng.random() - .5)
             p.pen([(u, 1 - a), (u + d, 1 - (a + b) / 2), (i + .5 + (u - i - .5) * .6, max(0, 1 - b))], [.0004, .0013 + .0012 * rng.random(), .0004], ((60, 58, 140) if blue else (34, 30, 37)) if j % 3 else ((120, 120, 214) if blue else (66, 61, 68)))
         if not blue and not ring and i % 2: p.pen([(i + .40, 1), (i + .42, .6), (i + .47, .0)], [.0018, .0024, .0014], (150, 128, 74))
-    if not blue and not ring:      # flat, sharp-cornered patches of light where the head turns, as if cut with a knife
-        for i in range(4): p.poly([(i + .10, .47), (i + .30, .515), (i + .42, .475), (i + .55, .53), (i + .74, .485), (i + .92, .52), (i + .90, .44), (i + .70, .415), (i + .60, .455), (i + .44, .405), (i + .28, .44)], (88, 85, 94), blur=.002)
+    if not blue and not ring:      # light broken into upright slivers, and the shadow of the hat over the roots
+        q = np.random.default_rng(4)
+        for i in range(4):
+            for u in np.linspace(.10, .90, 10): w = .018 + .034 * q.random(); m = .445 + .02 * math.sin(u * 7 + i); h = .025 + .055 * q.random(); g = .02 + .05 * q.random(); p.poly([(i + u - w, m), (i + u - w * .5, m + h * .7), (i + u, m + h), (i + u + w * .6, m + h * .6), (i + u + w, m), (i + u + w * .4, m - g * .7), (i + u, m - g), (i + u - w * .6, m - g * .5)], (92, 86, 88), blur=.004, alpha=.85)
+        p.field(lambda x, y, c: c * (1 - .55 * np.maximum(sm(.50, .61, y) * (y < .66), sm(.965, 1., y)))[..., None])
+    if not blue and ring:    # long soft bands of light down the length
+        q = np.random.default_rng(6)
+        for i in range(4):
+            for u, w in ((.24, .045), (.50, .025), (.74, .05)): u = i + u + .05 * (q.random() - .5); p.pen([(u, .97), (u + .02, .7), (u - .01, .42), (u + .02, .10)], [.004, w, w * .8, .003], (80, 78, 86), blur=.022, alpha=.5)
     if not blue and ring:    # the soft grey ring of light that runs around the back of the head and across the shoulders
         for i in range(4):
             for y, h in ((.55, .055),):

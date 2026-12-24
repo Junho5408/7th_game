@@ -47,7 +47,9 @@ for Y, l, r in zip(YY, EL, ER):
     off = np.array([.10 + bump(x, Y, ((1016, 440, 14, 50, .32), (1048, 470, 17, 24, .55), (1060, 525, 24, 34, .60), (1068, 566, 26, 14, .30))) for x in X]) * e + .05; P.append(cloth(d, np.full(nu_, z), off[:, None] if False else 0) + (cloth(d, np.full(nu_, z), 1.) - cloth(d, np.full(nu_, z), 0.)) * off[:, None]); D.append(d); uv.append(np.c_[(X - db[0]) / (db[1] - db[0]), np.full(nu_, (-Y - db[2]) / (db[3] - db[2]))])
 C.add('Drape', np.vstack(P), grid(nu_, len(YY)), 'Drape', skirtw(np.concatenate(D)), np.vstack(uv), None, centre=V(0, .6, -18))
 # ---------------------------------------------------------------- front panel: hangs between the slits, its hem runs down to her left
-xl = lambda z: mono(z, [-10.2, -11, -13, -16.4, -18.6], [-1.80, -1.66, -1.36, -1.0, -.95]); xr = lambda z: mono(z, [-10.2, -11.2, -13, -16.4, -18.6], [1.95, 1.86, 1.52, 1.12, .96]); R.chain('front', [V(0, -2.0, -10.4), V(.0, -2.05, -12.8), V(0, -2.0, -15.2), V(.1, -1.9, -18.2)], 'hips', kind='front')
+xl = lambda z: mono(z, [-10.2, -11, -13, -16.4, -18.6], [-1.80, -1.66, -1.36, -1.0, -.95]); xr = lambda z: mono(z, [-10.2, -11.2, -13, -16.4, -18.6], [1.95, 1.86, 1.52, 1.12, .96]); [R.chain('front' + S, [V(s * .95, y, z) for y, z in ((-2.0, -10.4), (-2.05, -12.8), (-2.0, -15.2), (-1.9, -18.2))], 'hips', kind='front') for S, s in (('L', 1), ('R', -1))]
+def frontw(P):       # each half lies on the thigh behind it
+    P = np.asarray(P); return mixw(W.chain('frontR', (0, .8), W.one('hips'))(P), W.chain('frontL', (0, .8), W.one('hips'))(P), sm(-1.0, 1.0, P[:, 0]))
 def edgex(z, s, f, z1): e = cloth(FRONT(np.array([z]))[0], z)[0]; k = float(sm(z1, z1 - 1.0, z)); return s * e * (1 - k) + f(np.array([z]))[0] * k + s * .02
 def front(u, z, off=0.):
     a, b = edgex(z, -1, xl, -10.2), edgex(z, 1, xr, -11.0); x = a + (b - a) * u; up = float(sm(-11.4, -9.6, z)); f = V(x, -2.02 - .10 * math.cos(x * 1.0) - .10 * sm(-10.4, -13, z) - .07 * math.sin(x * 4 + 1) * sm(-11, -16, z) + .10 * (x / 1.6) ** 2 - .11 * math.sin(x * 9) * sm(-14, -17.2, z) - off, z)
@@ -57,14 +59,14 @@ def frontpanel(z0, hem0, hem1, off, name, mat, nu_=22, nv_=30, line='dark'):
     P = [];
     for v in np.linspace(0, 1, nv_):
         for u in np.linspace(0, 1, nu_): P.append(front(u, z0 + (hem0 + (hem1 - hem0) * u ** .9 + (.05 * math.sin(u * 13 + 1)) * (0 if name == 'FrontUnder' else 1) - z0) * v, off))
-    P = np.array(P); return C.add(name, P, grid(nu_, nv_), mat, W.chain('front', (0, .8), W.one('hips')), uvbox(pb, P[:, 0], P[:, 2]), line, .026, centre=V(0, 1, -14)), P.reshape(nv_, nu_, 3)
+    P = np.array(P); return C.add(name, P, grid(nu_, nv_), mat, frontw, uvbox(pb, P[:, 0], P[:, 2]), line, .026, centre=V(0, 1, -14)), P.reshape(nv_, nu_, 3)
 _, Pw = frontpanel(-8.35, -15.6, -17.3, .02, 'FrontPanel', 'Panel'); _, Pb = frontpanel(-10.4, -16.5, -18.6, -.04, 'FrontUnder', 'Black')
-for nm, L in (('l', Pw[2:, 0]), ('r', Pw[2:, -1])): C.tube('FrontRim' + nm, L, .05, .04, 'White', W.chain('front', (0, .8), W.one('hips')), 6, line='soft', lw=.014)
+for nm, L in (('l', Pw[2:, 0]), ('r', Pw[2:, -1])): C.tube('FrontRim' + nm, L, .05, .04, 'White', frontw, 6, line='soft', lw=.014)
 for s, e in ((-1, xl), (1, xr)):       # black straps showing in the slits
-    z = np.linspace(-10.3 if s < 0 else -11.0, -17.0, 20); P = np.array([front(0 if s < 0 else 1, q, -.10) + V(s * (.05 + .10 * sm(-10, -14, q)), .10, 0) for q in z]); C.tube(f'SlitStrap{s}', P, [.02, .13, .15, .13, .02], .04, 'Black', W.chain('front', (0, .8), W.one('hips')), 8, side=V(1, 0, 0))
+    z = np.linspace(-10.3 if s < 0 else -11.0, -17.0, 20); P = np.array([front(0 if s < 0 else 1, q, -.10) + V(s * (.05 + .10 * sm(-10, -14, q)), .10, 0) for q in z]); C.tube(f'SlitStrap{s}', P, [.02, .13, .15, .13, .02], .04, 'Black', frontw, 8, side=V(1, 0, 0))
 # flowers at her left hip with a leaf below, ribbon and tassel at the sides
-hipL = lambda P: mixw({'hips': np.ones(len(P))}, W.chain('front')(np.asarray(P)), .25 * np.ones(len(P)))
-fw_ = W.chain('front', (0, .8), W.one('hips')); flower('HipA', V(2.12, -2.10, -10.35), V(.45, -1, .05), 1.02, True, 'hips', petals=7, spin=.2); flower('HipB', V(2.55, -1.92, -12.1), V(.55, -1, -.05), .78, False, fw_, 5, .45, .5); C.tube('HipStem', [(2.55, -1.95, -12.6), (2.72, -1.95, -13.3), (3.02, -1.85, -13.9)], .035, .035, 'Black', fw_, 6)
+hipL = lambda P: mixw({'hips': np.ones(len(P))}, W.chain('frontL')(np.asarray(P)), .25 * np.ones(len(P)))
+fw_ = W.chain('frontL', (0, .8), W.one('hips')); flower('HipA', V(2.12, -2.10, -10.35), V(.45, -1, .05), 1.02, True, 'hips', petals=7, spin=.2); flower('HipB', V(2.55, -1.92, -12.1), V(.55, -1, -.05), .78, False, fw_, 5, .45, .5); C.tube('HipStem', [(2.55, -1.95, -12.6), (2.72, -1.95, -13.3), (3.02, -1.85, -13.9)], .035, .035, 'Black', fw_, 6)
 C.tube('HipLeaf', [(2.75, -1.95, -13.3), (2.98, -2.0, -13.7), (3.28, -1.9, -14.3)], [.03, .24, .01], [.02, .05, .01], 'Black', fw_, 8, side=V(1, 0, .6), line='dark', lw=.014); flower('HipR', cloth(250, -10.9, .30), cloth(250, -10.9, 1) - cloth(250, -10.9, 0), .82, True, 'hips', spin=.5)      # the blue flower at her right hip, with its two ribbons
 for k, (d0, d1, zb) in enumerate(((249, 246, -15.6), (253, 256, -14.4))): z_ = np.linspace(-11.1, zb, 12); d_ = np.linspace(d0, d1, 12); C.tube(f'HipRib{k}', cloth(d_, z_, .14 + .06 * k), [.05, .16, .22, .24, .24, .20], .025, 'Blue', skirtw(np.repeat(d_, 9)), 8, side=V(0, 1, 0), line='dark', lw=.014)
 flower('KneeF', cloth(76, -22.6, .12), cloth(76, -22.6, 1) - cloth(76, -22.6, 0), .62, False, skirtw(np.array([76.])) if 0 else (lambda P: skirtw(np.full(len(P), 76.))(P)), 5, .4)

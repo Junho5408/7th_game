@@ -7,7 +7,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 kbd{font:inherit}
 #dmg{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #dmg i{position:absolute;font-weight:900;font-size:26px;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;animation:pop .8s cubic-bezier(.2,.9,.3,1) forwards}
-#dmg .crit{font-size:40px;color:#ffd24a}
+#dmg .big{font-size:34px}#dmg .crit{font-size:40px;color:#ffd24a}#dmg .crit.big{font-size:50px}
 @keyframes pop{0%{transform:translate(-50%,-20%) scale(1.9);opacity:0}14%{transform:translate(-50%,-50%) scale(1);opacity:1}65%{opacity:1}100%{transform:translate(-50%,-150%) scale(.9);opacity:0}}
 #ko{position:fixed;left:max(18px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));font-size:14px;line-height:26px;text-shadow:0 1px 3px #000a}#ko b{font-size:24px;margin-left:6px;color:var(--gold);font-variant-numeric:tabular-nums}
 #tools{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));display:flex;gap:6px}

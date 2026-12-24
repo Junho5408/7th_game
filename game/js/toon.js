@@ -12,7 +12,7 @@ const opening = () => { // white where the eye is open; the picture spans x .15.
   x.bezierCurveTo(290, 320, 325, 270, 372, 237); x.bezierCurveTo(430, 195, 510, 167, 600, 167); x.bezierCurveTo(690, 167, 760, 185, 808, 210); x.bezierCurveTo(870, 245, 915, 300, 944, 352); x.bezierCurveTo(940, 400, 930, 445, 918, 480); x.bezierCurveTo(870, 522, 830, 538, 775, 540); x.lineTo(398, 546); x.bezierCurveTo(360, 545, 340, 535, 330, 525); x.bezierCurveTo(300, 480, 275, 440, 257, 387); x.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t; };
 export const shared = {
-  uCheek: { value: 0 }, uWink: { value: 0 }, uSquint: { value: 0 }, uGrin: { value: 0 }, uSulk: { value: 0 }, uAsh: { value: 0 }, uLips: { value: new THREE.Vector3() }, uGaze: { value: new THREE.Vector4(0, 0, 1, 0) }, uEye: { value: opening() }, uHush: { value: 0 },
+  uCheek: { value: 0 }, uWink: { value: 0 }, uSquint: { value: 0 }, uGrin: { value: 0 }, uSulk: { value: 0 }, uAsh: { value: 0 }, uLips: { value: new THREE.Vector3() }, uGaze: { value: new THREE.Vector4(0, 0, 1, 0) }, uEye: { value: opening() }, uPress: { value: new THREE.Vector4(426, 393, 31, 38) }, uPressed: { value: new THREE.Vector3() }, uHush: { value: 0 },
   uLight: { value: LIGHT }, uFill: { value: FILL }, uFaceLight: { value: L0 },
   uPal: { value: null }, uLines: { value: [] },
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowRange: { value: 1 }, uShadowTexel: { value: 1 / 2048 }, uShadowBias: { value: .02 },
@@ -85,7 +85,7 @@ float n2(vec2 p){ return .5 * sn2(p) + .5; }
 const FRAG = /* glsl */`
 #include <common>
 precision highp int;
-uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform vec3 uLips; uniform vec4 uGaze; uniform sampler2D uEye; uniform float uFistOpen, uFlash, uCheek, uWink, uSquint, uGrin, uSulk, uHush, uAsh, uGraze, uRim, uAura, uClock;
+uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform vec3 uLips; uniform vec4 uGaze, uPress; uniform vec3 uPressed; uniform sampler2D uEye; uniform float uFistOpen, uFlash, uCheek, uWink, uSquint, uGrin, uSulk, uHush, uAsh, uGraze, uRim, uAura, uClock;
 varying vec3 vN, vRaw, vRest, vW; varying vec2 vUv2; flat varying int vMat;
 ${SHADOW_GLSL}
 #ifdef HAIR
@@ -135,16 +135,17 @@ void main(){
       A = mix(A, lin(255., 236., 226.), smoothstep(1.15, .80, length(vec2(vRest.x, vRest.z + .80) / vec2(.40, .125))) * sulk); // the smile she wears underneath
       // the full cheek: one soft pale-pink round beside the mouth, crisp towards the nose and melting into the jaw, with a wet little shine on top; the other side only warms
       for (int i = 0; i < 2; i++) { float sd = i == 0 ? 1. : -1.; vec3 d = vRest * vec3(sd, 1., 1.) - vec3(.80, -1.18, -.82); vec2 q = vec2(dot(d.xy, vec2(.85, .53)) / .92, d.z / 1.06); float R = dot(d.xy, vec2(.53, -.85)) < -.62 ? 9. : length(q), ang = dot(normalize(q), vec2(-.96, .28)), soft = mix(.20, .015, smoothstep(-.4, .6, ang)), disc = smoothstep(.500 + px, .495 - soft - px, R);
-        A = mix(A, A * vec3(1., .835, .845), disc * uCheek * (i == 0 ? 1. : .30));
-        if (i == 0) { float dirc = dot(normalize(q), vec2(-1., -.02)), fold = smoothstep(.010 + px, .002, abs(R - .497)) * smoothstep(.86, .97, dirc); A = mix(A, vec3(.42, .14, .13), fold * uCheek * .85); vec2 h = (q - vec2(-.02, .27)) * mat2(.94, .34, -.34, .94); A = mix(A, vec3(1., .985, .97), smoothstep(1., .55, length(h / vec2(.11, .034))) * uCheek * .35); } }
+        A = mix(A, A * vec3(1., .835, .845), disc * uCheek * (1. - uPressed.x) * (i == 0 ? 1. : .30));
+        if (i == 0) { float dirc = dot(normalize(q), vec2(-1., -.02)), fold = smoothstep(.010 + px, .002, abs(R - .497)) * smoothstep(.86, .97, dirc); A = mix(A, vec3(.42, .14, .13), fold * uCheek * (1. - uPressed.x) * .85); vec2 h = (q - vec2(-.02, .27)) * mat2(.94, .34, -.34, .94); A = mix(A, vec3(1., .985, .97), smoothstep(1., .55, length(h / vec2(.11, .034))) * uCheek * (1. - uPressed.x) * .35); } }
       // a tiny flat mouth: level along the top, its far corner turned down, a sliver of teeth underneath
-      float shutm = sulk * (1. - smoothstep(.02, .10, uLips.x)) * (1. - uLips.z); float w = .235, x = (m.x - .055) / w, top = .030 + .016 * sin(x * 2.2) - .095 * pow(smoothstep(-.55, -1.05, x), 1.4), in_ = step(abs(x), 1.), ln = smoothstep(.0135 + px, .004, abs(m.y - top)) * smoothstep(1.06, .96, abs(x));
+      float shutm = sulk * (1. - smoothstep(.02, .10, uLips.x)) * (1. - uLips.z) * (1. - uPressed.x); float w = .235, x = (m.x - .055) / w, top = .030 + .016 * sin(x * 2.2) - .095 * pow(smoothstep(-.55, -1.05, x), 1.4), in_ = step(abs(x), 1.), ln = smoothstep(.0135 + px, .004, abs(m.y - top)) * smoothstep(1.06, .96, abs(x));
       float low = top - .078 * smoothstep(-1., -.45, x) * smoothstep(1., .75, x); float teeth = in_ * smoothstep(px, -px, m.y - top) * smoothstep(-px, px, m.y - low); A = mix(A, vec3(1., .985, .975), teeth * shutm); A = mix(A, vec3(.24, .06, .07), ln * shutm);
+      A = mix(A, lin(255., 233., 222.), uPressed.x * max(smoothstep(-.05, .02, vRest.x) * smoothstep(.30, .22, vRest.z), smoothstep(-.42, -.34, vRest.x) * smoothstep(-.12, -.20, vRest.z)));
       if (uLips.x > .02) { // grumbling: a dark red mouth, wavy when she is startled, with a fang at its near corner. uLips: how far open, how jagged, how pursed
         float W = mix(.205, .27, uLips.y), X = (m.x - .035) / W, wob = .010 * uLips.y * sin(X * 8.5 + .6), up = .050 + .012 * cos(X * 3.) + wob - .035 * (1. - .7 * uLips.y) * X * X, lo = up - .245 * uLips.x * pow(max(0., 1. - pow(abs(X), 4.)), .55) * (1. - .18 * X) + wob * .6, in_ = step(abs(X), 1.) * smoothstep(-px, px, up - m.y) * smoothstep(-px, px, m.y - lo);
         vec3 M = mix(vec3(.31, .020, .035), vec3(.60, .10, .12), smoothstep(.05, -.04, m.y - mix(lo, up, .42)) ); float f1 = step(m.y, up) * smoothstep(px, -px, abs(X + .66) * W - .048 * (1. - (up - m.y) / .105)), f2 = step(m.y, up) * smoothstep(px, -px, abs(X - .72) * W - .024 * (1. - (up - m.y) / .045)), e = smoothstep(.013 + px, .003, min(abs(m.y - up), abs(m.y - lo))) * smoothstep(1.05, .98, abs(X));
         float k = min(1., uLips.x * 9.); A = mix(A, M, in_ * k); A = mix(A, vec3(.22, .03, .05), e * k); A = mix(A, vec3(1., .97, .96), max(f1, f2) * k); }
-      if (uLips.z > .01) { // a little kiss of a mouth: pale pink lips pushed out, a dark dot between them
+      if (uLips.z > .01 && uPressed.x < .5) { // a little kiss of a mouth: pale pink lips pushed out, a dark dot between them
         vec2 q = m - vec2(.02, -.01); A = mix(A, vec3(.97, .47, .52), smoothstep(1.1, .45, length((q - vec2(.035, 0.)) / vec2(.15, .115))) * uLips.z * .62); A = mix(A, vec3(1., .93, .92), smoothstep(1., .4, length((q - vec2(.06, .045)) / vec2(.065, .022))) * uLips.z * .7); A = mix(A, vec3(.30, .05, .07), smoothstep(1. + px * 20., .8, length((q + vec2(.055, 0.)) / vec2(.030, .050 + .012 * sin(q.x * 40.)))) * uLips.z); }
     }
 #endif
@@ -179,6 +180,25 @@ void main(){
     else if (vRest.z < 0. && (vMat == 53 || vMat == 44 || type == 1) && c.r > .55 && c.g > c.r * .55 && c.r - c.b > .03) c = mix(c, c * vec3(.97, .70, .79), uHush);
     else if (vRest.z > .5 && vRest.z < 4. && c.r > c.g * 4.) c = mix(c, c * vec3(.68, .55, .75), uHush);
   }
+#ifdef FACE
+  if (uPressed.x > 0. && vRest.y < -.2) { // the cheek squashed flat against the glass, drawn in the picture plane of the shot: s is a pixel of the 1280x720 frame
+    vec2 s = vec2(dot(vRest, vec3(46.764, 58.810, -17.296)) + 447.37, dot(vRest, vec3(-11.088, -15.715, -72.418)) + 330.30); { vec2 g = (s - vec2(438., 425.)) / 26., h = (s - vec2(407., 457.)) / vec2(24., 18.), f = (s - vec2(348., 428.)) / vec2(22., 31.); s += exp(-.5 * dot(g, g)) * vec2(15., 7.) + exp(-.5 * dot(h, h)) * vec2(-13., -1.) + exp(-.5 * dot(f, f)) * vec2(-20., 2.); } float w = max(.7, length(fwidth(s)) * .7), k = uPressed.x;
+    vec2 q = (s - uPress.xy) / uPress.zw; float R = length(q), e = 1. / min(uPress.z, uPress.w);
+    float edge = s.y < 372. ? mix(364., 345., smoothstep(338., 372., s.y)) : mix(345., 379., smoothstep(384., 452., s.y)), shade; edge += 24. * max(0., 1. - uPressed.y * 2.); shade = smoothstep(edge + 5., edge - 5., s.x);
+    vec3 T = mix(lin(254., 241., 237.), lin(254., 232., 226.), smoothstep(392., 410., s.x)); T = mix(T, lin(252., 202., 207.), shade);
+    T = mix(T, lin(253., 197., 198.), smoothstep(-4., 5., s.y - 441. + (s.x - 440.) * .75) * smoothstep(408., 424., s.x)); // the shade under the jaw
+    T = mix(T, lin(255., 236., 234.), smoothstep(1. + 9. * e, 1. + 4. * e, R) * smoothstep(-.2, .5, q.y) * uPressed.y); // flesh pushed out around the glass catches the light
+    T = mix(T, mix(lin(251., 203., 209.), lin(252., 211., 215.), smoothstep(-.4, 1., q.x * .4 + q.y * .7)), smoothstep(1. + 1.6 * e, 1. - 1.6 * e, R) * uPressed.y); // one flat even tone: no shine, no roundness
+    c = mix(c, c / lin(251., 218., 222.) * T, k);
+    c = mix(c, c * vec3(.99, .78, .82), smoothstep(1., .5, length((s - vec2(377., 416.)) / vec2(14., 7.5))) * k * (1. - uPressed.z)); // her lips, pushed together
+    { vec2 a = s - vec2(351.5, 367.), d = vec2(-5.5, 5.), v = s - vec2(346., 372.); float h = clamp(dot(a, d) / dot(d, d), 0., 1.), l = min(length(a - d * h), length(vec2(v.x, v.y - clamp(v.y, 0., 6.)))); c = mix(c, lin(150., 92., 98.), smoothstep(w * 1.3, w * .4, l) * .75 * k); } // the tip of the nose, one bent stroke
+    if (vRest.x < -.6 && c.r > c.g * 2.6 && vRest.z < -.22) c *= .4;
+    float a = clamp((s.y - 392.) / 29., 0., 1.), fx = uPress.x - uPress.z - 4.5 + 7. * a * a; float fold = smoothstep(w * 1.3, w * .4, abs(s.x - fx)) * smoothstep(391., 396., s.y) * smoothstep(423., 414., s.y); c = mix(c, lin(150., 98., 104.), fold * k * uPressed.z * .85); // where it folds against the corner of the mouth
+    vec2 m = s - vec2(367., 409.); float r = uPress.x - uPress.z - 371., top = 3.2 - 5.2 * smoothstep(-1., 9., m.x) + m.x * .02, ln = max(smoothstep(w * 1.3, w * .4, abs(m.y - top)) * step(0., m.x) * smoothstep(r + 1., r - 1., m.x), smoothstep(w * 1.3, w * .4, abs(m.x + .2 - .012 * m.y * m.y)) * smoothstep(1.8, 3.4, m.y) * smoothstep(12.5, 9., m.y));
+    c = mix(c, lin(255., 247., 244.), step(top, m.y) * smoothstep(-.5, 1., m.x) * smoothstep(r + 1., r - 1., m.x) * smoothstep(15., 9., m.y) * k * uPressed.z * .9); c = mix(c, lin(118., 70., 78.), ln * k * uPressed.z);
+    c = mix(c, lin(70., 26., 34.), smoothstep(1.15, .75, length((s - vec2(365.5, 413.)) / vec2(1.7, 3.6))) * k * (1. - uPressed.z)); // just the dark far corner of it, before
+  }
+#endif
   gl_FragColor = vec4(c, 1.);
   #include <colorspace_fragment>
 }`;

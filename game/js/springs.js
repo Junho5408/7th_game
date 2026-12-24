@@ -46,7 +46,7 @@ export class Springs {
     const lf = (x, a, k) => k * Math.log1p(Math.exp((x - a) / 6)) * 6, F = { L: lf(TH.L, 20, .85), R: lf(TH.R, 20, .85) }, B = { L: lf(-TH.L, 30, .6), R: lf(-TH.R, 30, .6) }, top = Math.max(F.L, F.R), bt = Math.max(B.L, B.R);
     const LIFT = [.92 * top, Math.max(F.L, .45 * top), .6 * F.L, -.5 * B.L, -B.L, -.9 * bt, -B.R, -.5 * B.R, .6 * F.R, Math.max(F.R, .45 * top)];
     for (const ch of this.chains) {
-      let [k, dr, wd] = KIND[ch.kind]; if (ch.stiff) k = dr = .55; const drag = DRAG[ch.kind], hang = HANG[ch.kind];
+      let [k, dr, wd] = KIND[ch.kind]; if (ch.stiff) k = dr = .55; else if (this.settle) { k += this.settle * (ch.kind === 'sleeve' ? .05 : .11); dr += this.settle * .20; } /* a held pose calms the hair */ const drag = DRAG[ch.kind], hang = HANG[ch.kind];
       let up = 0; if (ch.kind === 'sleeve') { up = smooth(-.35, .55, rotOnly(new Vector3(0, 1, 0), M['forearm.' + ch.side]).z); wd = wd * (1 - up) + up; }
       const an = this.rig.bones[ch.list[0]][2]; tmp.multiplyMatrices(M[an], restI[an]);
       ch.list.forEach((b, i) => {

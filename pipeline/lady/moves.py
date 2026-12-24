@@ -14,8 +14,8 @@ def make(C):
     A.clip('Idle', 4., K([(0, rest), (1.9, dict(move=(.62, 0, -.22), chest=(-4, 3, 3), spine=(-1.6, 3, 2), neck=(3, -1, 1), head=(4, -3.5, 4), armR=(-1.30, -4.25, -5.15), curlR=(20, 12, 8), armL=(4.6, .1, -11.8), shL=(-2.5, 0), shR=(-2.5, 0)))], loop=4.), True)
     # battle: she stands turned to her left, claws beside the hat, tail swinging. The turn itself is in the clip (hips yaw), the feet follow
     bt = dict(move=(.85, .1, -.16), hips=(0, -9, 24), spine=(-2, 5, 4), chest=(-3, 5, 6), neck=(1, -1, -12), head=(3, -2, -16), footL=(1.15, .25, G), fpL=(0, 26), footR=(.15, -1.9, G + .38), fpR=(11, 6), knL=(.45, -1, 0), knR=(.75, -1, 0),
-              armR=(-5.2, -1.7, -3.1), elbR=(-.6, .45, -1), hdR=(-.22, -.05, 1), hnR=(-.75, .75, .1), curlR=(30, 18, 11), armL=(4.3, -.3, -11.7), hdL=(.0, -.2, -1), hnL=(1, -.15, .1), curlL=(20, 8, 2))
-    A.clip('BattleIdle', 3.2, K([(0, bt), (1.55, dict(move=(.95, .1, -.30), chest=(-5, 5, 6), head=(4, -3, -16), armR=(-5.3, -1.85, -2.85), curlR=(22, 14, 14), hdR=(-.28, -.12, 1)))], loop=3.2), True)
+              armR=(-6.5, .5, -4.9), elbR=(-.35, .55, -1), hdR=(-.30, .12, 1), hnR=(-.75, .75, .1), curlR=(30, 18, 11), armL=(4.3, -.3, -11.7), hdL=(.0, -.2, -1), hnL=(1, -.15, .1), curlL=(20, 8, 2))
+    A.clip('BattleIdle', 3.2, K([(0, bt), (1.55, dict(move=(.95, .1, -.30), chest=(-5, 5, 6), head=(4, -3, -16), armR=(-6.6, .4, -4.65), curlR=(22, 14, 14), hdR=(-.36, .06, 1)))], loop=3.2), True)
     # walk: one foot in front of the other, hips leading; run: light, upright, the long skirt trailing
     def walk(ph):
         s, c = s_(ph + .02), c_(2 * ph); return dict(move=V(.32 * s_(ph + .05), 0, -.55 - .20 * c), hips=V(1, -5.0 * s_(ph + .05), -9 * c_(ph)), spine=V(1, 3.5 * s_(ph + .05), 5 * c_(ph)), chest=V(-2, 2.5 * s_(ph + .05), 9 * c_(ph)), neck=V(1, -1 * s_(ph), -2 * c_(ph)), head=V(1 + .8 * c, 0, -3 * c_(ph)),

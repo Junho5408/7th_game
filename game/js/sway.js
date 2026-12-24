@@ -3,7 +3,7 @@
 import { Quaternion, Vector3 } from 'three';
 const V = () => new Vector3(), b = V(), c = V(), d = V(), e = V(), tip = V(), Q = new Quaternion(), R = new Quaternion(), DOWN = new Vector3(0, -1, 0), back = V(), mid = V(), last = V(), face = V(), sideAx = V(), sideCh = V(), RI = new Quaternion();
 // how far (degrees from straight down) each link streams out behind her at a run
-const FLOW = { back: [38, 56, 66, 66, 60], side: [22, 34, 40, 42], skirt: [30, 48, 62, 66], tail: [58, 66, 78, 92, 104, 122, 150, 165] };
+const FLOW = { back: [54, 72, 80, 80, 74], side: [22, 34, 40, 42], skirt: [36, 56, 72, 78], tail: [36, 44, 60, 82, 104, 130, 156, 170] };
 const FAN = [34, 58, 74, 82];   // how far the skirt stands out all round when it is thrown open (degrees)
 const WAY = { back: .20, side: .16, skirt: .26 };   // how far a link may lean sideways, beyond how it hangs at rest
 const SNUG = [.10, .16, .30, .46];   // the narrowest a skirt may be told to hang: how far (radians) each link may swing off its rest
@@ -31,7 +31,7 @@ export class Sway {
       for (const k of links) {
         const g = (k.i + 1) / k.n; const head = k.h ||= V(); head.copy(k.b.position); k.i ? head.applyQuaternion(Q).add(tip) : head.applyMatrix4(par.matrixWorld); // head of this link in the world
         c.copy(k.dir).applyQuaternion(Q); d.copy(k.dir).applyQuaternion(R); c.lerp(d, keep); if (hang) c.lerp(DOWN, hang * g * .8); c.normalize(); let W = w;
-        if (this.flow > .01 && FLOW[C.kind]) { const F = FLOW[C.kind], rear = C.kind === 'skirt' ? Math.max(.12, .56 - .44 * Math.cos((C.deg || 0) * Math.PI / 180)) : 1, a = (F[Math.min(F.length - 1, k.i)] * rear + 7 * g * Math.sin(this.t * 9 - k.i * 1.1 + (C.deg || 0) * .03)) * Math.PI / 180; d.copy(C.kind === 'skirt' ? this.front : this.frontCh).setY(0).normalize().multiplyScalar(Math.sin(a)).addScaledVector(DOWN, Math.cos(a)); if (C.kind !== 'tail') { e.set(1, 0, 0).applyQuaternion(R); d.addScaledVector(e, c.dot(e) * .75); } c.lerp(d.normalize(), this.flow * (C.kind === 'skirt' && rear < .3 ? .4 : .85)).normalize(); }
+        if (this.flow > .01 && FLOW[C.kind]) { const F = FLOW[C.kind], rear = C.kind === 'skirt' ? Math.max(.12, .56 - .44 * Math.cos((C.deg || 0) * Math.PI / 180)) : 1, a = (F[Math.min(F.length - 1, k.i)] * rear + 7 * g * Math.sin(this.t * 9 - k.i * 1.1 + (C.deg || 0) * .03)) * Math.PI / 180; d.copy(C.kind === 'skirt' ? this.front : this.frontCh).setY(0).normalize().multiplyScalar(Math.sin(a)).addScaledVector(DOWN, Math.cos(a)); if (C.kind !== 'tail') { e.set(1, 0, 0).applyQuaternion(R); d.addScaledVector(e, c.dot(e) * .75); } c.lerp(d.normalize(), this.flow * (C.kind === 'skirt' && rear < .3 ? .75 : .85)).normalize(); }
         if (this.fan > .01 && C.kind === 'skirt') { const g0 = (C.deg || 0) * Math.PI / 180, a = FAN[Math.min(3, k.i)] * Math.PI / 180; d.copy(this.front).multiplyScalar(-Math.cos(g0)).addScaledVector(sideAx, Math.sin(g0)).multiplyScalar(Math.sin(a)).addScaledVector(DOWN, Math.cos(a)); c.lerp(d.normalize(), this.fan).normalize(); }
         if (this.fan > .01 && C.kind === 'back') { d.copy(sideCh).multiplyScalar((/_L$/.test(C.name) ? 1 : -1) * [-.16, -.02, .20][+C.name[4]] * (.15 + g) * this.fan); c.add(d).normalize(); }
         if (C.kind === 'tail') { const s = Math.sin(this.t * 1.7 - k.i * .55) * .10 * g, u = Math.sin(this.t * 1.15 - k.i * .5) * .07 * g; d.set(1, 0, 0).applyQuaternion(R); c.addScaledVector(d, s).addScaledVector(DOWN, u).normalize(); }

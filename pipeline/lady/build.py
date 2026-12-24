@@ -46,7 +46,7 @@ exec(open(HERE + '/skirt.py').read())
 if __name__ == '__main__':
     if os.path.exists(HERE + '/moves.py') and '--still' not in sys.argv: import moves; moves.make(C)
     
-    SW = dict(back=dict(w=10, rel=.8, air=.26, keep=.30, hang=.55), side=dict(w=12, rel=.7, air=.18, keep=.2, hang=.5), skirt=dict(w=12, rel=.95, air=.42, keep=.55, hang=.0), front=dict(w=12, rel=.7, air=.4, keep=.6, hang=.2), tail=dict(w=10, rel=1.2, air=.10, keep=.1, hang=.0))
+    SW = dict(back=dict(w=10, rel=.8, air=.26, keep=.30, hang=.55), side=dict(w=12, rel=.7, air=.18, keep=.2, hang=.5), skirt=dict(w=12, rel=.95, air=.42, keep=.55, hang=.0), front=dict(w=12, rel=.7, air=.4, keep=.38, hang=.55), tail=dict(w=10, rel=1.2, air=.10, keep=.1, hang=.0))
     for c in C.rig.chains.values(): c['sway'] = SW[c['kind']]
     C.extras['caps'] = [['thigh_L', 1.35, .95], ['thigh_R', 1.35, .95], ['shin_L', .95, .55], ['shin_R', .95, .55], ['hips', 1.9, 1.9], ['spine', 1.75, 1.75], ['chest', 1.75, 1.6], ['upperarm_L', .9, .8], ['upperarm_R', .9, .8]]
     C.glb(OUT + '/lady.glb')

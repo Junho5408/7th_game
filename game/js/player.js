@@ -14,7 +14,7 @@ const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class Player {
   constructor(ch, scene, fx, game) {
-    this.ch = ch; this.fx = fx; this.game = game; this.pos = V(); this.vel = V(); this.yaw = 0; this.speed = 0; this.phase = 0; this.w = { Idle: 1 }; this.time = {}; this.act = null; this.battle = 0; this.idleT = 0; this.queue = null; this.cool = 0; this.stamina = 1; this.tired = false; this.acc = 0; this.props = {}; this.armed = false; this.combo = 0; this.sprintT = 0;
+    this.ch = ch; this.fx = fx; this.game = game; this.pos = V(); this.vel = V(); this.yaw = 0; this.speed = 0; this.phase = 0; this.w = { Idle: 1 }; this.time = {}; this.act = null; this.battle = 0; this.idleT = 0; this.queue = null; this.cool = 0; this.stamina = 1; this.tired = false; this.acc = 0; this.props = {}; this.armed = false; this.combo = 0; this.sprintT = 0; this.energy = 1;
     ch.root.rotation.order = 'YXZ'; this.arm = 0; this.look = 0; this.lookX = 0; this.bank = 0; this.pitch = 0; this.eye = V();
     this.mixer = new THREE.AnimationMixer(ch.scene); this.actions = {}; for (const n in ch.clips) { const a = this.mixer.clipAction(ch.clips[n].live); a.play(); a.setEffectiveWeight(0); this.actions[n] = a; this.time[n] = 0; }
     scene.add(ch.root); { this.w = { BattleIdle: 1 }; this.pose(); this.carry = new Carry(ch); this.armProps = ch.propsAt('BattleIdle', 0); this.w = { Idle: 1 }; } this.head = V(); this.grip = V(); this.wind = V(); this.pose(); for (let i = 0; i < 60; i++) ch.springs.update(1, 1 / 30, 0, this.wind); ch.springs.show(1);
@@ -23,6 +23,13 @@ export class Player {
   start(name, o = {}) { this.act = { name, t: o.from || 0, rate: o.rate || 1, fade: o.fade || .1, free: false, done: {}, ...o }; this.time[name] = this.act.t; this.idleT = 0; }
   attack() { if (!this.act || this.act.name === 'IdlePose' || this.act.name === 'Stop') return this.swing(this.combo === 2 ? 'Attack' : 'Sweep'); if (this.act.name === 'Jump' && this.act.t > 1.0) return this.swing('Sweep'); this.queue = 'attack'; this.queueT = .6; }
   skill() { if (this.cool > 0) return; if (this.busy && this.act.name === 'Jump' && this.act.t < .95) return; if (this.busy && !['IdlePose', 'Stop', 'Jump'].includes(this.act.name) && !this.act.landed) { this.queue = 'skill'; this.queueT = .6; return; } this.aim(80); this.cool = 6; this.battle = 6; this.queue = null; this.start('Skill', { fade: .1, rate: 1.15 }); sfx.swing(); }
+  // the ultimate: main.js plays the film, then hands back here for the blow itself
+  ult() { if (this.energy < 1 || (this.act && this.act.name === 'Jump' && this.act.t < .95) || !this.game.film) return; this.energy = 0; this.fx.holo.cancel(); this.game.film(); }
+  ultEnd() {
+    this.battle = 6; this.start('Skill', { from: 1.0, fade: .02, rate: 1.05 }); Object.assign(this.act.done, { new: 1, love: 1, m1: 1, whirl: 1, hit: 1 }); this.act.landed = true; this.act.age = 9; this.w = { Skill: 1 }; this.arm = 0; this.ch.springs.reset(); this.pose(); for (let i = 0; i < 20; i++) this.ch.springs.update(1, 1 / 30, this.yaw, this.wind.set(0, 0, 0)); this.ch.springs.show(1);
+    let any = 0, kos = 0; for (const d of this.game.dummies) { if (d.dead) continue; const to = d.pos.clone().sub(this.pos).setY(0); if (to.length() > 260) continue; to.normalize(); const crit = Math.random() < .5, dmg = Math.round((4200 + Math.random() * 1400) * (crit ? 1.8 : 1)); if (d.hit(to, 2.4, dmg, { lift: 78 })) { any++; this.fx.holo.burst(d.pos.clone().setY(13), 34, 0, null); this.fx.hit(d.pos.clone().setY(14), to, 1.6, crit); this.game.damage(d.pos.clone().setY(27), dmg, crit, true); if (d.dead) { kos++; this.game.ko(); } } }
+    this.fx.ring(this.pos, 120, '#ff5a9a', .7); this.fx.hearts(this.pos.clone().setY(24), 26); this.fx.motes(this.pos, 12); sfx.smash(); this.game.impact({ dir: UP, kick: 1.1, shake: 1.4, zoom: -1.6, stop: any ? .06 : 0, ko: kos > 0 });
+  }
   jump() { if (this.act && this.act.name === 'Jump') return; if (this.busy && !['IdlePose', 'Stop'].includes(this.act.name) && !this.act.landed) return; this.start('Jump', { from: this.speed > 20 ? .15 : .04, fade: .07, rate: 1.1, air: true }); sfx.jump(); }
   swing(name) { const m = MOVE[name], on = this.act && HITS.includes(this.act.name); this.combo = (CHAIN.indexOf(name) + 1) % 3; this.comboT = 1.8; this.battle = 6; this.queue = null; this.aim(name === 'Attack' ? 75 : 62); this.start(name, { rate: m.rate, fade: m.fade, lunge: m.hit, from: on ? FROM[name] : 0 }); this.act.swing = false; }
   nearest(range) { let b = null, bd = range; for (const d of this.game.dummies) { if (d.dead) continue; const q = d.pos.distanceTo(this.pos); if (q < bd) { bd = q; b = d; } } return b; }
@@ -36,10 +43,10 @@ export class Player {
     }
     if (name === 'Attack') { this.fx.slam(at.clone().setY(0), any ? 1 : .8); this.fx.sparkle(at.clone().setY(3), 10, 12); sfx.smash(); if (!any) this.game.impact({ dir: DOWN, kick: .6, shake: .5, stop: .045 }); }
     if (name === 'Skill') { this.fx.ring(this.pos, 70, '#d0409a', .5); this.fx.holo.show(this.pos); this.fx.glint(this.head, 16, 10); sfx.skill(); if (!any) this.game.impact({ dir: UP, kick: .3, shake: .4, stop: 0 }); }
-    if (any) { const dir = B.down ? DOWN : name === 'Skill' ? UP : new THREE.Vector3(fwd.z, 0, -fwd.x).addScaledVector(fwd, .6).normalize(); sfx.hit(B.snd, crits > 0); this.game.impact({ dir, kick: B.kick, shake: B.shake, zoom: B.zoom, stop: B.stop + (crits ? .025 : 0), ko: kos > 0 }); }
+    if (any) { this.energy = Math.min(1, this.energy + (name === 'Skill' ? .16 : .09) + any * .02); const dir = B.down ? DOWN : name === 'Skill' ? UP : new THREE.Vector3(fwd.z, 0, -fwd.x).addScaledVector(fwd, .6).normalize(); sfx.hit(B.snd, crits > 0); this.game.impact({ dir, kick: B.kick, shake: B.shake, zoom: B.zoom, stop: B.stop + (crits ? .025 : 0), ko: kos > 0 }); }
   }
   update(dt, input) {
-    this.input = input; const A = this.act, ch = this.ch; this.cool = Math.max(0, this.cool - dt); if (this.queueT > 0 && (this.queueT -= dt) <= 0) this.queue = null; if (this.comboT > 0 && (this.comboT -= dt) <= 0) this.combo = 0; this.battle = Math.max(0, this.battle - dt);
+    this.input = input; const A = this.act, ch = this.ch; this.cool = Math.max(0, this.cool - dt); this.energy = Math.min(1, this.energy + dt / 40); if (this.queueT > 0 && (this.queueT -= dt) <= 0) this.queue = null; if (this.comboT > 0 && (this.comboT -= dt) <= 0) this.combo = 0; this.battle = Math.max(0, this.battle - dt);
     const moving = input.len > .12; let want = 0;
     if (A) {
       const o = A.t; A.t += dt * A.rate; const past = (k, t) => A.t >= t && !A.done[k] && (A.done[k] = 1), n = A.name, end = ch.clips[n].duration;
@@ -85,6 +92,13 @@ export class Player {
     ch.root.updateMatrixWorld(true); const wb = ch.bones['weapon.L']; this.head.copy(HAND).applyMatrix4(wb.matrixWorld); this.grip.copy(GRIP).applyMatrix4(wb.matrixWorld);
     const swing = act && { Sweep: [.18, .56], Spin: [.04, .60], Attack: [.64, .98], Skill: [.20, .80] }[act.name]; if (swing && act.t > swing[0] && act.t < swing[1]) { const flat = act.name === 'Attack' ? 0 : 1, d = this.head.clone().sub(this.grip), e = this.head.clone().addScaledVector(d, .42); e.y += flat * 2.6; this.fx.addTrail(this.head.clone().addScaledVector(d, -.8 + flat * .35).setY(Math.max(1, this.head.y - d.y * (.8 - flat * .35) - flat * 3.6)), e); } // tilted, so that a level swing still shows from eye height
     const armed = this.props.weapon > .5; if (armed !== this.armed) { this.armed = armed; if (armed) { this.fx.add({ p: this.head.clone(), s: 7, s1: 2, life: .16, k: 1, c: '#ffc93a', a: .9 }); this.fx.glint(this.head, 9, 8); } else this.fx.scatter(this.grip, this.head); if (armed) sfx.ui(); }
+  }
+  // a shot of the ultimate: one clip, placed by hand; `cut` starts the hair and cloth afresh
+  cine(name, t, at, yaw, dt, o = {}) {
+    this.w = { [name]: 1 }; this.time[name] = Math.min(t, this.ch.clips[name].duration); this.pos.set(at.x, 0, at.z); this.yaw = yaw; this.pose(); if (o.hammer === false) { this.props.weapon = 0; this.props.fist = 0; this.ch.face(this.props); } this.ch.root.position.y += at.y;
+    const s = this.ch.springs; s.settle = o.settle || 0; this.wind.set(o.wx || 0, o.wy || 0, 0); if (o.cut) { s.reset(); for (let i = 0; i < 24; i++) s.update(1, 1 / 30, yaw, this.wind); this.acc = 0; }
+    this.acc = Math.min(this.acc + dt * 30, 4); const n = Math.floor(this.acc); this.acc -= n; if (n) s.update(n, 1 / 30, yaw, this.wind); s.show(this.acc);
+    this.ch.root.updateMatrixWorld(true); const wb = this.ch.bones['weapon.L']; this.head.copy(HAND).applyMatrix4(wb.matrixWorld); this.grip.copy(GRIP).applyMatrix4(wb.matrixWorld);
   }
   pose() {
     const { ch, props } = this; for (const k of PROPS) props[k] = 0; const q = {};

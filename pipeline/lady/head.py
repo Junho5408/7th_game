@@ -77,7 +77,7 @@ for s in (-1, 1):
 # the long back: black on top, blue below. u: 0 centre .. 1 side
 def back(s, u, v, off=0.):
     """A point of the back curtain; v: 0 at the crown, 1 at the lowest tip."""
-    th = u * 1.72; K = [(0, onhead(V(s * 1.6 * math.sin(th), 1.7 * math.cos(th), 1.7 - .25 * u), .16)), (.09, V(s * 1.74 * math.sin(th), .0 + 1.86 * math.cos(th), .55)), (.22, V(s * (1.90 * math.sin(th) + .05), .15 + 1.82 * math.cos(th) - .0, -1.5)), (.36, V(s * (.62 + 1.75 * u), 2.55 - .85 * u * u, -3.8)), (.54, V(s * (1.12 + 2.05 * u), 4.05 - 1.3 * u * u, -6.6)), (.76, V(s * (1.42 + 3.0 * u), 6.1 - 1.8 * u * u, -10.0)), (1, V(s * (1.55 + 4.3 * u), 7.7 - 2.5 * u * u, -14.2))]
+    th = u * 1.72; K = [(0, onhead(V(s * 1.6 * math.sin(th), 1.7 * math.cos(th), 1.7 - .25 * u), .16)), (.09, V(s * 1.74 * math.sin(th), .0 + 1.86 * math.cos(th), .55)), (.22, V(s * (1.90 * math.sin(th) + .05), .15 + 1.82 * math.cos(th) - .0, -1.5)), (.36, V(s * (.60 + 1.77 * u), 2.55 - .85 * u * u, -3.8)), (.54, V(s * (.98 + 2.19 * u), 4.05 - 1.3 * u * u, -6.6)), (.76, V(s * (1.16 + 3.26 * u), 6.1 - 1.8 * u * u, -10.0)), (1, V(s * (1.28 + 4.57 * u), 7.7 - 2.5 * u * u, -14.2))]
     q = V(*[mono(np.array([v]), [k[0] for k in K], [k[1][j] for k in K])[0] for j in range(3)]); a = th * .9 * (1 - .72 * sm(.15, .60, v)); n = nrm(V(s * math.sin(a), math.cos(a), .15)); return q + n * off, n      # the long part fans out flat, so it stays broad from behind
 for s, S in ((1, 'L'), (-1, 'R')):
     for c, uc in enumerate((.12, .5, .88)): R.chain(f'back{c}_{S}', [back(s, uc, v)[0] for v in (.18, .32, .46, .60, .74, .88, 1.0)], 'head', kind='back')
@@ -87,8 +87,8 @@ for s, S in ((1, 'L'), (-1, 'R')):
     for i, (u0, end, w) in enumerate(((.05, .66, .66), (.20, .88, .76), (.37, .74, .74), (.54, 1.0, .84), (.72, .82, .78), (.88, .98, .80), (1.03, .86, .66))):     # outer layer: broad curved locks that part into points
         full = end; end = end * .88; vs_ = np.linspace(0, end, 11); L = [back(s, min(1.08, u0 + (.05 * math.sin(i * 2.1) * math.sin(v / end * 3.1) + .07 * (1 if i % 3 else -1) * max(0, v / end - .6)) * v), v, .05 + .09 * (i % 2)) for v in vs_]
         lock(f'Back{S}{i}', [q for q, _ in L], w, .15, lambda p, q, L=L: L[min(10, int(round(q * 10)))][1], [.45, .74, .84, .92, .98, 1.0, 1.0, .96, .86, .66, .16], bw(min(1, u0)), n=38, lw=.022)
-        for j, (du, e, ww) in enumerate(((-.055, 1.0, .34), (.03, .93, .30), (.085, 1.05, .22))):      # the tip parts into thin strands of different length
-            e = min(1.03, full * e + .03 * ((i * 5 + j * 3) % 4 - 1.5)); L = [back(s, min(1.12, max(.02, u0 + du * (.6 + v))), v, .13 + .05 * j) for v in np.linspace(end * .62, e, 9)]; lock(f'Tip{S}{i}{j}', [q for q, _ in L], ww, .07, lambda p, q, L=L: L[min(8, int(round(q * 8)))][1], [.1, .7, 1, 1, 1, .95, .85, .62, .10], bw(min(1, u0)), n=18, vs=(.45, .05), lw=.016)
+        for j, (du, e, ww) in enumerate(((.0, 1.0, .58), (.065, .84, .34), (-.055, .90, .28))):      # the tip parts into thin strands of different length
+            e = min(1.03, full * e + .03 * ((i * 5 + j * 3) % 4 - 1.5)); L = [back(s, min(1.12, u0 + (du - (.14 if i == 0 and j == 2 else 0)) * (.6 + v) ), v, .13 + .05 * j) for v in np.linspace(end * .62, e, 9)]; lock(f'Tip{S}{i}{j}', [q for q, _ in L], ww, .07, lambda p, q, L=L: L[min(8, int(round(q * 8)))][1], [.1, .7, 1, 1, 1, 1, .95, .82, .34], bw(min(1, u0)), n=18, vs=(.45, .05), lw=.016)
     for i, (u0, a, e, w) in enumerate(((.12, .35, .76, .26), (.45, .40, .90, .30), (.80, .38, .92, .30))):     # narrower ones on top
         L = [back(s, u0 + .05 * math.sin(v * 6 + i), v, .22) for v in np.linspace(a, e, 8)]; lock(f'Over{S}{i}', [q for q, _ in L], w, .10, lambda p, q, L=L: L[min(7, int(round(q * 7)))][1], [.05, .8, 1, 1, .9, .7, .4, .02], bw(min(1, u0)), n=24, vs=(.6, .05), lw=.018)
     for i, u0 in enumerate(np.linspace(.08, 1.0, 9)):          # blue inner layer

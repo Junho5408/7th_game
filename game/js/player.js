@@ -96,7 +96,7 @@ export class Player {
   }
   // a shot of the ultimate: one clip, placed by hand; `cut` starts the hair and cloth afresh
   cine(name, t, at, yaw, dt, o = {}) {
-    this.w = { [name]: 1 }; this.time[name] = Math.min(t, this.ch.clips[name].duration); this.pos.set(at.x, 0, at.z); this.yaw = yaw; this.pose(); if (o.hammer === false) { this.props.weapon = 0; this.props.fist = 0; } if (o.hammer === false || o.face) this.ch.face({ ...this.props, ...o.face }); this.ch.root.position.y += at.y; if (o.aim) this.aimHead(yaw, o.aim); else this.freeHead();
+    this.w = { [name]: 1 }; this.time[name] = Math.min(t, this.ch.clips[name].duration); this.pos.set(at.x, 0, at.z); this.yaw = yaw; this.pose(); if (o.hammer === false) { this.props.weapon = 0; this.props.fist = 0; } if (o.hammer === false || o.face) this.ch.face({ ...this.props, ...o.face }); this.ch.root.position.y += at.y; if (o.aim) this.aimHead(yaw, o.aim); else this.freeHead(); this.reach(o.arm);
     const s = this.ch.springs; s.settle = o.settle || 0; this.wind.set(o.wx || 0, o.wy || 0, 0); if (o.cut) { s.reset(); for (let i = 0; i < 24; i++) s.update(1, 1 / 30, yaw, this.wind); this.acc = 0; }
     this.acc = Math.min(this.acc + dt * 30, 4); const n = Math.floor(this.acc); this.acc -= n; if (n) s.update(n, 1 / 30, yaw, this.wind); s.show(this.acc);
     this.ch.root.updateMatrixWorld(true); const wb = this.ch.bones['weapon.L']; this.head.copy(HAND).applyMatrix4(wb.matrixWorld); this.grip.copy(GRIP).applyMatrix4(wb.matrixWorld);
@@ -106,6 +106,19 @@ export class Player {
     const s = this.ch.springs, b = this.ch.bones.head, A = this.aimed ||= { q: new THREE.Quaternion(), out: new THREE.Quaternion(), p: b.position.clone(), w: new THREE.Quaternion(), e: new THREE.Euler(0, 0, 0, 'ZXY'), t: new THREE.Quaternion(), on: false };
     if (!A.on || !b.quaternion.equals(A.out)) A.q.copy(b.quaternion); A.on = true; const up = []; for (let n = s.par.head; n; n = s.par[n]) up.unshift(n); A.w.setFromAxisAngle(Z, yaw); for (const n of up) A.w.multiply(s.bones[n].quaternion);
     A.t.setFromEuler(A.e.set(rx, ry, rz)).multiply(A.r ||= new THREE.Quaternion().setFromRotationMatrix(s.rest.head)).premultiply(A.w.invert()); b.quaternion.copy(A.q).slerp(A.t, k); A.out.copy(b.quaternion); b.position.copy(A.p).addScaledVector(Y1, -drop * k);
+  }
+  // the right hand goes to a spot (world), elbow towards the pole; f and n: where fingers and palm point (x right, y up, z to the lens)
+  reach(o) {
+    const B = this.ch.bones, S = this.ch.springs, N = ['upperarm.R', 'forearm.R', 'hand.R'], M = this.arms ||= N.map(n => ({ b: S.bones[n], q: new THREE.Quaternion(), out: new THREE.Quaternion(), on: false }));
+    for (const m of M) { if (m.on && m.b.quaternion.equals(m.out)) m.b.quaternion.copy(m.q); m.on = false; } if (!o || o.k <= 0) return; for (const m of M) { m.q.copy(m.b.quaternion); m.on = true; }
+    this.ch.root.updateMatrixWorld(true); const W = b => b.getWorldPosition(V()), wq = b => b.getWorldQuaternion(new THREE.Quaternion()), turn = (b, q) => { b.quaternion.copy(wq(b.parent).invert().multiply(q)); b.updateMatrixWorld(true); }, [u, f, h] = M.map(m => m.b), s = W(u), e = W(f), w = W(h), a = s.distanceTo(e), c = e.distanceTo(w), t = V().fromArray(o.at), d = t.clone().sub(s), L = Math.min(d.length(), (a + c) * .995); d.normalize(); t.copy(s).addScaledVector(d, L);
+    const x = (a * a - c * c + L * L) / (2 * L), y = Math.sqrt(Math.max(0, a * a - x * x)), p = V().fromArray(o.pole).sub(s); p.addScaledVector(d, -p.dot(d)).normalize(); const el = s.clone().addScaledVector(d, x).addScaledVector(p, y), R = new THREE.Quaternion();
+    turn(u, R.setFromUnitVectors(e.clone().sub(s).normalize(), el.clone().sub(s).normalize()).multiply(wq(u))); { const e2 = W(f), w2 = W(h); turn(f, R.setFromUnitVectors(w2.sub(e2).normalize(), t.clone().sub(e2).normalize()).multiply(wq(f))); }
+    const frame = (i, j) => { i.normalize(); j.addScaledVector(i, -j.dot(i)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(i, j, i.clone().cross(j))); }, d0 = new THREE.Vector3(-.6, -.04, -.8).normalize(), y0 = new THREE.Vector3(0, -1, 0); y0.addScaledVector(d0, -y0.dot(d0)).normalize(); const n0 = d0.clone().cross(y0); if (n0.x < 0) n0.negate();
+    const bl = v => new THREE.Vector3(v[0], -v[2], v[1]), hq = frame(bl(o.f), bl(o.n)).multiply(frame(d0, n0).invert()).multiply(new THREE.Quaternion().setFromRotationMatrix(S.rest['hand.R'])), top = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2);
+    // half of the hand's roll is taken by the forearm, or the wrist would look wrung
+    { const goal = top.multiply(hq), ax = t.clone().sub(W(f)).normalize(), r = goal.clone().multiply(wq(h).invert()); if (r.w < 0) r.set(-r.x, -r.y, -r.z, -r.w); const an = 2 * Math.atan2(r.x * ax.x + r.y * ax.y + r.z * ax.z, r.w); turn(f, new THREE.Quaternion().setFromAxisAngle(ax, an * .45).multiply(wq(f))); turn(h, goal); }
+    for (const m of M) { m.out.copy(m.q).slerp(m.b.quaternion, o.k); m.b.quaternion.copy(m.out); }
   }
   freeHead() { const A = this.aimed; if (A?.on) { A.on = false; const b = this.ch.bones.head; if (b.quaternion.equals(A.out)) b.quaternion.copy(A.q); b.position.copy(A.p); } }
   pose() {

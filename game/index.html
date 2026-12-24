@@ -9,21 +9,34 @@
 <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-rabbit" viewBox="0 0 48 48"><ellipse cx="16.5" cy="12" rx="4.2" ry="10" transform="rotate(-12 16.5 12)"/><ellipse cx="31.5" cy="12" rx="4.2" ry="10" transform="rotate(12 31.5 12)"/><ellipse cx="24" cy="30" rx="16.5" ry="13.5"/><path class="cut" d="M14.5 25l5 3-5 3M33.5 25l-5 3 5 3M21 33.5q3 1.5 6 0-.5 5-3 5t-3-5z"/></symbol>
+  <symbol id="i-fist" viewBox="0 0 48 48"><g transform="rotate(40 24 24)"><rect x="21" y="28" width="6" height="20" rx="2.5"/><path d="M15 23.5h18l2.5 5h-23z"/><path d="M9.5 6.5a3.6 3.6 0 0 1 6.7-1.8 3.7 3.7 0 0 1 6.9-1.5 3.7 3.7 0 0 1 6.9 1 3.6 3.6 0 0 1 7 1.8V15q0 6.5-6.5 6.5H17Q9.5 21.5 9.5 14z"/><path class="cut thin" fill="none" d="M16.4 5.5v6M23.2 4.5v7M30 5v6.5M9.8 13.5h14.5a2.8 2.8 0 0 1 0 5.5H20"/></g></symbol>
+  <symbol id="i-whirl" viewBox="0 0 48 48"><path class="ln" d="M7 27a17.5 17.5 0 0 1 29-15.500M41 21a17.5 17.5 0 0 1-29 15.5"/><path d="M39.5 5.500l.8 11-10.5-2.500zM8.5 42.500l-.8-11 10.5 2.500z"/><path d="M24 13.500q1.8 8.7 10.5 10.5-8.7 1.8-10.5 10.5-1.8-8.7-10.5-10.5 8.7-1.8 10.5-10.500z"/></symbol>
+  <symbol id="i-run" viewBox="0 0 48 48"><circle cx="31" cy="8" r="4.5"/><path class="ln" d="M27.5 17l-5 11 8 5.5-2.5 9.500M22 29l-4.5 7H8.500M27 17.500l6.5 5 6-2.500M27 17l-9 .5-4 6"/></symbol>
+  <symbol id="i-jump" viewBox="0 0 48 48"><path class="ln" d="M12 24l12-12 12 12M12 35l12-12 12 12"/><path class="ln" d="M17 43h14" opacity=".6"/></symbol>
+  <symbol id="i-scene" viewBox="0 0 48 48"><path class="ln" d="M7 10h34v28H7z"/><path d="M11 34l9-13 6 8 4-4 7 9z"/><circle cx="32" cy="17.5" r="3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 48 48"><path class="ln" d="M9 36a18 18 0 1 1 30 0"/><path d="M34.5 15.500l-7.5 13.500a4 4 0 1 1-5.5-4z"/></symbol>
+  <symbol id="i-line" viewBox="0 0 48 48"><path class="ln" d="M24 4.500l5.7 12.8 13.8 1.5-10.3 9.3 2.9 13.700L24 34.800l-12.1 7 2.9-13.700L4.5 18.800l13.8-1.500z"/><path d="M24 15l2.7 6 6.3.7-4.7 4.3 1.3 6.3-5.6-3.2-5.6 3.2 1.3-6.300L15 21.700l6.3-.7z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 48 48"><path d="M6 18.500h7.500L25 9v30l-11.5-9.500H6z"/><path class="ln wave" d="M31 17.500q4.5 6.5 0 13M36.5 12q9 12 0 24"/><path class="ln mute" d="M32 19l10 10M42 19L32 29"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 48 48"><path d="M8 11l15 13L8 37zM22 11l15 13-15 13zM37 11h4v26h-4z"/></symbol>
+</svg>
 <canvas id="view" aria-label="게임 화면"></canvas>
 <div id="dmg" aria-hidden="true"></div>
-<div id="ko">날린 인형 <b>0</b></div>
-<nav id="tools"><button id="b-plain" aria-pressed="false">심플 배경</button><button id="b-info" aria-pressed="false">정보</button><button id="b-line" aria-pressed="true">외곽선</button><button id="b-sound" aria-pressed="true">소리</button></nav>
+<div id="ko" role="img" aria-label="날린 인형"><svg aria-hidden="true"><use href="#i-rabbit"/></svg><b>0</b></div>
+<nav id="tools"><button id="b-plain" aria-label="심플 배경" aria-pressed="false"><svg aria-hidden="true"><use href="#i-scene"/></svg></button><button id="b-info" aria-label="정보" aria-pressed="false"><svg aria-hidden="true"><use href="#i-info"/></svg></button><button id="b-line" aria-label="외곽선" aria-pressed="true"><svg aria-hidden="true"><use href="#i-line"/></svg></button><button id="b-sound" aria-label="소리" aria-pressed="true"><svg aria-hidden="true"><use href="#i-sound"/></svg></button></nav>
+<p id="tip" aria-live="polite"></p>
 <div id="info" hidden></div>
 <div id="sta" aria-hidden="true"><i></i></div>
 <div id="stick"><i></i></div>
 <div id="pad">
-  <button data-act="sprint" class="s">질주<kbd>Shift</kbd></button>
-  <button data-act="jump" class="j">점프<kbd>Space</kbd></button>
-  <button data-act="ult" class="u" id="ult">필살기<kbd>Q</kbd><span></span></button>
-  <button data-act="skill" class="k" id="cd">스킬<kbd>E</kbd><span></span></button>
-  <button data-act="attack" class="a">공격<kbd>클릭</kbd></button>
+  <button data-act="sprint" class="s" aria-label="질주"><span><svg aria-hidden="true"><use href="#i-run"/></svg></span><kbd>Shift</kbd></button>
+  <button data-act="jump" class="j" aria-label="점프"><span><svg aria-hidden="true"><use href="#i-jump"/></svg></span><kbd>Space</kbd></button>
+  <button data-act="attack" class="a" aria-label="공격"><span><svg aria-hidden="true"><use href="#i-fist"/></svg></span><kbd>클릭</kbd></button>
+  <button data-act="skill" class="k" id="cd" aria-label="스킬"><span><svg aria-hidden="true"><use href="#i-whirl"/></svg><b></b></span><kbd>E</kbd></button>
+  <button data-act="ult" class="u" id="ult" aria-label="필살기"><span><svg aria-hidden="true"><use href="#i-rabbit"/></svg></span><kbd>Q</kbd></button>
 </div>
-<button id="skip" data-act="skip">건너뛰기<kbd>Esc</kbd></button>
+<button id="skip" data-act="skip" aria-label="건너뛰기"><svg aria-hidden="true"><use href="#i-skip"/></svg><kbd>Esc</kbd></button>
 <div id="intro" class="off"><p class="pc">화면을 한 번 클릭한 뒤 <em></em> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동 <em></em> <kbd>드래그</kbd> 시점 <em></em> <kbd>휠</kbd> 거리 <em></em> <kbd>X</kbd> 걷기</p><p class="mo">왼쪽 원으로 이동 · 빈 곳을 밀어 시점 회전 · 두 손가락으로 거리 조절</p></div>
 <div id="load"><h1>무대 준비 중</h1><div><i></i></div><p>캐릭터를 불러오고 있어요</p></div>
 <script type="module" src="js/main.js"></script>

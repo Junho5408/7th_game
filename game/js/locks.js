@@ -27,7 +27,14 @@ const BLADES = [
   { r: [[1.511, -0.873, 0.857, 0.092], [1.741, -1.194, 0.376, 0.099], [1.863, -1.389, -0.002, 0.085], [1.856, -1.52, -0.303, 0.061], [1.777, -1.62, -0.525, 0.032], [1.625, -1.688, -0.673, 0.004]], u: 72.5 },
   { r: [[1.482, 0.157, 0.405, 0.174], [1.92, -0.364, -0.232, 0.195], [2.225, -0.713, -0.751, 0.163], [2.37, -0.848, -1.172, 0.108], [2.406, -0.91, -1.481, 0.05], [2.323, -0.957, -1.709, 0.004]], u: 92.2 },
 ];
-const FACE = [[0.501, -0.861, -0.086], [0.357, -0.932, 0.066]]; // which way the lens was, seen from the head
+// the long blunt fringe that hides one eye while she grumbles
+const VEIL = [
+  { r: [[-0.472, -0.741, 1.997, 0.17], [-0.558, -1.225, 1.439, 0.201], [-0.671, -1.616, 0.729, 0.199], [-0.748, -1.805, 0.224, 0.165], [-0.794, -1.92, -0.141, 0.14]], u: 12.3, blunt: 1 },
+  { r: [[-0.082, -0.849, 1.964, 0.337], [-0.095, -1.32, 1.364, 0.432], [-0.161, -1.667, 0.65, 0.461], [-0.229, -1.83, 0.094, 0.443], [-0.258, -1.956, -0.302, 0.418]], u: 32.0, blunt: 1 },
+  { r: [[0.402, -0.829, 1.911, 0.168], [0.487, -1.312, 1.263, 0.198], [0.451, -1.62, 0.545, 0.197], [0.393, -1.767, 0.072, 0.18], [0.342, -1.857, -0.258, 0.155]], u: 51.7, blunt: 1 },
+  { r: [[0.675, -0.762, 1.86, 0.134], [0.762, -1.224, 1.211, 0.165], [0.721, -1.488, 0.572, 0.148], [0.654, -1.63, 0.149, 0.098], [0.577, -1.734, -0.16, 0.033]], u: 71.4 },
+];
+const SETS = [LOCKS, BLADES, VEIL], FACE = [[0.501, -0.861, -0.086], [0.357, -0.932, 0.066], [0.263, -0.952, 0.158]]; // which way the lens was, seen from the head
 // the playing card that swings from her other ear: it hangs out past her hair on a silver strap. Origin: where the strap leaves the hair
 const CARD = [-2.10, 1.24, .55];
 const earring = () => {
@@ -41,7 +48,7 @@ const earring = () => {
 };
 const wide = (q, s) => { const f = s * (q.length - 1), i = Math.min(q.length - 2, Math.floor(f)), u = f - i; return q[i][3] + (q[i + 1][3] - q[i][3]) * u * u * (3 - 2 * u); };
 export class Locks {
-  constructor(ch, aim, scene, sulk = false) { this.list = sulk ? BLADES : LOCKS; this.sulk = sulk;
+  constructor(ch, aim, scene, set = 0) { this.list = SETS[set]; const sulk = this.sulk = set;
     const hair = ch.parts.Hair, m = hair.mesh, bi = m.skeleton.bones.indexOf(ch.bones.head), n = this.list.length * (N + 1) * K; this.ch = ch; this.k = -1; this.x = this.v = 0;
     const g = this.g = new THREE.BufferGeometry(), at = (name, s, A, norm) => { const a = new THREE.BufferAttribute(new A(n * s), s, norm); g.setAttribute(name, a); return a; };
     this.pos = at('position', 3, Float32Array); this.nor = at('normal', 3, Float32Array); this.uv = at('uv', 2, Float32Array); this.ol = at('_ol', 4, Float32Array); const si = at('skinIndex', 4, Uint8Array), sw = at('skinWeight', 4, Float32Array), mt = at('_mat', 4, Uint8Array);
@@ -51,7 +58,7 @@ export class Locks {
   }
   shape(aim) { // from the picture back into the head's rest pose
     const R = new THREE.Quaternion().setFromEuler(new THREE.Euler(aim.rx, aim.ry, aim.rz, 'ZXY')).invert(), h = this.ch.springs.head.head, bl = v => new THREE.Vector3(v[0], -v[2], v[1]).applyQuaternion(R), lens = bl([0, 0, 1]), T = new THREE.Vector3(), W = new THREE.Vector3(), D = new THREE.Vector3(), P = new THREE.Vector3(); this.right = bl([1, 0, 0]); this.base = new Float32Array(this.pos.array.length); this.root = []; let q = 0;
-    const away = lens.clone(); for (const L of this.list) { L.q ||= L.r; lens.copy(L.r ? new THREE.Vector3(...FACE[+this.sulk]) : away); const c = new THREE.CatmullRomCurve3((L.p || L.q).map(v => L.r ? new THREE.Vector3(...v) : bl(v).add(h)), false, 'centripetal'); this.root.push(c.getPoint(0));
+    const away = lens.clone(); for (const L of this.list) { L.q ||= L.r; lens.copy(L.r ? new THREE.Vector3(...FACE[this.sulk]) : away); const c = new THREE.CatmullRomCurve3((L.p || L.q).map(v => L.r ? new THREE.Vector3(...v) : bl(v).add(h)), false, 'centripetal'); this.root.push(c.getPoint(0));
       for (let i = 0; i <= N; i++) { const s = L.blunt ? Math.min(1, i / (N - 1)) : i / N, w = L.q ? (L.blunt && i === N ? .004 : wide(L.q, s) * (L.r ? .03 + .97 * Math.min(1, s / .30) ** .8 : 1)) : L.w * Math.min(1, .55 + s * 3) * Math.pow(1 - s, .62) + .004, flat = L.q ? .16 : .42; c.getPoint(s, P); c.getTangent(s, T); W.crossVectors(T, lens).normalize(); D.crossVectors(W, T).normalize();
         for (let j = 0; j < K; j++, q++) { const a = j / K * Math.PI * 2, x = Math.cos(a), y = Math.sin(a), nx = W.clone().multiplyScalar(x * (L.q ? .30 : .55)).addScaledVector(D, y).normalize(); this.base.set([P.x + W.x * x * w + D.x * y * w * flat, P.y + W.y * x * w + D.y * y * w * flat, P.z + W.z * x * w + D.z * y * w * flat], q * 3); this.nor.setXYZ(q, nx.x, nx.y, nx.z); this.ol.setXYZW(q, nx.x, nx.y, nx.z, .20 * Math.min(1, w * 9)); this.uv.setXY(q, L.u + x * w * .42, s * 3); } } }
     this.nor.needsUpdate = this.ol.needsUpdate = this.uv.needsUpdate = true; this.k = -1;

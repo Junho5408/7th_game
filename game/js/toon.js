@@ -7,8 +7,12 @@ const L0 = new THREE.Vector3(-0.402879, -0.767388, 0.498802).normalize();
 export const LIGHT = fromBlender(L0.x, L0.y, L0.z);
 const FILL = fromBlender(0.45, 0.75, 0.55).normalize();
 
+const opening = () => { // white where the eye is open; the picture spans x .15..1.30, z -.60..+.35 of the rest pose
+  const c = document.createElement('canvas'); c.width = 552; c.height = 456; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 552, 456); x.scale(.5, .5); x.filter = 'blur(.8px)'; x.fillStyle = '#fff'; x.beginPath(); x.moveTo(257, 387);
+  x.bezierCurveTo(290, 320, 325, 270, 372, 237); x.bezierCurveTo(430, 195, 510, 167, 600, 167); x.bezierCurveTo(690, 167, 760, 185, 808, 210); x.bezierCurveTo(870, 245, 915, 300, 944, 352); x.bezierCurveTo(940, 400, 930, 445, 918, 480); x.bezierCurveTo(870, 522, 830, 538, 775, 540); x.lineTo(398, 546); x.bezierCurveTo(360, 545, 340, 535, 330, 525); x.bezierCurveTo(300, 480, 275, 440, 257, 387); x.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t; };
 export const shared = {
-  uCheek: { value: 0 }, uWink: { value: 0 }, uSquint: { value: 0 }, uGrin: { value: 0 }, uSulk: { value: 0 }, uAsh: { value: 0 }, uLips: { value: new THREE.Vector3() }, uHush: { value: 0 },
+  uCheek: { value: 0 }, uWink: { value: 0 }, uSquint: { value: 0 }, uGrin: { value: 0 }, uSulk: { value: 0 }, uAsh: { value: 0 }, uLips: { value: new THREE.Vector3() }, uGaze: { value: new THREE.Vector4(0, 0, 1, 0) }, uEye: { value: opening() }, uHush: { value: 0 },
   uLight: { value: LIGHT }, uFill: { value: FILL }, uFaceLight: { value: L0 },
   uPal: { value: null }, uLines: { value: [] },
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowRange: { value: 1 }, uShadowTexel: { value: 1 / 2048 }, uShadowBias: { value: .02 },
@@ -81,7 +85,7 @@ float n2(vec2 p){ return .5 * sn2(p) + .5; }
 const FRAG = /* glsl */`
 #include <common>
 precision highp int;
-uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform vec3 uLips; uniform float uFistOpen, uFlash, uCheek, uWink, uSquint, uGrin, uSulk, uHush, uAsh, uGraze, uRim, uAura, uClock;
+uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform vec3 uLips; uniform vec4 uGaze; uniform sampler2D uEye; uniform float uFistOpen, uFlash, uCheek, uWink, uSquint, uGrin, uSulk, uHush, uAsh, uGraze, uRim, uAura, uClock;
 varying vec3 vN, vRaw, vRest, vW; varying vec2 vUv2; flat varying int vMat;
 ${SHADOW_GLSL}
 #ifdef HAIR
@@ -120,6 +124,10 @@ void main(){
     A = texture2D(uMap, vUv2).rgb;
 #endif
 #ifdef FACE
+    if (uGaze.w > .001 && vRest.y < -.2) { // the eye redrawn inside its own lids so that the iris can roll and shrink. uGaze: across, up, size, on
+      float sd = sign(vRest.x); vec2 e = vec2(abs(vRest.x), vRest.z), E = (e - vec2(.15, -.60)) / vec2(1.15, .95); if (E.x > 0. && E.x < 1. && E.y > 0. && E.y < 1.) { float hole = texture2D(uEye, E).r;
+        vec2 o = vec2(.76, -.0146), q = (e - o - vec2(uGaze.x * sd, uGaze.y)) / uGaze.z; float d = length(q / vec2(.262, .297)), w = fwidth(d); vec2 g = vec2(o.x + q.x, clamp(o.y + q.y, -.200, .160)); vec3 iris = textureGrad(uMap, vec2(.5 + sd * g.x * .3125, .5 - g.y * .3125), dFdx(vUv2), dFdy(vUv2)).rgb;
+        vec3 white = mix(lin(253., 247., 251.), lin(168., 146., 172.), smoothstep(.02, .17, e.y + .10 * abs(e.x - .75))); A = mix(A, mix(white, iris, smoothstep(1. + w, 1. - w, d)), hole * uGaze.w); } }
     if (uCheek + uSulk > .001 && vRest.y < -.2) { float sulk = min(1., max(uCheek, uSulk)); // the blown-up cheek: a flushed disc with its fold beside the mouth, and a sulky little mouth in place of the smile
       vec2 m = vec2(vRest.x + .03, vRest.z + .86); float px = length(fwidth(vRest.xz)) * .7, gone = smoothstep(1.25, .85, length(m / vec2(.36, .14)));
       A = mix(A, texture2D(uMap, vUv2 + vec2(0., .045)).rgb, gone * sulk);
@@ -163,6 +171,7 @@ void main(){
     float e = 1. - abs(dot(n, normalize(cameraPosition - vW))); vec3 q = vW * .9 + vec3(0., -uClock * 5., 0.); float sp = sin(q.x * 2.1 + sin(q.y * 1.3) * 2.) * sin(q.y * 1.9 + sin(q.z * 1.7) * 2.) * sin(q.z * 2.3 + q.x);
     c = mix(c, vec3(1., .03, .17), uAura * smoothstep(.42, .92, e) * .85); c = mix(c, vec3(1.5, .60, .10), uAura * smoothstep(.22, .50, sp) * smoothstep(.45, .75, e)); }
   if (uRim > 0. && p5.y < .5) { float e = 1. - abs(dot(n, normalize(cameraPosition - vW))); c += vec3(.15, .13, .36) * uRim * smoothstep(-.45, .0, n.y) * smoothstep(.58, .78, e) * smoothstep(.25, -.35, key); }
+  if (uGaze.w > 0. && (vMat == 13 || vMat == 32) && vRest.y < -.5 && abs(vRest.x) > .3 && c.g < c.r * .42 && c.b > c.g * 1.25) c *= mix(vec3(1.), vec3(.66, .54, .62), uGaze.w * smoothstep(.0, .12, c.b - c.g));
   if (uHush > 0.) { // the close shot on air: flushed skin, a beret of one deep wine red, quieter reds in the braid
     if (vMat == 13 || vMat == 32) { float pale = smoothstep(1., .25, length(vec2(vRest.x - .05, vRest.z + .78) / vec2(.62, .62))) * step(vRest.y, -.2) * step(-1.6, vRest.z); c *= mix(vec3(1.), mix(vec3(.965, .755, .885), vec3(.985, .885, .955), pale), uHush);
       if (vRest.y < -.5 && abs(vRest.x) > .3 && c.g < c.r * .42 && c.b > c.g * 1.25) c *= mix(vec3(1.), vec3(.52, .42, .50), uHush * smoothstep(.0, .12, c.b - c.g)); } // the open eye: deep plum

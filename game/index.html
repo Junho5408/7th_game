@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>마술사 토끼 조작 테스트</title>
+<meta name="claude:search" content="3D 애니메이션 캐릭터를 직접 움직여 보는 조작 테스트 게임. 이동, 달리기, 점프, 망치 공격, 스킬.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<canvas id="view" aria-label="게임 화면"></canvas>
+<div id="dmg" aria-hidden="true"></div>
+<div id="ko">날린 인형 <b>0</b></div>
+<nav id="tools"><button id="b-info" aria-pressed="false">정보</button><button id="b-line" aria-pressed="true">외곽선</button><button id="b-sound" aria-pressed="true">소리</button></nav>
+<div id="info" hidden></div>
+<div id="sta" aria-hidden="true"><i></i></div>
+<div id="stick"><i></i></div>
+<div id="pad">
+  <button data-act="sprint" class="s">질주<kbd>Shift</kbd></button>
+  <button data-act="jump" class="j">점프<kbd>Space</kbd></button>
+  <button data-act="skill" class="k" id="cd">스킬<kbd>E</kbd><span></span></button>
+  <button data-act="attack" class="a">공격<kbd>클릭</kbd></button>
+</div>
+<div id="intro" class="off"><p class="pc">화면을 한 번 클릭한 뒤 <em></em> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동 <em></em> <kbd>드래그</kbd> 시점 <em></em> <kbd>휠</kbd> 거리 <em></em> <kbd>X</kbd> 걷기</p><p class="mo">왼쪽 원으로 이동 · 빈 곳을 밀어 시점 회전 · 두 손가락으로 거리 조절</p></div>
+<div id="load"><h1>무대 준비 중</h1><div><i></i></div><p>캐릭터를 불러오고 있어요</p></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

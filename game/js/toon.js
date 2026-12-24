@@ -1,0 +1,184 @@
+// The Blender toon look, rebuilt for WebGL2: stepped light, short contact shadows, painted hair strands, inverted-hull outlines.
+import * as THREE from 'three';
+
+// Blender (x right, y back, z up) -> three (x right, y up, z towards the viewer)
+export const fromBlender = (x, y, z) => new THREE.Vector3(x, z, -y);
+const L0 = new THREE.Vector3(-0.402879, -0.767388, 0.498802).normalize();
+export const LIGHT = fromBlender(L0.x, L0.y, L0.z);
+const FILL = fromBlender(0.45, 0.75, 0.55).normalize();
+
+export const shared = {
+  uLight: { value: LIGHT }, uFill: { value: FILL }, uFaceLight: { value: L0 },
+  uPal: { value: null }, uLines: { value: [] },
+  uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowRange: { value: 1 }, uShadowTexel: { value: 1 / 2048 }, uShadowBias: { value: .02 },
+  uLineMin: { value: 0 }, uFistOpen: { value: 0 }, uFlash: { value: 0 }, uGraze: { value: .1 }, uFlashColor: { value: new THREE.Color(1, 0.05, 0.12) },
+};
+
+// one row of eight texels per material
+export function makePalette(pal, lines) {
+  const W = 8, d = new Float32Array(W * pal.length * 4), put = (r, i, a, w = 0) => d.set([...(a || [0, 0, 0]), w], (r * W + i) * 4);
+  pal.forEach((m, r) => {
+    if (m.type === 'steps') {
+      const cols = [m.steps[0][1]], thr = [];
+      for (let i = 1; i + 1 < m.steps.length; i += 2) { thr.push((m.steps[i][0] + m.steps[i + 1][0]) / 2); cols.push(m.steps[i + 1][1]); }
+      while (thr.length < 3) { thr.push(9); cols.push(cols[cols.length - 1]); }
+      put(r, 0, cols[0], m.tip ? 3 : 1); put(r, 1, cols[1]); put(r, 2, cols[2]); put(r, 3, cols[3]); put(r, 4, thr, 0);
+      if (m.tip) { put(r, 6, m.tip[0][1]); put(r, 7, m.tip[1][1]); }
+    } else if (m.type === 'hair') { put(r, 0, null, 2); put(r, 4, null, m.cast); put(r, 5, [1, 0, 0]); }
+    else { put(r, 0, m.base, 0); put(r, 1, m.shade, m.lo); put(r, 2, m.spec ? m.spec[0] : null, m.hi); put(r, 3, null, m.spec ? m.spec[1] : 9); put(r, 4, null, m.cast); put(r, 5, [m.fill ? 1 : 0, m.proxy ? 1 : 0, 0]); }
+  });
+  const t = new THREE.DataTexture(d, W, pal.length, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true;
+  shared.uPal.value = t; shared.uLines.value = lines.map(c => new THREE.Vector3(...c));
+}
+
+const VERT = /* glsl */`
+#include <common>
+#include <morphtarget_pars_vertex>
+#include <skinning_pars_vertex>
+attribute vec4 _mat;
+varying vec3 vN, vRaw, vRest, vW; varying vec2 vUv2; flat varying int vMat;
+void main(){
+  vUv2 = uv; vMat = int(_mat.x + .5); vRest = position;
+  #include <beginnormal_vertex>
+  vRaw = objectNormal;
+  #include <morphnormal_vertex>
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <begin_vertex>
+  #include <morphtarget_vertex>
+  #include <skinning_vertex>
+  vN = mat3(modelMatrix) * objectNormal;
+  vec4 w = modelMatrix * vec4(transformed, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+
+export const SHADOW_GLSL = /* glsl */`
+uniform sampler2D uShadowMap; uniform mat4 uShadowMat; uniform float uShadowRange, uShadowTexel, uShadowBias;
+// how much of a small area is covered by something no further than maxd away, looking towards the light
+float covered(vec3 p, float mind, float maxd, float rad){
+  vec3 s = (uShadowMat * vec4(p, 1.)).xyz * .5 + .5; if (any(lessThan(s.xy, vec2(.002))) || any(greaterThan(s.xy, vec2(.998)))) return 0.;
+  float h = 0.; for (int i = 0; i < 9; i++) { vec2 o = vec2(float(i % 3) - 1., float(i / 3) - 1.) * uShadowTexel * rad; float z = texture2D(uShadowMap, s.xy + o).r, d = (s.z - z) * uShadowRange; h += step(mind, d) * step(d, maxd) * step(z, .9999); }
+  return h / 9.;
+}`;
+
+// Blender's own Perlin noise, so that the painted strands land in the same places
+const NOISE = /* glsl */`
+uint rotl(uint x, int k){ return (x << k) | (x >> (32 - k)); }
+uint fin(uint a, uint b, uint c){ c^=b; c-=rotl(b,14); a^=c; a-=rotl(c,11); b^=a; b-=rotl(a,25); c^=b; c-=rotl(b,16); a^=c; a-=rotl(c,4); b^=a; b-=rotl(a,14); c^=b; c-=rotl(b,24); return c; }
+uint h1(int x){ uint s = 0xdeadbeefu + 4u + 13u; return fin(s + uint(x), s, s); }
+uint h2(int x, int y){ uint s = 0xdeadbeefu + 8u + 13u; return fin(s + uint(x), s + uint(y), s); }
+float fade5(float t){ return t*t*t*(t*(t*6.-15.)+10.); }
+float g1(uint h, float x){ uint k = h & 15u; float g = 1. + float(k & 7u); return ((k & 8u) != 0u ? -g : g) * x; }
+float g2(uint h, float x, float y){ uint k = h & 7u; float u = k < 4u ? x : y, v = 2. * (k < 4u ? y : x); return ((k & 1u) != 0u ? -u : u) + ((k & 2u) != 0u ? -v : v); }
+float sn1(float p){ float f = floor(p); int i = int(f); f = p - f; return mix(g1(h1(i), f), g1(h1(i+1), f - 1.), fade5(f)) * .25; }
+float sn2(vec2 p){ vec2 f = floor(p); ivec2 i = ivec2(f); f = p - f; float u = fade5(f.x), v = fade5(f.y);
+  return mix(mix(g2(h2(i.x,i.y),f.x,f.y), g2(h2(i.x+1,i.y),f.x-1.,f.y), u), mix(g2(h2(i.x,i.y+1),f.x,f.y-1.), g2(h2(i.x+1,i.y+1),f.x-1.,f.y-1.), u), v) * .6616; }
+float n1(float x){ return .5 * sn1(x) + .5; }
+float n1d(float x){ return .5 * (sn1(x) + .5 * sn1(x * 2.)) / 1.5 + .5; }
+float n2(vec2 p){ return .5 * sn2(p) + .5; }
+`;
+
+const FRAG = /* glsl */`
+#include <common>
+precision highp int;
+uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform float uFistOpen, uFlash, uGraze;
+varying vec3 vN, vRaw, vRest, vW; varying vec2 vUv2; flat varying int vMat;
+${SHADOW_GLSL}
+#ifdef HAIR
+${NOISE}
+#endif
+vec4 P(int i){ return texelFetch(uPal, ivec2(i, vMat), 0); }
+vec3 lin(float r, float g, float b){ vec3 c = vec3(r, g, b) / 255.; return pow((c + .055) / 1.055, vec3(2.4)); }
+float ramp(float x, float a, float b){ return smoothstep(a, b, x); }
+void main(){
+  vec4 p0 = P(0), p4 = P(4), p5 = P(5); int type = int(p0.a + .5);
+  vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.), geo = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(geo, cameraPosition - vW) < 0.) geo = -geo;
+  float key = dot(n, uLight), nl = p5.y > .5 ? dot(normalize(vRaw), uFaceLight) : key; if (p5.x > .5) nl = max(nl, dot(n, uFill) - .12);
+  float open = p4.a > 0. && dot(geo, uLight) > uGraze ? 1. - covered(vW + geo * .06, uShadowBias, p4.a, .8) : 1.;
+  vec3 c;
+  if (type == 1 || type == 3) {
+    float s = .024; c = mix(mix(mix(p0.rgb, P(1).rgb, smoothstep(p4.x-s, p4.x+s, key)), P(2).rgb, smoothstep(p4.y-s, p4.y+s, key)), P(3).rgb, smoothstep(p4.z-s, p4.z+s, key));
+    if (type == 3) c = mix(c, mix(P(6).rgb, P(7).rgb, smoothstep(-.08, 0., key)), clamp(vUv2.x * uFistOpen, 0., 1.));
+  }
+#ifdef HAIR
+  else if (type == 2) {
+    float U = vUv2.x, V = vUv2.y, Z = vRest.z, lit = smoothstep(-.015, .055, nl) * open, g = 1. - smoothstep(-11.5, -2.5, Z);
+    vec3 A = mix(lin(238.,231.,234.), lin(234.,200.,218.), g), B = mix(lin(202.,184.,199.), lin(190.,146.,174.), g);
+    A = mix(A, B, .26 * (1. - smoothstep(0., .75, nl))); c = mix(B, A, lit);
+    float w = fwidth(U) * 9. * .55, ln = (1. - ramp(abs(n1d(U * 9.) - .5), max(0., .003 - w), .016 + w)) * (.0095 / (.0095 + w)) * ramp(n2(vec2(U * 5., V * .55)), .44, .60); c = mix(c, lin(158.,136.,154.), ln * .42);
+    float sh = ramp(n2(vec2(U * 4.2, V * .10)), .54, .66) * lit; c = mix(c, lin(250.,246.,249.), sh * .45);
+    float lo = .62 + .95 * n1d(U * 4.6), hi = 1.22 + .5 * n1(U * 3.1), ring = ramp(Z, lo, lo + .035) * (1. - ramp(Z, hi - .16, hi));
+    float inhead = (1. - ramp(abs(vRest.x), 1.62, 1.80)) * (1. - ramp(vRest.y, 1.72, 1.90)); ring *= inhead * ramp(n1(U * 2.3), .40, .50);
+    float nape = (1. - ramp(Z, -.75, .45)) * ramp(vRest.y, .35, .95) * inhead; c = mix(c, lin(206.,184.,202.), nape * .70);
+    c = mix(c, vec3(1., .991, 1.), ring * ramp(dot(n, normalize(cameraPosition - vW)), .45, .72) * lit * .85);
+  }
+#endif
+  else {
+    vec4 p1 = P(1), p2 = P(2); vec3 A = p0.rgb;
+#ifdef TEX
+    A = texture2D(uMap, vUv2).rgb;
+#endif
+    float lit = smoothstep(p1.a, p2.a, nl) * open; c = mix(A * p1.rgb, A, lit);
+#ifndef TEX
+    c = mix(p1.rgb, A, lit);
+#endif
+    c = mix(c, p2.rgb, step(P(3).a, dot(n, normalize(uLight + vec3(0., .1, 1.)))) * lit);
+  }
+  if (type == 1 || type == 3) c = mix(c, uFlashColor * 1.25, uFlash * (.10 + .75 * pow(1. - abs(dot(n, normalize(cameraPosition - vW))), 2.)));
+  gl_FragColor = vec4(c, 1.);
+  #include <colorspace_fragment>
+}`;
+
+const LINE_VERT = /* glsl */`
+#include <common>
+#include <morphtarget_pars_vertex>
+#include <skinning_pars_vertex>
+attribute vec4 _mat; attribute vec4 _ol; uniform float uLineMin; uniform vec3 uLines[4]; varying vec3 vC; varying float vFront;
+void main(){
+  vec3 objectNormal = _ol.xyz; vC = uLines[int(_mat.y + .5)];
+  #include <morphnormal_vertex>
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <begin_vertex>
+  #include <morphtarget_vertex>
+  #include <skinning_vertex>
+  vec4 w = modelMatrix * vec4(transformed, 1.); float wd = _ol.w * .06, far = distance(w.xyz, cameraPosition) * uLineMin;
+  vec3 d = normalize(mat3(modelMatrix) * objectNormal); vFront = dot(d, normalize(cameraPosition - w.xyz));
+  w.xyz += d * max(wd, min(far, wd * 2.6)); gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+const LINE_FRAG = /* glsl */`
+varying vec3 vC; varying float vFront;
+// in narrow creases the shell folds over itself; those pieces face the viewer and are not outlines
+void main(){ if (vFront > .3) discard; gl_FragColor = vec4(vC, 1.);
+  #include <colorspace_fragment>
+}`;
+const DEPTH_VERT = /* glsl */`
+#include <common>
+#include <morphtarget_pars_vertex>
+#include <skinning_pars_vertex>
+void main(){
+  #include <skinbase_vertex>
+  #include <begin_vertex>
+  #include <morphtarget_vertex>
+  #include <skinning_vertex>
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed, 1.);
+}`;
+
+export function surfaceMaterial(name, map) {
+  return new THREE.ShaderMaterial({ name, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(map ? { TEX: 1 } : {}) } });
+}
+export const lineMaterial = () => new THREE.ShaderMaterial({ uniforms: shared, vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
+const depthMaterial = () => new THREE.ShaderMaterial({ vertexShader: DEPTH_VERT, fragmentShader: 'void main(){ gl_FragColor = vec4(1.); }', side: THREE.DoubleSide });
+
+// depth of the character as seen from the light; shared by the contact shadows on her and by the shadow on the floor
+export class LightDepth {
+  constructor(size = 2048, half = 22) {
+    this.scene = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-half, half, half, -half, 0, 110); this.mat = depthMaterial();
+    this.rt = new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false }); this.rt.depthTexture = new THREE.DepthTexture(size, size, THREE.UnsignedIntType);
+    shared.uShadowMap.value = this.rt.depthTexture; shared.uShadowRange.value = 110; shared.uShadowTexel.value = 1 / size; shared.uShadowBias.value = half * 2 / size;
+  }
+  render(renderer, scene, centre) {
+    const c = this.cam; c.position.copy(centre).addScaledVector(LIGHT, 55); c.up.set(0, 1, 0); c.lookAt(centre); c.updateMatrixWorld(); c.layers.set(2);
+    shared.uShadowMat.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
+    const old = renderer.getRenderTarget(), bg = scene.background; scene.background = null; renderer.setRenderTarget(this.rt); renderer.clear(); renderer.render(scene, c); renderer.setRenderTarget(old); scene.background = bg;
+  }
+}

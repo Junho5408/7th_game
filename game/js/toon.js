@@ -8,7 +8,7 @@ export const LIGHT = fromBlender(L0.x, L0.y, L0.z);
 const FILL = fromBlender(0.45, 0.75, 0.55).normalize();
 
 export const shared = {
-  uCheek: { value: 0 }, uWink: { value: 0 }, uSquint: { value: 0 },
+  uCheek: { value: 0 }, uWink: { value: 0 }, uSquint: { value: 0 }, uGrin: { value: 0 },
   uLight: { value: LIGHT }, uFill: { value: FILL }, uFaceLight: { value: L0 },
   uPal: { value: null }, uLines: { value: [] },
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowRange: { value: 1 }, uShadowTexel: { value: 1 / 2048 }, uShadowBias: { value: .02 },
@@ -81,7 +81,7 @@ float n2(vec2 p){ return .5 * sn2(p) + .5; }
 const FRAG = /* glsl */`
 #include <common>
 precision highp int;
-uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform float uFistOpen, uFlash, uCheek, uWink, uSquint, uGraze, uRim, uAura, uClock;
+uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform float uFistOpen, uFlash, uCheek, uWink, uSquint, uGrin, uGraze, uRim, uAura, uClock;
 varying vec3 vN, vRaw, vRest, vW; varying vec2 vUv2; flat varying int vMat;
 ${SHADOW_GLSL}
 #ifdef HAIR
@@ -129,6 +129,12 @@ void main(){
       float x = m.x / .36, top = .070 * (1. - x * x) - .008, in_ = step(abs(x), 1.), ln = smoothstep(.012 + px, .003, abs(m.y - top)) * smoothstep(1.04, .92, abs(x)) * mix(1., .35, smoothstep(-.5, .6, x));
       float teeth = in_ * smoothstep(px, -px, m.y - top) * smoothstep(-px, px, m.y + .080 + .03 * x); A = mix(A, vec3(1., .985, .975), teeth * uCheek); A = mix(A, vec3(.16, .03, .04), ln * uCheek);
     }
+#endif
+#ifdef FACE
+    if (uGrin > .001 && vRest.y < -.2) { // a broad smile with a row of teeth
+      vec2 m = vec2(vRest.x, vRest.z + .86); float px = length(fwidth(vRest.xz)) * .7; A = mix(A, texture2D(uMap, vUv2 + vec2(0., .045)).rgb, smoothstep(1.25, .85, length(m / vec2(.34, .13))) * uGrin);
+      float x = m.x / .215, up = .020 + .040 * x * x, lo = -.062 + .122 * x * x, in_ = step(abs(x), 1.); A = mix(A, vec3(1., .985, .975), in_ * smoothstep(px, -px, m.y - up) * smoothstep(-px, px, m.y - lo) * uGrin);
+      float ln = max(smoothstep(.010 + px, .002, abs(m.y - up)), smoothstep(.008 + px, .001, abs(m.y - lo)) * .75) * smoothstep(1.07, .98, abs(x)); A = mix(A, vec3(.30, .06, .07), ln * uGrin); }
 #endif
     float lit = smoothstep(p1.a, p2.a, nl) * open; c = mix(A * p1.rgb, A, lit);
 #ifndef TEX

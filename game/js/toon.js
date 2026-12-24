@@ -157,6 +157,13 @@ void main(){
     float e = 1. - abs(dot(n, normalize(cameraPosition - vW))); vec3 q = vW * .9 + vec3(0., -uClock * 5., 0.); float sp = sin(q.x * 2.1 + sin(q.y * 1.3) * 2.) * sin(q.y * 1.9 + sin(q.z * 1.7) * 2.) * sin(q.z * 2.3 + q.x);
     c = mix(c, vec3(1., .03, .17), uAura * smoothstep(.42, .92, e) * .85); c = mix(c, vec3(1.5, .60, .10), uAura * smoothstep(.22, .50, sp) * smoothstep(.45, .75, e)); }
   if (uRim > 0. && p5.y < .5) { float e = 1. - abs(dot(n, normalize(cameraPosition - vW))); c += vec3(.15, .13, .36) * uRim * smoothstep(-.45, .0, n.y) * smoothstep(.58, .78, e) * smoothstep(.25, -.35, key); }
+  if (uHush > 0.) { // the close shot on air: flushed skin, a beret of one deep wine red, quieter reds in the braid
+    if (vMat == 13 || vMat == 32) { float pale = smoothstep(1., .25, length(vec2(vRest.x - .05, vRest.z + .78) / vec2(.62, .62))) * step(vRest.y, -.2) * step(-1.6, vRest.z); c *= mix(vec3(1.), mix(vec3(.965, .755, .885), vec3(.985, .885, .955), pale), uHush);
+      if (vRest.y < -.5 && abs(vRest.x) > .3 && c.g < c.r * .42 && c.b > c.g * 1.25) c *= mix(vec3(1.), vec3(.52, .42, .50), uHush * smoothstep(.0, .12, c.b - c.g)); } // the open eye: deep plum
+    else if ((vMat == 40 || vMat == 26) && vRest.z > 1. && dot(vRest.xz, vec2(-.54, .84)) < 2.72) c = mix(c, mix(lin(74., 4., 18.), lin(122., 10., 30.), smoothstep(-.9, .75, n.y * .55 + n.x * .35 + (vRest.x + .8) * .28)), uHush);
+    else if (vRest.z < 0. && (vMat == 53 || vMat == 44 || type == 1) && c.r > .55 && c.g > c.r * .55 && c.r - c.b > .03) c = mix(c, c * vec3(.97, .70, .79), uHush);
+    else if (vRest.z > .5 && vRest.z < 4. && c.r > c.g * 4.) c = mix(c, c * vec3(.68, .55, .75), uHush);
+  }
   gl_FragColor = vec4(c, 1.);
   #include <colorspace_fragment>
 }`;

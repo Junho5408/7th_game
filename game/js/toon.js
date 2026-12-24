@@ -8,7 +8,7 @@ export const LIGHT = fromBlender(L0.x, L0.y, L0.z);
 const FILL = fromBlender(0.45, 0.75, 0.55).normalize();
 
 export const shared = {
-  uCheek: { value: 0 }, uWink: { value: 0 }, uSquint: { value: 0 }, uGrin: { value: 0 },
+  uCheek: { value: 0 }, uWink: { value: 0 }, uSquint: { value: 0 }, uGrin: { value: 0 }, uHush: { value: 0 },
   uLight: { value: LIGHT }, uFill: { value: FILL }, uFaceLight: { value: L0 },
   uPal: { value: null }, uLines: { value: [] },
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowRange: { value: 1 }, uShadowTexel: { value: 1 / 2048 }, uShadowBias: { value: .02 },
@@ -81,7 +81,7 @@ float n2(vec2 p){ return .5 * sn2(p) + .5; }
 const FRAG = /* glsl */`
 #include <common>
 precision highp int;
-uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform float uFistOpen, uFlash, uCheek, uWink, uSquint, uGrin, uGraze, uRim, uAura, uClock;
+uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform float uFistOpen, uFlash, uCheek, uWink, uSquint, uGrin, uHush, uGraze, uRim, uAura, uClock;
 varying vec3 vN, vRaw, vRest, vW; varying vec2 vUv2; flat varying int vMat;
 ${SHADOW_GLSL}
 #ifdef HAIR
@@ -110,7 +110,8 @@ void main(){
     float lo = .62 + .95 * n1d(U * 4.6), hi = 1.22 + .5 * n1(U * 3.1), ring = ramp(Z, lo, lo + .035) * (1. - ramp(Z, hi - .16, hi));
     float inhead = (1. - ramp(abs(vRest.x), 1.62, 1.80)) * (1. - ramp(vRest.y, 1.72, 1.90)); ring *= inhead * ramp(n1(U * 2.3), .40, .50);
     float nape = (1. - ramp(Z, -.75, .45)) * ramp(vRest.y, .35, .95) * inhead; c = mix(c, lin(206.,184.,202.), nape * .70);
-    c = mix(c, vec3(1., .991, 1.), ring * ramp(dot(n, normalize(cameraPosition - vW)), .45, .72) * lit * .85);
+    c = mix(c, vec3(1., .991, 1.), ring * ramp(dot(n, normalize(cameraPosition - vW)), .45, .72) * lit * .85 * (1. - .72 * uHush));
+    c *= mix(vec3(1.), vec3(.87, .84, .86), uHush); // the close shot on air: soft grey silver instead of white
   }
 #endif
   else {

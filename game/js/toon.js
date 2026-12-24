@@ -11,7 +11,7 @@ export const shared = {
   uLight: { value: LIGHT }, uFill: { value: FILL }, uFaceLight: { value: L0 },
   uPal: { value: null }, uLines: { value: [] },
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowRange: { value: 1 }, uShadowTexel: { value: 1 / 2048 }, uShadowBias: { value: .02 },
-  uLineMin: { value: 0 }, uFistOpen: { value: 0 }, uFlash: { value: 0 }, uAura: { value: 0 }, uRim: { value: 0 }, uGraze: { value: .1 }, uFlashColor: { value: new THREE.Color(1, 0.05, 0.12) },
+  uLineMin: { value: 0 }, uFistOpen: { value: 0 }, uFlash: { value: 0 }, uAura: { value: 0 }, uClock: { value: 0 }, uRim: { value: 0 }, uGraze: { value: .1 }, uFlashColor: { value: new THREE.Color(1, 0.05, 0.12) },
 };
 
 // one row of eight texels per material
@@ -80,7 +80,7 @@ float n2(vec2 p){ return .5 * sn2(p) + .5; }
 const FRAG = /* glsl */`
 #include <common>
 precision highp int;
-uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform float uFistOpen, uFlash, uGraze, uRim;
+uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform float uFistOpen, uFlash, uGraze, uRim, uAura, uClock;
 varying vec3 vN, vRaw, vRest, vW; varying vec2 vUv2; flat varying int vMat;
 ${SHADOW_GLSL}
 #ifdef HAIR
@@ -125,6 +125,9 @@ void main(){
   }
   if (type == 1 || type == 3) c = mix(c, uFlashColor * 1.25, uFlash * (.10 + .75 * pow(1. - abs(dot(n, normalize(cameraPosition - vW))), 2.)));
   // light from the glowing horizon catches the far edge of the shaded side
+  if (uAura > 0.) { // charged with the skill: a hot pink edge with gold sparks running along it
+    float e = 1. - abs(dot(n, normalize(cameraPosition - vW))); vec3 q = vW * .9 + vec3(0., -uClock * 5., 0.); float sp = sin(q.x * 2.1 + sin(q.y * 1.3) * 2.) * sin(q.y * 1.9 + sin(q.z * 1.7) * 2.) * sin(q.z * 2.3 + q.x);
+    c = mix(c, vec3(1., .03, .17), uAura * smoothstep(.42, .92, e) * .85); c = mix(c, vec3(1.5, .60, .10), uAura * smoothstep(.22, .50, sp) * smoothstep(.45, .75, e)); }
   if (uRim > 0. && p5.y < .5) { float e = 1. - abs(dot(n, normalize(cameraPosition - vW))); c += vec3(.15, .13, .36) * uRim * smoothstep(-.45, .0, n.y) * smoothstep(.58, .78, e) * smoothstep(.25, -.35, key); }
   gl_FragColor = vec4(c, 1.);
   #include <colorspace_fragment>
@@ -147,8 +150,8 @@ void main(){
   vec3 d = normalize(mat3(modelMatrix) * objectNormal); vFront = dot(d, normalize(cameraPosition - w.xyz));
   // hundreds of strands would turn to noise far away, so their lines grow softer instead of staying one pixel wide
   float hair = step(abs(_mat.y - 2.), .5) * step(1e-6, uLineMin) * smoothstep(40., 110., distance(w.xyz, cameraPosition)); vC = mix(vC, vec3(.50, .40, .49), hair * .75);
-  float glow = max(_mat.y < .5 ? uFlash : 0., uAura * (_mat.y > 1.5 && _mat.y < 2.5 ? .45 : .9)); vC = mix(vC, mix(uFlashColor, vec3(1.), .18) * 1.5, min(1., glow)); // charged: the ink line turns to light
-  w.xyz += d * max(wd, min(far * (1. - .45 * hair), wd * 2.6)) * (1. + glow * 1.5); gl_Position = projectionMatrix * viewMatrix * w;
+  float glow = max(_mat.y < .5 ? uFlash : 0., uAura * (_mat.y > 1.5 && _mat.y < 2.5 ? .7 : 1.)); vC = mix(vC, mix(uFlashColor, vec3(1.), .18 - .14 * uAura) * 1.5, min(1., glow)); // charged: the ink line turns to light
+  w.xyz += d * max(wd, min(far * (1. - .45 * hair), wd * 2.6)) * (1. + glow * (1.5 + 1.1 * uAura)); gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 const LINE_FRAG = /* glsl */`
 varying vec3 vC; varying float vFront;

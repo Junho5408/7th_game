@@ -70,13 +70,29 @@ void main(){
   gl_FragColor = vec4(col, min(al, 1.)) * a * smoothstep(1., .72, r);
 }`;
 
-// ---- strips of writing that run round her
+// ---- one line of the chant, drawn tall and narrow like a sign
 function wordTexture() {
-  const w = 2048, h = 64, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.textBaseline = 'middle'; let sd = 11; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647; let p = 10;
-  const glyph = () => { const c = 8, g = 34; x.fillRect(p, 12, g * .82, c - 1); if (R() > .4) x.fillRect(p, 12, c, 40); if (R() > .4) x.fillRect(p + g * .82 - c, 12, c, 40); if (R() > .5) x.fillRect(p, 28, g * .82, c - 1); if (R() > .4) x.fillRect(p, 45, g * .82, c - 1); p += g; };
-  while (p < w - 420) { x.font = '900 48px "Arial Rounded MT Bold","Helvetica Neue",Arial,sans-serif'; const s = '(★ω★)/'; x.fillText(s, p, 34); p += x.measureText(s).width + 6; const n = 4 + Math.floor(R() * 3); for (let i = 0; i < n; i++) glyph(); for (let i = 0; i < 3; i++) { x.fillRect(p, 10, 8, 28); x.fillRect(p, 44, 8, 8); p += 14; } p += 46 + R() * 60; }
-  const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t;
+  const w = 768, h = 128, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.fillStyle = x.strokeStyle = '#fff'; x.setTransform(1, 0, -.10, 1, 12, 0);
+  const R = (a, b, c, d) => x.fillRect(a - 2.5, b - 3, c - a + 5, d - b + 6), star = (cx, cy, r) => { x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .42 : r; x.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } x.fill(); }; const arc = (cx, a0, a1) => { x.lineWidth = 17; x.beginPath(); x.ellipse(cx, 64, 22, 56, 0, a0, a1); x.stroke(); };
+  arc(34, Math.PI * .62, Math.PI * 1.38); star(74, 66, 40); x.lineWidth = 17; x.lineJoin = 'round'; x.beginPath(); x.moveTo(128, 44); x.bezierCurveTo(108, 70, 118, 100, 136, 98); x.bezierCurveTo(152, 96, 154, 80, 154, 62); x.bezierCurveTo(154, 80, 156, 96, 172, 98); x.bezierCurveTo(192, 100, 200, 70, 180, 44); x.stroke(); star(236, 66, 40); arc(276, -Math.PI * .38, Math.PI * .38);
+  x.beginPath(); x.moveTo(318, 118); x.lineTo(356, 10); x.lineTo(371, 10); x.lineTo(333, 118); x.fill();
+  R(376, 14, 426, 24); R(412, 14, 426, 116); R(376, 106, 426, 116); // the made-up letters
+  R(440, 12, 454, 58); R(476, 12, 490, 58); R(440, 50, 490, 62); R(458, 58, 472, 118);
+  R(504, 14, 550, 24); R(504, 14, 517, 62); R(504, 54, 550, 64); R(537, 58, 550, 116); R(504, 106, 550, 116);
+  R(564, 14, 610, 24); R(564, 14, 577, 116); R(564, 106, 610, 116); R(597, 62, 610, 116); R(584, 60, 610, 70);
+  R(624, 14, 664, 24); R(624, 14, 637, 116); R(624, 106, 664, 116);
+  for (const a of [680, 704, 728]) { R(a, 10, a + 14, 84); R(a, 98, a + 14, 116); }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; return t;
 }
+const WORDS = `varying vec2 u; varying float far; uniform sampler2D map; uniform float rep, off, a, i, dim; ${NOISE}
+void main(){
+  float x = u.x * rep + off, id = floor(x), n = h1(id * 1.7 + i * 13.1), cell = h1(floor(x * 11.) + i * 7.3); vec2 g = vec2(dFdx(x), dFdy(x)), gy = vec2(dFdx(u.y), dFdy(u.y));
+  // letters switch on one by one, flicker, and drop out the same way
+  float on = step(cell, a * 1.05 - .05) * step(.10, n) * (.62 + .38 * h1(id * 3.1 + i)); vec2 p = vec2(x, u.y);
+  float s = textureGrad(map, p, vec2(g.x, gy.x), vec2(g.y, gy.y)).a, m = textureGrad(map, p + vec2(.008, -.045), vec2(g.x, gy.x), vec2(g.y, gy.y)).a, c = textureGrad(map, p - vec2(.006, -.03), vec2(g.x, gy.x), vec2(g.y, gy.y)).a;
+  vec3 k = vec3(.96, .97, 1.) * s + vec3(.98, .04, .34) * m * (1. - s) * .95 + vec3(.10, .35, .9) * c * (1. - s) * (1. - m) * .35; float al = max(s, max(m * .9, c * .25)) * on * dim * smoothstep(16., 34., far);
+  gl_FragColor = vec4(k * al, al);
+}`;
 
 const V = new THREE.Vector3();
 export class Holo {
@@ -85,7 +101,10 @@ export class Holo {
     const hand = () => { const m = new THREE.Mesh(quad, new THREE.ShaderMaterial({ ...LIGHT, depthTest: false, uniforms: U({ map: handTexture(), size: 5, flip: 1, white: 0, red: 0, rain: 0, gone: 0, load: 0, pop: 0, time: 0, a: 1 }), vertexShader: SCREEN, fragmentShader: HAND })); m.frustumCulled = false; m.visible = false; m.renderOrder = 9; scene.add(m); return m; };
     this.icon = hand(); this.bigs = [0, 1, 2].map(() => ({ m: hand(), t: 9 }));
     this.bursts = Array.from({ length: 4 }, () => { const m = new THREE.Mesh(fine, new THREE.ShaderMaterial({ ...LIGHT, uniforms: U({ size: 24, t: 0, seed: 0, a: 1, warm: 1, hand: 0 }), vertexShader: FLOORED, fragmentShader: BURST })); m.frustumCulled = false; m.visible = false; m.renderOrder = 7; scene.add(m); return { m, t: 9 }; });
-    const tx = wordTexture(); this.words = new THREE.Group(); [[34, 9, 4.2, 1], [46, 25, 5.4, -1], [58, 15, 5, 1], [70, 38, 7, -1], [84, 24, 7, 1], [96, 50, 9, -1]].forEach(([r, y, h, d], i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 72, 1, true), new THREE.ShaderMaterial({ ...LIGHT, side: THREE.DoubleSide, uniforms: U({ map: tx, rep: Math.max(1, Math.round(2 * Math.PI * r / h / 32)), off: i * .37, a: 0, d, i }), vertexShader: 'varying vec2 u; varying float dz; void main(){ u = uv; vec4 v = modelViewMatrix * vec4(position, 1.); dz = (viewMatrix * vec4(modelMatrix[3].xyz, 1.)).z - v.z; gl_Position = projectionMatrix * v; }', fragmentShader: `varying vec2 u; varying float dz; uniform sampler2D map; uniform float rep, off, a, i; ${NOISE} void main(){ float x = gl_FrontFacing ? u.x : 1. - u.x; vec2 p = vec2(x * rep + off, u.y); float s = texture2D(map, p).a, r = texture2D(map, p + vec2(.0022, -.03)).a, c = h1(floor(u.x * 9.) + i * 13.), v = step(c, a * .86 - .10) * (.45 + .55 * c); vec3 k = vec3(.93, .95, 1.) * s + vec3(.95, .05, .28) * r * (1. - s); gl_FragColor = vec4(k, max(s, r * .8)) * v * smoothstep(0., .25, a) * smoothstep(-2., 22., dz); }` })); m.position.y = y; m.renderOrder = 6; this.words.add(m); });
+    // walls of writing that run away from the camera on both sides, and a few lines across the back
+    const tx = wordTexture(), one = new THREE.PlaneGeometry(1, 1); this.words = new THREE.Group(); let sd = 77; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, line = (x, y, z, h, reps, side, tilt, dim) => { const i = this.words.children.length, m = new THREE.Mesh(one, new THREE.ShaderMaterial({ ...LIGHT, side: THREE.DoubleSide, uniforms: U({ map: tx, rep: reps, off: R(), a: 0, i, dim }), vertexShader: 'varying vec2 u; varying float far; void main(){ u = uv; vec4 v = modelViewMatrix * vec4(position, 1.); far = -v.z; gl_Position = projectionMatrix * v; }', fragmentShader: WORDS })); m.scale.set(h * 6 * reps, h, 1); m.position.set(x, y, z); m.rotation.set(0, side ? -Math.PI / 2 : 0, tilt); m.renderOrder = 6; m.userData = { wait: R() * .22, sp: (.10 + R() * .16) * (R() > .5 ? 1 : -1) }; this.words.add(m); };
+    for (const s of [-1, 1]) for (const [x, y, z, h, n] of [[36, 9, -8, 5.2, 3], [44, 21, -20, 4.2, 4], [40, 33, -4, 5.6, 3], [54, 45, -30, 6.4, 4], [50, 58, -14, 6.6, 3], [66, 14, -50, 5, 4], [70, 30, -64, 5.4, 4], [78, 66, -50, 8, 3]]) line(s * (x - 5 + R() * 6), y + (R() - .5) * 5, z + (R() - .5) * 16, h * 1.38, n * .8, true, (R() - .5) * .07, 1 - (x - 36) / 130);
+    for (const [x, y, z, h, n] of [[-62, 24, -96, 4.6, 2], [58, 17, -90, 4.2, 2], [-48, 47, -118, 5.4, 2], [66, 54, -112, 6, 2], [8, 74, -130, 6, 3], [-6, 13, -124, 4, 2]]) line(x, y, z, h * 1.25, n, false, 0, .62);
     this.words.visible = false; scene.add(this.words); this.wt = 9; this.clock = 0; this.aura = 0;
   }
   // u: 0 the like pops up, .62 the ring is full, .70 it flips over, 1 the blow lands
@@ -98,12 +117,12 @@ export class Holo {
   cancel() { this.icon.visible = false; }
   slam(d, y = 13.5, size = 11.2) { this.cancel(); const b = this.bigs.find(b => b.t > 1) || this.bigs[0]; b.t = 0; b.d = d; b.y = y; b.s = size; b.at = d.pos.clone(); b.m.visible = true; }
   burst(p, size = 24, warm = 1, d = null) { const b = this.bursts.reduce((a, c) => c.t > a.t ? c : a); b.t = 0; b.d = d; b.m.position.copy(p); const U = b.m.material.uniforms; U.size.value = size; U.seed.value = Math.random() * 50; U.warm.value = warm; U.hand.value = d ? 1 : 0; b.m.visible = true; }
-  show(p) { this.wt = 0; this.words.position.set(p.x, 0, p.z); this.words.visible = true; }
+  show(p) { this.wt = 0; this.words.position.set(p.x, 0, p.z); this.words.visible = true; const c = this.fx.cam; if (c) this.words.rotation.y = Math.atan2(c.position.x - p.x, c.position.z - p.z); }
   update(dt) {
     this.clock += dt; this.icon.material.uniforms.time.value = this.clock; const S = THREE.MathUtils.smoothstep;
     for (const b of this.bigs) { if (!b.m.visible) continue; b.t += dt; const U = b.m.material.uniforms; if (b.d.g.visible && !b.d.dead) b.at.copy(b.d.pos); b.m.position.set(b.at.x, b.at.y + b.y, b.at.z); U.time.value = this.clock; U.flip.value = -1; U.load.value = 0; U.white.value = .5 * (1 - S(b.t, 0, .08)); U.rain.value = 1; U.size.value = b.s * (1.12 - .12 * S(b.t, 0, .07) + .12 * S(b.t, .1, .5)); U.gone.value = S(b.t, .40, .66); U.a.value = 1; if (b.t > .68) b.m.visible = false; }
     for (const b of this.bursts) { if (!b.m.visible) continue; b.t += dt; if (b.d && b.d.g.visible && !b.d.dead) b.m.position.set(b.d.pos.x, Math.max(b.m.position.y, b.d.pos.y + 13), b.d.pos.z); b.m.material.uniforms.t.value = b.t; if (b.t > .64) b.m.visible = false; }
-    if (this.words.visible) { this.wt += dt; const a = S(this.wt, 0, .28) * (1 - S(this.wt, 1.25, 1.75)); this.aura = Math.max(this.aura, a); for (const m of this.words.children) { const U = m.material.uniforms; U.a.value = a; U.off.value += U.d.value * dt * .06 * U.rep.value; } if (this.wt > 1.75) this.words.visible = false; } else this.aura = 0;
-    shared.uAura.value = this.words.visible ? this.aura * (1 - S(this.wt, 1.25, 1.75)) : 0;
+    if (this.words.visible) { this.wt += dt; for (const m of this.words.children) { const U = m.material.uniforms, w = m.userData; U.a.value = S(this.wt - w.wait, 0, .16) * (1 - S(this.wt + w.wait, 1.35, 1.95)); U.off.value += w.sp * dt * (1 + 5 * Math.max(0, 1 - this.wt * 3)); } if (this.wt > 1.95) this.words.visible = false; }
+    this.aura = Math.max(0, this.aura - dt * 2.2); shared.uAura.value = Math.min(1, this.aura); shared.uClock.value = this.clock;
   }
 }

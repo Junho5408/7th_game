@@ -105,8 +105,8 @@ def capcloth():
     def front(L, m):       # and its neighbour towards the front (m = 1) or the back
         o = np.array(L, float) - (1180, 540); u, v = o @ (.87, .49) / 275, o @ (-.49, .87) / 275; return [(m * (1.08 + a), -(1.85 + b)) for a, b in zip(u, v)]
     T1, T2 = (238, 234, 236), (222, 218, 230)
-    h_ = [(.31, -.62), (.57, -.55), (.68, -.44), (.65, -.31), (.52, -.21), (.30, -.13)]; q = [(0, -.75)] + h_ + [(0, -.09)] + [(-x, y) for x, y in h_[::-1]]; tint(q, T1); edge(q, .0075)      # the panel on the crest
-    h_ = [(.665, -.66), (.80, -.55), (.83, -.40), (.76, -.25), (.58, -.13), (.32, -.055)]; p.pen([(-x, y) for x, y in h_] + [(0, -.02)] + h_[::-1], .0085, (52, 47, 60), smooth=6)      # the seam that runs round it and down both sides
+    h_ = [(.40, -.47), (.61, -.47), (.70, -.37), (.66, -.26), (.45, -.145)]; q = [(0, -.62)] + h_ + [(0, -.075)] + [(-x, y) for x, y in h_[::-1]]; tint(q, T1); p.pen(q + [q[0]], .0075, INK, smooth=2)      # the panel on the crest, with a peak
+    h_ = [(.665, -.66), (.80, -.55), (.83, -.40), (.74, -.27), (.52, -.13)]; p.pen([(-x, y) for x, y in h_] + [(0, -.02)] + h_[::-1], .0085, (52, 47, 60), smooth=2)      # the seam that runs round it and down both sides
     q = side([(328, 206), (292, 290), (255, 370), (275, 405), (355, 416), (435, 405), (455, 370), (418, 290), (382, 206), (374, 246), (384, 312), (355, 372), (330, 312), (338, 246)]); tint(q, T1); edge(q); p.pen(side([(225, 398), (300, 410), (360, 466), (410, 412), (485, 398)]), 0.016, INK, smooth=6)
     for m in (1, -1):
         q = side([(190, 180), (250, 180), (290, 210), (250, 310), (210, 370), (165, 360), (175, 250)], m); tint(q, T2); edge(q)
@@ -351,7 +351,7 @@ def hatband():
 def hair(blue=False, ring=True, band=False):
     """Four different locks side by side; v = 1 at the root."""
     p = Paint(1024, 1024, (0, 4, 0, 1), (58, 55, 61), 2)
-    if blue: p.field(lambda x, y, c: c * 0 + np.stack([np.interp(1 - y, [0, .46, .70, .86, 1], q) for q in ((104, 104, 94, 56, 40), (94, 97, 94, 58, 50), (120, 134, 160, 186, 202))], -1))
+    if blue: p.field(lambda x, y, c: c * 0 + np.stack([np.interp(1 - y, [0, .46, .70, .86, 1], q) for q in ((120, 116, 94, 56, 40), (112, 107, 94, 58, 50), (136, 140, 160, 186, 202))], -1))
     else: p.field(lambda x, y, c: c * 0 + np.stack([np.interp(1 - y, [0, .5, 1], q) for q in (((62, 69, 65), (58, 66, 61), (58, 65, 61)) if ring else ((59, 57, 55), (54, 52, 50), (57, 55, 53)))], -1))
     for i in range(4):
         for j in range(5):

@@ -203,6 +203,9 @@ void main(){
   c *= mix(vec3(1.), vec3(.62, .60, .74), uDim);
 #endif
   if (uDim > 0.) { float e = 1. - abs(dot(normalize(n), normalize(cameraPosition - vW))); c = c * mix(vec3(1.), vec3(.15, .155, .24), uDim) + uDimRim * uDim * smoothstep(.62, .95, e) * .55
+#ifdef NORIM
+    * .22
+#endif
 #ifdef SHADE
     * .14
 #endif
@@ -250,7 +253,7 @@ void main(){
 }`;
 
 export function surfaceMaterial(name, map) {
-  return new THREE.ShaderMaterial({ name, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(map ? { TEX: 1 } : {}), ...(name === 'Face' ? { FACE: 1 } : {}), ...(name === 'Under' ? { SHADE: 1 } : {}) } });
+  return new THREE.ShaderMaterial({ name, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(/^Hair/.test(name) ? { NORIM: 1 } : {}), ...(map ? { TEX: 1 } : {}), ...(name === 'Face' ? { FACE: 1 } : {}), ...(name === 'Under' ? { SHADE: 1 } : {}) } });
 }
 export const lineMaterial = () => new THREE.ShaderMaterial({ uniforms: shared, vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
 const depthMaterial = () => new THREE.ShaderMaterial({ vertexShader: DEPTH_VERT, fragmentShader: 'void main(){ gl_FragColor = vec4(1.); }', side: THREE.DoubleSide });

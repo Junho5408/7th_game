@@ -81,7 +81,7 @@ def blade(n, x0, x1, x2, z2, w, k, e=1.05):
     card('Bang' + n, ff(list(zip(c - h, z)), g), ff(list(zip(c + h, z)), g), .07, .045, outhead, uv=2 * (int(k * 10) % 2), vs=(.62, .10), lw=.013, n=30)
 for q in (('N2', -.98, -1.16, -1.10, .06, .56, 0), ('N1', -.70, -.92, -1.02, .24, .30, 1), ('N0', -.60, -.72, -.88, .52, .12, 1.5),
           ('P2', .98, 1.16, 1.14, .06, .58, 0), ('P1', .76, .87, 1.0, .40, .22, 1),
-          ('M0', -.34, -.47, -.86, .24, .66, .6), ('M1', -.06, -.21, -.66, .02, .70, 2), ('M2', .18, .04, -.42, -.12, .66, 2.8), ('M3', .34, .24, -.16, -.02, .50, 1.2), ('M4', .44, .36, .06, .24, .32, 1.8),
+          ('M0', -.34, -.47, -.86, .24, .66, .6), ('M1', -.06, -.21, -.64, .09, .70, 2), ('M2', .18, .04, -.40, -.01, .66, 2.8), ('M3', .34, .24, -.16, -.02, .50, 1.2), ('M4', .44, .36, .06, .24, .32, 1.8),
           ('X1', .40, .53, .70, .40, .13, 3.4), ('X2', -.30, -.30, -.42, .20, .12, 3.6)): blade(*q)
 # hair over the ears: it hugs the cheek, then sweeps back behind the shoulder
 SF = [(1.02, -.98, 1.74), (1.17, -1.10, .80), (1.23, -.86, .20), (1.33, -.58, -.45), (1.45, -.10, -1.15), (1.52, .70, -1.95), (1.62, 1.62, -3.0), (1.84, 2.18, -4.3), (2.20, 2.62, -6.0), (2.50, 3.05, -7.9)]
@@ -93,7 +93,7 @@ for s in (-1, 1):
         l, r = bow(t0)[:e], bow(t1)[:e]; k = sm(.62, 1., np.linspace(0, 1, e))[:, None]; mid = (l + r) / 2; l, r = l * (1 - k) + mid * k, r * (1 - k) + mid * k; off = V(s, -.3, 0) * .035 * i
         card(f'Side{s}{i}', l[::4] + off, r[::4] + off, .09, .09, lambda p, s=s: nrm(V(s, -.35, 0)), w8=w8, uv=(1, 3, 1)[i], vs=(1, .74), n=36, lw=.016)
     # one long ribbon falls past the corner of the eye and bends back under the jaw into the rest, a thin one beside it
-    lock(f'Side2{s}', [(s * 1.10, -1.00, 1.5), (s * 1.20, -.98, .6), (s * 1.24, -.92, -.2), (s * 1.24, -.84, -.9), (s * 1.21, -.76, -1.55), (s * 1.18, -.70, -2.15)], .095, .04, lambda p, q, s=s: V(s, -.45, 0), [.8, 1, 1, 1, .92, .5], w8, 'HairF', n=30, vs=(.9, .1), lw=.013, cut=.5)
+    lock(f'Side2{s}', [(s * 1.10, -1.00, 1.5), (s * 1.20, -.98, .6), (s * 1.24, -.92, -.2), (s * 1.20, -.88, -.9), (s * 1.15, -.80, -1.55), (s * 1.13, -.72, -2.15)], .16, .04, lambda p, q, s=s: V(s * .62, -1, 0), [.8, 1, 1, 1, .92, .5], w8, 'HairF', n=30, vs=(.9, .1), lw=.013, cut=.5)
     lock(f'Side3{s}', [(s * 1.20, -.78, .9), (s * 1.27, -.70, -.1), (s * 1.29, -.60, -.8), (s * 1.28, -.48, -1.5)], .06, .03, lambda p, q, s=s: V(s, -.45, 0), [.9, 1, .9, .1], w8, 'HairF', n=22, vs=(.9, .1), lw=.011)
     lock(f'NapeIn{s}', [(s * .84, .95, -.7), (s * .80, 1.05, -1.6), (s * .85, 1.20, -2.8)], .78, .06, lambda p, q, s=s: V(s * .2, -1, 0), [1, 1, .9], HEAD, 'HairBlue', n=10, line=None, vs=(1, .6))
     lock(f'SideIn{s}', [(s * 1.24, .20, .4), (s * 1.18, .50, -.9), (s * 1.18, .95, -2.2), (s * 1.62, 1.75, -3.6), (s * 2.1, 2.3, -6), (s * 2.6, 3.2, -9)], .50, .08, lambda p, q, s=s: V(s * .3, -1, 0), [1, 1, 1, 1, .9, .3], w8, 'HairBlue', n=26, line=None, vs=(1, .35))
@@ -115,7 +115,7 @@ for s, S in ((1, 'L'), (-1, 'R')):
     # broad straight bands side by side, parted in the middle, each cut off blunt and a little aslant; towards the ends narrow slits open between them
     U = [-.03, .15, .31, .50, .66, .85, 1.05]; E = (.93, .86, 1.0, .89, .97, .83)
     for i, e in enumerate(E):
-        c = (U[i] + U[i + 1]) / 2; h = (U[i + 1] - U[i]) / 2; sl = (.022, -.018, .02, -.024, .016)[i % 5]; off = (.04, .10, .06, .12)[i % 4]
+        c = (U[i] + U[i + 1]) / 2; h = (U[i + 1] - U[i]) / 2; sl = (.046, -.034, .040, -.048, .034)[i % 5]; off = (.04, .10, .06, .12)[i % 4]
         ed = lambda q, e1: [back(s, c + q * h * (1.34 - (.34 + .16 * (i % 3)) * sm(.66, 1.0, v / e)) + .012 * math.sin(v * 5 + i * 1.7), v, off)[0] for v in np.linspace(0, e1, 13)]
         card(f'Back{S}{i}', ed(-1, e + sl), ed(1, e - sl), .05, .07, lambda p: nrm(V(p[0] * .35, 1, .1)), 'Hair', sheet, uv=i % 4, vs=(1, 0), n=44, lw=.016)
         if i % 2 == 1:      # a narrow loose one in front of each slit
@@ -123,7 +123,7 @@ for s, S in ((1, 'L'), (-1, 'R')):
             card(f'Over{S}{i}', ed2(-1, e - .05 + sl), ed2(1, e - .05 - sl), .05, .05, lambda p: nrm(V(p[0] * .35, 1, .1)), 'Hair', sheet, uv=(i + 1) % 4, vs=(.6, .02), n=26, lw=.012)
     for i, u0 in enumerate(np.linspace(.08, .90, 9)):          # blue inner layer
         end = np.interp(u0, [0, .3, .6, 1], [.60, .78, .90, .91]) - (.0, .13, .03, .17, .05, .10, .0, .14, .04)[i]; L = [back(s, u0 * (1 - .30 * (1 - sm(.24, .46, v))), v, -.24) for v in np.linspace(.10, end, 8)]      # at the neck it stays behind the black: from the side no blue shows by the cheek
-        lock(f'In{S}{i}', [q for q, _ in L], .60, .06, lambda p, q, L=L: L[min(7, int(round(q * 7)))][1], [.9, 1, 1.05, 1.1, 1.08, 1.0, .85, .35], bw(u0), 'HairBlue', n=26, lw=.014)
+        lock(f'In{S}{i}', [q for q, _ in L], .60, .06, lambda p, q, L=L: L[min(7, int(round(q * 7)))][1], [.9, 1, 1.05, 1.1, 1.08, 1.0, .85, .35], (lambda P, a=bw(u0), b=W.chain(f'side_{S}', (.1, .8), W.one('head')), k=.92 * sm(.10, .45, u0): mixw(a(P), b(P), k)), 'HairBlue', n=26, lw=.014)
 # amber drop at the back of the head
 for s in (-1, 1):       # a dark bow of hair behind a pearl set in silver, the amber hanging from it
     for k, (x1, z1, x2, z2, w) in enumerate(((.55, .34, 1.15, .02, .20), (.50, .02, .95, -.38, .15))): C.tube(f'DropWing{s}{k}', [(s * .05, 2.10, .12 - .1 * k), (s * x1, 2.10, z1), (s * x2, 1.86, z2)], [.08, w, .01], [.06, .08, .02], 'Black', HEAD, 8, side=V(0, 0, 1), line='dark', lw=.014)

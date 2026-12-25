@@ -252,7 +252,7 @@ def scarf():
     def bloom(x, y, k, a0):      # lace: an open flower of five petals, each a pale thread between two grey ones
         for j in range(5):
             a = a0 + j * 1.2566; A = np.array([math.cos(a), math.sin(a)]); B = np.array([-A[1], A[0]]); q = [tuple(np.array((x, y)) + k * (A * u + B * v)) for u, v in ((.12, 0), (.55, .30), (.92, .24), (.84, 0), (.92, -.24), (.55, -.30), (.12, 0))]
-            p.pen(q, .024, (172, 168, 184), smooth=5); p.pen(q, .012, (246, 246, 251), smooth=5); p.pen([(x + k * .2 * A[0], y + k * .2 * A[1]), (x + k * .66 * A[0], y + k * .66 * A[1])], [.010, .003], (186, 182, 198))
+            p.pen(q, .020, (206, 203, 216), smooth=5); p.pen(q, .010, (241, 241, 247), smooth=5); p.pen([(x + k * .2 * A[0], y + k * .2 * A[1]), (x + k * .66 * A[0], y + k * .66 * A[1])], [.010, .003], (186, 182, 198))
     for s, Y in ((-1, -.05), (1, .22)):
         for x, dy, k, a in ((.40, .0, .20, .3), (.70, .12, .23, 1.0), (.66, -.22, .15, .1)): bloom(s * x, Y + dy, k, a)
         for x0, y0, x1, y1 in ((.22, .02, .56, -.12), (.50, .14, .92, .34), (.58, -.10, .92, -.12)): p.pen([(s * x0, Y + y0), (s * (x0 + x1) / 2, Y + (y0 + y1) / 2 + .05), (s * x1, Y + y1)], [.006, .012, .003], (246, 246, 251), smooth=6)

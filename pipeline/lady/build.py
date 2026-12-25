@@ -146,25 +146,39 @@ def finer(q):      # every triangle split in four, so that a bend in it is no st
     q['W'] = {b: f(np.broadcast_to(np.asarray(w, float), (n,))) for b, w in q['W'].items()}; q['morph'] = {a: f(v) for a, v in q['morph'].items()}
     for a in ('P', 'uv', 'lw'): q[a] = f(q[a])
     q['N'] = nrm(f(q['N'])); q['T'] = np.vstack([np.c_[T[:, 0], m[0], m[2]], np.c_[m[0], T[:, 1], m[1]], np.c_[m[2], m[1], T[:, 2]], np.c_[m[0], m[1], m[2]]])
-for q_ in C.parts:
-    if q_['name'].startswith('SideShell'): finer(q_)
 for q_ in C.parts:      # the inner hair passes behind the last pearls
-    if q_['name'].startswith(('SideIn', 'NapeIn')): P_ = np.array(q_['P'], float); k_ = sm(-1.45, -1.80, P_[:, 2]) * sm(1.45, 1.10, np.abs(P_[:, 0])); P_[:, 1] += k_ * np.maximum(0, 1.28 - P_[:, 1]); q_['P'] = P_
+    if q_['name'].startswith(('SideIn', 'NapeIn')): P_ = np.array(q_['P'], float); k_ = sm(-1.45, -1.80, P_[:, 2]) * sm(1.45, 1.10, np.abs(P_[:, 0])); P_[:, 1] += k_ * np.maximum(0, 1.28 - P_[:, 1]); P_[:, 0] -= np.sign(P_[:, 0]) * .12 * sm(-1.2, -1.8, P_[:, 2]) * (np.abs(P_[:, 0]) > .8); q_['P'] = P_
 EDGE = np.array([(y, x, float(_yk(x, y))) for y, x in ((.10, 1.48), (.35, 1.42), (.55, 1.38), (.75, 1.41), (.95, 1.49), (1.12, 1.59))]); EDGE = np.vstack([EDGE, [(1.40, 1.80, -2.62), (1.7, 2.1, -2.9)]]); print('edge', EDGE.round(2).tolist())      # read off the turn on both sides
-for q_ in C.parts:      # and a lock that ends over the shoulder slips under it instead of cutting through
-    if q_['name'].startswith('Side'):
-        P_ = np.array(q_['P'], float); thin = q_['name'].startswith('Side2'); sg_ = np.sign(P_[:, 0]); x_, y_, z_ = np.abs(P_[:, 0]), P_[:, 1].copy(), P_[:, 2].copy()
-        if thin: x_ = x_ + np.interp(-z_, [1.6, 1.87, 2.08, 2.25], [0, .10, .26, .29]); z_ = np.where(z_ < -2.02, np.interp(z_, [-3, -2.34, -2.02], [-2.34, -2.28, -2.02]), z_); y_ = np.minimum(y_, 1.30)      # the thin lock swings out to where the big one meets the cloth
-        xc = np.interp(y_, EDGE[:, 0], EDGE[:, 1]); h_ = z_ - np.interp(y_, EDGE[:, 0], EDGE[:, 2])      # the line where hair meets cloth, and the height over it
-        if not thin: lo = xc + .06 - .30 * h_; k_ = sm(1.20, .75, y_) * sm(.9, .2, h_); x_ = x_ + .9 * k_ * np.maximum(0, lo - x_); y_ = y_ + .16 * sm(.75, .20, y_) * sm(1.0, .1, h_)
-        hi = xc + np.where(h_ > 0, 3.2, .4) * (np.maximum(h_, -.05) if thin else h_) + 2 * sm(1.35, 1.8, y_) - (.05 if thin else 0); d = x_ - hi; x_ = np.where((h_ < .9) | (d > 0), x_ - .44 * (d + np.sqrt(d * d + .004)), x_)      # still a little thickness, or its two sides flicker through each other
-        u_ = np.maximum(0, -h_) * sm(1.5, 1.1, y_) * (0 if thin else 1); y_ = y_ + np.minimum(.9 * u_, .5) * sm(1.0, .5, y_); z_ = z_ - 1.4 * u_      # what has gone under the cloth dives away from the neckline
-        q_['P'] = np.c_[sg_ * np.maximum(x_, .5), y_, z_]
+def _soft(a, sd): k = np.exp(-.5 * (np.arange(-9, 10) / sd) ** 2); k /= k.sum(); b = np.concatenate([2 * a[:1] - a[9:0:-1], a, 2 * a[-1:] - a[-2:-11:-1]]); return sum(w * b[i:i + len(a)] for i, w in enumerate(k))      # evened along the rows
+BEND = {}
+def touch(u): return np.array([np.interp(u, np.arange(len(EDGE)), EDGE[:, k]) for k in (1, 0, 2)])      # a place on that line, counted in its points
+def land(p, c, k_, reach, own, amount=1., back_=True, lift=(.35, .20)):
+    """One hair line p (top to tip) led in a smooth bend onto the place c of the cloth, which it reaches at its row k_, then straight down inside. own: its values that go along (uv)."""
+    n = len(p); t = np.linspace(0, 1, 12 * n); d_ = np.linspace(0, 1, n); f = np.stack([np.interp(t, d_, p[:, k]) for k in range(3)], 1); g = np.stack([np.interp(t, d_, own[:, k]) for k in range(own.shape[1])], 1); i = int(np.linalg.norm(f - c, axis=1).argmin()); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(f, axis=0), axis=1))]
+    e = amount * (c - f[i]); w = np.clip(1 - (L[i] - L) / reach, 0, 1); w = w * w * (3 - 2 * w); q = f + e * w[:, None]; b = np.arange(len(f)) > i; dn = L - L[i]
+    h = q[:, 2] - _yk(q[:, 0], q[:, 1]); up = np.where(np.isfinite(h) & ~b & (L[i] - L < 1.6), np.maximum(0, np.minimum(lift[0] * (L[i] - L), lift[1]) - np.nan_to_num(h)), 0) * amount; up = np.convolve(np.pad(up, 20, mode='edge'), np.hanning(41) / np.hanning(41).sum(), 'valid'); q[~b, 2] += (up * np.clip((L[i] - L) / .15, 0, 1))[~b]      # clear of the cloth until then
+    hold = (sm(1.5, .35, dn)[b, None] if back_ else 1) * amount; q[b] = (q[i] + (f[b] - f[i]) * V(.25, .25, 1) - V(0, 0, 1) * np.minimum(.8 * dn[b], .45)[:, None]) * hold + f[b] * (1 - hold)
+    r = np.r_[np.linspace(0, i, k_ + 1), np.linspace(i, len(f) - 1, n - k_)[1:]] if amount > 0 else np.linspace(0, len(f) - 1, n); z = np.arange(len(f)); return np.stack([np.interp(r, z, q[:, k]) for k in range(3)], 1), np.stack([np.interp(r, z, g[:, k]) for k in range(g.shape[1])], 1)
+for q_ in C.parts:      # every line of a lock that ends over the shoulder comes down to its own place on that line
+    if q_['name'].startswith('SideShell'):
+        s_ = 1 if q_['name'].endswith('l1') else -1; m_ = V(s_, 1, 1); P_ = np.array(q_['P'], float) * m_; uv_ = np.array(q_['uv'], float); G_, I_ = P_[:1300].reshape(50, 26, 3).copy(), P_[1300:].reshape(50, 26, 3); D_ = I_ - G_; U_ = uv_[:1300].reshape(50, 26, 2).copy(); U_[..., 0] = _soft(U_[..., 0], 2.5); G_[14:] = _soft(G_, 1.5)[14:]
+        for i_ in range(26): G_[:, i_], U_[:, i_] = land(G_[:, i_], touch(np.interp(i_, [0, 5, 13], [3.7 if s_ < 0 else 4.2, 5.4, 7])), 30, 1.9, U_[:, i_], float(sm(19, 12, i_)))
+        q_['P'] = np.vstack([G_.reshape(-1, 3), (G_ + D_).reshape(-1, 3)]) * m_; uv_[:1300] = U_.reshape(-1, 2); q_['uv'] = uv_; finer(q_)
+    elif q_['name'].startswith('Side2') and 'Ink' not in q_['name']:
+        s_ = -1 if q_['name'].endswith('-1') else 1; m_ = V(s_, 1, 1); P_ = np.array(q_['P'], float) * m_; n_ = len(P_) // 60; G_ = P_.reshape(-1, n_, 3).copy(); lo, hi = (3.5, 4.8) if s_ < 0 else (3.6, 4.9); a_, b_ = spline([V(*e) for e in RF[s_]], 400), spline([V(*e) for e in RB[s_]], 400); r_ = len(G_) // 2; mid = G_[r_].mean(0); fa, fb = a_[np.abs(a_[:, 2] - mid[2]).argmin()], b_[np.abs(b_[:, 2] - mid[2]).argmin()]
+        for i_ in range(n_): t_ = float(np.clip(((G_[r_, i_] - fa) @ (fb - fa)) / ((fb - fa) @ (fb - fa)), 0, 1)); G_[:, i_] = land(G_[:, i_], touch(lo + (hi - lo) * t_) + V(0, 0, .09 * t_), int(len(G_) * .86), .9, np.zeros((len(G_), 1)), 1., False, (.5, .02 + .13 * t_))[0]
+        q_['P'] = G_.reshape(-1, 3) * m_; BEND[s_] = P_ * m_, q_['P'] - P_ * m_
+for q_ in C.parts:      # its inked edges go with it
+    if q_['name'].startswith('Side2Ink'):
+        P_ = np.array(q_['P'], float); A_, D_ = BEND[-1 if q_['name'].endswith('-1') else 1]; d_ = np.linalg.norm(P_[:, None] - A_[None], axis=2); k_ = np.argsort(d_, 1)[:, :6]; w_ = 1 / (np.take_along_axis(d_, k_, 1) + .004) ** 2; q_['P'] = P_ + (D_[k_] * (w_ / w_.sum(1, keepdims=True))[..., None]).sum(1)
 # inside the open collar: a narrow turned hem, then the black cloth going back over the shoulder
 for S_, s_ in SG.items():
     q_ = np.linspace(0, 1, 30); E_ = yoke(0 * q_, q_); w_ = np.linspace(0, 1, 14); G_ = np.array([[(e[0] + .02, e[1] + .10 + (1.25 - e[1]) * w, e[2] - .09) for w in w_] for e in E_]).reshape(-1, 3); z_ = _yk(G_[:, 0], G_[:, 1]); G_[:, 2] = np.where(np.isfinite(z_), np.minimum(G_[:, 2], np.nan_to_num(z_) - .06), G_[:, 2]); G_ *= V(s_, 1, 1)
     C.add('CollarBlack' + S_, G_, grid(14, 30), 'BustT', shoulderw, uvbox(bb, .55 + 0 * G_[:, 0], -3.0 + 0 * G_[:, 0]), centre=V(s_ * 3, .3, -3))
     H_ = np.array([[e + V(0, .008, 0), e + V(-.075, .08, -.02) * (1 - .35 * float(sm(.55, 1.0, k)))] for k, e in zip(q_, E_)]).reshape(-1, 3) * V(s_, 1, 1); C.add('CollarHem' + S_, H_, grid(2, 30), 'White', shoulderw, centre=V(s_ * 1.2, 2, -3)); H_ = np.array([[e + V(-.045, .16, -.06), e + V(-.30, .28, -.14)] for e in E_]).reshape(-1, 3) * V(s_, 1, 1); C.add('CollarFill' + S_, H_, grid(2, 30), 'Collar', shoulderw, np.tile([.5, .04], (len(H_), 1)), centre=V(s_ * 1.2, 2, -3))      # and black between it and the chest, no hair shows through
+for S_, s_ in SG.items():      # a rolled rim carries the edge of the collar on into the lapel, over the seam between the two
+    E_ = yoke(np.zeros(30), np.linspace(0, 1, 30)); J_ = np.array(next(q for q in C.parts if q['name'] == 'Lapel' + S_)['P'], float).reshape(-1, 8, 3).mean(1) * V(s_, 1, 1) if len(next(q for q in C.parts if q['name'] == 'Lapel' + S_)['P']) % 8 == 0 else np.zeros((0, 3)); J_ = J_[J_[:, 2] < E_[-1, 2] - .06]; print('rim', S_, E_[[15, 22, 29]].round(2).tolist(), J_[:12:3].round(2).tolist())
+    R_ = even(np.vstack([E_[15:] + V(-.008, .005, 0), J_[:10]]), 40); w_ = np.interp(np.linspace(0, 1, 40), [0, .3, .75, 1], [.004, .035, .045, .02]); C.tube('LapelRim' + S_, R_ * V(s_, 1, 1), w_, w_, 'White', shoulderw, 8, line=None)
 # the cap of the sleeve: one cloth laid over shoulder and sleeve, so that its lattice runs on unbroken
 def _hits(O, D, P, T):
     a, e1, e2 = P[T[:, 0]], P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]; far, tri, bc = np.full(len(O), np.inf), np.zeros(len(O), int), np.zeros((len(O), 2))
@@ -182,7 +196,7 @@ def _cap(S, s, nu=57, nv=57):
         O[..., 2] = Z; f, k, b = _hits(O[m], D[m], P, T); R[m], K_[m], B[m] = f, k, b; bad = ~np.isfinite(R) | (R > 6.4); Z = np.where(bad, Z - .04, Z)
     bad = ~np.isfinite(R); print('cap', S, 'no hit', int(bad.sum()), 'radius', np.nanmin(R[~bad]), np.nanmax(R[~bad])); R[bad] = 6; R0 = R.copy()
     for _ in range(12): Q = np.pad(R, 1, mode='edge'); R = np.minimum(R0, (Q[:-2, 1:-1] + Q[2:, 1:-1] + Q[1:-1, :-2] + Q[1:-1, 2:]) / 4)
-    edge = np.minimum(np.minimum(np.arange(nu), np.arange(nu)[::-1])[None, :], np.minimum(np.arange(nv), np.arange(nv)[::-1])[:, None]); R = R - np.where(edge == 0, -.05, .070 + .045 * sm(.55, .25, V_)); O[..., 2] = Z; X = (O + D * R[..., None]).reshape(-1, 3); W_ = {}
+    edge = np.minimum(np.minimum(np.arange(nu), np.arange(nu)[::-1])[None, :], np.minimum(np.arange(nv), np.arange(nv)[::-1])[:, None]); R = R - np.interp(edge, [0, 1, 2, 3], [-.05, .02, .05, .07]) - np.minimum(edge / 3, 1) * .045 * sm(.55, .25, V_); O[..., 2] = Z; X = (O + D * R[..., None]).reshape(-1, 3); W_ = {}
     t3 = T[K_.ravel()]; b = B.reshape(-1, 2); bw3 = np.c_[1 - b.sum(1), b]
     for n in {n for q in A_ for n in q['W']}: w_ = np.concatenate([np.broadcast_to(q['W'].get(n, 0.), (len(q['P']),)) for q in A_]); W_[n] = (w_[t3] * bw3).sum(1)
     # the cloth and what lies under it bend as one: weights evened over the cap, then handed down to the yoke and the sleeve below, or they show through once the arm hangs

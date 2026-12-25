@@ -97,8 +97,10 @@ for s in (-1, 1):
         l, r = bow(t0)[:e], bow(t1)[:e]; k = sm(.62, 1., np.linspace(0, 1, e))[:, None]; mid = (l + r) / 2; l, r = l * (1 - k) + mid * k, r * (1 - k) + mid * k; off = V(s, -.3, 0) * .035 * i
         card(f'Side{s}{i}', l[::4] + off, r[::4] + off, .09, .09, lambda p, s=s: nrm(V(s, -.35, 0)), w8=w8, uv=(1, 3, 1)[i], vs=(1, .74), n=36, lw=.016)
     # one long ribbon falls past the corner of the eye and bends back under the jaw into the rest, a thin one beside it
-    lock(f'Side2{s}', [(s * 1.18, -1.05, 1.4), (s * 1.245, -1.06, .6), (s * 1.27, -1.04, -.1), (s * 1.26, -.98, -.65), (s * 1.22, -.89, -1.15), (s * 1.13, -.76, -1.60), (s * 1.02, -.64, -1.86 - .10 * s)], .105, .05, lambda p, q, s=s: V(s, -.42, 0), [.7, 1, 1, .92, .66, .04], w8, 'HairF', n=30, vs=(.30, .06), lw=.013, cut=.4)      # the one lock that crosses the cheek: a slip from the front, a band from the side
-    lock(f'Side4{s}', [(s * 1.12, -.42, 1.90), (s * 1.34, -.58, 1.4), (s * 1.70, -.54, .5), (s * 1.79, -.44, -.4), (s * 1.88, .0, -1.3), (s * 1.95, 1.00, -2.1), (s * 2.0, 1.85, -3.0)], .54, .10, lambda p, q, s=s: V(s * .30, -1, 0), [.24, .50, .95, 1, 1.02, .96, .60], w8, 'HairF', n=30, vs=(.49, .03), lw=.014, cut=.35)      # the broad dark panel that frames the face and rests on the shoulder
+    lock(f'Side2{s}', [(s * 1.18, -1.05, 1.4), (s * 1.245, -1.06, .6), (s * 1.27, -1.04, -.1), (s * 1.26, -.98, -.65), (s * 1.25, -.88, -1.15), (s * 1.28, -.66, -1.60), (s * 1.42, -.08, -1.96), (s * 1.62, .75, -2.25), (s * 1.80, 1.50, -2.75)], .115, .05, lambda p, q, s=s: V(s, -.42, 0), [1.3, 1.6, 1.25, .86, .68, .60, .50, .40, .05], w8, 'HairF', n=40, vs=(.30, .06), lw=.013)      # the one lock that crosses the cheek: a slip from the front, a band from the side
+    lock(f'Side4{s}', [(s * 1.10, -.20, 2.30), (s * 1.36, -.52, 1.45), (s * 1.72, -.54, .5), (s * 1.79, -.44, -.4), (s * 1.88, .0, -1.3), (s * 1.95, 1.00, -2.1), (s * 2.0, 1.85, -3.0), (s * 2.05, 2.5, -4.3)], .54, .10, lambda p, q, s=s: V(s * .30, -1, 0), [.24, .50, .95, 1, 1.02, .98, .8, .05], w8, 'HairF', n=36, vs=(.36, .03), lw=.014)      # the broad dark panel that frames the face and rests on the shoulder
+    lock(f'Side5{s}', [(s * 1.55, .20, 2.10), (s * 1.92, .22, 1.0), (s * 1.98, .26, .2), (s * 2.02, .34, -.6), (s * 2.12, .60, -1.4), (s * 2.14, 1.30, -2.2), (s * 2.12, 2.05, -3.2), (s * 2.15, 2.7, -4.6)], .50, .10, lambda p, q, s=s: V(s * .35, -1, 0), [.5, .7, .75, .9, 1, 1, .8, .05], w8, 'HairF', n=36, vs=(.36, .03), lw=.014)      # a second panel behind it closes the gap to the horn
+    gr = np.interp(np.linspace(0, 1, 21), [0, .2, .7, 1], [.005, .010, .010, .002]); C.tube(f'SideGold{s}', spline([(s * 2.20, -.34, -.45), (s * 2.245, -.08, -1.0), (s * 2.24, .28, -1.46), (s * 2.27, .84, -2.02), (s * 2.27, 1.42, -2.55), (s * 2.27, 1.95, -3.2)], 21), gr, gr, 'HornGold', w8, 6)
     lock(f'NapeIn{s}', [(s * .84, .95, -.7), (s * .80, 1.05, -1.6), (s * .85, 1.20, -2.8)], .78, .06, lambda p, q, s=s: V(s * .2, -1, 0), [1, 1, .9], HEAD, 'HairBlue', n=10, line=None, vs=(1, .6))
     lock(f'SideIn{s}', [(s * 1.24, .20, .4), (s * 1.18, .50, -.9), (s * 1.18, .95, -2.2), (s * 1.62, 1.75, -3.6), (s * 2.1, 2.3, -6), (s * 2.6, 3.2, -9)], .50, .08, lambda p, q, s=s: V(s * .3, -1, 0), [1, 1, 1, 1, .8, .03], w8, 'HairBlue', n=26, line=None, vs=(1, .06))
 # the long back: black on top, blue below. u: 0 centre .. 1 side
@@ -133,7 +135,7 @@ for s, S in ((1, 'L'), (-1, 'R')):
     for k, (us, e, w, o) in enumerate(((((.90, .98, 1.04, 1.06, 1.02, .97, 1.05), .98, .34, .05)), ((.80, .86, .92, .95, .93, .90, .84), .90, .20, .10), ((.30, .32, .33, .335, .34, .33, .30), .97, .10, .20), ((.02, .03, .05, .06, .05, .03, -.02), .83, .14, .14))):
         L = [back(s, u_, v, o) for u_, v in zip(us, np.linspace(.0 if k < 2 else .34, e, 7))]; lock(f'Free{S}{k}', [q for q, _ in L], w, .07, lambda p, q, L=L: L[min(6, int(round(q * 6)))][1], [.7, 1, 1.05, 1.1, 1, .8, .03], sheet, 'Hair', n=34, lw=.014)
     for i, u0 in enumerate(np.linspace(.08, .90, 9)):          # blue inner layer
-        end = np.interp(u0, [0, .3, .6, 1], [.56, .72, .80, .82]) - (.0, .13, .03, .17, .05, .10, .0, .14, .04)[i]; L = [back(s, u0 * (1 - .30 * (1 - sm(.24, .46, v))), v, -.24) for v in np.linspace(.10, end, 8)]      # at the neck it stays behind the black: from the side no blue shows by the cheek
+        end = np.interp(u0, [0, .3, .6, 1], [.56, .72, .80, .82]) - (.0, .13, .03, .17, .05, .10, .0, .14, .04)[i]; L = [back(s, u0 * (1 - (.30 + .16 * sm(.6, .8, u0)) * (1 - sm(.27, .50, v))), v, -.24) for v in np.linspace(.10, end, 8)]      # at the neck it stays behind the black: from the side no blue shows by the cheek
         lock(f'In{S}{i}', [q for q, _ in L], .60, .06, lambda p, q, L=L: L[min(7, int(round(q * 7)))][1], [.9, 1, 1.05, 1.1, 1.1, 1.05, .8, .04], (lambda P, a=bw(u0), b=W.chain(f'side_{S}', (.1, .8), W.one('head')), k=.92 * sm(.10, .45, u0): mixw(a(P), b(P), k)), 'HairBlue', n=26, lw=.014)
 # amber drop at the back of the head
 for s in (-1, 1):       # a dark bow of hair behind a pearl set in silver, the amber hanging from it
@@ -143,34 +145,39 @@ C.tube('DropCord', [(0, 2.14, -.18), (0, 2.14, -.40)], .03, .03, 'Gold', HEAD, 6
 # ---------------------------------------------------------------- horns: an angular blade bent twice, its ridge drawn in gold that flares into a star at each bend
 def horn(s):
     dn = 1. if s < 0 else 0; m = V(s, 1, 1)
-    K = np.array([(1.72, 1.00, 1.55 - .30 * dn), (2.38, .96, 1.02 - .16 * dn), (2.62, .74, .46), (2.56, .26, -.06), (2.36, -.42, -.33), (1.86, -.72, -.19), (1.50, -.98, -.07), (1.39, -1.10, -.185), (1.20, -1.32, -.255), (.95, -1.585, -.345)]) * m
-    wd = [.10, .31, .43, .30, .235, .165, .175, .095, .070, .003]; n = 49; L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(K, axis=0), axis=1))]; t = np.sort(np.r_[np.linspace(0, L[-1], n - 2), L[2], L[4]]); H = np.stack([np.interp(t, L, K[:, q]) for q in range(3)], 1); W_ = np.interp(t, L, wd)
+    K = np.array([(1.66, .98, 1.45 - .20 * dn), (2.14, .84, .97 - .10 * dn), (2.68, .60, .42), (2.54, .20, -.04), (2.36, -.42, -.33), (1.86, -.72, -.19), (1.50, -.98, -.07), (1.39, -1.10, -.185), (1.20, -1.32, -.255), (.95, -1.585, -.345)]) * m
+    wd = [.26, .36, .44, .33, .235, .165, .175, .095, .070, .003]; n = 49; L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(K, axis=0), axis=1))]; t = np.sort(np.r_[np.linspace(0, L[-1], n - 6), L[2], L[4], L[2] - .06, L[2] + .06, L[4] - .06, L[4] + .06]); H = np.stack([np.interp(t, L, K[:, q]) for q in range(3)], 1); W_ = np.interp(t, L, wd)
     for _ in range(1): H[1:-1] = (H[:-2] + 2 * H[1:-1] + H[2:]) / 4
     T = np.gradient(H, axis=0)
-    for _ in range(3): T[1:-1] = (T[:-2] + 2 * T[1:-1] + T[2:]) / 4
+    for _ in range(1): T[1:-1] = (T[:-2] + 2 * T[1:-1] + T[2:]) / 4
     T = nrm(T); f_ = sm(L[2] * .9, L[4], t)[:, None]; z = nrm(V(-s * .92, 0, .38) * (1 - f_) + V(0, 0, 1.) * f_); up = nrm(z - T * np.sum(z * T, 1, keepdims=True)); o = np.cross(T, up); o *= np.sign(np.sum(o * V(s, -.6, 0), 1, keepdims=True))
-    rd = np.interp(t, L, [-.35, -.42, -.50, -.05, .42, .48, .60, .60, .5, .5])       # how high the ridge runs on the face of the blade
+    rd = np.interp(t, L, [-.30, -.36, -.34, .02, .42, .48, .60, .60, .5, .5])       # how high the ridge runs on the face of the blade
     pt = lambda a, b, off=0.: H + up * (W_ * a)[:, None] + o * (W_ * b + off * np.clip(W_ / .10, 0, 1))[:, None]; bend = lambda q: np.exp(-((t - L[q]) / .13) ** 2)
-    rise = sm(L[3], L[2], t); chip = 1 + rise * (.06 * np.sin(t * 7.) + .05 * np.sin(t * 13.)); ring = [pt(1., .04), pt(rd, .60), pt(-.68 + .10 * rise, .46), pt(-1. * chip, .0), pt(-.5, -.40), pt(.55, -.40)]; P = np.stack(ring + ring[:1], 1).reshape(-1, 3)
+    rise = sm(L[3], L[2], t); chip = 1 + rise * (.05 * np.sin(t * 7.) + .05 * np.sin(t * 13.)) + .22 * np.exp(-((t - L[2]) / .09) ** 2) + .30 * np.exp(-((t - L[4]) / .07) ** 2) - sum(.13 * np.exp(-((t - q * L[2]) / .05) ** 2) for q in (.62, .90, 1.32)); ring = [pt(1., .04), pt(rd, .60), pt(-.68 + .10 * rise, .46), pt(-1. * chip, .0), pt(-.5, -.40), pt(.55, -.40)]; P = np.stack(ring + ring[:1], 1).reshape(-1, 3)
     C.add(f'Horn{s}', P, grid(7, n) + [tuple(range(6)), tuple(range((n - 1) * 7, (n - 1) * 7 + 6))[::-1]], 'Horn', HEAD, line='dark', lw=.020)
     def facet(name, a, b, mat, i0=0, i1=n): q = np.stack([a, b], 1)[i0:i1]; out = np.repeat(o[i0:i1], 2, 0); C.add(name + str(s), q.reshape(-1, 3), grid(2, i1 - i0, flip=s < 0), mat, HEAD, None, None, nor=out, fix=False); C.add(name + 'b' + str(s), q.reshape(-1, 3), grid(2, i1 - i0, flip=s > 0), mat, HEAD, None, None, nor=out, fix=False)
+    C.tube(f'HornPoint{s}', [H[-4], H[-1], H[-1] + T[-1] * .045], [.028, .026, .001], [.028, .026, .001], 'Ink2', HEAD, 6)
     k5 = int(np.argmin(np.abs(t - L[5]))); k7 = int(np.argmin(np.abs(t - L[8])))
     k3 = int(np.argmin(np.abs(t - L[3]))); facet('HornTop', pt(.96, .09, .010), pt(rd + .02, .61, .010), 'HornTop', k3); facet('HornPlate', pt(.96, .09, .010), pt(rd + .02, .61, .010), 'HornFace', 0, k3 + 1); k6 = int(np.argmin(np.abs(t - L[6]))) + 1; facet('HornFace', pt(rd - .02, .61, .010), pt(-.64 + .10 * rise, .48, .010), 'HornFace', 0, k6 + 1); facet('HornFore', pt(rd - .02, .61, .010), pt(-.64, .48, .010), 'HornTip', k6); facet('HornCrest', pt(.97, .10, .016), pt(rd + .03, .60, .016), 'HornLight', k5 + 2, k6 + 2)
-    g = pt(rd, .62, .012); r = .010 + .042 * bend(4) + .036 * bend(2); e = np.minimum(1, (t[-1] - t) / .5) * np.minimum(1, .3 + t / .5); e = e * np.clip((t[k6] - t) / .25, .15, 1); C.tube(f'HornGold{s}', g[1:k6 + 1], (r * e)[1:k6 + 1], (r * e)[1:k6 + 1] * .6, 'HornGold', HEAD, 6)
+    g = pt(rd, .62, .012); r = .008 + .036 * bend(4) + .034 * bend(2); e = np.minimum(1, (t[-1] - t) / .5) * np.minimum(1, .3 + t / .5); e = e * np.clip((t[k6] - t) / .25, .15, 1); C.tube(f'HornGold{s}', g[1:k6 + 1], (r * e)[1:k6 + 1], (r * e)[1:k6 + 1] * .6, 'HornGold', HEAD, 6)
     for q, l in ((4, .34), (2, .42)):       # the star: a point runs down over the face from the bend, a shorter one up
         i = int(np.argmin(np.abs(t - L[q]))); a = g[i]; b = pt(-.64, .50, .012)[i]; C.tube(f'HornStar{q}{s}', [a + up[i] * .05, a, a * .74 + b * .26, a * .40 + b * .60], [.012, .066, .030, .003], [.008, .030, .012, .003], 'HornGold', HEAD, 6, side=T[i])
-        continue
-        c = pt(.2, .60, .014)[max(0, i - 3)]; C.tube(f'HornVein{q}{s}', [a, a * .5 + c * .5 - T[i] * .10 + up[i] * .06, a - T[i] * .36 + up[i] * .02], .008, .006, 'HornGold', HEAD, 5)
+        if q == 2:       # fine cracks run from the upper star over the plate towards the hair
+            for j, (di, m_) in enumerate(((-2, .62), (3, .70))): c = pt(.80, .16, .014)[i + di]; C.tube(f'HornVein{j}{s}', [a, a * .55 + c * .45 + T[i] * .05, a * (1 - m_) + c * m_], [.018, .010, .002], [.010, .008, .002], 'HornGold', HEAD, 5)
+    for j, q in enumerate((.35, .62, .90, 1.32, 1.62)):       # grooves cut across the plate, and a chip in the rim beside each
+        i = int(np.argmin(np.abs(t - q * L[2]))); C.tube(f'HornCut{j}{s}', [pt(.90, .14, .012)[i], pt(.30, .40, .012)[min(n - 1, i + 1)], pt(rd + .10, .57, .012)[i + 2]], [.020, .013, .003], [.006, .006, .003], 'HornTip', HEAD, 5)
+    i = int(np.argmin(np.abs(t - L[4]))); q0, q1, q2 = pt(rd - .10, .60, .013), pt(-.30, .55, .013), pt(-.62, .49, .013); C.tube(f'HornGleam{s}', [q0[i + 1], q1[i + 1], q2[i]], [.050, .032, .006], [.004, .004, .004], 'HornTop', HEAD, 4, side=T[i])
+    c = pt(.94, .10, .014)[k3]; a = g[k3]; C.tube(f'HornSeam{s}', [a, a * .5 + c * .5, c], [.013, .009, .006], [.010, .008, .006], 'HornGold', HEAD, 5)
 for s in (-1, 1): horn(s)
 for i, (a, l) in enumerate(((-1.0, .16), (-.62, .26), (-.28, .36), (.04, .42), (.34, .36), (.66, .26))):       # a small silver plume at the root of the horn, against the hair
-    o0 = V(2.06, .34, .98 + .055 * i); q = V(math.sin(a), -.10, math.cos(a)); C.tube(f'HornPlume{i}', [o0, o0 + q * l * .45, o0 + q * l * .8 + V(.02, 0, 0), o0 + q * l], [.010, .026, .018, .003], [.010, .016, .012, .003], 'Silver', HEAD, 6, side=np.cross(q, V(0, 1, 0)), line='dark', lw=.008)
+    o0 = V(2.16, .20, .84 + .06 * i); q = V(math.sin(a), -.10, math.cos(a)); l *= 1.35; C.tube(f'HornPlume{i}', [o0, o0 + q * l * .45, o0 + q * l * .8 + V(.02, 0, 0), o0 + q * l], [.010, .026, .018, .003], [.010, .016, .012, .003], 'Silver', HEAD, 6, side=np.cross(q, V(0, 1, 0)), line='dark', lw=.008)
 # the far corner of the jaw turns away from the light
 def jawshade(s, k, mat, d):
     out = []
-    for row in FACE_P[(zz < -.80) & (zz > -1.37)]:
-        h = row[nu // 2:] if s > 0 else row[:nu // 2 + 1][::-1]; z = row[0, 2]; ye = h[-1, 1]; yy = np.linspace(ye - .001 - min(k * np.clip((-.86 - z) / .52, 0, 1) ** .8, .62 * (ye - h[:, 1].min())), ye, 6); od = np.argsort(h[:, 1]); out.append(np.c_[np.interp(yy, h[od, 1], h[od, 0]) + s * d, yy, np.full(6, z - .002)])
+    for row in FACE_P[(zz < -.80) & (zz > -1.425)]:
+        h = row[nu // 2:] if s > 0 else row[:nu // 2 + 1][::-1]; z = row[0, 2]; ye = h[-1, 1]; yy = np.linspace(ye - .001 - min(k * np.clip((-.86 - z) / .52, 0, 1) ** .8, .72 * (ye - h[:, 1].min())), ye, 6); od = np.argsort(h[:, 1]); out.append(np.c_[np.interp(yy, h[od, 1], h[od, 0]) + s * d, yy, np.full(6, z - .002)])
     C.add(f'JawShade{mat}{s}', np.vstack(out), grid(6, len(out)), mat, HEAD, None, None, centre=V(0, -.3, -1))
-for s in (-1, 1): jawshade(s, .86, 'SkinBlush', .003); jawshade(s, .74, 'SkinMid', .005); jawshade(s, .62, 'SkinDim', .007)
+for s in (-1, 1): [jawshade(s, .90 - .055 * q, f'Jaw{q}', .003 + .0015 * q) for q in range(7)]
 
 # ================================================================ hat
 HO = V(0, .16, 1.54)

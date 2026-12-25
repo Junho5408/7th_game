@@ -76,7 +76,7 @@ def frontpanel(z0, hem0, hem1, off, name, mat, nu_=22, nv_=30, line='dark'):
 _, Pw = frontpanel(-8.35, -15.6, -17.3, .02, 'FrontPanel', 'Panel'); _, Pb = frontpanel(-10.4, -16.5, -18.6, -.04, 'FrontUnder', 'UnderP')
 for nm, L in (('l', Pw[2:, 0]), ('r', Pw[2:, -1])): C.tube('FrontRim' + nm, L, .05, .04, 'White', frontw, 6, line='soft', lw=.014)
 for s, e in ((-1, xl), (1, xr)):       # black straps showing in the slits
-    z = np.linspace(-10.62 if s < 0 else -11.0, -15.6 if s < 0 else -16.9, 20); P = np.array([front(0 if s < 0 else 1, q, -.10) + V(s * (.05 + (.10 if s > 0 else .0) * sm(-10, -14, q)), .10, 0) for q in z]); C.tube(f'SlitStrap{s}', P + V(-.05 if s < 0 else 0, 0, 0), [.10, .20, .18, .11, .02] if s < 0 else [.08, .22, .25, .20, .02], .04, 'Ink3', frontw, 8, side=V(1, 0, 0))
+    z = np.linspace(-10.62 if s < 0 else -11.0, -15.6 if s < 0 else -16.9, 20); P = np.array([front(0 if s < 0 else 1, q, -.10) + V(s * (.05 + (.10 if s > 0 else .0) * sm(-10, -14, q)), .10, 0) for q in z]); C.tube(f'SlitStrap{s}', P + V(-.05 if s < 0 else 0, 0, 0), [.12, .25, .25, .19, .04] if s < 0 else [.08, .25, .28, .23, .04], .04, 'Ink3', frontw, 8, side=V(1, 0, 0)); [C.tube(f'StrapGloss{s}{i_}', P[a_:b_] + V(-.05 if s < 0 else 0, -.045, 0) + V(o_, 0, 0), [.01, .07, .08, .01], .008, 'StrapHi', frontw, 6, side=V(1, 0, 0)) for i_, (a_, b_, o_) in enumerate(((3, 8, .05), (10, 14, -.05)))]
 # lace over her right hip: a sheet laid on the cloth, cut along the lower edge of the pattern above the slit
 P = []; UV_ = []; py = np.r_[np.linspace(60, 672, 44), np.linspace(676, 930, 16)]; gg = np.radians(np.linspace(0, -125, 400))
 for b in py:

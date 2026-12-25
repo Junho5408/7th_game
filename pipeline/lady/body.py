@@ -145,7 +145,7 @@ for S, s in SG.items():
 gw = legw('R'); onl = lambda x, z: leg(np.array([.42 + x * .80 / 1.2]), np.array([-14.35 + (z + 15.2) * .74]), .055)[0] * V(-1, 1, 1)
 og = lambda x, z: leg(np.array([.40 + x * .82]), np.array([z]), .06)[0] * V(-1, 1, 1); gq = lambda L: [((x - 298) / 254, -14.55 - (y - 250) / 254) for x, y in L]
 # ---------------------------------------------------------------- pearls, scarf
-for i, g in enumerate(np.linspace(-2.05, 2.05, 15)): x, y = 1.02 * math.sin(g), .36 - .88 * math.cos(g); C.ball(f'Pearl{i}', V(x * .93, y, -1.70 - .38 * math.cos(g) - .06), .142, 'Pearl', neckw, 14, 10, line='soft', lw=.014)
+for i, g in enumerate(np.linspace(-2.05, 2.05, 15)): x, y = .97 * math.sin(g), .36 - .84 * math.cos(g); C.ball(f'Pearl{i}', V(x * .93, y, -1.93 - .23 * math.cos(g)), .142, 'Pearl', neckw, 14, 10, line='soft', lw=.014)
 def pillow(name, L, o, a, b, n, d, mat, w8, bend=None, uvk=1., lw=.022, m=7, waves=0., back_=.45):
     """A puffed piece of cloth: outline L in the plane (a, b) around o, thickness d along n. bend(x, y) lifts it off the plane."""
     Q = spline(list(L) + [L[0]], 6 * len(L)); c = Q.mean(0); K = len(Q); P = []; uv = []; ex = np.abs(Q).max(0)
@@ -164,11 +164,11 @@ def lie(off):      # keeps a hanging tail on the cloth of the breast
 leafs('BowTailB', sm_([(.06, -.42), (.38, -.60), (.66, -1.10), (.80, -1.70), (.84, -2.30), (.56, -1.95), (.26, -1.45), (.06, -.90)], (4,)), KN, .05, 'ScarfT', bend=lie(.40))
 leafs('BowTailA', sm_([(-.10, -.45), (-.34, -.85), (-.56, -1.24), (-.42, -1.75), (-.17, -2.28), (.14, -1.80), (.38, -1.30), (.18, -.72)], (4,)), KN, .05, 'ScarfT', bend=lie(.52))
 leafs('BowIn', sm_([(-.05, .17), (-.36, .20), (-.86, .34), (-1.48, .30), (-2.00, .08), (-1.76, -.42), (-1.40, -.86), (-1.09, -1.26), (-.62, -.88), (-.28, -.48), (-.08, -.26)], (4, 7)), KN, .12, bend=lambda x, y: .02 + 1.12 * max(0, -y) - .15 * max(0, y) + .04 * abs(x))
-leafs('BowOut', sm_([(.08, .18), (.36, .62), (.74, 1.04), (1.14, 1.25), (1.60, 1.36), (1.68, .62), (1.90, .04), (1.62, -.34), (1.10, -.46), (.32, -.22)], (4,)), KN, .11, bend=lambda x, y: .02 - .16 * max(0, x) - .54 * y + .07 * math.sin(x * 3.2 + y * 1.5))
+leafs('BowOut', sm_([(.08, .18), (.36, .62), (.74, 1.04), (1.18, 1.18), (1.84, 1.34), (1.90, .70), (1.88, .12), (1.62, -.30), (1.10, -.46), (.32, -.22)], (4,)), KN, .11, bend=lambda x, y: .02 - .16 * max(0, x) - .64 * y + .07 * math.sin(x * 3.2 + y * 1.5))
 C.tube('BowKnot', [KN + V(0, -.05, .27), KN + V(0, -.15, .14), KN + V(0, -.18, 0), KN + V(0, -.15, -.14), KN + V(0, -.05, -.29)], [.25, .20, .19, .21, .27], [.05, .09, .10, .09, .05], 'Cloth', sw, 10, side=V(1, 0, 0), line='soft', lw=.018); [C.tube(f'BowCrease{i}', [KN + V(x * 1.5, -.13, .24), KN + V(x, -.275, .06), KN + V(x * 1.2, -.26, -.14)], [.004, .010, .003], .006, 'Lilac', sw, 5) for i, x in enumerate((-.035, .045))]      # a flat band, pinched in the middle
-onb = lambda x, z: torso(tedge(KN[2] + z, KN[0] + x, 1), KN[2] + z, .34 + .55 * max(0, -.22 - z)); 
-for i, (x, z, r) in enumerate(((-.13, -.42, .35), (.24, -.42, -.35))):       # two small bronze hearts, open in the middle, hang under the knot
-    q = np.array([(0, .20), (.15, .17), (.20, .02), (.06, -.13), (0, -.26), (-.06, -.13), (-.20, .02), (-.15, .17), (0, .20)]) * .72; ro = np.array([[math.cos(r), -math.sin(r)], [math.sin(r), math.cos(r)]]); q = q @ ro.T; C.tube(f'BowCharm{i}', np.array([onb(x + a, z + b) for a, b in spline(q, 40)]), .040, .030, 'Bronze', sw, 8, caps=False, line='dark', lw=.013); C.tube(f'BowCharmIn{i}', [onb(x + ro[0, 1] * .20, z + ro[1, 1] * .20), onb(x, z)], [.035, .015], .022, 'Bronze', sw, 6, line='dark', lw=.010)
+onb = lambda x, z: torso(tedge(KN[2] + z, KN[0] + x, 1), KN[2] + z, .46 + .55 * max(0, -.22 - z)); 
+for i, (x, z, r) in enumerate(((-.13, -.36, .10), (.20, -.36, -.10))):       # two small bronze hearts, open in the middle, hang under the knot
+    q = np.array([(0, .17), (.13, .10), (.27, 0), (.13, -.10), (0, -.17), (-.13, -.10), (-.27, 0), (-.13, .10), (0, .17)]) * .60; ro = np.array([[math.cos(r), -math.sin(r)], [math.sin(r), math.cos(r)]]); q = q @ ro.T; C.tube(f'BowCharm{i}', np.array([onb(x + a, z + b) for a, b in spline(q, 40)]), .048, .024, 'Bronze', sw, 8, caps=False, line='dark', lw=.013); None
 # the glove: a heart cut out over the back of the hand, the embroidery that closes it runs up the wrist
 hwL = lambda P: mixw({'forearm_L': np.ones(len(P))}, {'hand_L': np.ones(len(P))}, sm(-.35, .15, (np.asarray(P) - WR) @ FD))
 def onhand(b, a, off):

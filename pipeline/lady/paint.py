@@ -193,9 +193,9 @@ def hair(blue=False, ring=True):
     """Four different locks side by side; v = 1 at the root."""
     p = Paint(1024, 1024, (0, 4, 0, 1), (58, 55, 61), 2)
     if blue: p.field(lambda x, y, c: c * 0 + np.stack([np.interp(1 - y, [0, .35, .60, .8, 1], q) for q in ((104, 102, 88, 52, 38), (100, 100, 90, 54, 48), (136, 146, 164, 188, 205))], -1))
-    else: p.field(lambda x, y, c: c * 0 + np.stack([np.interp(1 - y, [0, .5, 1], q) for q in ((35, 29, 40), (31, 26, 36), (28, 25, 48))], -1))
+    else: p.field(lambda x, y, c: c * 0 + np.stack([np.interp(1 - y, [0, .5, 1], q) for q in ((50, 43, 41), (47, 40, 38), (51, 46, 52))], -1))
     for i in range(4):
-        for j in range(5 if blue else 2):
+        for j in range(5):
             u = i + .08 + .84 * rng.random(); a, b = np.sort(rng.random(2)); b = max(b, a + .25); d = .05 * (rng.random() - .5)
             p.pen([(u, 1 - a), (u + d, 1 - (a + b) / 2), (i + .5 + (u - i - .5) * .6, max(0, 1 - b))], [.0004, .0013 + .0012 * rng.random(), .0004], ((60, 58, 140) if blue else (34, 30, 37)) if j % 3 else ((120, 120, 214) if blue else (66, 61, 68)))
         if not blue and not ring and i % 2: p.pen([(i + .40, 1), (i + .42, .6), (i + .47, .0)], [.0018, .0024, .0014], (150, 128, 74))

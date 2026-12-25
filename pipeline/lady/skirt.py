@@ -16,7 +16,7 @@ def skirtw(deg):
         return mixw({'hips': o}, out, sm(-9.9, -12.2, z))
     return f
 # hem height by angle; the panels part along the slits. (from, to, slit height, hem table)
-FRONT = lambda z: mono(z, [-8.3, -10.2, -11.3, -13, -16, -18, -23, -27, -31], [34, 33, 38, 53, 58, 62, 69, 76, 80])       # degrees of the front edge
+FRONT = lambda z: mono(z, [-8.3, -10.2, -11.3, -13, -16, -18, -23, -27, -31], [34, 33, 38, 53, 58, 62, 67, 70, 68])       # degrees of the front edge
 PAN = [('A', 0, 109, -8.35, [(0, -29.6), (.10, -30.7), (.24, -31.2), (.40, -30.0), (.50, -28.4), (.72, -30.4), (.86, -29.0), (1, -26.0)], -20.8), ('B', 109, 158, -8.35, [(0, -29.6), (.05, -29.9), (.30, -27.6), (.44, -26.7), (.55, -27.6), (.70, -28.6), (.74, -29.6), (.93, -31.0), (1, -30.4)], -20.8), ('C', 158, 202, -8.35, [(0, -29.6), (.10, -28.7), (.22, -27.6), (.36, -26.7), (.46, -27.0), (.58, -27.5), (.70, -28.8), (.86, -30.3), (1, -29.7)], -21.0)]
 def panelgrid(s, k0, k1, hem, slit, nu, nv, z0, off, name, mat, inner):
     P = np.zeros((nv, nu, 3)); D_ = np.zeros((nv, nu)); H = np.array(hem); hz = np.interp(np.linspace(0, 1, nu), H[:, 0], H[:, 1])

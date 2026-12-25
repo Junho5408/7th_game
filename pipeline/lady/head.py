@@ -93,27 +93,34 @@ for s in (-1, 1):
         l, r = bow(t0)[:e], bow(t1)[:e]; k = sm(.62, 1., np.linspace(0, 1, e))[:, None]; mid = (l + r) / 2; l, r = l * (1 - k) + mid * k, r * (1 - k) + mid * k; off = V(s, -.3, 0) * .035 * i
         card(f'Side{s}{i}', l[::4] + off, r[::4] + off, .09, .09, lambda p, s=s: nrm(V(s, -.35, 0)), w8=w8, uv=(1, 3, 1)[i], vs=(1, .74), n=36, lw=.016)
     # one long ribbon falls past the corner of the eye and bends back under the jaw into the rest, a thin one beside it
-    lock(f'Side2{s}', [(s * 1.05, -1.22, 1.5), (s * 1.17, -1.24, .7), (s * 1.21, -1.17, .0), (s * 1.21, -1.10, -.55), (s * 1.22, -.98, -1.02), (s * 1.25, -.72, -1.42), (s * 1.30, -.36, -1.70), (s * 1.38, .10, -1.86)], .082, .035, lambda p, q, s=s: V(s, -.8, 0), [.8, 1, 1, 1, 1, .92, .7, .2], w8, 'HairF', n=34, vs=(.9, .1), lw=.013)
-    lock(f'Side3{s}', [(s * 1.14, -1.10, 1.3), (s * 1.22, -1.12, .3), (s * 1.26, -1.00, -.35), (s * 1.28, -.78, -.92), (s * 1.34, -.42, -1.36)], .05, .03, lambda p, q, s=s: V(s, -.8, 0), [.9, 1, 1, .8, .02], w8, 'HairF', n=24, vs=(.9, .1), lw=.011)
+    lock(f'Side2{s}', [(s * 1.10, -1.00, 1.5), (s * 1.20, -.98, .6), (s * 1.24, -.92, -.2), (s * 1.24, -.84, -.9), (s * 1.21, -.76, -1.55), (s * 1.18, -.70, -2.15)], .095, .04, lambda p, q, s=s: V(s, -.45, 0), [.8, 1, 1, 1, .92, .5], w8, 'HairF', n=30, vs=(.9, .1), lw=.013, cut=.5)
+    lock(f'Side3{s}', [(s * 1.20, -.78, .9), (s * 1.27, -.70, -.1), (s * 1.29, -.60, -.8), (s * 1.28, -.48, -1.5)], .06, .03, lambda p, q, s=s: V(s, -.45, 0), [.9, 1, .9, .1], w8, 'HairF', n=22, vs=(.9, .1), lw=.011)
     lock(f'NapeIn{s}', [(s * .84, .95, -.7), (s * .80, 1.05, -1.6), (s * .85, 1.20, -2.8)], .78, .06, lambda p, q, s=s: V(s * .2, -1, 0), [1, 1, .9], HEAD, 'HairBlue', n=10, line=None, vs=(1, .6))
     lock(f'SideIn{s}', [(s * 1.24, .20, .4), (s * 1.18, .50, -.9), (s * 1.18, .95, -2.2), (s * 1.62, 1.75, -3.6), (s * 2.1, 2.3, -6), (s * 2.6, 3.2, -9)], .50, .08, lambda p, q, s=s: V(s * .3, -1, 0), [1, 1, 1, 1, .9, .3], w8, 'HairBlue', n=26, line=None, vs=(1, .35))
 # the long back: black on top, blue below. u: 0 centre .. 1 side
 def back(s, u, v, off=0.):
     """A point of the back curtain; v: 0 at the crown, 1 at the lowest tip."""
-    th = u * 1.72; K = [(0, onhead(V(s * 1.6 * math.sin(th), 1.7 * math.cos(th), 1.7 - .25 * u), .16)), (.09, V(s * 1.74 * math.sin(th), .0 + 1.86 * math.cos(th), .55)), (.22, V(s * (1.90 * math.sin(th) + .05), .15 + 1.82 * math.cos(th) - .0, -1.5)), (.36, V(s * (.42 + 1.95 * u), 2.55 - .85 * u * u, -3.8)), (.54, V(s * (.66 + 2.51 * u), 4.05 - 1.3 * u * u, -6.6)), (.76, V(s * (.92 + 3.50 * u), 6.1 - 1.8 * u * u, -10.0)), (1, V(s * (1.28 + 4.57 * u), 7.7 - 2.5 * u * u, -14.2))]
+    th = u * 1.72; K = [(0, onhead(V(s * 1.6 * math.sin(th), 1.7 * math.cos(th), 1.7 - .25 * u), .16)), (.09, V(s * 1.74 * math.sin(th), .0 + 1.86 * math.cos(th), .55)), (.22, V(s * (1.90 * math.sin(th) + .05), .15 + 1.82 * math.cos(th) - .0, -1.5)), (.36, V(s * (.34 + 2.03 * u), 2.55 - .85 * u * u, -3.8)), (.54, V(s * (.74 + 2.43 * u), 4.05 - 1.3 * u * u, -6.6)), (.76, V(s * (1.04 + 3.38 * u), 6.1 - 1.8 * u * u, -10.0)), (1, V(s * (1.28 + 4.57 * u), 7.7 - 2.5 * u * u, -14.2))]
     q = V(*[mono(np.array([v]), [k[0] for k in K], [k[1][j] for k in K])[0] for j in range(3)]); a = th * .9 * (1 - .72 * sm(.15, .60, v)); n = nrm(V(s * math.sin(a), math.cos(a), .15)); return q + n * off, n      # the long part fans out flat, so it stays broad from behind
 for s, S in ((1, 'L'), (-1, 'R')):
     for c, uc in enumerate((.12, .5, .88)): R.chain(f'back{c}_{S}', [back(s, uc, v)[0] for v in (.18, .32, .46, .60, .74, .88, 1.0)], 'head', kind='back')
     def bw(uc, S=S):
         c = np.clip(np.interp(uc, [.12, .5, .88], [0, 1, 2]), 0, 2); i = min(int(c), 1); f = c - i; a, b = (W.chain(f'back{k}_{S}', (.0, .9), W.one('head')) for k in (i, i + 1)); return lambda P: mixw(a(P), b(P), f)
-    rg = np.random.default_rng(11)
-    for i, (u0, end, w) in enumerate(((.05, .66, .66), (.20, .88, .76), (.37, .74, .74), (.54, 1.0, .84), (.72, .82, .78), (.80, .98, .74), (.90, .86, .50))):     # outer layer: broad curved locks that part into points
-        full = end; end = end * .88; vs_ = np.linspace(0, end, 11); L = [back(s, min(1.08, u0 + (.05 * math.sin(i * 2.1) * math.sin(v / end * 3.1) + .07 * (1 if i % 3 else -1) * max(0, v / end - .6)) * v), v, .05 + .09 * (i % 2)) for v in vs_]
-        lock(f'Back{S}{i}', [q for q, _ in L], w * 1.18, .15, lambda p, q, L=L: L[min(10, int(round(q * 10)))][1], [.45, .74, .84, .92, .98, 1.0, 1.02, 1.03, 1.02, .98, .74], bw(min(1, u0)), n=38, lw=.022, vs=(.62, 0) if i > 3 else (1, 0), cut=(.9, -.7, 1.1, .8, -.9, 1., -.8)[i] * 1.1)
-        for j, (du, e, ww) in enumerate(((.0, 1.0, .56), (.075, .90, .44), (-.06, .95, .40))):      # below it a second, narrower lock with a cut end
-            e = min(1.03, full * e + .05 * ((i * 5 + j * 3) % 4 - 1.3)); L = [back(s, max(.02, min(1.12, u0 + du * (.6 + v) + .06 * (1 if (i + j) % 2 else -1) * sm(end * .75, e, v))), v, .13 + .05 * j) for v in np.linspace(end * .62, e, 9)]; lock(f'Tip{S}{i}{j}', [q for q, _ in L], ww * 1.35, .07, lambda p, q, L=L: L[min(8, int(round(q * 8)))][1], [.1, .7, 1, 1, 1.02, 1.04, 1.03, .98, .78], bw(min(1, u0)), n=22, vs=(.45, .05), lw=.018, cut=(1.3, -1.1)[(i + j) % 2])
-    for i, (u0, a, e, w) in enumerate(((.12, .35, .76, .26), (.45, .40, .90, .30), (.80, .38, .92, .30))):     # narrower ones on top
-        L = [back(s, u0 + .05 * math.sin(v * 6 + i), v, .22) for v in np.linspace(a, e, 8)]; lock(f'Over{S}{i}', [q for q, _ in L], w, .10, lambda p, q, L=L: L[min(7, int(round(q * 7)))][1], [.05, .8, 1, 1, 1, 1, .94, .66], bw(min(1, u0)), n=24, vs=(.6, .05), lw=.018, cut=(1.2, -1.1, 1.)[i])
+    GU = np.linspace(-.05, 1.08, 40); GQ = np.array([[back(s, u, v)[0] for u in GU] for v in np.linspace(0, 1, 40)]).reshape(-1, 3); GU = np.tile(GU, 40)
+    def sheet(P, S=S, GQ=GQ, GU=GU):      # each point follows the chains by its own place, so neighbouring bands move as one sheet
+        P = np.asarray(P, float).reshape(-1, 3); c = np.clip(np.interp([GU[np.argmin(((GQ - p) ** 2).sum(1))] for p in P], [.12, .5, .88], [0, 1, 2]), 0, 2); W_ = {}
+        for k in range(3):
+            for n, w in W.chain(f'back{k}_{S}', (.0, .9), W.one('head'))(P).items(): W_[n] = W_.get(n, 0) + w * np.maximum(0, 1 - abs(c - k))
+        return W_
+    # broad straight bands side by side, parted in the middle, each cut off blunt and a little aslant; towards the ends narrow slits open between them
+    U = [-.03, .15, .31, .50, .66, .85, 1.05]; E = (.93, .86, 1.0, .89, .97, .83)
+    for i, e in enumerate(E):
+        c = (U[i] + U[i + 1]) / 2; h = (U[i + 1] - U[i]) / 2; sl = (.022, -.018, .02, -.024, .016)[i % 5]; off = (.04, .10, .06, .12)[i % 4]
+        ed = lambda q, e1: [back(s, c + q * h * (1.34 - (.34 + .16 * (i % 3)) * sm(.66, 1.0, v / e)) + .012 * math.sin(v * 5 + i * 1.7), v, off)[0] for v in np.linspace(0, e1, 13)]
+        card(f'Back{S}{i}', ed(-1, e + sl), ed(1, e - sl), .05, .07, lambda p: nrm(V(p[0] * .35, 1, .1)), 'Hair', sheet, uv=i % 4, vs=(1, 0), n=44, lw=.016)
+        if i % 2 == 1:      # a narrow loose one in front of each slit
+            u1 = U[i + 1]; ed2 = lambda q, e1: [back(s, u1 + q * .030 * (1 - .35 * sm(.8, 1, v / e)), v, .17)[0] for v in np.linspace(.40, e1, 9)]
+            card(f'Over{S}{i}', ed2(-1, e - .05 + sl), ed2(1, e - .05 - sl), .05, .05, lambda p: nrm(V(p[0] * .35, 1, .1)), 'Hair', sheet, uv=(i + 1) % 4, vs=(.6, .02), n=26, lw=.012)
     for i, u0 in enumerate(np.linspace(.08, .90, 9)):          # blue inner layer
         end = np.interp(u0, [0, .3, .6, 1], [.60, .78, .90, .91]) - (.0, .13, .03, .17, .05, .10, .0, .14, .04)[i]; L = [back(s, u0 * (1 - .30 * (1 - sm(.24, .46, v))), v, -.24) for v in np.linspace(.10, end, 8)]      # at the neck it stays behind the black: from the side no blue shows by the cheek
         lock(f'In{S}{i}', [q for q, _ in L], .60, .06, lambda p, q, L=L: L[min(7, int(round(q * 7)))][1], [.9, 1, 1.05, 1.1, 1.08, 1.0, .85, .35], bw(u0), 'HairBlue', n=26, lw=.014)
@@ -124,7 +131,7 @@ C.ball('DropSet', V(0, 2.16, .10), (.31, .10, .31), 'Silver', HEAD, line='dark',
 C.tube('DropCord', [(0, 2.14, -.18), (0, 2.14, -.40)], .03, .03, 'Gold', HEAD, 6); C.ball('DropBead', V(0, 2.14, -.32), .08, 'Blue', HEAD, line='dark', lw=.012); C.tube('Drop', [(0, 2.15, -.55), (0, 2.16, -.72), (0, 2.16, -1.05), (0, 2.16, -1.3), (0, 2.16, -1.45)], [.03, .09, .16, .12, .02], [.03, .08, .13, .10, .02], 'Amber', HEAD, 12, line='dark', lw=.014); C.tube('DropCap', [(0, 2.15, -.52), (0, 2.155, -.70), (0, 2.155, -.82)], [.05, .11, .15], [.05, .10, .12], 'Gold', HEAD, 10, line='dark', lw=.012)
 # ---------------------------------------------------------------- horns: a hooked blade that hugs the temple
 for s in (-1, 1):
-    m = V(s, 1, 1); dn = .72 if s < 0 else 0; H = np.array([(1.80, 1.05, 1.36 - dn), (2.16, .95, 1.08 - dn * .8), (2.42, .66, .66 - dn * .35), (2.42, .22, .20), (2.22, -.26, -.10), (1.88, -.74, -.07), (1.52, -1.10, -.05), (1.29, -1.31, -.17), (1.03, -1.43, -.48)]); H[:, 0] = np.where(H[:, 0] > 1, 1 + (H[:, 0] - 1) * .72, H[:, 0]); H[:, 1] = (H[:, 1] + 1.4) * .72 - 1.4; H[:, 2] = np.where(H[:, 2] > .2, .2 + (H[:, 2] - .2) * .80, H[:, 2]); H = even(H, 40); H[1:-1] = (H[:-2] + 2 * H[1:-1] + H[2:]) / 4; H = H * m; w = [.14, .27, .36, .38, .27, .195, .145, .085, .004]; side = np.tile(V(0, 0, 1.), (40, 1))
+    m = V(s, 1, 1); dn = .72 if s < 0 else 0; H = np.array([(1.80, 1.05, 1.36 - dn), (2.16, .95, 1.08 - dn * .8), (2.42, .66, .66 - dn * .35), (2.42, .22, .20), (2.22, -.26, -.10), (1.88, -.74, -.07), (1.52, -1.10, -.05), (1.29, -1.31, -.11), (1.03, -1.43, -.27)]); H[:, 0] = np.where(H[:, 0] > 1, 1 + (H[:, 0] - 1) * .72, H[:, 0]); H[:, 1] = (H[:, 1] + 1.4) * .72 - 1.4; H[:, 2] = np.where(H[:, 2] > .2, .2 + (H[:, 2] - .2) * .80, H[:, 2]); H = even(H, 40); H[1:-1] = (H[:-2] + 2 * H[1:-1] + H[2:]) / 4; H = H * m; w = [.14, .27, .36, .38, .27, .195, .145, .085, .004]; side = np.tile(V(0, 0, 1.), (40, 1))
     T = nrm(np.gradient(H, axis=0)); up = nrm(side - T * np.sum(side * T, 1, keepdims=True)); o = np.cross(T, up); o *= np.sign(np.sum(o * V(s, -.6, 0), 1, keepdims=True)); W_ = np.interp(np.linspace(0, 1, 40), np.linspace(0, 1, 9), w); sec = [(1, .05), (.45, .42), (-.10, .62), (-.70, .30), (-1, 0), (-.6, -.35), (.5, -.35)]    # a ridge runs along the outer face
     P = np.stack([H + up * (W_ * a)[:, None] + o * (W_ * b)[:, None] for a, b in sec + sec[:1]], 1).reshape(-1, 3); C.add(f'Horn{s}', P, grid(8, 40) + [tuple(range(7)), tuple(range(39 * 8, 39 * 8 + 7))[::-1]], 'Black', HEAD, line='dark', lw=.020)
     g = H + up * (W_ * -.10)[:, None] + o * (W_ * .66)[:, None]; C.tube(f'HornGold{s}', g[3:37], [.010, .018, .016, .006], [.010, .018, .016, .006], 'Gold', HEAD, 5)

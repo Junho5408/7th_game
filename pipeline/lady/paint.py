@@ -111,7 +111,7 @@ def skirt():
     p = Paint(2048, 1536, (20, 340, -31.5, -8.2), WHITE, 1); GR, DK = np.array((96, 94, 104.)), np.array((36, 34, 42.))
     k = 13.                                                      # degrees per unit of height, keeps motifs upright
     def f(x, y, c):
-        a = (.45 * sm(-14.0, -21.0, y) + .55 * sm(-20.0, -26.4, y))[..., None]; c = c * (1 - a) + np.array((82, 78, 85.)) * a - 4 * a * (1 - a) * np.array((3, 5, 0.))
+        a = (.45 * sm(-14.0, -21.0, y) + .55 * sm(-20.0, -26.4, y))[..., None]; c = c * (1 - a) + np.array((86, 77, 91.)) * a - 4 * a * (1 - a) * np.array((3, 6, 0.)); h = (.80 * sm(-24.6, -29.2, y))[..., None]; c = c * (1 - h) + np.array((40, 34, 43.)) * h
         fold = .5 + .5 * np.cos(np.radians(x) * 11 + 1.3 * np.sin(np.radians(x) * 5) + y * .10); v = (sm(.45, .05, fold) * sm(-10, -14, y) * (1 - a[..., 0] * .55) * .55)[..., None]; return c * (1 - v) + c * np.array((.83, .82, .87)) * v
     p.field(f)
     for x in range(58, 320, 14): p.pen([(x, -10.5), (x + 1.5 * math.sin(x), -16), (x + 2 * math.sin(x * 2), -22)], [.004, .018, .010], (150, 144, 170), alpha=.55)
@@ -125,7 +125,7 @@ def skirt():
         for a, b in ((0, 1.75), (.17, 1.84), (.33, 2.05), (.46, 2.36)): pen([(.03 + a * .1, 2.95), (a * .62, (2.95 + b) / 2 + .02), (a, b)], [.02, .055, .10], a > 0)
         pen([(.06, 3.05), (.34, 2.92), (.58, 3.12), (.52, 3.46), (.28, 3.44), (.27, 3.24), (.40, 3.22)], [.05, .10, .11, .09, .07, .04, .02]); pen([(.80, 3.15), (.62, 3.62), (.32, 3.78), (.12, 4.15), (.0, 4.6)], [.08, .11, .09, .07, .02]); pen([(.62, 3.62), (.74, 4.05), (.56, 4.25), (.46, 4.02)], [.07, .08, .05, .02])
         pen([(.40, 3.85), (.44, 5.2), (.44, 7.5)], [.03, .05, .04]); pen([(0, 3.1), (0, 4.4), (0, 7.5)], [.05, .05, .03], False)
-    for x, z, w, c in ((87, -23.6, 1.75, (18, 15, 21)), (122, -22.6, 1.25, (27, 24, 30)), (146, -23.0, 1.15, (27, 24, 30)), (181, -23.3, 1.05, (40, 42, 54)), (214, -23.0, 1.15, (27, 24, 30)), (238, -22.6, 1.25, (27, 24, 30)), (273, -23.6, 1.75, (18, 15, 21))): window(x, z, w, c)
+    for x, z, w, c in ((87, -23.6, 1.75, (12, 9, 14)), (122, -22.6, 1.25, (14, 11, 16)), (146, -23.0, 1.15, (14, 11, 16)), (181, -23.3, 1.05, (40, 42, 54)), (214, -23.0, 1.15, (14, 11, 16)), (238, -22.6, 1.25, (14, 11, 16)), (273, -23.6, 1.75, (12, 9, 14))): window(x, z, w, c)
     return p
 
 def drape():
@@ -134,7 +134,7 @@ def drape():
     N = lambda L: [(a, -b) for a, b in L]; mask = lambda L, bl=0: (lambda im: im.filter(ImageFilter.GaussianBlur(bl * p.ky)) if bl else im)((lambda im: (ImageDraw.Draw(im).polygon(p.p(spline(N(L), 8 * len(L)) if False else N(L)), fill=255), im)[1])(Image.new('L', p.im.size, 0)))
     def tone(L, k0, k1, y0, y1, bl=0):       # a fold with a shading of its own: k0 at height y0, k1 at y1
         m = np.asarray(mask(L, bl)).astype(float)[..., None] / 255; H_, W_ = p.im.size[1], p.im.size[0]; y = p.box[3] - (np.arange(H_) + .5) / p.ky; k = (k0 + (k1 - k0) * sm(-y0, -y1, y))[:, None, None]; col = np.array(WHITE) * (1 - k) + np.array((72, 67, 78.)) * k; p.im = Image.fromarray(np.clip(np.asarray(p.im) * (1 - m) + col * m, 0, 255).astype('uint8'))
-    p.field(lambda x, y, c: c * (1 - al(y)[..., None]) + np.array((82, 78, 86.)) * al(y)[..., None])
+    p.field(lambda x, y, c: c * (1 - al(y)[..., None]) + np.array((86, 77, 91.)) * al(y)[..., None])
     A = [(1014, 320), (1013, 370), (1010, 405), (1006, 445), (1002, 486), (1009, 476), (1016, 471), (1023, 465), (1027.5, 460), (1027.5, 456), (1025.5, 452.5), (1028, 450), (1040, 444.5), (1046, 436), (1049, 420), (1051, 432), (1057, 443), (1066, 453), (1066, 430), (1063, 400), (1060, 370), (1058, 320)]
     p.poly(N([(1002, 486), (1005, 490), (1012, 484), (1020, 484), (1027, 478), (1027, 460), (1016, 471)]), LAV, alpha=.75); p.poly(N([(1013, 478), (1019, 482), (1016, 500), (1013, 530), (1008, 560), (1010, 520)]), LAV, blur=.3, alpha=.45)       # what the left fold throws on the skirt
     C_ = [(1027, 480), (1026, 500), (1025.5, 514), (1030, 521), (1036, 529), (1044, 538), (1054, 544), (1066, 547), (1078, 550), (1086, 554), (1092.5, 560), (1090, 530), (1086, 497), (1080, 455), (1073, 400), (1067, 365), (1060, 365), (1066, 430), (1067, 460)]
@@ -193,7 +193,7 @@ def hair(blue=False, ring=True):
     """Four different locks side by side; v = 1 at the root."""
     p = Paint(1024, 1024, (0, 4, 0, 1), (58, 55, 61), 2)
     if blue: p.field(lambda x, y, c: c * 0 + np.stack([np.interp(1 - y, [0, .35, .60, .8, 1], q) for q in ((104, 102, 88, 52, 38), (100, 100, 90, 54, 48), (136, 146, 164, 188, 205))], -1))
-    else: p.field(lambda x, y, c: c * 0 + np.stack([np.interp(1 - y, [0, .5, 1], q) for q in ((54, 50, 53), (51, 47, 50), (46, 44, 56))], -1))
+    else: p.field(lambda x, y, c: c * 0 + np.stack([np.interp(1 - y, [0, .5, 1], q) for q in ((35, 29, 40), (31, 26, 36), (28, 25, 48))], -1))
     for i in range(4):
         for j in range(5 if blue else 2):
             u = i + .08 + .84 * rng.random(); a, b = np.sort(rng.random(2)); b = max(b, a + .25); d = .05 * (rng.random() - .5)
@@ -204,14 +204,10 @@ def hair(blue=False, ring=True):
         for i in range(4):
             for u in np.linspace(.10, .90, 10): w = .018 + .034 * q.random(); m = .445 + .02 * math.sin(u * 7 + i); h = .025 + .055 * q.random(); g = .02 + .05 * q.random(); p.poly([(i + u - w, m), (i + u - w * .5, m + h * .7), (i + u, m + h), (i + u + w * .6, m + h * .6), (i + u + w, m), (i + u + w * .4, m - g * .7), (i + u, m - g), (i + u - w * .6, m - g * .5)], (92, 86, 88), blur=.004, alpha=.85)
         p.field(lambda x, y, c: c * (1 - .55 * np.maximum(sm(.50, .61, y) * (y < .66), sm(.965, 1., y)))[..., None])
-    if not blue and ring:    # long soft bands of light down the length
+    if not blue and ring:    # a wavy band of light across the shoulders, broken up by the strands
         q = np.random.default_rng(6)
         for i in range(4):
-            for u, w in ((.24, .045), (.50, .025), (.74, .05)): u = i + u + .05 * (q.random() - .5); p.pen([(u, .97), (u + .02, .7), (u - .01, .42), (u + .02, .10)], [.004, w, w * .8, .003], (80, 78, 86), blur=.022, alpha=.5)
-    if not blue and ring:    # the soft grey ring of light that runs around the back of the head and across the shoulders
-        for i in range(4):
-            for y, h in ((.55, .055),):
-                X = np.linspace(i + .06, i + .94, 14); Y = y + .010 * np.sin((X - i) * 9); p.poly(list(zip(X, Y + h * (.5 + .5 * np.sin((X - i) * np.pi)))) + list(zip(X, Y))[::-1], (82, 77, 86), alpha=.45, blur=.018)
+            for u in np.linspace(.08, .92, 11): w = .03 + .03 * q.random(); m = .70 + .018 * math.sin((u + i) * 6); h, g = .02 + .035 * q.random(), .02 + .05 * q.random(); p.poly([(i + u - w, m), (i + u, m + h), (i + u + w, m), (i + u, m - g)], (92, 88, 98), blur=.006, alpha=.7)
     return p.done()
 
 def veins(bg=BLACK, n=9, w=512, h=1024, sheen=(74, 74, 92)):

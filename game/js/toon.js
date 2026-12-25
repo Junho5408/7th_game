@@ -98,15 +98,19 @@ void crossLine(inout vec3 c, float x, float z, vec3 q, vec2 span, float on, floa
   float t = (x - span.x) / (span.y - span.x), d = (z - (q.x * x * x + q.y * x + q.z)) / sqrt(1. + pow(2. * q.x * x + q.y, 2.)), in_ = step(0., t) * step(t, 1.) * on;
   c = mix(c, lin(206., 184., 197.), in_ * smoothstep(-.34, 0., d) * step(d, 0.) * t * .75); c = mix(c, lin(150., 124., 138.), in_ * smoothstep(.006 + .014 * t + px, .003, abs(d)) * (.18 + .50 * t));
 }
-float profile() { // how far the camera stands to the side of the model: the direction to it, brought back into the model's own frame
+float sideways() { // how far the camera stands to the side of the model: the direction to it, brought back into the model's own frame
   vec3 wx = dFdx(vW), wy = dFdy(vW), rx = dFdx(vRest), ry = dFdy(vRest), V = normalize(cameraPosition - vW); float a = dot(wx, wx), b = dot(wx, wy), d = dot(wy, wy), k = max(a * d - b * b, 1e-20), u = dot(V, wx), v = dot(V, wy);
-  vec3 r = (rx * (u * d - v * b) + ry * (v * a - u * b)) / k + normalize(cross(rx, ry)) * dot(V, normalize(cross(wx, wy))); return smoothstep(.72, .88, abs(r.x) / max(length(r), 1e-6));
+  vec3 r = (rx * (u * d - v * b) + ry * (v * a - u * b)) / k + normalize(cross(rx, ry)) * dot(V, normalize(cross(wx, wy))); return r.x / max(length(r), 1e-6);
 }
+float profile() { return smoothstep(.72, .88, abs(sideways())); }
 void main(){
   vec4 p0 = P(0), p4 = P(4), p5 = P(5); int type = int(p0.a + .5);
   vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.), geo = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(geo, cameraPosition - vW) < 0.) geo = -geo;
 #ifdef LADY
   if (abs(vRest.x) < .0004 && vRest.y < -1.4 && vRest.z < -.1 && vRest.z > -.68 && abs(dot(n, normalize(cameraPosition - vW))) < .41 + abs(vRest.z + .375) * 1.6) discard; if (vUv2.x > 30. && abs(vRest.x) > .12 && dot(normalize(vN), normalize(cameraPosition - vW)) > .42) discard; // the ink beside the nose grows from the tip as the head turns
+#endif
+#ifdef PLATE
+  if (sideways() < -.42) discard; // the wing of the bow hides the lattice from her right
 #endif
   float key = dot(n, uLight), nl = p5.y > .5 ? dot(normalize(vRaw), uFaceLight) : key; if (p5.x > .5) nl = max(nl, dot(n, uFill) - .12);
   float open = p4.a > 0. && dot(geo, uLight) > uGraze ? 1. - covered(vW + geo * .06, uShadowBias, p4.a, .8) : 1.;
@@ -265,6 +269,9 @@ void main(){
     t *= mix(vec3(1.), vec3(1.05, 1.10, 1.13), smoothstep(.16, .26, s.r - s.g) * step(.7, s.r) * step(s.g * .85, s.b)); // the shade on her skin stays light
     s = mix(s, vec3(1., .90, .58), .42 * smoothstep(.55, .72, s.g) * smoothstep(.75, .95, s.r) * step(s.b, .5) * step(hi, 1.)); // and gold shines pale
     c = mix(c, pow(mix(t, s, pure), vec3(2.2)), uWarm * (1. - uDim) * (type == 0 ? 1. - .85 * p5.z : 1.)); }
+#ifdef LADY
+  if (p5.z > .5) { vec3 q = normalize((viewMatrix * vec4(n, 0.)).xyz); c = mix(mix(lin(238., 235., 226.), lin(232., 230., 217.), smoothstep(.30, .75, q.z - .35 * q.y + .1)), mix(lin(214., 204., 217.), lin(199., 186., 208.), smoothstep(.45, .85, dot(q, vec3(.62, -.78, -.40)))), smoothstep(.10, .18, dot(q, vec3(.62, -.78, -.40)))) * (1. - uDim); } // a pearl is drawn with a crescent of shade at its lower right, however she turns
+#endif
 #ifdef SHADE
   c *= mix(vec3(1.), vec3(.62, .60, .74), uDim);
 #endif
@@ -352,7 +359,7 @@ void main(){
 }`;
 
 export function surfaceMaterial(name, map, lady = false) {
-  return new THREE.ShaderMaterial({ name, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: name === 'Scarf' ? THREE.FrontSide : THREE.DoubleSide, transparent: name === 'Scarf', defines: { ...(lady ? { LADY: 1 } : {}), ...(/^Petal(Tip|Blue|Vein|Plain|Black|Navy)$/.test(name) ? { PETAL: 1 } : {}), ...(name === 'Scarf' ? { SHEER: 1 } : {}), ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(/^Hair/.test(name) ? { NORIM: 1 } : {}), ...(/^Fringe/.test(name) ? { TRESS: 1 } : {}), ...(/^(Hair_|HairF|HairSide|HairBack|PlaitT)$/.test(name) ? { COIF: 1 } : {}), ...(name === 'HairSide' ? { SIDEHAIR: 1 } : {}), ...(map ? { TEX: 1 } : {}), ...(name === 'Face' ? { FACE: 1 } : {}), ...(name === 'Face_' ? { BLUSH: 1 } : {}), ...(name === 'Lid_' ? { LID: 1 } : {}),  ...(name === 'Under' ? { SHADE: 1 } : {}), ...(/^(Solid|Tail)$/.test(name) ? { BLADE: 1, BLADE_A: '15.2' } : {}) } });
+  return new THREE.ShaderMaterial({ name, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: name === 'Scarf' ? THREE.FrontSide : THREE.DoubleSide, transparent: name === 'Scarf', defines: { ...(lady ? { LADY: 1 } : {}), ...(/^Petal(Tip|Blue|Vein|Plain|Black|Navy)$/.test(name) ? { PETAL: 1 } : {}), ...(name === 'Scarf' ? { SHEER: 1 } : {}), ...(name === 'BowPlate' ? { PLATE: 1 } : {}), ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(/^Hair/.test(name) ? { NORIM: 1 } : {}), ...(/^Fringe/.test(name) ? { TRESS: 1 } : {}), ...(/^(Hair_|HairF|HairSide|HairBack|PlaitT)$/.test(name) ? { COIF: 1 } : {}), ...(name === 'HairSide' ? { SIDEHAIR: 1 } : {}), ...(map ? { TEX: 1 } : {}), ...(name === 'Face' ? { FACE: 1 } : {}), ...(name === 'Face_' ? { BLUSH: 1 } : {}), ...(name === 'Lid_' ? { LID: 1 } : {}),  ...(name === 'Under' ? { SHADE: 1 } : {}), ...(/^(Solid|Tail)$/.test(name) ? { BLADE: 1, BLADE_A: '15.2' } : {}) } });
 }
 export const lineMaterial = () => new THREE.ShaderMaterial({ uniforms: shared, vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
 const depthMaterial = () => new THREE.ShaderMaterial({ vertexShader: DEPTH_VERT, fragmentShader: 'void main(){ gl_FragColor = vec4(1.); }', side: THREE.DoubleSide });

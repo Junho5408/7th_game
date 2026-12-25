@@ -186,11 +186,13 @@ def hipbow(O,old,M):
 def bangs(O,old):
     # short tips that fill the two gaps over the brows
     F=old['Fringe']; W=F['W'].mean(0)
-    for j,(x0,x1,zt,w) in enumerate(((-.93,-1.00,.24,.17),(-.74,-.76,.34,.12),(.90,.95,.24,.17),(.70,.72,.33,.12),(-1.09,-1.12,.23,.15),(1.09,1.12,.23,.15),(-1.19,-1.22,.20,.12),(1.19,1.22,.20,.12))):
+    for j,(x0,x1,zt,w) in enumerate(((-.93,-1.00,.24,.17),(-.74,-.76,.34,.12),(.90,.95,.24,.17),(.70,.72,.33,.12),(-1.08,-1.10,.24,.19),(1.03,1.05,.24,.19),(-1.19,-1.22,.10,.13),(1.19,1.22,.10,.13))):
         P=F['pos']; Q=[]
         for t in np.linspace(0,1,12):
             x=x0+(x1-x0)*t; z=1.30+(zt-1.30)*t; m=(abs(P[:,0]-x)<.14)&(abs(P[:,2]-max(z,.55))<.22); Q.append((x,(np.percentile(P[m,1],30) if m.any() else -1.6)+.02,z))
-        Q=np.array(Q); Q[:,1]=np.polyval(np.polyfit(Q[:,2],Q[:,1],2),Q[:,2]); o=tube(O,F,f'FringeFill{j}',Q,w*np.interp(np.linspace(0,1,12),[0,.35,.85,1],[.05,1,.8,.25]),F['slots'],W,ol=.010 if j<4 else 0,K=10,flat=.35); o['uv']=np.c_[np.tile(np.cos(np.linspace(0,2*np.pi,10,endpoint=False))*w,12)+11.3*j+5,np.repeat(np.linspace(0,1,12),10)]
+        Q=np.array(Q); Q[:,1]=np.polyval(np.polyfit(Q[:,2],Q[:,1],2),Q[:,2]); o=tube(O,F,f'FringeFill{j}',Q,w*np.interp(np.linspace(0,1,12),[0,.35,.85,1],[.05,1,.8 if j not in(4,5) else 1,.25 if j<4 else .7 if j<6 else .5]),F['slots'],W,ol=.010 if j<4 else .005,K=10,flat=.35); o['uv']=np.c_[np.tile(np.cos(np.linspace(0,2*np.pi,10,endpoint=False))*w,12)+11.3*j+5,np.repeat(np.linspace(0,1,12),10)]
+        if j>5: o['nrm'][-20:]=np.tile(o['nrm'][-30:-20],(2,1))
+        if j>3: o['ol']=o['ol']*(np.clip(1.15-1.5*abs(o['nrm'][:,0]),0,1)*np.clip(np.repeat(np.linspace(0,1,12),10)*8-6.6,0,1))[:,None]
 def loops(O,old):
     # beside the ear the locks cross and leave a small dark opening
     F=old['LockC-1']; W=F['W'].mean(0); H=tree([o for o in O if o['slots'][0]=='Hair' and not o['name'].startswith(('Tail','Braid','Top'))])

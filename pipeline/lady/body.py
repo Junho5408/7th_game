@@ -35,7 +35,7 @@ def yoke(u, q):
 yu, yq = np.linspace(0, 1, 34), np.linspace(-1, 1, 49); U_, Q_ = np.meshgrid(yu, yq); YK = yoke(U_, Q_)
 for S, s in SG.items():
     def yokew(P, S=S): P = np.asarray(P); return mixw(shoulderw(P), {'clavicle_' + S: .45 * np.ones(len(P)), 'upperarm_' + S: .55 * np.ones(len(P))}, sm(2.2, 3.5, np.abs(P[:, 0])))
-    P = YK.reshape(-1, 3) * V(s, 1, 1); C.add('Yoke' + S, P, grid(34, 49), 'Yoke', yokew, np.c_[U_.ravel(), .5 + .5 * Q_.ravel()], 'dark', np.where((U_ < .12) & (Q_ > 0), 0, .020).ravel(), centre=V(s * 1.9, .5, -4.2))
+    P = YK.reshape(-1, 3) * V(s, 1, 1); C.add('Yoke' + S, P, grid(34, 49), 'Yoke', yokew, np.c_[U_.ravel(), .5 + .5 * Q_.ravel()], 'dark', np.where(((U_ < .12) & (Q_ > 0)) | (Q_ > .35), 0, .020).ravel(), centre=V(s * 1.9, .5, -4.2))
 # waist: stiff white panel, strap, buckle and its scroll
 def around(z0, z1, off, a0, a1, n=60, m=5, dz=lambda t: 0 * t, th=.04): t = np.linspace(a0, a1, n); return np.vstack([torso(t, z + dz(t), off + th * math.sin(np.pi * j / (m - 1)) ** .5) for j, z in enumerate(np.linspace(z0, z1, m))]).reshape(-1, 3), grid(n, m)
 P, F = around(-7.12, -8.42, .13, -(np.pi - .85), np.pi - .85, 81, 7); C.add('Waist', P, F, 'White', trunk, None, 'soft', .018)
@@ -158,9 +158,9 @@ for S, s in SG.items():
 gw = legw('R'); onl = lambda x, z: leg(np.array([.42 + x * .80 / 1.2]), np.array([-14.35 + (z + 15.2) * .74]), .055)[0] * V(-1, 1, 1)
 og = lambda x, z: leg(np.array([.40 + x * .82]), np.array([z]), .06)[0] * V(-1, 1, 1); gq = lambda L: [((x - 298) / 254, -14.55 - (y - 250) / 254) for x, y in L]
 # ---------------------------------------------------------------- pearls, scarf
-for i, g in list(enumerate(np.linspace(-2.3, 2.3, 13)))[1:-1]: x, y = .97 * math.sin(g) * float(np.interp(abs(g), [.9, 1.53, 1.92], [1, .88, .95])), .36 - .86 * math.cos(g); C.ball(f'Pearl{i}', V(x * .93, y, -1.94 - .46 * math.cos(g) - float(np.interp(abs(g), [.9, 1.53, 1.92], [0, .13, .12]))), .160, 'Pearl', neckw, 14, 10, line='dark', lw=.011)
+for i, g in list(enumerate(np.linspace(-2.3, 2.3, 13)))[1:-1]: x, y = .97 * math.sin(g) * float(np.interp(abs(g), [.9, 1.53, 1.92], [1, .88, .95])), .36 - .86 * math.cos(g); C.ball(f'Pearl{i}', V(x * .93, y, -1.94 - .46 * math.cos(g) - float(np.interp(abs(g), [.9, 1.53, 1.92], [0, .13, .12]))), .164, 'Pearl', neckw, 10, 10, line='dark', lw=.013)
 for k, (x, y, z) in enumerate(((.814, .178, -2.188), (.878, .497, -2.090), (.849, .813, -1.975), (.68, 1.13, -1.96))):      # the pearls that go round the back, where the turn shows them (build.py sets the chest back afterwards)
-    for i, s in ((9 + k, 1), (3 - k, -1)): C.parts[:] = [q for q in C.parts if q['name'] != f'Pearl{i}']; C.ball(f'Pearl{i}', V(s * x, y - .19, z + .05), .157, 'Pearl', neckw, 14, 10, line='dark', lw=.011)
+    for i, s in ((9 + k, 1), (3 - k, -1)): C.parts[:] = [q for q in C.parts if q['name'] != f'Pearl{i}']; C.ball(f'Pearl{i}', V(s * x, y - .19, z + .05), .161, 'Pearl', neckw, 10, 10, line='dark', lw=.013)
 def pillow(name, L, o, a, b, n, d, mat, w8, bend=None, uvk=1., lw=.022, m=7, waves=0., back_=.45, line='dark', pinch=None):
     """A puffed piece of cloth: outline L in the plane (a, b) around o, thickness d along n. bend(x, y) lifts it off the plane."""
     Q = spline(list(L) + [L[0]], 6 * len(L)); c = Q.mean(0); K = len(Q); P = []; uv = []; ex = np.abs(Q).max(0)
@@ -201,9 +201,9 @@ def sheetcut(name, L, o, mat, line, lw):
     L = np.array(L, float); L = np.vstack([a + (b - a) * np.linspace(0, 1, 6, endpoint=False)[:, None] for a, b in zip(L, np.roll(L, -1, 0))]); c = L.mean(0); R_ = np.linspace(1, 0, 6); Q = np.vstack([c + (L - c) * q for q in R_]); K_ = len(L); F = grid(K_, 6) + [(i * K_ + K_ - 1, i * K_, i * K_ + K_, i * K_ + 2 * K_ - 1) for i in range(5)]
     P = onpl(Q, o); T_ = tris(F); s_ = np.cross(P[T_[:, 1]] - P[T_[:, 0]], P[T_[:, 2]] - P[T_[:, 0]]).sum(0) @ V(-.35, -1, .45) > 0; C.add(name, unset_(P), T_ if s_ else T_[:, ::-1], mat, sw, np.c_[(Q[:, 0] - 190) / 500, (1370 - Q[:, 1]) / 350], line, lw, fix=False)
 sheetcut('TailTopB', [(455, 1025), (535, 1028), (612, 1147), (690, 1262), (735, 1335), (640, 1365), (420, 1335), (436, 1222)], .040, 'Cloth', None, .010); sheetcut('TailTopA', [(395, 1040), (462, 1025), (436, 1222), (420, 1345), (320, 1365), (262, 1325), (240, 1215), (330, 1085)], .036, 'Cloth', None, .010)
-sheetcut('PlaqueA', [(442, 1100), (455, 1094), (434, 1236), (385, 1283), (318, 1312), (262, 1285), (228, 1240), (232, 1200), (332, 1168), (405, 1128)], .092, 'BowPlate', 'dark', .008); sheetcut('PlaqueB', [(455, 1094), (515, 1091), (567, 1083), (578, 1118), (640, 1222), (636, 1262), (596, 1300), (540, 1312), (478, 1278), (434, 1236)], .098, 'BowPlate', 'dark', .008)
+sheetcut('PlaqueA', [(442, 1100), (455, 1094), (434, 1236), (385, 1283), (318, 1312), (262, 1285), (228, 1240), (232, 1200), (332, 1168), (405, 1128)], .092, 'BowPlate', None, .008); sheetcut('PlaqueB', [(455, 1094), (515, 1091), (567, 1083), (578, 1118), (640, 1222), (636, 1262), (596, 1300), (540, 1312), (478, 1278), (434, 1236)], .098, 'BowPlate', None, .008)
 onb = lambda x, z: torso(tedge(KN[2] + z, KN[0] + x, 1), KN[2] + z, .19); 
-C.tube('KnotSeam', list(unset_(onpl([(461, 1030), (450, 1110), (434, 1230), (424, 1310), (418, 1360)], .112))), [.010, .013, .014, .011, .003], .008, 'Black', sw, 6)
+C.tube('KnotSeam', list(unset_(onpl([(461, 1030), (450, 1110), (434, 1230), (424, 1310), (418, 1360)], .112))), [.010, .013, .014, .011, .003], .008, 'BowPlate', sw, 6); C.parts[-1]['uv'] = np.tile([.985, .02], (len(C.parts[-1]['P']), 1))      # inked from a dark corner of the same picture, so it hides together with the lattice
 # the glove: a heart cut out over the back of the hand, the embroidery that closes it runs up the wrist
 hwL = lambda P: mixw({'forearm_L': np.ones(len(P))}, {'hand_L': np.ones(len(P))}, sm(-.35, .15, (np.asarray(P) - WR) @ FD))
 def onhand(b, a, off):

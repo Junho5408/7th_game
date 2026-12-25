@@ -165,7 +165,7 @@ def _cap(S, s, nu=57, nv=57):
         O[..., 2] = Z; f, k, b = _hits(O[m], D[m], P, T); R[m], K_[m], B[m] = f, k, b; bad = ~np.isfinite(R) | (R > 6.4); Z = np.where(bad, Z - .04, Z)
     bad = ~np.isfinite(R); print('cap', S, 'no hit', int(bad.sum()), 'radius', np.nanmin(R[~bad]), np.nanmax(R[~bad])); R[bad] = 6; R0 = R.copy()
     for _ in range(12): Q = np.pad(R, 1, mode='edge'); R = np.minimum(R0, (Q[:-2, 1:-1] + Q[2:, 1:-1] + Q[1:-1, :-2] + Q[1:-1, 2:]) / 4)
-    edge = np.minimum(np.minimum(np.arange(nu), np.arange(nu)[::-1])[None, :], np.minimum(np.arange(nv), np.arange(nv)[::-1])[:, None]); R = R - np.where(edge == 0, -.05, .050); O[..., 2] = Z; X = (O + D * R[..., None]).reshape(-1, 3); W_ = {}
+    edge = np.minimum(np.minimum(np.arange(nu), np.arange(nu)[::-1])[None, :], np.minimum(np.arange(nv), np.arange(nv)[::-1])[:, None]); R = R - np.where(edge == 0, -.05, .070 + .045 * sm(.55, .25, V_)); O[..., 2] = Z; X = (O + D * R[..., None]).reshape(-1, 3); W_ = {}
     t3 = T[K_.ravel()]; b = B.reshape(-1, 2); bw3 = np.c_[1 - b.sum(1), b]
     for n in {n for q in A_ for n in q['W']}: w_ = np.concatenate([np.broadcast_to(q['W'].get(n, 0.), (len(q['P']),)) for q in A_]); W_[n] = (w_[t3] * bw3).sum(1)
     # the cloth and what lies under it bend as one: weights evened over the cap, then handed down to the yoke and the sleeve below, or they show through once the arm hangs
@@ -179,6 +179,9 @@ def _cap(S, s, nu=57, nv=57):
         q['W'] = {n: np.broadcast_to(q['W'].get(n, 0.), (len(q['P']),)) * (1 - t_) + (W_[n][d2] if n in W_ else 0) * t_ for n in set(q['W']) | set(W_)}
     C.add('Cap' + S, X, grid(nu, nv), 'Cap', W_, np.c_[(U.ravel() + 1.55) / 3.1, 1 - V_.ravel() / 2.8], None, centre=V(s * 2.2, .2, -4.5))
 for S_, s_ in SG.items(): _cap(S_, s_)
+# under the bow the coat lies closer to her: the whole stack of cloth is pressed in together, so that nothing changes places
+for q in C.parts:
+    if q['name'].startswith(('Jacket', 'Lapel', 'Yoke', 'Collar', 'Bust', 'BowTail', 'BowSeam', 'BowPlate', 'Cap')) and not q['name'].startswith(('BustN', 'CollarGold')): p_ = q['P'] = np.array(q['P'], float); p_[:, 1] += .48 * np.exp(-((p_[:, 0] - 1.45) / .55) ** 2 - ((p_[:, 2] + 3.32) / .50) ** 2) * sm(-.3, -.7, p_[:, 1])
 exec(open(HERE + '/skirt.py').read())
 if __name__ == '__main__':
     if os.path.exists(HERE + '/moves.py') and '--still' not in sys.argv: import moves; moves.make(C)

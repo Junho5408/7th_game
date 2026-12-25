@@ -3,7 +3,7 @@
 <script type=module>
 // a neutral studio for looking at one model. view({az, el, x, y, z, h, persp}) in Blender axes: az 0 front, 90 her left; h = visible height
 import * as THREE from 'three'; import { loadModel } from '/game/js/model.js'; import { Sway } from '/game/js/sway.js'; import { LightDepth, shared } from '/game/js/toon.js';
-const q = new URLSearchParams(location.search), r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), s = new THREE.Scene(), L = new LightDepth(2048, 22); document.body.append(r.domElement); s.background = new THREE.Color('#3b3440');
+const q = new URLSearchParams(location.search), r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), s = new THREE.Scene(), L = new LightDepth(2048, 22); document.body.append(r.domElement); s.background = new THREE.Color(q.get('bg') ? '#' + q.get('bg') : '#3b3440');
 const m = await loadModel(q.get('m'), L); s.add(m.root); shared.uLineMin.value = 0; const o = new THREE.OrthographicCamera(), p = new THREE.PerspectiveCamera(); const mixer = new THREE.AnimationMixer(m.scene);
 const three = (x, y, z) => new THREE.Vector3(x, z, -y);
 window.view = ({ az = 0, el = 0, x = 0, y = 0, z = -14, h = 38, persp = 0, w = innerWidth, hh = innerHeight }) => { r.setPixelRatio(devicePixelRatio); r.setSize(w, hh); const a = az * Math.PI / 180, e = el * Math.PI / 180, t = three(x, y, z), d = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)), c = persp ? p : o, as = w / hh, D = persp ? h / 2 / Math.tan(persp * Math.PI / 360) : 120;

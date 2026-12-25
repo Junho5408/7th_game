@@ -159,31 +159,31 @@ gw = legw('R'); onl = lambda x, z: leg(np.array([.42 + x * .80 / 1.2]), np.array
 og = lambda x, z: leg(np.array([.40 + x * .82]), np.array([z]), .06)[0] * V(-1, 1, 1); gq = lambda L: [((x - 298) / 254, -14.55 - (y - 250) / 254) for x, y in L]
 # ---------------------------------------------------------------- pearls, scarf
 for i, g in enumerate(np.linspace(-2.3, 2.3, 13)): x, y = .97 * math.sin(g), .36 - .86 * math.cos(g); C.ball(f'Pearl{i}', V(x * .93, y, -1.94 - .46 * math.cos(g)), .170, 'Pearl', neckw, 14, 10, line='soft', lw=.014)
-def pillow(name, L, o, a, b, n, d, mat, w8, bend=None, uvk=1., lw=.022, m=7, waves=0., back_=.45, line='dark'):
+def pillow(name, L, o, a, b, n, d, mat, w8, bend=None, uvk=1., lw=.022, m=7, waves=0., back_=.45, line='dark', pinch=None):
     """A puffed piece of cloth: outline L in the plane (a, b) around o, thickness d along n. bend(x, y) lifts it off the plane."""
     Q = spline(list(L) + [L[0]], 6 * len(L)); c = Q.mean(0); K = len(Q); P = []; uv = []; ex = np.abs(Q).max(0)
     for sg in (1, -1):
         for r in np.linspace(1, 0, m):
-            q = c + (Q - c) * r; h = d * math.sqrt(1 - r ** 2) * (1 if sg > 0 else back_); q3 = o + np.outer(q[:, 0], a) + np.outer(q[:, 1], b) + np.outer(sg * h * (1 + waves * np.cos(np.arctan2(*(Q - c).T) * 5)) + (np.array([bend(*e) for e in q]) if bend else 0), n); P.append(q3); uv += [(.5 + .5 * e[0] / ex[0] * uvk, .5 + .5 * e[1] / ex[1] * uvk) for e in q]
+            q = c + (Q - c) * r; h = d * math.sqrt(1 - r ** 2) * (1 if sg > 0 else back_) * (np.array([pinch(*e) for e in q]) if pinch else 1); q3 = o + np.outer(q[:, 0], a) + np.outer(q[:, 1], b) + np.outer(sg * h * (1 + waves * np.cos(np.arctan2(*(Q - c).T) * 5)) + (np.array([bend(*e) for e in q]) if bend else 0), n); P.append(q3); uv += [(.5 + .5 * e[0] / ex[0] * uvk, .5 + .5 * e[1] / ex[1] * uvk) for e in q]
     P = np.vstack(P); F1 = grid(K, m); F2 = [tuple(i + K * m for i in f)[::-1] for f in F1]; T_ = tris(F1 + F2); fn = np.cross(P[T_[:len(F1) * 2][:, 1]] - P[T_[:len(F1) * 2][:, 0]], P[T_[:len(F1) * 2][:, 2]] - P[T_[:len(F1) * 2][:, 0]]).sum(0); return C.add(name, P, T_ if fn @ n > 0 else T_[:, ::-1], mat, w8, uv, None if mat == 'Scarf' else line, lw, fix=False)
 BS = .92; KN = V(1.46, -.46, -2.72); sw = lambda P: shoulderw(np.asarray(P)); fx, fz, fn_ = nrm(V(1, .18, .0)), V(0, -.15, 1), nrm(V(.12, -1, .1))
-def leafs(name, L, o, d, mat='Scarf', bend=None, k=1.): pillow(name, [(a * BS, b * BS) for a, b in L], o, fx, fz, fn_, d, mat, sw, bend, k, lw=.012, back_=1.1 if name == 'BowOut' else .5)
+def leafs(name, L, o, d, mat='Scarf', bend=None, k=1.): pillow(name, [(a * BS, b * BS) for a, b in L], o, fx, fz, fn_, d, mat, sw, bend, k, lw=.012, back_=1.1 if name == 'BowOut' else .5, pinch=(lambda x, y: .14 + .86 * float(sm(.15, .95, abs(x)))) if name in ('BowIn', 'BowOut') else None)
 soft = lambda L: [q for a, b in zip(L, L[1:] + L[:1]) for q in (tuple(np.array(a) * .84 + np.array(b) * .16), tuple(np.array(a) * .5 + np.array(b) * .5), tuple(np.array(a) * .16 + np.array(b) * .84))]      # rounded corners
 sharp = lambda L: [q for a, b in zip(L, L[1:] + L[:1]) for q in (a, tuple(np.array(a) * .93 + np.array(b) * .07), tuple(np.array(a) * .5 + np.array(b) * .5), tuple(np.array(a) * .07 + np.array(b) * .93))]      # keeps corners
 sm_ = lambda L, K=(): [q for i, a in enumerate(L) for q in ([a] if i not in K else [tuple(np.array(a) * .88 + np.array(L[i - 1]) * .12), a, tuple(np.array(a) * .88 + np.array(L[(i + 1) % len(L)]) * .12)])]      # smooth outline that keeps the corners K
 def lie(off):      # keeps a hanging tail on the cloth of the breast
     def f(x, y): X, Z = KN[0] + x, KN[2] + y; return KN[1] + .18 * x - .15 * y - torso(tedge(Z, min(X, 1.85), 1), Z, off)[1]
     return f
-leafs('BowTailB', sm_([(.06, -.42), (.38, -.60), (.66, -1.10), (.80, -1.70), (.84, -2.30), (.56, -1.95), (.26, -1.45), (.06, -.90)], (4,)), KN, .05, 'ScarfT', bend=lie(.17))
-leafs('BowTailA', sm_([(-.10, -.45), (-.34, -.85), (-.56, -1.24), (-.42, -1.75), (-.17, -2.28), (.14, -1.80), (.38, -1.30), (.18, -.72)], (4,)), KN, .05, 'ScarfT', bend=lie(.22))
+leafs('BowTailB', sm_([(.06, -.42), (.38, -.60), (.66, -1.10), (.80, -1.70), (.84, -2.30), (.56, -1.95), (.26, -1.45), (.06, -.90)], (4,)), KN, .05, 'ScarfT', bend=lie(.09))
+leafs('BowTailA', sm_([(-.10, -.45), (-.34, -.85), (-.56, -1.24), (-.42, -1.75), (-.17, -2.28), (.14, -1.80), (.38, -1.30), (.18, -.72)], (4,)), KN, .05, 'ScarfT', bend=lie(.13))
 _b = lambda L: [(a / BS, b / BS) for a, b in L]
-leafs('BowIn', sm_(_b([(-.05, .16), (-.38, .18), (-.91, .27), (-1.40, .25), (-1.73, .11), (-1.97, -.07), (-1.88, -.29), (-1.65, -.55), (-1.34, -.86), (-1.05, -1.16), (-.62, -.86), (-.28, -.48), (-.08, -.26)]), (5, 9)), KN, .38, bend=lambda x, y: .02 + .26 * min(1, abs(x) / .7) + 1.12 * max(0, -y) - .15 * max(0, y) + .04 * abs(x))
+leafs('BowIn', sm_(_b([(-.05, .16), (-.38, .18), (-.91, .27), (-1.40, .25), (-1.73, .11), (-1.97, -.07), (-1.88, -.29), (-1.65, -.55), (-1.34, -.86), (-.66, -1.30), (-.27, -.92), (-.14, -.55), (-.06, -.27)]), (5, 9)), KN, .38, bend=lambda x, y: -.06 + .34 * float(sm(.25, 1.0, abs(x))) + 1.12 * max(0, -y - .20) - .15 * max(0, y) + .04 * abs(x))
 leafs('BowOut', sm_(_b([(.08, .11), (.23, .48), (.41, .79), (.76, 1.03), (1.20, 1.19), (1.55, 1.28), (1.69, 1.21), (1.65, .59), (1.63, .31), (1.84, -.29), (1.75, -.42), (1.47, -.53), (.94, -.57), (.59, -.44), (.32, -.29), (.12, -.18)]), (6, 8, 9)), KN, .34, bend=lambda x, y: -.12 + .15 * max(0, x) - .66 * y + .05 * math.sin(x * 3.2 + y * 1.5))
-pillow('BowKnot', [(-0.446, 0.084), (-0.434, 0.105), (-0.295, 0.185), (-0.152, 0.265), (-0.127, 0.26), (-0.043, 0.168), (0.058, 0.025), (0.104, -0.042), (0.1, -0.193), (0.083, -0.21), (-0.026, -0.231), (-0.119, -0.252), (-0.14, -0.235), (-0.178, -0.109), (-0.278, 0.0), (-0.421, 0.067)], KN + fn_ * .30, fx, fz, fn_, .22, 'Cloth', sw, None, 1., lw=.008, back_=1.2, line='dark')      # a band wound round the middle, leaning
-C.tube('BowSeam', [KN + V(-.05, -.46, -.27), KN + V(.02, -.56, -.46), KN + V(.11, -.70, -.76)], [.010, .014, .004], .008, 'Black', sw, 6)
-onb = lambda x, z: torso(tedge(KN[2] + z, KN[0] + x, 1), KN[2] + z, .27); 
+pillow('BowKnot', [(-0.446, 0.084), (-0.434, 0.105), (-0.295, 0.185), (-0.152, 0.265), (-0.127, 0.26), (-0.043, 0.168), (0.058, 0.025), (0.104, -0.042), (0.1, -0.193), (0.083, -0.21), (-0.026, -0.231), (-0.119, -0.252), (-0.14, -0.235), (-0.178, -0.109), (-0.278, 0.0), (-0.421, 0.067)], KN + fn_ * .07, fx, fz, fn_, .22, 'Cloth', sw, None, 1., lw=.008, back_=1.2, line='dark')      # a band wound round the middle, leaning
+onb = lambda x, z: torso(tedge(KN[2] + z, KN[0] + x, 1), KN[2] + z, .19); 
+C.tube('BowSeam', [onb(x_, z_) + V(0, -.16 if z_ > -.3 else -.20, 0) for x_, z_ in ((-.02, -.24), (.03, -.40), (.08, -.58), (.15, -.82))], [.010, .015, .014, .004], .008, 'Black', sw, 6)
 for i, (x, w0, w1, up) in enumerate(((-.15, .14, .17, .13), (.13, .14, .18, .11))):       # on each of the two ends, right under the knot, a plate of worked bronze with open lozenges
-    gu, gv = np.meshgrid(np.linspace(-1, 1, 9), np.linspace(0, 1, 9)); q = [onb(x * (1 + .35 * v) + u * (w0 + (w1 - w0) * v), -.24 - .40 * v) + V(0, -up - .03, 0) for u, v in zip(gu.ravel(), gv.ravel())]; C.add(f'BowPlate{i}', np.array(q), grid(9, 9), 'BowPlate', sw, np.c_[.5 + .5 * gu.ravel(), 1 - gv.ravel()], 'dark', .012, centre=KN + V(0, 3, 0))
+    gu, gv = np.meshgrid(np.linspace(-1, 1, 17), np.linspace(0, 1, 9)); gv = .10 + gv * (.90 - np.interp(np.abs(gu), [0, .30, .62, 1], [.06, .18, .34, .30])); q = [onb(x * (1 + .35 * v) + u * (w0 + (w1 - w0) * v), -.24 - .40 * v) + V(0, -up - .03, 0) for u, v in zip(gu.ravel(), gv.ravel())]; C.add(f'BowPlate{i}', np.array(q), grid(17, 9), 'BowPlate', sw, np.c_[.5 + .5 * gu.ravel(), 1 - gv.ravel()], 'dark', .012, centre=KN + V(0, 3, 0))
 # the glove: a heart cut out over the back of the hand, the embroidery that closes it runs up the wrist
 hwL = lambda P: mixw({'forearm_L': np.ones(len(P))}, {'hand_L': np.ones(len(P))}, sm(-.35, .15, (np.asarray(P) - WR) @ FD))
 def onhand(b, a, off):

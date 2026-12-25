@@ -12,7 +12,7 @@ const opening = () => { // white where the eye is open; the picture spans x .15.
   x.bezierCurveTo(290, 320, 325, 270, 372, 237); x.bezierCurveTo(430, 195, 510, 167, 600, 167); x.bezierCurveTo(690, 167, 760, 185, 808, 210); x.bezierCurveTo(870, 245, 915, 300, 944, 352); x.bezierCurveTo(940, 400, 930, 445, 918, 480); x.bezierCurveTo(870, 522, 830, 538, 775, 540); x.lineTo(398, 546); x.bezierCurveTo(360, 545, 340, 535, 330, 525); x.bezierCurveTo(300, 480, 275, 440, 257, 387); x.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t; };
 export const shared = {
-  uCheek: { value: 0 }, uWink: { value: 0 }, uSquint: { value: 0 }, uGrin: { value: 0 }, uSulk: { value: 0 }, uAsh: { value: 0 }, uLips: { value: new THREE.Vector3() }, uGaze: { value: new THREE.Vector4(0, 0, 1, 0) }, uEye: { value: opening() }, uPress: { value: new THREE.Vector4(426, 393, 31, 38) }, uPressed: { value: new THREE.Vector3() }, uHush: { value: 0 },
+  uCheek: { value: 0 }, uWink: { value: 0 }, uSquint: { value: 0 }, uGrin: { value: 0 }, uSulk: { value: 0 }, uAsh: { value: 0 }, uLips: { value: new THREE.Vector3() }, uGaze: { value: new THREE.Vector4(0, 0, 1, 0) }, uEye: { value: opening() }, uPress: { value: new THREE.Vector4(426, 393, 31, 38) }, uPressed: { value: new THREE.Vector3() }, uHush: { value: 0 }, uWarm: { value: 0 },
   uLight: { value: LIGHT }, uFill: { value: FILL }, uFaceLight: { value: L0 },
   uPal: { value: null }, uLines: { value: [] },
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowRange: { value: 1 }, uShadowTexel: { value: 1 / 2048 }, uShadowBias: { value: .02 },
@@ -30,7 +30,7 @@ export function makePalette(pal, lines) {
       put(r, 0, cols[0], m.tip ? 3 : 1); put(r, 1, cols[1]); put(r, 2, cols[2]); put(r, 3, cols[3]); put(r, 4, thr, 0);
       if (m.tip) { put(r, 6, m.tip[0][1]); put(r, 7, m.tip[1][1]); }
     } else if (m.type === 'hair') { put(r, 0, null, 2); put(r, 4, null, m.cast); put(r, 5, [1, 0, 0]); }
-    else { put(r, 0, m.base, 0); put(r, 1, m.shade, m.lo); put(r, 2, m.spec ? m.spec[0] : null, m.hi); put(r, 3, null, m.spec ? m.spec[1] : 9); put(r, 4, null, m.cast); put(r, 5, [m.fill ? 1 : 0, m.proxy ? 1 : 0, 0]); }
+    else { put(r, 0, m.base, 0); put(r, 1, m.shade, m.lo); put(r, 2, m.spec ? m.spec[0] : null, m.hi); put(r, 3, null, m.spec ? m.spec[1] : 9); put(r, 4, null, m.cast); put(r, 5, [m.fill ? 1 : 0, m.proxy ? 1 : 0, m.name === 'Pearl' ? 1 : 0]); }
   });
   const t = new THREE.DataTexture(d, W, pal.length, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true;
   shared.uPal.value = t; shared.uLines.value = Array.from({ length: 8 }, (_, i) => new THREE.Vector3(...(lines[i] || lines[0])));
@@ -85,7 +85,7 @@ float n2(vec2 p){ return .5 * sn2(p) + .5; }
 const FRAG = /* glsl */`
 #include <common>
 precision highp int;
-uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform vec3 uLips; uniform vec4 uGaze, uPress; uniform vec3 uPressed; uniform sampler2D uEye; uniform float uFistOpen, uFlash, uCheek, uWink, uSquint, uGrin, uSulk, uHush, uAsh, uGraze, uRim, uAura, uClock, uDim; uniform vec3 uDimRim;
+uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform vec3 uLips; uniform vec4 uGaze, uPress; uniform vec3 uPressed; uniform sampler2D uEye; uniform float uFistOpen, uFlash, uCheek, uWink, uSquint, uGrin, uSulk, uHush, uAsh, uGraze, uRim, uAura, uClock, uDim, uWarm; uniform vec3 uDimRim;
 varying vec3 vN, vRaw, vRest, vW; varying vec2 vUv2; flat varying int vMat;
 ${SHADOW_GLSL}
 #ifdef HAIR
@@ -199,6 +199,23 @@ void main(){
     c = mix(c, lin(70., 26., 34.), smoothstep(1.15, .75, length((s - vec2(365.5, 413.)) / vec2(1.7, 3.6))) * k * (1. - uPressed.z)); // just the dark far corner of it, before
   }
 #endif
+  if (uWarm > 0.) { // lamplight in a warm room: the kit's characters are painted as on a sheet, under white light
+    vec3 g = c; float lit = 1. - abs(dot(n, normalize(cameraPosition - vW)));
+#ifdef COIF
+    float low = smoothstep(1.25, .15, vRest.z) * smoothstep(-.85, -1.25, vRest.y); // the fringe thins out to a light brown over the brow, the long hair sinks into warm black
+    g = g * mix(vec3(.96, .98, .84), vec3(.66, .55, .58), smoothstep(.5, -3., vRest.z)) + vec3(.052, .033, .028) * low * smoothstep(-1.1, .1, vRest.z);
+#endif
+#ifdef BLUSH
+    g *= vec3(1.05, .975, .99) * mix(vec3(1.), vec3(1., .78, .69), smoothstep(.34, .92, lit)); g *= 1. + .28 * smoothstep(.04, .22, g.b - g.g); // the iris catches the lamp // light bleeds red through the edge of the cheek
+#endif
+#ifdef SHADE
+    g *= vec3(.70, .685, .80);
+#endif
+    vec3 s = pow(max(g, 0.), vec3(1. / 2.2)); float hi = max(s.r, max(s.g, s.b)), lo = min(s.r, min(s.g, s.b)), pure = smoothstep(.30, .62, (hi - lo) / max(hi, .001)); pure = max(pure, step(1.001, max(c.r, max(c.g, c.b))));
+    vec3 t = s; t.b = mix(t.b, min(t.b, max(t.r, t.g)), .45); t *= mix(vec3(1.01, .955, .925), vec3(.915, .888, .858), smoothstep(.15, .85, dot(s, vec3(.3, .6, .1))));
+    t *= mix(vec3(1.), vec3(1.05, 1.10, 1.13), smoothstep(.16, .26, s.r - s.g) * step(.7, s.r) * step(s.g * .85, s.b)); // the shade on her skin stays light
+    s = mix(s, vec3(1., .90, .58), .42 * smoothstep(.55, .72, s.g) * smoothstep(.75, .95, s.r) * step(s.b, .5) * step(hi, 1.)); // and gold shines pale
+    c = mix(c, pow(mix(t, s, pure), vec3(2.2)), uWarm * (1. - uDim) * (type == 0 ? 1. - .85 * p5.z : 1.)); }
 #ifdef SHADE
   c *= mix(vec3(1.), vec3(.62, .60, .74), uDim);
 #endif
@@ -253,7 +270,7 @@ void main(){
 }`;
 
 export function surfaceMaterial(name, map) {
-  return new THREE.ShaderMaterial({ name, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(/^Hair/.test(name) ? { NORIM: 1 } : {}), ...(map ? { TEX: 1 } : {}), ...(name === 'Face' ? { FACE: 1 } : {}), ...(name === 'Under' ? { SHADE: 1 } : {}) } });
+  return new THREE.ShaderMaterial({ name, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(/^Hair/.test(name) ? { NORIM: 1 } : {}), ...(/^(Hair_|HairF|HairSide|HairBack|PlaitT)$/.test(name) ? { COIF: 1 } : {}), ...(map ? { TEX: 1 } : {}), ...(name === 'Face' ? { FACE: 1 } : {}), ...(name === 'Face_' ? { BLUSH: 1 } : {}), ...(name === 'Under' ? { SHADE: 1 } : {}) } });
 }
 export const lineMaterial = () => new THREE.ShaderMaterial({ uniforms: shared, vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
 const depthMaterial = () => new THREE.ShaderMaterial({ vertexShader: DEPTH_VERT, fragmentShader: 'void main(){ gl_FragColor = vec4(1.); }', side: THREE.DoubleSide });

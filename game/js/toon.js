@@ -16,7 +16,7 @@ export const shared = {
   uLight: { value: LIGHT }, uFill: { value: FILL }, uFaceLight: { value: L0 },
   uPal: { value: null }, uLines: { value: [] },
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowRange: { value: 1 }, uShadowTexel: { value: 1 / 2048 }, uShadowBias: { value: .02 },
-  uLineMin: { value: 0 }, uFarLine: { value: new THREE.Vector3(.50, .40, .49) }, uFistOpen: { value: 0 }, uFlash: { value: 0 }, uAura: { value: 0 }, uClock: { value: 0 }, uDim: { value: 0 }, uBurn: { value: 0 }, uTip: { value: 0 }, uDimRim: { value: new THREE.Color(.10, .32, 1.) }, uRim: { value: 0 }, uGraze: { value: .1 }, uFlashColor: { value: new THREE.Color(1, 0.05, 0.12) },
+  uLineMin: { value: 0 }, uFarLine: { value: new THREE.Vector3(.58, .48, .56) }, uFistOpen: { value: 0 }, uFlash: { value: 0 }, uAura: { value: 0 }, uClock: { value: 0 }, uDim: { value: 0 }, uBurn: { value: 0 }, uTip: { value: 0 }, uDimRim: { value: new THREE.Color(.10, .32, 1.) }, uRim: { value: 0 }, uGraze: { value: .1 }, uFlashColor: { value: new THREE.Color(1, 0.05, 0.12) },
 };
 
 // one row of eight texels per material
@@ -121,14 +121,21 @@ void main(){
     float lo = .62 + .95 * n1d(U * 4.6), hi = 1.22 + .5 * n1(U * 3.1), ring = ramp(Z, lo, lo + .16) * (1. - ramp(Z, hi - .16, hi));
     float inhead = (1. - ramp(abs(vRest.x), 1.62, 1.80)) * (1. - ramp(vRest.y, 1.72, 1.90)); ring *= inhead * ramp(n1(U * 2.3), .40, .50) * (1. - ramp(vRest.y, .2, .6));
     // the hair under the crossed locks at the back: one flat mauve band with a scalloped upper edge
-    float ex = (abs(vRest.x) + max(1.5 - vRest.y, 0.)) * 1.6, edge = min(.06 + .24 * smoothstep(.0, 1.6, abs(vRest.x)), .33 - 2.2 * max(0., 1.02 - vRest.y)) - .13 * pow(1. - abs(fract(ex) - .5) * 2., .8), px_ = fwidth(Z), nape = step(.36, vRest.y) * inhead * step(abs(vRest.x), 1.62 - .25 * step(Z, -.45)) * step(-2.2, Z);
+    float edge = min(-.06 + .14 * vRest.x * vRest.x, .28 - 1.5 * max(0., .95 - vRest.y)); // one smooth sweep, two loose locks running down to it
+    edge -= .13 * exp(-pow((vRest.x + .42) / .16, 2.)) + .15 * exp(-pow((vRest.x - .34) / .15, 2.));
+    float px_ = fwidth(Z), nape = step(.36, vRest.y) * inhead * step(abs(vRest.x), 1.33) * step(-2.2, Z);
     float back = ramp(vRest.y, .45, .9) * inhead * step(edge, Z), tail = 1. - inhead; c = mix(c, mix(lin(208.,186.,195.), lin(176.,142.,156.), g), tail * step(-50., U) * ramp(n1(U * 3.3 + 3.) - .10 * ramp(-Z, 6., 1.), .60, .635) * ramp(-Z, .6, 2.6) * .85); if (U < -50.) c *= vec3(1.01, .955, .975); c = mix(c, A, back * .7); // locks combed across each other from tie to tie
+    { // a few long pen lines run down through the fringe
+      float fr = step(vRest.y, -.7) * step(abs(vRest.x), 1.3), t_ = clamp((1.75 - Z) / 1.5, 0., 1.), g_ = 9.; g_ = min(g_, abs(vRest.x - mix(-1.02, -.66, pow(t_, .55) + .05 * sin(t_ * 3.1)))); g_ = min(g_, abs(vRest.x - mix(-.62, -.34, pow(t_, .8))) + .02 * step(t_, .3)); g_ = min(g_, abs(vRest.x - mix(.02, .10, t_) - .05 * sin(t_ * 3.1)) + 9. * step(t_, .22));
+      g_ = min(g_, abs(vRest.x - mix(.56, .44, t_) - .05 * sin(t_ * 3.1)) + 9. * step(t_, .35)); g_ = min(g_, abs(vRest.x - mix(.68, .96, pow(t_, .6)))); float fw_ = fwidth(vRest.x);
+      c = mix(c, lin(176., 160., 172.), fr * smoothstep(.004 + .012 * t_ + fw_, .003, g_) * step(.02, t_) * step(t_, .99) * (.75 * smoothstep(0., .75, t_))); }
     crossLine(c, vRest.x, Z, vec3(-0.190, 0.768, 1.629), vec2(1.240, -0.450), back, px_);
     crossLine(c, vRest.x, Z, vec3(-0.260, -1.320, 0.665), vec2(-1.560, -0.450), back, px_);
     crossLine(c, vRest.x, Z, vec3(-0.430, 1.096, 0.688), vec2(1.110, -0.190), back, px_);
     crossLine(c, vRest.x, Z, vec3(-0.054, -0.883, 0.281), vec2(-1.620, -0.060), back, px_);
     crossLine(c, vRest.x, Z, vec3(-0.007, 0.737, 0.054), vec2(1.370, -0.060), back, px_);
     crossLine(c, vRest.x, Z, vec3(-0.580, -1.986, -0.844), vec2(-1.690, -0.580), back, px_);
+    c = mix(c, c * vec3(.93, .83, .87), nape * smoothstep(edge + .42, edge, Z)); // the white fades to mauve before it ends
     c = mix(c, mix(lin(196.,166.,180.), lin(180.,146.,160.), ramp(Z, edge - .15, -1.5)), nape * smoothstep(edge + px_, edge - px_, Z)); c = mix(c, lin(146.,116.,130.), nape * smoothstep(.022 + px_, .012, abs(Z - edge)) * .8);
     c = mix(c, vec3(1., .991, 1.), ring * ramp(dot(n, normalize(cameraPosition - vW)), .45, .72) * lit * .62 * (1. - .72 * max(uHush, uAsh)));
     c *= mix(vec3(1.), vec3(.87, .84, .86), max(uHush, uAsh)); // the close shot on air: soft grey silver instead of white
@@ -139,8 +146,12 @@ void main(){
 #ifdef TEX
     A = texture2D(uMap, vUv2).rgb;
 #endif
+#if defined(SHEER) && defined(LADY)
+    A = mix(A, lin(224., 220., 236.), .85 * smoothstep(.50, .80, -geo.x) * step(vRest.x, 1.45)); // seen from the side the stitching sinks into the fold
+#endif
 #ifdef PETAL
-    if (gl_FrontFacing) A = mix(lin(74., 71., 88.), lin(26., 24., 34.), smoothstep(.15, 1., length((vUv2 - vec2(.5, .35)) * vec2(1.8, 1.5))));      // the bright side of a petal never shows from behind
+    if (gl_FrontFacing) A = mix(lin(70., 67., 90.), lin(27., 26., 34.), smoothstep(-.10, 1.05, 1. - vUv2.y + 1.3 * (vUv2.x - .5) * (vUv2.x - .5) + .05 * cos(vUv2.x * 22.)));      // the bright side of a petal never shows from behind
+    A = mix(A, lin(16., 14., 20.), max(smoothstep(.955, .980, 1. - vUv2.y), smoothstep(.93, .97, abs(vUv2.x * 2. - 1.))));      // every petal keeps a thin black rim
 #endif
 #ifdef FACE
     if (uGaze.w > .001 && vRest.y < -.2) { // the eye redrawn inside its own lids so that the iris can roll and shrink. uGaze: across, up, size, on
@@ -304,7 +315,7 @@ void main(){
   // hundreds of strands would turn to noise far away, so their lines grow softer instead of staying one pixel wide
   float hair = step(abs(_mat.y - 2.), .5) * step(1e-6, uLineMin) * smoothstep(40., 110., distance(w.xyz, cameraPosition)); vC = mix(vC, uFarLine, hair * .75);
   float glow = max(_mat.y < .5 ? uFlash : 0., uAura * (_mat.y > 1.5 && _mat.y < 2.5 ? .7 : 1.)); vC = mix(vC, mix(uFlashColor, vec3(1.), .18 - .14 * uAura) * 1.5, min(1., glow)); // charged: the ink line turns to light
-  w.xyz += d * max(wd, min(far * (1. - (uFarLine.x < .1 ? .9 : .45) * hair), wd * 2.6)) * (1. + glow * (1.5 + 1.1 * uAura)); gl_Position = projectionMatrix * viewMatrix * w;
+  w.xyz += d * max(wd, min(far * (1. - (uFarLine.x < .1 ? .9 : .05) * hair), wd * (uFarLine.x < .1 ? 2.6 : 2.6 + 2.4 * hair))) * (1. + glow * (1.5 + 1.1 * uAura)); gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 const LINE_FRAG = /* glsl */`
 varying vec3 vC; varying float vFront;
@@ -325,7 +336,7 @@ void main(){
 }`;
 
 export function surfaceMaterial(name, map, lady = false) {
-  return new THREE.ShaderMaterial({ name, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: name === 'Scarf' ? THREE.FrontSide : THREE.DoubleSide, transparent: name === 'Scarf', defines: { ...(lady ? { LADY: 1 } : {}), ...(/^Petal(Tip|Blue|Black|Navy)$/.test(name) ? { PETAL: 1 } : {}), ...(name === 'Scarf' ? { SHEER: 1 } : {}), ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(/^Hair/.test(name) ? { NORIM: 1 } : {}), ...(/^Fringe/.test(name) ? { TRESS: 1 } : {}), ...(/^(Hair_|HairF|HairSide|HairBack|PlaitT)$/.test(name) ? { COIF: 1 } : {}), ...(name === 'HairSide' ? { SIDEHAIR: 1 } : {}), ...(map ? { TEX: 1 } : {}), ...(name === 'Face' ? { FACE: 1 } : {}), ...(name === 'Face_' ? { BLUSH: 1 } : {}), ...(name === 'Lid_' ? { LID: 1 } : {}),  ...(name === 'Under' ? { SHADE: 1 } : {}), ...(/^(Solid|Tail)$/.test(name) ? { BLADE: 1, BLADE_A: '15.2' } : {}) } });
+  return new THREE.ShaderMaterial({ name, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: name === 'Scarf' ? THREE.FrontSide : THREE.DoubleSide, transparent: name === 'Scarf', defines: { ...(lady ? { LADY: 1 } : {}), ...(/^Petal(Tip|Blue|Vein|Black|Navy)$/.test(name) ? { PETAL: 1 } : {}), ...(name === 'Scarf' ? { SHEER: 1 } : {}), ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(/^Hair/.test(name) ? { NORIM: 1 } : {}), ...(/^Fringe/.test(name) ? { TRESS: 1 } : {}), ...(/^(Hair_|HairF|HairSide|HairBack|PlaitT)$/.test(name) ? { COIF: 1 } : {}), ...(name === 'HairSide' ? { SIDEHAIR: 1 } : {}), ...(map ? { TEX: 1 } : {}), ...(name === 'Face' ? { FACE: 1 } : {}), ...(name === 'Face_' ? { BLUSH: 1 } : {}), ...(name === 'Lid_' ? { LID: 1 } : {}),  ...(name === 'Under' ? { SHADE: 1 } : {}), ...(/^(Solid|Tail)$/.test(name) ? { BLADE: 1, BLADE_A: '15.2' } : {}) } });
 }
 export const lineMaterial = () => new THREE.ShaderMaterial({ uniforms: shared, vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
 const depthMaterial = () => new THREE.ShaderMaterial({ vertexShader: DEPTH_VERT, fragmentShader: 'void main(){ gl_FragColor = vec4(1.); }', side: THREE.DoubleSide });

@@ -1,6 +1,6 @@
 # last pass before packing: measured against the turnaround sheet (3x pixels: 46.8 to a unit, x 457 and z -10.26 at y 735)
 import numpy as np, math, re, more
-from PIL import Image,ImageDraw
+from PIL import Image,ImageDraw,ImageFilter
 from scipy.spatial import cKDTree
 lin=lambda c:[(v/255/12.92 if v/255<=.04045 else ((v/255+.055)/1.055)**2.4) for v in c]
 nrm=lambda v:np.asarray(v,float)/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9)
@@ -15,7 +15,7 @@ def palette(M):
     s('Boot',(70,66,64),(66,62,61)); s('ToeCap',(60,56,55),(44,41,41),spec=None); s('SoleRed',(74,32,34),(50,22,25)); s('Lavender',(196,196,210),(150,148,168)); s('Bronze',(176,140,98)); s('Tassel',(150,26,34))
     for n in('Frill','White','Ruffle'): s(n,(246,245,248),(218,214,224))
     s('Ruffle',lo=-.35,hi=-.10); s('Glove',(70,68,73),(44,42,47)); s('BlackCloth',(48,45,52),(37,34,40)); s('BeltDark',(52,46,48),(43,38,41),cast=0); M['OL_Cloth']=dict(name='OL_Cloth',type='line',color=lin((132,122,130)))
-    M['Skirt']['shade']=[.80,.77,.85]; M['SleeveBlack']['shade']=[.56,.54,.60]; M['SleeveRed']['shade']=[.62,.50,.54]; M['Lace']['shade']=[.76,.73,.80]; M['Torso']['shade']=[.72,.60,.62]
+    M['Skirt']['shade']=[.80,.77,.85]; M['SleeveBlack']['shade']=[.56,.54,.60]; M['SleeveRed']['shade']=[.62,.50,.54]; M['Lace']['shade']=[.90,.88,.93]; M['Torso']['shade']=[.72,.60,.62]
 def grid(o,name,P,uv,W,mat,line,ol=.012,close=True,flip=False):
     n,m=P.shape[:2]; T=[]
     for i in range(n-1):
@@ -38,20 +38,21 @@ def frills(O,old,M):
         t,i=phase(A,K); bump=np.sin(np.pi*t)**.55; w=np.random.RandomState(5).uniform(.7,1.25,len(K)+1)[i]; n=len(prof); P=np.zeros((n,361,3)); uv=np.zeros((n,361,2))
         for r,(u,hx,hy,z) in enumerate(prof):
             k=amp*u**.8*w*(bump-.55); dz=(top*wave)*.33*-1; P[r,:,0]=(hx+k+dz)*X; P[r,:,1]=.07+(hy+k+dz*.8)*Y; P[r,:,2]=z+top*wave*(1 if name=='RuffleMid' else 0)+rag*u**2*(.55-bump); uv[r]=np.c_[A,np.full(361,1-u)]
-        P[:,-1]=P[:,0]; s=old[name]; j=cKDTree(s['pos']*[1,1,1.5]).query(P.reshape(-1,3)*[1,1,1.5])[1]; O.append(grid(s,name,P,uv,s['W'][j].copy(),tex,'OL_Cloth')); return K
+        P[:,-1]=P[:,0]; s=old[name]; j=cKDTree(s['pos']*[1,1,1.5]).query(P.reshape(-1,3)*[1,1,1.5])[1]; O.append(grid(s,name,P,uv,s['W'][j].copy(),tex,'OL_Cloth',ol=.020)); return K
     sk=old['Skirt']; p=sk['pos'].copy(); c=np.array([0,.07]); th_=np.arctan2(p[:,0],-(p[:,1]-c[1])); w_=-.17*np.cos(6*th_)-.05*np.cos(2*th_); f=np.clip((-10.-p[:,2])/1.1,0,1); z=np.where(f>0,-10-f*(.72-w_),p[:,2]); R=lambda z:np.interp(z,[-11.1,-10],[3.42,2.97]); k=R(z)/R(p[:,2]); m=f>0; p[m,0]*=k[m]; p[m,1]=c[1]+(p[m,1]-c[1])*k[m]; p[:,2]=z; sk['pos']=p; sk['slots'][1]='OL_Cloth'
-    U=np.linspace(0,1,9); hem=[(u,3.12+.66*u,2.52+.62*u,-10.42-1.80*u+.10*u*u) for u in U]; KA=folds(21,3); ring('Ruffle',old['Ruffle'],KA,.20,hem,0,0,'RuffleA',.24)
+    U=np.linspace(0,1,9); hem=[(u,3.12+.66*u,2.52+.62*u,-10.42-1.94*u+.10*u*u) for u in U]; KA=folds(21,3); ring('Ruffle',old['Ruffle'],KA,.23,hem,0,0,'RuffleA',.34)
     U=np.linspace(0,1,7); mid=[(u,3.24+.30*u-.05*u*u,2.62+.28*u,-10.60-.52*u) for u in U]; KB=folds(34,8); ring('RuffleMid',old['RuffleMid'],KB,.11,mid,0,1.,'RuffleB',.13)
     for tex,K,long_,seed in(('ruffleA',KA,.92,1),('ruffleB',KB,.70,2)):
         Wd,H=8192,512; im=Image.new('RGB',(Wd,H),(247,246,249)); d=ImageDraw.Draw(im); r=np.random.RandomState(seed)
         for a in K:
             for q in(-1,0,1):
                 x=(a+q)*Wd; L=H*long_*r.uniform(.62,1.05); w=Wd/len(K)
-                d.polygon([(x,H),(x+w*.34,H),(x+w*.05,H-L*.95),(x,H-L)],fill=(229,226,233)); d.polygon([(x-w*.13,H),(x,H),(x,H-L*.7)],fill=(236,233,239))
+                d.polygon([(x,H),(x+w*.34,H),(x+w*.05,H-L*.95),(x,H-L)],fill=(240,238,243)); d.polygon([(x-w*.13,H),(x,H),(x,H-L*.7)],fill=(243,241,245))
                 d.polygon([(x-7,H),(x+7,H),(x+2,H-L),(x-2,H-L)],fill=(150,142,154))
                 y=x+w*r.uniform(.42,.62); d.polygon([(y-4,H*.0),(y+4,0),(y+1,H*r.uniform(.25,.45))],fill=(176,170,180))
         if tex=='ruffleB': d.rectangle([0,0,Wd,26],fill=(226,222,230)); d.line([(0,30),(Wd,30)],fill=(164,156,168),width=7)
-        im.resize((4096,256),Image.LANCZOS).save(f'raw/{tex}.png'); M['Ruffle'+tex[-1]]=dict(M['Ruffle'],name='Ruffle'+tex[-1],tex=tex+'.png',base=[1,1,1],shade=[.83,.80,.87],cast=.15)
+        d.rectangle([0,H-(44 if tex=='ruffleB' else 12),Wd,H],fill=(158,150,162))      # the pen line along the hem
+        im.resize((4096,256),Image.LANCZOS).save(f'raw/{tex}.png'); M['Ruffle'+tex[-1]]=dict(M['Ruffle'],name='Ruffle'+tex[-1],tex=tex+'.png',base=[1,1,1],shade=[.92,.90,.94],cast=.10)
 def scale_hand(O,D):
     # the sheet's hands are a fifth longer: hand, fingers and their joints grow about the wrist
     B=D['bones']; k=1.22
@@ -81,7 +82,7 @@ def apply(O,M,D):
     mv(r'Harlequin(W|WE)?\d',(.10,-.13,-.42)); mv(r'Harlequin(W|WE)?2',(.05,-.16,-.06)); mv(r'PatchBunny',(.10,-.13,-.42))
     old['Harlequin2']['slots'][0]='HarlRed'
     q=np.array([(-1.92),(-.96),(-7.6)]); mv(r'HipTag',(-.02,.55,.05))
-    g=old['Pearl']['pos'].mean(0); mv('Pearl$',(-.04,-.03,0),1.42)
+    g=old['Pearl']['pos'].mean(0); mv('Pearl$',(-.04,-.03,0),1.42); mv(r'YokeRing-1',(-.24,0,-.15)); mv(r'YokeRing1',(.24,0,-.15)); mv(r'Harlequin(W|WE)?2',(-.05,0,.12)); c_=np.vstack([o['pos'] for o in O if o['name'].startswith('BlueBow')]).mean(0); mv(r'BlueBow',(0,0,0),.86,c_)
     n_=[o for o in O if o['name'].startswith('Plush')]; b_=np.array([.55,-1.6,-6.60])
     for o in n_: o['pos']=(o['pos']-b_)*[.93,.78,.90]+b_-np.array([0,.16,0])
     for o in n_:
@@ -90,9 +91,14 @@ def apply(O,M,D):
     b=old['PlushHatBrim']['pos'].mean(0)
     for n in('PlushHatTop','PlushHatBand'): p=old[n]['pos']; p[:,2]=b[2]+(p[:,2]-b[2])*.36
     p=old['PlushHead']['pos']; c=p.mean(0); f=p[:,1]>c[1]; p[f,1]=c[1]+(p[f,1]-c[1])*.72
+    for o in O:
+        if o['slots'][0]=='Lace' and 'Cuff' in o['name']: o['uv']=o['uv']/[3,1]
+        elif o['slots'][0]=='Lace': print('lace on',o['name']); o['uv']=o['uv']/[3,1]
     boots(O,old,M); more.cuffs(O,old); more.split(O,M); cape(O,old,M); braids(O,old); hair(O,old); hat(O,old)
     M['Check']=dict(M['Red'],name='Check',base=lin((112,24,30)),shade=lin((92,18,26)),cast=0); M['OL_Flat']=dict(M['BlackCloth'],name='OL_Flat',base=lin((150,146,156)),shade=lin((150,146,156)))
-    more.windows(O,old); more.frill(O,old); more.hands(O,D); more.checks(O,old); more.bows(O,old); more.plait(O,old); more.chin(O); more.tails(O); more.tidy(O,old); more.bangs(O,old); more.loops(O,old); M['HairGap']=dict(M['BlackCloth'],name='HairGap',base=lin((150,126,138)),shade=lin((150,126,138)),cast=0); O[:]=[o for o in O if o['name']!='HipLoop']
+    for o in O:
+        if re.match(r'Chain\d$',o['name']): o['pos']=o['pos']+[-.03,0,.10]
+    more.windows(O,old); more.frill(O,old); more.hands(O,D); more.checks(O,old); more.bows(O,old); more.plait(O,old); more.chin(O); more.tails(O); more.tidy(O,old); more.bangs(O,old); more.loops(O,old); more.slot(O,old); more.inner(O); M['HairGap']=dict(M['BlackCloth'],name='HairGap',base=lin((224,204,204)),shade=lin((224,204,204)),cast=0); O[:]=[o for o in O if o['name']!='HipLoop']
     for s in('-1','1'):   # smaller bells, one slim tassel
         c=old['Bell'+s]['pos'].mean(0)
         for o in O:
@@ -101,6 +107,33 @@ def apply(O,M,D):
         for o in O:
             if o['name'].startswith('Tassel'+s) or o['name']=='TasselCap'+s: o['pos']=(o['pos']-top)*[.72,.95,.95]+top+np.array([0,-.10,.16])
     for m in('CollarRed','Lace','White'): M[m]['cast']=0
+    M['CollarRed']['shade']=M['CollarRed']['base']
+    zz=np.array([-3.45,-3.21,-3.04,-2.86,-2.70,-2.56,-2.42,-2.2]); dy=np.array([0,-.09,-.16,-.13,-.05,0,0,0])      # the collar's edge runs straight over the shoulder, no step
+    for o in O:
+        if o['name'].startswith('Collar'): p=o['pos']; o['pos']=p+np.c_[0*p[:,0],np.interp(p[:,2],zz,dy)*np.clip((abs(p[:,0])-.9)/.4,0,1)*np.clip((.0-p[:,1])/.2,0,1),0*p[:,0]]
+    M['ToeLite']=dict(M['BlackCloth'],name='ToeLite',base=lin((92,88,86)),shade=lin((92,88,86)),cast=0); M['Blush']=dict(M['Skin'],name='Blush',base=lin((253,226,224)),shade=lin((248,216,214)),cast=0); M['BlushA']=dict(M['Skin'],name='BlushA',base=lin((254,232,230)),shade=lin((249,220,218)),cast=0)
+    M['ToeLiteA']=dict(M['ToeLite'],name='ToeLiteA',base=lin((76,72,70)),shade=lin((76,72,70)))
+    M['LegSkin']=dict(M['Skin'],name='LegSkin',shade=lin((253,232,229))); M['Emblem']=dict(M['Bronze'],name='Emblem',base=lin((216,184,138)),shade=lin((196,160,116)),cast=0)
+    ec=old['EmblemHead']['pos'].mean(0)
+    for o in O:
+        if re.match(r'Leg-?1$',o['name']): o['slots']=['LegSkin']+list(o['slots'][1:])
+        if re.match(r'(Leaf|Emblem)',o['name']): o['slots']=['Emblem']+list(o['slots'][1:])
+        if o['name'].startswith('Emblem'): o['pos']=ec+(o['pos']-ec)*[1.3,1.,1.25]
+        m_=re.match(r'(Sleeve|SleeveBack|Lining|CuffLace|PipeSl|CuffPipe|CuffBand)(-?1)$',o['name'])      # the opening bends in a round curve, not at a corner
+        if m_: p=o['pos'].copy(); q=int(m_[2]); lo=np.array([p[abs(p[:,2]-z)<.25,0].__mul__(q).max(initial=-9) if 0 else (p[abs(p[:,2]-z)<.25,0]*q).max() if (abs(p[:,2]-z)<.25).any() else 9 for z in np.arange(-12.5,-3,.25)]); e=np.interp(p[:,2],np.arange(-12.5,-3,.25),lo); p[:,0]+=q*.17*np.exp(-((p[:,2]+8.35)/.50)**2)*np.clip((p[:,0]*q-e+1.2)/.8,0,1); o['pos']=p
+    for i,q in enumerate(((254,235,233),(254,232,230),(253,229,227),(253,226,224))): M[f'Blush{i}']=dict(M['Skin'],name=f'Blush{i}',base=lin(q),shade=lin((248,221-i,219-i)),cast=0)
+    for s in(1,-1):      # a dull light on the toe, a breath of pink on the knee
+        T_=old[f'ToeCap{s}']; more.spot(O,T_,(s*1.42,-24.88),(.20,.085),'ToeLiteA',f'ToeShineA{s}',.018); more.spot(O,T_,(s*1.42,-24.88),(.11,.045),'ToeLite',f'ToeShine{s}',.024)
+        L_=old[f'Leg{s}']; [more.spot(O,L_,(s*1.38,-16.74),(.44*k,.36*k),f'Blush{i}',f'KneeBlush{s}_{i}',.008+.004*i) for i,k in enumerate((1,.8,.6,.4))]
+    O[:]=[o for o in O if o['name']!='Card3']
+    for n in('Tongue1','Tongue-1'): old[n]['slots']=['ToeCap']+old[n]['slots'][1:]
+    for n in('Bead1','Bead2'): p=old[n]['pos']; c=p.mean(0); d=p-c; old[n]['pos']=c+d*np.c_[.62*(1-.45*np.sign(d[:,2])*abs(d[:,2])/.1),np.full(len(p),.6),np.full(len(p),1.75)]      # drops, not balls
+    for o in O:      # the white edge lines of the collar lie on the cloth, not in it
+        if o['name'].startswith('CollarLine'): p=o['pos']; b=np.clip((p[:,1]-.2)/.4,0,1)[:,None]; o['pos']=p+b*np.array([0,.035,0])+(1-b)*np.c_[np.sign(p[:,0])*.012,0*p[:,0],0*p[:,0]]
+    for s in(1,-1):      # seen from the side the lace in front is edge-on: only a thin white line under the collar
+        o=old[f'CollarFrill{s}']; P=o['pos'].copy(); n=len(P)//3; b=P[:n]; m=b[:,1]<.35; q=np.argsort(b[m][:,2]); ey=np.interp(P[:,2],b[m][q,2],b[m][q,1]); k=.85*np.clip((.35-np.tile(b[:,1],3))/.4,0,1)*np.repeat([0,1,1],n); P[:,1]+=k*np.minimum(0,ey-.02-P[:,1])*np.clip((P[:,2]+5.9)/.7,0,1); o['pos']=P
+    for o in O:      # firmer pen lines on the long hair
+        if re.match(r'(Tail|Lock|Fringe|Slot|SideLoop|TopBraid)',o['name']) and o.get('ol') is not None: o['ol']=o['ol']*1.6
 def curve(P,n):
     P=np.asarray(P,float); d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; from_=np.linspace(0,d[-1],n)
     from scipy.interpolate import PchipInterpolator as I
@@ -117,9 +150,9 @@ def cape(O,old,M):
         w=W[T.query(P.reshape(-1,3))[1]].copy(); O.append(grid(s0,nm,P,uv,w,'Cape','OL_Cloth',ol=.014,close=False))
         o=O[-1]; N=o['nrm']; f=1 if N[:,1].mean()<0 else -1; o['nrm']=N*f; o['ol']=o['ol']*f; t=o['tri']; a,b,c=o['pos'][t[:,0]],o['pos'][t[:,1]],o['pos'][t[:,2]]; 
         if (np.cross(b-a,c-a)*o['nrm'][t[:,0]]).sum()<0: o['tri']=t[:,::-1]
-    Wd,H=1536,1024; im=Image.new('RGB',(Wd,H),(180,178,192)); d=ImageDraw.Draw(im)
-    for k,(u,w) in enumerate(((.18,.05),(.30,.035),(.46,.06),(.60,.04),(.74,.05),(.88,.045))): d.polygon([(u*Wd*.86,H*.06),(u*Wd*.86+w*Wd,H*.06),(u*Wd*1.02+w*Wd*.7,H*.95),(u*Wd*1.02,H*.95)],fill=(160,158,175) if k%2==0 else (194,192,205))
-    d.rectangle([0,0,int(.12*Wd),H],fill=(150,148,166))
+    Wd,H=1536,1024; im=Image.new('RGB',(Wd,H),(188,186,197)); d=ImageDraw.Draw(im)
+    for k,(u,w) in enumerate(((.18,.05),(.30,.035),(.46,.06),(.60,.04),(.74,.05),(.88,.045))): d.polygon([(u*Wd*.86,H*.06),(u*Wd*.86+w*Wd,H*.06),(u*Wd*1.02+w*Wd*.7,H*.95),(u*Wd*1.02,H*.95)],fill=(170,168,183) if k%2==0 else (198,196,207))
+    d.rectangle([0,0,int(.10*Wd),H],fill=(158,156,173)); im=im.filter(ImageFilter.GaussianBlur(14)); d=ImageDraw.Draw(im)
     for a,b in((0,1),(1,-1)):
         y=lambda v:(a+b*v)*H
         for v0,v1,c in((0,.085,(247,246,250)),(.085,.10,(142,140,160)),(.10,.17,(190,189,203)),(.17,.205,(244,243,248)),(.205,.215,(146,144,164))): d.rectangle([0,min(y(v0),y(v1)),Wd,max(y(v0),y(v1))],fill=c)
@@ -140,9 +173,11 @@ def braids(O,old):
         p=tuft['pos']; z=np.linspace(p[:,2].max()-.3,p[:,2].min()+.05,6); tail=np.array([p[abs(p[:,2]-v)<.45].mean(0) for v in z]); tw=np.array([tuft['W'][abs(p[:,2]-v)<.45].mean(0) for v in z])
         A=np.vstack([c,tail]); AW=np.vstack([w,tw]); n=400; d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(A,axis=0),axis=1))]; g=np.linspace(0,d[-1],n); Q=np.stack([np.interp(g,d,A[:,k]) for k in range(3)],1)
         for _ in range(30): Q[1:-1]=(Q[:-2]+2*Q[1:-1]+Q[2:])/4
-        QW=np.stack([np.interp(g,d,AW[:,k]) for k in range(A.shape[0] and AW.shape[1])],1); T=nrm(np.gradient(Q,axis=0)); stop=int(np.argmax(Q[:,2]<-7.7)); L=.60; m=int(g[stop]/(L*.70)); r=np.random.RandomState(4); print('plait',s,'links',m,'length',round(float(g[stop]),1))
+        QW=np.stack([np.interp(g,d,AW[:,k]) for k in range(A.shape[0] and AW.shape[1])],1)
+        a_=int(np.argmax(Q[:,2]<-1.75)); z_=np.linspace(.35,Q[a_,2],70); top=np.c_[s*np.interp(z_,[Q[a_,2],-.9,.35],[abs(Q[a_,0]),2.12,2.02]),np.interp(z_,[Q[a_,2],.35],[Q[a_,1]-1.0,1.65]),z_]      # it comes out from under the tie and hangs along the tail first
+        for _ in range(60): top[1:-1]=(top[:-2]+2*top[1:-1]+top[2:])/4
+        Q[a_:,1]-=.40*np.clip((Q[a_:,2]+4.3)/2.55,0,1)+.60*np.clip((Q[a_:,2]+8.)/3.5,0,1); Q=np.vstack([top[:-1],Q[a_:]]); QW=np.vstack([np.tile(QW[a_],(69,1)),QW[a_:]]); n=len(Q); g=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))]; T=nrm(np.gradient(Q,axis=0)); stop=int(np.argmax(Q[:,2]<-7.7)); L=.60; m=int(g[stop]/(L*.70)); r=np.random.RandomState(4); print('plait',s,'links',m,'length',round(float(g[stop]),1))
         for k in range(m):
-            if Q[min(n-1,int(np.searchsorted(g,(k+.5)*g[stop]/m)))][2]>-.55: continue
             i=min(n-1,int(np.searchsorted(g,(k+.5)*g[stop]/m))); t=T[i]; o_=nrm(Q[i]*[1,1,0]+[0,.6,0]); o_=nrm(o_-t*o_.dot(t)); b=np.cross(t,o_); q=1 if k%2 else -1; f=np.interp(k/m,[0,.12,.75,1],[.72,1,1,.80]); tt=nrm(t+b*q*.34); bb=nrm(b-tt*b.dot(tt)); O.append(lump(src[0],f'Braid{s}_{k}',Q[i]+b*q*.065*f,tt,bb*q,o_,L*1.28,.37*f,.31*f,-90+k*.9,QW[i]/QW[i].sum()))
         e=Q[max(0,stop-6):]; ew=QW[max(0,stop-6):]; j=np.linspace(0,len(e)-1,26).astype(int); side=np.cross(nrm(e[-1]-e[0]),[0,1,0])
         for k,(wd,off,cut) in enumerate(((.42,.0,1.),(.24,.20,.78),(.20,-.18,.66))):
@@ -153,7 +188,7 @@ def hair(O,old):
         if re.match(r'(Cross|Gather|Nape)-?1_',o['name']): o['line']=False
 def hat(O,old):
     b=old['Brim']; p=b['pos']; c=p.mean(0); ax=nrm(old['Crown']['pos'].mean(0)-c); ex=nrm(np.array([1,0,0])-ax*ax[0]); ey=np.cross(ax,ex); ey=ey if ey[1]<0 else -ey   # ey: towards the viewer
-    d=p-c; X,Y=d@ex,d@ey; R=np.hypot(X,Y).max(); r=np.hypot(X,Y)/R; u=X/R; v=Y/R; mix=1/(1+np.exp(-u*5)); k=r**2*(.05*np.maximum(0,u)**2+np.maximum(0,v)*(.34*mix-.30*(1-mix))-.10*np.maximum(0,-u)-.24*np.maximum(0,-v)); b['pos']=p+np.outer(k,ax)
+    d=p-c; X,Y=d@ex,d@ey; R=np.hypot(X,Y).max(); r=np.hypot(X,Y)/R; u=X/R; v=Y/R; mix=1/(1+np.exp(-u*5)); k=r**2*(.05*np.maximum(0,u)**2+np.maximum(0,v)*(.34*mix-.20*(1-mix))+.02*np.maximum(0,-u)**2-(.24+.14*(1-mix))*np.maximum(0,-v)); b['pos']=p+np.outer(k,ax)
 def boots(O,old,M):
     # narrow ankle, a sole that flares out, five rows of thick laces; toe and shaft nearly one dark brown
     Z=[-25.5,-25.1,-24.6,-24.1,-23.4,-22.6,-21.6]; K=[1.17,1.12,.98,.88,.86,.93,.99]
@@ -165,4 +200,4 @@ def boots(O,old,M):
         for o in rows:
             if o['name'].startswith('Lace'):
                 p=o['pos']; m=p.mean(0); n=len(p)//8; q=p.reshape(n,8,3) if len(p)%8==0 else None
-                if q is not None: a=q.mean(1,keepdims=True); o['pos']=(a+(q-a)*1.7).reshape(-1,3)
+                if q is not None: a=q.mean(1,keepdims=True); o['pos']=(a+(q-a)*1.45).reshape(-1,3)

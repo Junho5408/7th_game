@@ -8,6 +8,12 @@ k=next(i for i,l in enumerate(L) if l.startswith('def prof')); exec('\n'.join(L[
 for l in L:
     if l.startswith(('Thw,','Khw,')): exec(l,ns)
 TX.torso('torso.png',ns['Thw']); TX.skirt('skirt.png',ns['Khw']); TX.lace('lace.png')
+def lace3():      # three scallops to a tile: a spade, a plain one, a small cut-out
+    from PIL import Image,ImageDraw
+    a=Image.open(TX.D+'lace.png').convert('RGB'); w,h=a.size; T=Image.new('RGB',(w*3//2,h//1)); d=ImageDraw.Draw(T); d.rectangle([0,0,w*2,h],fill=(252,249,252)); d.rectangle([0,h*.93,w*2,h],fill=(40,36,42)); K=(44,40,48); u=w//2
+    X,Y=u*.5,h*.50; r=u*.15; d.polygon([(X,Y+r*1.7),(X-r*1.5,Y-r*.1),(X+r*1.5,Y-r*.1)],fill=K); [d.ellipse([X+q*r*.75-r*.8,Y-r*.85,X+q*r*.75+r*.8,Y+r*.7],fill=K) for q in(-1,1)]; d.polygon([(X,Y-r*.2),(X-r*.5,Y-r*1.5),(X+r*.5,Y-r*1.5)],fill=K)
+    X=u*2.5; d.polygon([(X-r,Y-r*.6),(X+r,Y-r*.6),(X,Y+r*.9)],fill=K); T.save(TX.D+'lace.png')
+lace3()
 from PIL import Image
 # faces: skin moved from cream to the sheet's cool pink
 for n in('face','face_noeye','mouth'):

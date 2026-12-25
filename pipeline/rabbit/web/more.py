@@ -91,7 +91,7 @@ def checks(O,old):
             Q=[c+(-e1-e2)*.5,c+(e1-e2)*.5,c+(e1+e2)*.5,c+(-e1+e2)*.5]; k+=decal(O,y[0],[((q[0]-465)/46.8,(735-q[1])/46.8-10.26) for q in Q],'Check',bv,W,f'YokeCheck{i}_{j}')
     print('checks on the yoke',k)
 def bows(O,old):
-    c=old['HemKnot']['pos'].mean(0); out=np.array([.12,.17,.0])
+    c=old['HemKnot']['pos'].mean(0); out=np.array([.12,.17,-.26])
     for o in O:
         n=o['name']
         if n.startswith(('HemBow','HemKnot')): o['pos']=(o['pos']-c)*(1.22 if 'Bow' in n else 1.1)+c+out; o['slots']=['White','OL_Cloth']; o['ol']=nrm(o['nrm'])*.014; o['line']=True
@@ -115,12 +115,12 @@ def plait(O,old):
     for o in O:
         if re.match(r'TopBraid_\d+r?$',o['name']):
             P=(o['pos']-C)@R.T+C; o['nrm']=o['nrm']@R.T; o['ol']=o['ol']@R.T
-            if o['name'].endswith('r'): q=P.reshape(-1,12,3); a=q.mean(1,keepdims=True); P=(a+(q-a)*.60).reshape(-1,3)
+            if o['name'].endswith('r'): q=P.reshape(-1,12,3); a=q.mean(1,keepdims=True); P=(a+(q-a)*1.05).reshape(-1,3)
             o['pos']=P
     r=next(o for o in O if re.match(r'TopBraid_\d+r$',o['name'])); L=[]
     for t in np.linspace(0,1,12):
-        y,z=-.56-.04*t,2.52-1.05*t; h=hair.ray_cast(Vector((9,y,z)),Vector((-1,0,0)),12)[0]; L.append(np.array([h.x+.05,y,z]))
-    L=np.array(L); w=np.interp(np.linspace(0,1,12),[0,.3,.7,1],[.004,.045,.085,.05]); a=np.linspace(0,2*np.pi,9)[:-1]; V=[];N=[]
+        y,z=-.56-.04*t,2.52-1.22*t; h=hair.ray_cast(Vector((9,y,z)),Vector((-1,0,0)),12)[0]; L.append(np.array([h.x+.05,y,z]))
+    L=np.array(L); w=np.interp(np.linspace(0,1,12),[0,.3,.7,1],[.004,.045,.075,.05]); a=np.linspace(0,2*np.pi,9)[:-1]; V=[];N=[]
     for p,q in zip(L,w):
         for g in a: V.append(p+np.array([.03*math.sin(g),q*math.cos(g),0])); N.append([math.sin(g)+.4,math.cos(g)*.4,.1])
     F=[(i*8+j,i*8+(j+1)%8,(i+1)*8+(j+1)%8) for i in range(11) for j in range(8)]+[(i*8+j,(i+1)*8+(j+1)%8,(i+1)*8+j) for i in range(11) for j in range(8)]; V=np.array(V);N=nrm(np.array(N));F=np.array(F); a_,b_,c_=V[F[:,0]],V[F[:,1]],V[F[:,2]]
@@ -129,8 +129,12 @@ def plait(O,old):
 def chin(O):
     for o in O:
         if o['name']!='Face': continue
-        P=o['pos']; b=P[:,2].min(); w=np.exp(-(P[:,0]/.30)**2)*np.clip((b+.42-P[:,2])/.42,0,1)**1.3*np.clip((-.3-P[:,1])/.5,0,1); P=P.copy(); P[:,2]-=.095*w; o['pos']=P; print('chin',b.round(2))
+        P=o['pos']; b=P[:,2].min(); w=np.exp(-(abs(P[:,0])/.46)**1.5)*np.clip((b+.55-P[:,2])/.55,0,1)**1.1*np.clip((-.3-P[:,1])/.5,0,1); P=P.copy(); P[:,2]-=.095*w; o['pos']=P; print('chin',b.round(2))
 
+from scipy.spatial import cKDTree as tree_
+def curve(P,n):
+    from scipy.interpolate import PchipInterpolator as I
+    P=np.asarray(P,float); d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; return np.stack([I(d,P[:,k])(np.linspace(0,d[-1],n)) for k in range(3)],1)
 def tails(O):
     # side view: the tails keep clear of the sleeves and end in a narrower sweep further back
     for s in(1,-1):
@@ -150,8 +154,8 @@ def tube(O,src,name,Q,w,mat,W,close=False,ol=.010,K=8,flat=1.):
     O.append(dict(src,name=name,rest=V.copy() if src['rest'] is not None else None,pos=V,nrm=N,uv=np.zeros((len(V),2)),W=np.tile(W,(len(V),1)),mat=np.zeros(len(V),int),slots=mat,ol=N*ol,tri=F,morph={},line=len(mat)>1)); return O[-1]
 def tidy(O,old):
     k=old['CuffKnot']; c=k['pos'].mean(0); W=old['CuffBow1']['W'].mean(0)
-    for j,(a,b,t) in enumerate(((.62,.20,.55),(.50,.17,-.35))):   # two open ribbon loops standing out from the clip
-        q=np.linspace(-2.7,2.7,26); R=np.c_[a*.5+a*.5*np.cos(q),b*np.sin(q)]; ct,st=math.cos(t),math.sin(t); tube(O,k,f'CuffLoop{j}',[c+np.array([.05+x*ct-z*st,.04*j,x*st+z*ct+.02]) for x,z in R],.036,['Silver','OL_Dark'],W)
+    for j,(a,b,t) in enumerate(((1.02,.20,.20),(.86,.15,-.12))):   # two open ribbon loops standing out from the clip
+        q=np.linspace(-2.7,2.7,26); R=np.c_[a*.5+a*.5*np.cos(q),b*np.sin(q)]; ct,st=math.cos(t),math.sin(t); tube(O,k,f'CuffLoop{j}',[c+np.array([.05+.62*(x*ct-z*st),.04*j+.78*(x*ct-z*st),x*st+z*ct+.02]) for x,z in R],.036,['Silver','OL_Dark'],W)
     o=old['HipStrap']; T=np.asarray(o['tri']); o['tri']=T[o['pos'][T].mean(1)[:,1]>-.25]
     for n in('PlushHatBrim','PlushHatTop','PlushHatBand'): old[n]['pos'][:,2]-=.17
     for s in(1,-1):    # the lace runs on under the two points at the back
@@ -172,6 +176,30 @@ def loops(O,old):
         P=np.array(P,float); t=np.linspace(0,len(P)-1,26); from scipy.interpolate import CubicSpline; C=CubicSpline(range(len(P)),P)(t); out=[]
         for a,b in C: q=H.ray_cast(Vector((-9,X(a),Z(b))),Vector((1,0,0)),12)[0]; out.append((min(q.x if q else -1.5,-1.35)-h,X(a),Z(b)))
         out=np.array(out); out[:,0]=np.convolve(np.pad(out[:,0],3,mode='edge'),np.ones(7)/7,'valid'); return out
-    for j,(P,w,h) in enumerate((([(452,196),(440,226),(437,254),(450,284),(462,300)],.105,.01),([(466,190),(472,220),(465,250),(448,280),(434,312)],.095,.05))):
+    for j,(P,w,h) in enumerate((([(476,196),(460,216),(446,240),(438,262),(441,282),(452,296)],.10,.02),([(468,186),(482,214),(480,244),(464,272),(444,296),(430,318)],.105,.05))):
         Q=lay(P,h); o=tube(O,F,f'SideLoop{j}',Q,w*np.interp(np.linspace(0,1,26),[0,.35,.8,1],[.05,1,.8,.1]),F['slots'],W,ol=.012,K=10); o['uv']=np.c_[np.tile(np.cos(np.linspace(0,2*np.pi,10,endpoint=False))*w,26)+3.7*j+21,np.repeat(np.linspace(0,1,26),10)]
-    Q=lay([(455,212),(454,232),(452,254)],.03); o=tube(O,F,'SideGap',Q,np.interp(np.linspace(0,1,26),[0,.5,1],[.01,.10,.02]),['HairGap'],W,ol=0,K=10,flat=1)
+    Q=lay([(474,210),(467,228),(459,248),(453,264),(449,277)],.0); o=tube(O,F,'SideGap',Q,np.interp(np.linspace(0,1,26),[0,.35,.7,.9,1],[.02,.10,.19,.15,.03]),['HairGap'],W,ol=0,K=10,flat=.2)
+
+def slot(O,old):
+    # loose strands fill the gap between the hat's chain and the side hair
+    F=old['LockC-1']; W=F['W'].mean(0)
+    for j,(P,w) in enumerate((([(-1.55,-.42,1.62),(-1.70,-.45,1.35),(-1.78,-.47,1.0),(-1.72,-.50,.45),(-1.62,-.52,.05)],.13),([(-1.50,-.30,1.62),(-1.60,-.30,1.35),(-1.66,-.32,.9),(-1.60,-.36,.3)],.12))):
+        Q=curve(P,26); o=tube(O,F,f'SlotLock{j}',Q,w*np.interp(np.linspace(0,1,26),[0,.3,.8,1],[.6,1,.8,.05]),F['slots'],W,ol=.010,K=10); o['uv']=np.c_[np.tile(np.cos(np.linspace(0,2*np.pi,10,endpoint=False))*w,26)+4.1*j+31,np.repeat(np.linspace(0,1,26),10)]
+def inner(O):
+    # one lock of each tail swings out on its own towards the sleeve, daylight between it and the rest
+    for s in(1,-1):
+        T=[o for o in O if re.match(rf'Tail(Split|Thin)?{s}[_0-9]',o['name'])]; P=np.vstack([o['pos'] for o in T]); WW=np.vstack([o['W'] for o in T]); KD=tree_(P); Q=[]
+        for z,dy in((-4.6,.45),(-5.8,.10),(-7.0,-.38),(-8.2,-.62),(-9.4,-.55),(-10.6,-.15),(-11.8,.25)):
+            m=abs(P[:,2]-z)<.3; y=np.percentile(P[m,1],3); x=np.median(P[m][P[m][:,1]<y+.5][:,0]); Q.append((x,y+dy,z))
+        Q=curve(Q,44); w=.20*np.interp(np.linspace(0,1,44),[0,.2,.6,.9,1],[.5,.9,1,.55,.03]); o=tube(O,T[0],f'TailInner{s}',Q,w,T[0]['slots'],WW[0],ol=.012,K=10,flat=.6); o['W']=WW[KD.query(o['pos'])[1]].copy(); o['uv']=np.c_[np.tile(np.cos(np.linspace(0,2*np.pi,10,endpoint=False))*.2,44)+17*s+9,np.repeat(np.linspace(0,1,44),10)]
+
+def spot(O,src,c,r,mat,name,off):
+    # a small oval of colour lying on whatever cloth is there, seen from the front
+    bv=tree([src]); K=tree_(src['pos']); V=[];N=[]; R=[(0,0)]+[(k,g) for k in(.35,.7,1.) for g in np.linspace(0,2*np.pi,24,endpoint=False)]
+    for k,g in R:
+        h=bv.ray_cast(Vector((c[0]+r[0]*k*math.cos(g),-9,c[1]+r[1]*k*math.sin(g))),Vector((0,1,0)),12); assert h[0] is not None,name; m=np.array(h[1]); m=m if m[1]<0 else -m; V.append(np.array(h[0])+m*off); N.append(m)
+    V=np.array(V);N=np.array(N); T=[(0,1+i,1+(i+1)%24) for i in range(24)]
+    for a in(0,1):
+        for i in range(24): p,q,u,v=1+a*24+i,1+a*24+(i+1)%24,1+(a+1)*24+(i+1)%24,1+(a+1)*24+i; T+=[(p,v,u),(p,u,q)]
+    T=np.array(T); a,b,d=V[T[:,0]],V[T[:,1]],V[T[:,2]]; f=(np.cross(b-a,d-a)*N[T[:,0]]).sum(1)<0; T[f]=T[f][:,::-1]
+    O.append(dict(src,name=name,rest=None,pos=V,nrm=N,uv=np.zeros((len(V),2)),W=src['W'][K.query(V)[1]].copy(),mat=np.zeros(len(V),int),slots=[mat],ol=N*0,tri=T,morph={},line=False))

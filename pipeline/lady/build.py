@@ -28,7 +28,7 @@ for S, s in SG.items():
 
 # ================================================================ paint
 wh = dict(base=(243, 243, 249), shade=(208, 203, 228), thr=.02, soft=.05); tw = (212, 207, 232); SK, SKS = (254, 237, 230), (246, 200, 192)
-C.line('dark', (38, 32, 46)); C.line('skin', (92, 44, 46)); C.line('hair', (30, 26, 33)); C.line('soft', (92, 86, 110)); C.line('glow', (96, 228, 255)); C.line('mid', (122, 114, 138))
+C.line('dark', (38, 32, 46)); C.line('skin', (112, 38, 38)); C.line('hair', (30, 26, 33)); C.line('soft', (92, 86, 110)); C.line('glow', (96, 228, 255)); C.line('mid', (122, 114, 138))
 fb, ft = (-1.6, 1.6, -1.6, 1.6), cached('face')[1]
 C.mat('Face', SK, (250, 214, 212), thr=-.30, soft=.02, cast=0, proxy=True, tex=ft, q=95); C.mat('Lid', SK, (250, 214, 212), thr=-.30, soft=.02, cast=0, proxy=True, tex=cached('face', True)[1])
 C.mat('Lash', (44, 28, 44), (36, 22, 38), cast=0); C.mat('Skin', SK, SKS, thr=.02, cast=1.2); C.mat('SkinLeg', (239, 233, 235), (240, 210, 204), thr=-.04, soft=.22, cast=1.); C.mat('SkinDim', (236, 172, 158), (222, 150, 140), cast=0); C.mat('MouthIn', (150, 50, 62), (130, 40, 54), cast=0)
@@ -47,11 +47,13 @@ def headfit(P):
     P = np.asarray(P, float); x, y, z = P.T; w = np.interp(z, [-3.6, -1.9], [0, 1]); w = w * w * (3 - 2 * w); ax = np.abs(x)
     X = np.sign(x) * np.interp(ax, [0, 1.2, 2.9, 4], [0, 1.056, 2.80, 3.9]); Y = np.interp(y, [-3, -1.62, .3, 2.5, 4], [-2.85, -1.62, .06, 2.5, 4]); Z = np.interp(z, [-6, -.34, .8, 2.1, 4], [-5.32, -.34, .66, 2.0, 3.9])
     return P + (np.c_[X, Y, Z] - P) * w[:, None]
+def deeper(P):      # the back of the head is rounder than the ball it was built on: pushed out behind the ears, nothing at the face or down the back
+    P = np.asarray(P, float); x, y, z = P.T; s = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1)); return P + np.c_[0 * x, .36 * s(.35, 1.7, y) * s(1.7, .7, z) * s(-7.5, -3.2, z), 0 * x]
 for q_ in C.parts:
     if q_['name'].startswith(('Brim', 'Crown', 'Hat', 'NeckCloth', 'NeckSkin')): continue
-    q_['P'] = headfit(q_['P']); q_['morph'] = {k: headfit(m) for k, m in q_['morph'].items()}
-for q_ in C.parts:      # the cameo and its drop hang clear of the brim
-    if q_['name'].startswith(('Brooch', 'Drop', 'Amber', 'PlaitSheet')): q_['P'] = q_['P'] + np.array([0, .05, -.26]) * (1 if q_['name'] != 'PlaitSheet' else np.interp(np.abs(q_['P'][:, :1]), [.5, 1.5], [1, 0]))
+    q_['P'] = headfit(q_['P']) if q_['name'].startswith(('Horn', 'Clasp')) else deeper(headfit(q_['P'])); q_['morph'] = {k: headfit(m) for k, m in q_['morph'].items()}
+for q_ in C.parts:      # the cameo and its drop sit at the height of the sheet
+    if q_['name'].startswith(('Brooch', 'Drop', 'Amber')): q_['P'] = q_['P'] + np.array([0, -.02, .30])
 exec(open(HERE + '/body.py').read())
 exec(open(HERE + '/skirt.py').read())
 if __name__ == '__main__':

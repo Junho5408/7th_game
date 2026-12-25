@@ -17,32 +17,34 @@ def face(closed=False):
     SK = (249, 239, 238); p = Paint(2048, 2048, (-1.6, 1.6, -1.6, 1.6), SK, 2)
     p.poly([(-1.6, 1.6), (1.6, 1.6), (1.6, .1), (1.25, .10), (1.02, .30), (.80, .66), (.55, .52), (.32, .16), (.1, .06), (-.10, -.02), (-.30, -.08), (-.52, -.06), (-.72, .35), (-1.02, .15), (-1.25, .1), (-1.6, .1)], (232, 212, 216), blur=.03, alpha=.26)  # hair shadow
     for k in (-1, 1): p.disc(k * .88, -.30, .24, .10, (255, 196, 200), blur=.11, alpha=.08)
-    p.poly([(.0, -.10), (.074, -.22), (.062, -.31), (.004, -.378), (-.056, -.31), (-.068, -.22)], (236, 192, 186), smooth=6, blur=.022, alpha=.72); p.pen([(.004, -.330), (.010, -.362), (-.002, -.392)], [.001, .0045, .001], (206, 150, 142), alpha=.5)      # the nose is a small rosy diamond
-    p.pen([(-.335, -.879), (-.24, -.881), (-.12, -.880), (0, -.884), (.12, -.880), (.24, -.881), (.335, -.878)], [.0015, .0050, .0058, .0062, .0058, .0050, .0015], (120, 78, 84), alpha=.92); p.disc(0, -.946, .09, .014, (246, 200, 194), blur=.020, alpha=.30)      # at rest the mouth is a level line
+    p.poly([(.0, -.055), (.092, -.20), (.078, -.31), (.004, -.400), (-.070, -.31), (-.086, -.20)], (238, 190, 184), smooth=6, blur=.020, alpha=.78); p.pen([(.004, -.225), (.008, -.315), (.0, -.402)], [.001, .0050, .001], (204, 140, 132), alpha=.22)      # the nose is a small rosy diamond
+    p.pen([(-.335, -.879), (-.24, -.881), (-.12, -.880), (0, -.884), (.12, -.880), (.24, -.881), (.335, -.878)], [.0030, .0062, .0070, .0074, .0070, .0062, .0030], (168, 118, 118), alpha=.92); p.disc(0, -.946, .09, .014, (246, 200, 194), blur=.020, alpha=.30)      # at rest the mouth is a level line
     for s in (-1, 1):
-        cx, cz = s * .815, .335; f = lambda L: [(cx + s * x * .90, cz + z) for x, z in L]; LA, LR = (38, 20, 40), (58, 24, 46)
-        up = [(-.330, -.040), (-.27, .046), (-.14, .092), (.03, .106), (.19, .102), (.31, .066), (.375, .005)]; lo = [(.375, .005), (.340, -.096), (.21, -.172), (-.02, -.190), (-.20, -.162), (-.325, -.060)]
-        p.pen(f([(-.30, .510), (-.10, .552), (.14, .548), (.40, .470)]), [.003, .0100, .0095, .002], (44, 34, 48), alpha=.92)                  # brow: one thin dark stroke, high up
+        cx, cz = s * .815, .365; f = lambda L: [(cx + s * x * .90, cz + z) for x, z in L]; LA, LR = (38, 20, 40), (58, 24, 46)
+        up = [(-.330, -.010), (-.27, .078), (-.14, .130), (.03, .146), (.19, .142), (.31, .108), (.375, .040)]; lo = [(.375, .040), (.362, -.09), (.30, -.186), (.12, -.180), (-.08, -.160), (-.24, -.120), (-.325, -.070)]
+        p.pen(f([(-.30, .655), (-.10, .680), (.14, .678), (.40, .625)]), [.004, .0125, .0125, .003], (92, 72, 74), alpha=.92)                  # brow: one thin dark stroke, high up
         if closed: continue
-        p.pen(f([(-.22, .192), (-.05, .238), (.14, .240), (.34, .186)]), [.001, .0055, .0060, .001], (150, 96, 112), alpha=.8)              # crease
+        p.pen(f([(-.24, .262), (-.05, .284), (.14, .284), (.36, .254)]), [.001, .0050, .0055, .001], (140, 100, 100), alpha=.7)              # crease
+        p.disc(cx + s * .15, cz - .200, .20, .050, (232, 170, 178), blur=.034, alpha=.80)          # a rosy breath under the outer half of the eye
         E = p.p(f(list(spline(up, 80)) + list(spline(lo, 80)))); mk = Image.new('L', p.im.size, 0); ImageDraw.Draw(mk).polygon(E, fill=255); mk = mk.filter(ImageFilter.GaussianBlur(1.2)); base = p.im.copy()
-        p.im.paste((246, 240, 252), (0, 0, *p.im.size)); ix, iz = cx + s * .058, cz - .034; rx, ry = .240, .246
+        p.im.paste((246, 240, 252), (0, 0, *p.im.size)); ix, iz = cx + s * .058, cz - .016; rx, ry = .242, .266
         x0, y0 = p.p([(cx - .45, cz + .35)])[0]; x1, y1 = p.p([(cx + .45, cz - .35)])[0]; x0, y0, x1, y1 = map(int, (x0, y0, x1, y1)); sub = np.asarray(p.im.crop((x0, y0, x1, y1))).astype(float); Y, X = np.mgrid[y0:y1, x0:x1]; X = p.box[0] + X / p.kx; Z = p.box[3] - Y / p.ky
         d = np.hypot((X - ix) / rx, (Z - iz) / ry); t = np.clip((iz + ry - Z) / (2 * ry), 0, 1); ramp = lambda k, C: np.stack([np.interp(t, k, [c[q] for c in C]) for q in range(3)], -1)
-        # the upper half is a deep indigo curtain whose lower edge is cut into points; below it the eye glows lilac
-        hi = ramp([0, .22, .42, .66], [(30, 24, 78), (40, 32, 110), (60, 42, 160), (88, 58, 196)]); low = ramp([.40, .66, .76, .92], [(100, 66, 204), (116, 70, 212), (190, 130, 230), (236, 196, 240)])
-        a_ = (X - ix) / rx; edge = np.interp(a_, [-1, -.80, -.70, -.52, -.40, -.22, -.12, .08, .22, .42, .52, .70, .82, 1], [.72, .72, .70, .70, .69, .69, .68, .68, .69, .69, .70, .70, .72, .72]); k = sm(edge + .10, edge - .08, t)[..., None]; col = hi * k + low * (1 - k)
-        an = np.arctan2(Z - iz, X - ix); rad = np.clip(np.cos(an * 26) + .5 * np.cos(an * 41 + 1), 0, 1.5); col = col + (rad * np.clip(d - .35, 0, 1) * np.clip(t - .20, 0, .5) * 44)[..., None] * np.array((.7, .6, 1.))       # fine rays
-        pu = sm(.62, .20, np.hypot(a_ * .82, (Z - iz + .030) / ry * 1.9))[..., None]; col = col * (1 - pu * .62) + np.array((26, 12, 84.)) * pu * .62      # only a hint of a pupil
-        ed = sm(.89, .97, d)[..., None] * (.10 + .90 * sm(.72, .45, t))[..., None]; col = col * (1 - ed) + np.array((40, 16, 104.)) * ed
+        # navy under the lash, clear blue below; a black upright pupil inside a thin rose ring, and a pool of rose light where the ring meets the lower lid
+        a_ = (X - ix) / rx; col = ramp([.08, .34, .47, .58, .72, .85], [(22, 16, 72), (30, 24, 112), (44, 36, 176), (60, 42, 218), (88, 50, 226), (112, 62, 224)])
+        an = np.arctan2(Z - iz, X - ix); rad = np.clip(np.cos(an * 26) + .5 * np.cos(an * 41 + 1), 0, 1.5); col = col + (rad * np.clip(d - .35, 0, 1) * np.clip(t - .20, 0, .5) * 24)[..., None] * np.array((.7, .6, 1.))       # fine rays
+        mix = lambda c, m, q: c * (1 - m[..., None]) + np.array(q) * m[..., None]; r_ = np.hypot(X - ix, (Z - iz + .012) * .98)
+        col = mix(col, sm(.21, .10, r_) * sm(.40, .62, t) * .55, (150, 62, 232.)); col = mix(col, sm(1.15, .72, np.hypot((X - ix) / .150, (Z - iz + .176) / .096)) * .95, (236, 134, 238.))
+        col = mix(col, sm(.0125, .0065, np.abs(r_ - .138)) * sm(.34, .66, t) * .45, (190, 84, 240.)); col = mix(col, sm(1.06, .90, np.hypot((X - ix) / .064, (Z - iz - .004) / .100)) * (.42 + .50 * sm(.34, .52, t)), (18, 12, 52.))
+        ed = sm(.87, .95, d)[..., None] * .9; col = col * (1 - ed) + np.array((22, 10, 52.)) * ed
         a = sm(1.01, .985, d)[..., None]; sub = sub * (1 - a) + col * a; p.im.paste(Image.fromarray(np.clip(sub, 0, 255).astype('uint8')), (x0, y0))
-        p.poly(f(up + [(.42, -.07), (.28, .010), (.10, .040), (-.10, .028), (-.28, -.040)]), (24, 12, 60), blur=.022, alpha=.62)          # lid shadow
-        p.disc(ix - .135, iz - .060, .036, .040, (236, 214, 250), blur=.018, alpha=.42); p.disc(ix + .095, iz - .075, .020, .026, (240, 220, 255), blur=.010, alpha=.30); base.paste(p.im, (0, 0), mk); p.im = base
-        p.pen(f([(-.40, -.055), (-.30, .046), (-.15, .114), (.03, .134), (.20, .130), (.36, .086), (.53, .062)]), [.002, .014, .026, .036, .046, .050, .002], LA)
-        p.poly(f([(.16, .140), (.40, .116), (.640, .050), (.48, .026), (.34, .010)]), LA); p.poly(f([(.30, .060), (.42, .030), (.520, -.020), (.42, -.018), (.375, -.040)]), LA)                    # the long wing
-        p.pen(f([(.375, .0), (.342, -.106), (.21, -.184), (.05, -.200), (-.10, -.196)]), [.004, .0055, .0055, .0045, .001], (196, 154, 178), alpha=.8)
-        p.pen(f([(-.22, -.232), (.02, -.246), (.26, -.222)]), [.010, .034, .010], (240, 208, 238), blur=.024, alpha=.75)      # her eye throws a little lilac light on the skin below
-    p.poly([(.862, -.015), (.873, -.058), (.888, -.070), (.873, -.082), (.862, -.125), (.851, -.082), (.836, -.070), (.851, -.058)], (88, 66, 138), alpha=.9)      # beauty mark under her left eye: a small four-pointed star
+        p.poly(f(up + [(.42, -.02), (.28, .060), (.10, .090), (-.10, .078), (-.28, .010)]), (24, 12, 60), blur=.022, alpha=.62)          # lid shadow
+        p.disc(ix - .188, iz - .074, .066, .038, (255, 253, 252), blur=.004, alpha=1); base.paste(p.im, (0, 0), mk); p.im = base
+        p.pen(f([(-.40, -.030), (-.30, .076), (-.15, .148), (.03, .170), (.20, .166), (.36, .122), (.53, .080)]), [.002, .014, .026, .036, .046, .050, .002], LA)
+        p.poly(f([(.16, .176), (.40, .152), (.640, .076), (.48, .054), (.34, .040)]), LA); p.poly(f([(.30, .096), (.42, .066), (.520, .006), (.42, .010), (.375, -.010)]), LA)                    # the long wing
+        p.pen(f([(.372, .030), (.366, -.09), (.305, -.194), (.12, -.190), (-.08, -.169), (-.24, -.127)]), [.003, .006, .010, .012, .008, .001], LA)
+        for q in ([(.330, -.180), (.275, -.194), (.350, -.236)], [(.215, -.190), (.170, -.190), (.218, -.224)], [(.368, -.090), (.356, -.135), (.405, -.152)]): p.poly(f(q), LA)          # short points along the outer half of the lower lashes
+    p.disc(.885, -.015, .024, .031, (66, 28, 160), blur=.003, alpha=1)      # beauty mark under her left eye
     return p.done()
 
 def bust():
@@ -196,12 +198,12 @@ def hair(blue=False, ring=True):
     for i in range(4):
         for j in range(5):
             u = i + .08 + .84 * rng.random(); a, b = np.sort(rng.random(2)); b = max(b, a + .25); d = .05 * (rng.random() - .5)
-            p.pen([(u, 1 - a), (u + d, 1 - (a + b) / 2), (i + .5 + (u - i - .5) * .6, max(0, 1 - b))], [.0004, .0013 + .0012 * rng.random(), .0004], ((60, 58, 140) if blue else (34, 30, 37)) if j % 3 else ((120, 120, 214) if blue else (66, 61, 68)))
+            p.pen([(u, 1 - a), (u + d, 1 - (a + b) / 2), (i + .5 + (u - i - .5) * .6, max(0, 1 - b))], [.0004, .0013 + .0012 * rng.random(), .0004], ((84, 82, 128) if blue else ((34, 30, 37) if ring else (44, 40, 44))) if j % 3 else ((112, 110, 156) if blue else (66, 61, 68)))
         if not blue and not ring and i % 2: p.pen([(i + .40, 1), (i + .42, .6), (i + .47, .0)], [.0018, .0024, .0014], (150, 128, 74))
     if not blue and not ring:      # light broken into upright slivers, and the shadow of the hat over the roots
         q = np.random.default_rng(4)
         for i in range(4):
-            for u in np.linspace(.10, .90, 10): w = .018 + .034 * q.random(); m = .445 + .02 * math.sin(u * 7 + i); h = .025 + .055 * q.random(); g = .02 + .05 * q.random(); p.poly([(i + u - w, m), (i + u - w * .5, m + h * .7), (i + u, m + h), (i + u + w * .6, m + h * .6), (i + u + w, m), (i + u + w * .4, m - g * .7), (i + u, m - g), (i + u - w * .6, m - g * .5)], (112, 105, 106), blur=.004, alpha=.85)
+            T_ = np.linspace(0, 1, 9); hi_ = .392 + .016 * np.array([0, .3, .1, -.4, -.7, -.2, .5, .3, 0]); lo_ = hi_ - np.array([.010, .015, .024, .036, .046, .030, .016, .022, .010]); p.poly(list(zip(i + T_, hi_)) + list(zip(i + T_[::-1], lo_[::-1])), (104, 98, 99), blur=.007, alpha=.72 * (i % 2 == 0) + .001)      # one broken wave of light
         p.field(lambda x, y, c: c * (1 - .32 * np.maximum(sm(.50, .61, y) * (y < .66), sm(.965, 1., y)))[..., None])
     if not blue and ring:    # a wavy band of light across the shoulders, broken up by the strands
         q = np.random.default_rng(6)

@@ -17,7 +17,7 @@ def skirtw(deg):
     return f
 # hem height by angle; the panels part along the slits. (from, to, slit height, hem table)
 FRONT = lambda z: mono(z, [-8.3, -10.2, -11.3, -13, -16, -18, -23, -27, -31], [34, 33, 38, 53, 58, 62, 67, 70, 68])       # degrees of the front edge
-PAN = [('A', 0, 109, -8.35, [(0, -29.6), (.10, -30.5), (.24, -30.85), (.40, -30.0), (.50, -28.4), (.72, -30.4), (.86, -29.0), (1, -26.0)], -20.8), ('B', 109, 158, -8.35, [(0, -29.6), (.05, -29.9), (.30, -27.6), (.44, -26.7), (.55, -27.6), (.70, -28.6), (.74, -29.6), (.93, -30.8), (1, -30.2)], -23.8), ('C', 158, 202, -8.35, [(0, -28.9), (.05, -28.6), (.18, -27.5), (.32, -26.4), (.43, -25.3), (.47, -25.6), (.56, -26.6), (.70, -27.4), (.86, -28.6), (1, -29.2)], -24.2)]
+PAN = [('A', 0, 109, -8.35, [(0, -29.6), (.10, -30.5), (.24, -30.85), (.40, -30.0), (.50, -28.4), (.72, -30.4), (.86, -29.0), (1, -26.0)], -20.8), ('B', 109, 158, -8.35, [(0, -29.6), (.05, -29.9), (.22, -28.2), (.36, -26.7), (.43, -27.6), (.57, -28.1), (.63, -28.9), (.85, -29.8), (.97, -30.7), (1, -30.4)], -23.8), ('C', 158, 202, -8.35, [(0, -28.9), (.05, -28.6), (.16, -27.5), (.28, -26.3), (.385, -25.3), (.43, -25.6), (.52, -26.1), (.64, -26.5), (.75, -26.95), (.90, -28.0), (1, -28.5)], -24.2)]
 def panelgrid(s, k0, k1, hem, slit, nu, nv, z0, off, name, mat, inner):
     P = np.zeros((nv, nu, 3)); D_ = np.zeros((nv, nu)); H = np.array(hem); hz = np.interp(np.linspace(0, 1, nu), H[:, 0], H[:, 1])
     uu_ = np.linspace(0, 1, nu); hz = hz - ((-.75 + .55 * np.abs(np.sin(uu_ * 9.4))) if inner and name[0] == 'A' else 0)      # the hem runs in waves
@@ -36,7 +36,7 @@ for n, k0, k1, z0, hem, slit in PAN:
             r = .085 if nm != 'Hem' else .16; q = np.repeat(d, 7); C.tube(f'{n}{S}{nm}', L, [.03, .13, r, r, .13, .03] if nm == 'Hem' else [.03, r, r, r], r * .6, 'Black', skirtw(q), 6)
 u_ = np.linspace(.30, .58, 16); hz_ = np.interp(u_, *np.array(PAN[2][4]).T); C.tube('NotchC', cloth(158 + 44 * u_, hz_ - .06, .02), [.02, .10, .12, .10, .02], .05, 'Glow', skirtw(np.repeat(158 + 44 * u_, 7)), 6)
 # blue light in the notch of the fishtail
-for s, S in ((1, 'L'), (-1, 'R')): d = np.linspace(126, 136, 9); d = d if s > 0 else 360 - d; z = -26.75 - .85 * np.abs(np.linspace(-1, 1, 9)); L = cloth(d, z, .04); C.tube('Notch' + S, L, [.02, .10, .13, .10, .02], .05, 'Glow', skirtw(np.repeat(d, 7)), 6)
+for s, S in ((1, 'L'), (-1, 'R')): d = np.linspace(122, 132, 9); d = d if s > 0 else 360 - d; z = -26.75 - .85 * np.abs(np.linspace(-1, 1, 9)); L = cloth(d, z, .04); C.tube('Notch' + S, L, [.02, .10, .13, .10, .02], .05, 'Glow', skirtw(np.repeat(d, 7)), 6)
 # draped cascade at the back: folded cloth that zigzags down beside the tail
 BD = np.linspace(110, 250, 281)
 DX, DZ = lambda X: (X - 1041) / 17.7, lambda Y: -31 + (700 - Y) / 17.7      # points of the sheet -> model, as seen from behind
@@ -47,7 +47,7 @@ for Y, l, r in zip(YY, EL, ER):
     off = np.array([.10 + bump(x, Y, ((1016, 440, 14, 50, .32), (1048, 470, 17, 24, .55), (1060, 525, 24, 34, .60), (1068, 566, 26, 14, .30))) for x in X]) * e + .05; P.append(cloth(d, np.full(nu_, z), off[:, None] if False else 0) + (cloth(d, np.full(nu_, z), 1.) - cloth(d, np.full(nu_, z), 0.)) * off[:, None]); D.append(d); uv.append(np.c_[(X - db[0]) / (db[1] - db[0]), np.full(nu_, (-Y - db[2]) / (db[3] - db[2]))])
 C.add('Drape', np.vstack(P), grid(nu_, len(YY)), 'Drape', skirtw(np.concatenate(D)), np.vstack(uv), None, centre=V(0, .6, -18))
 # ---------------------------------------------------------------- front panel: hangs between the slits, its hem runs down to her left
-xl = lambda z: mono(z, [-10.2, -11, -13, -16.4, -18.6], [-1.80, -1.66, -1.36, -1.0, -.95]); xr = lambda z: mono(z, [-10.2, -11.2, -13, -16.4, -18.6], [1.95, 1.86, 1.52, 1.12, .96]); [R.chain('front' + S, [V(s * .95, y, z) for y, z in ((-2.0, -10.4), (-2.05, -12.8), (-2.0, -15.2), (-1.9, -18.2))], 'hips', kind='front') for S, s in (('L', 1), ('R', -1))]
+xl = lambda z: mono(z, [-10.2, -11, -13, -16.4, -18.6], [-1.80, -1.60, -1.17, -.86, -.84]); xr = lambda z: mono(z, [-10.2, -11.2, -13, -16.4, -18.6], [1.95, 1.86, 1.52, 1.12, .96]); [R.chain('front' + S, [V(s * .95, y, z) for y, z in ((-2.0, -10.4), (-2.05, -12.8), (-2.0, -15.2), (-1.9, -18.2))], 'hips', kind='front') for S, s in (('L', 1), ('R', -1))]
 def frontw(P):       # each half lies on the thigh behind it
     P = np.asarray(P); return mixw(W.chain('frontR', (0, .8), W.one('hips'))(P), W.chain('frontL', (0, .8), W.one('hips'))(P), sm(-1.0, 1.0, P[:, 0]))
 def edgex(z, s, f, z1): e = cloth(FRONT(np.array([z]))[0], z)[0]; k = float(sm(z1, z1 - 1.0, z)); return s * e * (1 - k) + f(np.array([z]))[0] * k + s * .02
@@ -63,11 +63,11 @@ def frontpanel(z0, hem0, hem1, off, name, mat, nu_=22, nv_=30, line='dark'):
 _, Pw = frontpanel(-8.35, -15.6, -17.3, .02, 'FrontPanel', 'Panel'); _, Pb = frontpanel(-10.4, -16.5, -18.6, -.04, 'FrontUnder', 'Black')
 for nm, L in (('l', Pw[2:, 0]), ('r', Pw[2:, -1])): C.tube('FrontRim' + nm, L, .05, .04, 'White', frontw, 6, line='soft', lw=.014)
 for s, e in ((-1, xl), (1, xr)):       # black straps showing in the slits
-    z = np.linspace(-10.3 if s < 0 else -11.0, -16.0 if s < 0 else -17.6, 20); P = np.array([front(0 if s < 0 else 1, q, -.10) + V(s * (.05 + .10 * sm(-10, -14, q)), .10, 0) for q in z]); C.tube(f'SlitStrap{s}', P, [.08, .17, .19, .17, .12], .04, 'Ink3', frontw, 8, side=V(1, 0, 0))
+    z = np.linspace(-10.3 if s < 0 else -11.0, -15.6 if s < 0 else -16.9, 20); P = np.array([front(0 if s < 0 else 1, q, -.10) + V(s * (.05 + (.10 if s > 0 else .0) * sm(-10, -14, q)), .10, 0) for q in z]); C.tube(f'SlitStrap{s}', P, [.08, .17, .19, .17, .02], .04, 'Ink3', frontw, 8, side=V(1, 0, 0))
 # flowers at her left hip with a leaf below, ribbon and tassel at the sides
 hipL = lambda P: mixw({'hips': np.ones(len(P))}, W.chain('frontL')(np.asarray(P)), .25 * np.ones(len(P)))
 fw_ = W.chain('frontL', (0, .8), W.one('hips')); flower('HipA', V(2.12, -2.10, -10.35), V(.45, -1, .05), 1.02, True, 'hips', petals=7, spin=.2); flower('HipB', V(2.55, -1.92, -12.1), V(.55, -1, -.05), .78, False, fw_, 5, .45, .5); C.tube('HipStem', [(2.55, -1.95, -12.6), (2.72, -1.95, -13.3), (3.02, -1.85, -13.9)], .035, .035, 'Black', fw_, 6)
-C.tube('HipLeaf', spline([(2.75, -1.95, -13.25), (2.90, -2.0, -13.55), (3.08, -1.98, -13.9), (3.34, -1.88, -14.35)], 14), .25 * np.sin(np.linspace(.08, 3.13, 14)) ** .8, .05 * np.sin(np.linspace(.08, 3.13, 14)), 'Black', fw_, 8, side=V(1, 0, .6), line='dark', lw=.014); flower('HipR', cloth(250, -10.9, .30), cloth(250, -10.9, 1) - cloth(250, -10.9, 0), .82, True, 'hips', spin=.5)      # the blue flower at her right hip, with its two ribbons
+C.tube('HipLeaf', spline([(2.75, -1.95, -13.25), (2.90, -2.0, -13.55), (3.08, -1.98, -13.9), (3.34, -1.88, -14.35)], 14), .25 * np.sin(np.linspace(.08, 3.13, 14)) ** .8, .05 * np.sin(np.linspace(.08, 3.13, 14)), 'Black', fw_, 8, side=V(1, 0, .6), line='dark', lw=.014); flower('HipR', cloth(250, -10.9, .30), cloth(250, -10.9, 1) - cloth(250, -10.9, 0), .82, True, 'hips', spin=.5); flower('HipS', cloth(243, -12.6, .34), cloth(243, -12.6, 1) - cloth(243, -12.6, 0), .52, True, 'hips', spin=.9)      # the blue flowers at her right hip, with its two ribbons
 for k, (d0, d1, zb) in enumerate(((249, 246, -15.6), (253, 256, -14.4))): z_ = np.linspace(-11.1, zb, 12); d_ = np.linspace(d0, d1, 12); C.tube(f'HipRib{k}', cloth(d_, z_, .14 + .06 * k), [.05, .16, .22, .24, .24, .20], .025, 'Blue', skirtw(np.repeat(d_, 9)), 8, side=V(0, 1, 0), line='dark', lw=.014)
 flower('KneeF', cloth(80, -20.4, .10), cloth(80, -20.4, 1) - cloth(80, -20.4, 0) + V(0, 0, .15), .86, False, skirtw(np.array([76.])) if 0 else (lambda P: skirtw(np.full(len(P), 76.))(P)), 5, .4)
 # ---------------------------------------------------------------- tail
@@ -86,4 +86,4 @@ oj = V(0, torso(np.pi, -7.75, .30)[1], -7.75)       # clasp over the tail root
 DQ = [(0, .42), (.16, .16), (.22, -.08), (.13, -.36), (0, -.60), (-.13, -.36), (-.22, -.08), (-.16, .16)]
 C.ball('TailGemBack', oj + V(0, -.04, -.10), (.24, .05, .42), 'Black', trunk, 14, 9); C.ball('TailGem', oj + V(0, .08, -.10), (.105, .08, .20), 'Blue', trunk, 14, 10, line='dark', lw=.014)
 for m in (1, -1):       # the lyre-shaped clasp that holds the slit: heavy arms curl outwards at the top and close in a point below
-    L = [(.34 * m, .28), (.47 * m, .30), (.46 * m, .48), (.28 * m, .54), (.10 * m, .40), (.10 * m, .22), (.23 * m, .04), (.24 * m, -.16), (.075 * m, -.42), (.0, -.66)]; C.tube(f'TailMount{m}', np.array([oj + V(x, .05 + .03 * (z > .2), z) for x, z in spline(L, 56)]), [.03, .055, .075, .075, .070, .062, .068, .070, .06, .02], [.04, .06, .07, .07, .06, .05, .05, .05, .05, .02], 'Brass', trunk, 8, line='dark', lw=.016)
+    L = [(.34 * m, .28), (.47 * m, .30), (.46 * m, .48), (.28 * m, .54), (.10 * m, .40), (.10 * m, .22), (.23 * m, .04), (.24 * m, -.16), (.075 * m, -.42), (.0, -.66)]; C.tube(f'TailMount{m}', np.array([oj + V(x, .05 + .03 * (z > .2), z) for x, z in spline(L, 56)]), [.03, .055, .075, .075, .070, .062, .068, .072, .07, .05], [.04, .06, .07, .07, .06, .05, .05, .05, .05, .02], 'Brass', trunk, 8, line='dark', lw=.016)

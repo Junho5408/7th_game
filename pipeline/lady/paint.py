@@ -199,7 +199,7 @@ def hair(blue=False, ring=True):
         for j in range(5):
             u = i + .08 + .84 * rng.random(); a, b = np.sort(rng.random(2)); b = max(b, a + .25); d = .05 * (rng.random() - .5)
             p.pen([(u, 1 - a), (u + d, 1 - (a + b) / 2), (i + .5 + (u - i - .5) * .6, max(0, 1 - b))], [.0004, .0013 + .0012 * rng.random(), .0004], ((84, 82, 128) if blue else ((34, 30, 37) if ring else (44, 40, 44))) if j % 3 else ((112, 110, 156) if blue else (66, 61, 68)))
-        if not blue and not ring and i % 2: p.pen([(i + .40, 1), (i + .42, .6), (i + .47, .0)], [.0018, .0024, .0014], (150, 128, 74))
+        if not blue and not ring and i % 2: p.pen([(i + .40, 1), (i + .42, .6), (i + .47, .0)], [.0026, .0036, .0020], (178, 150, 80))
     if not blue and not ring:      # light broken into upright slivers, and the shadow of the hat over the roots
         q = np.random.default_rng(4)
         for i in range(4):

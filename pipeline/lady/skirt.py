@@ -42,7 +42,7 @@ for n, k0, k1, z0, hem, slit in PAN:
             if nm != 'Hem': k = L[:, 2] < (slit if not (n == 'A' and nm == 'EdgeA') else -11.0 if s > 0 else -10.2); L, d = L[k], d[k]
             if len(L) < 3: continue
             r = .085 if nm != 'Hem' else .09; q = np.repeat(d, 7); C.tube(f'{n}{S}{nm}', L, [.03, .13, r, r, .13, .03] if nm == 'Hem' else [.03, r, r, r, r * .7, .01], r * .6, 'Black', skirtw(q), 6)
-u_ = np.linspace(.30, .58, 16); hz_ = np.interp(u_, *np.array(PAN[2][4]).T); dn_ = np.array([CE(z) + (360 - 2 * CE(z)) * u for u, z in zip(u_, hz_)]); C.tube('NotchC', cloth(dn_, hz_ - .06, .02), [.02, .10, .12, .10, .02], .05, 'Glow', skirtw(np.repeat(dn_, 7)), 6)
+u_ = np.linspace(.24, .56, 25); hz_ = np.interp(u_, *np.array(PAN[2][4]).T); dn_ = np.array([CE(z) + (360 - 2 * CE(z)) * u for u, z in zip(u_, hz_)]); C.tube('NotchC', cloth(dn_, hz_ - .06, .02), [.02, .10, .12, .10, .02], .05, 'Glow', skirtw(np.repeat(dn_, 7)), 6)
 # blue light in the notch of the fishtail: a deep blue border that turns bright at the point
 for s, S in ((1, 'L'), (-1, 'R')):
     qh = np.array(HB); un = qh[int(np.argmax(np.where((qh[:, 0] > .1) & (qh[:, 0] < .9), qh[:, 1], -99))), 0]
@@ -57,7 +57,7 @@ YY = np.r_[np.linspace(299.4, 480, 48), np.linspace(483, 582, 50)]; EL = np.inte
 P = []; D = []; uv = []; bump = lambda X, Y, L: max(math.exp(-((X - a) / w) ** 2 - ((Y - b) / h) ** 2) * k for a, b, w, h, k in L)
 for Y, l, r in zip(YY, EL, ER):
     z = DZ(Y); ref = -cloth(BD, np.full(len(BD), z))[:, 0]; X = np.linspace(l, r, nu_); d = np.interp(DX(X), ref, BD) if ref[-1] > ref[0] else np.interp(DX(X), ref[::-1], BD[::-1]); e = np.minimum(1, np.minimum(np.arange(nu_), np.arange(nu_)[::-1]) / 5)
-    off = np.array([.10 + bump(x, Y, ((1016, 440, 14, 50, .32), (1048, 470, 17, 24, .55), (1060, 525, 24, 34, .60), (1068, 566, 26, 14, .30))) for x in X]) * e + .05; P.append(cloth(d, np.full(nu_, z), off[:, None] if False else 0) + (cloth(d, np.full(nu_, z), 1.) - cloth(d, np.full(nu_, z), 0.)) * off[:, None]); D.append(d); uv.append(np.c_[(X - db[0]) / (db[1] - db[0]), np.full(nu_, (-Y - db[2]) / (db[3] - db[2]))])
+    off = np.array([.10 + bump(x, Y, ((1016, 440, 14, 50, .32), (1048, 470, 17, 24, .55), (1060, 525, 24, 34, .60), (1068, 566, 26, 14, .30))) for x in X]) * e + .05; zz_ = DZ(np.minimum(Y, np.interp(X, [1030, 1036, 1040, 1046, 1052, 1060, 1070, 1080, 1088, 1093], [582, 581, 580, 575, 573.5, 576, 576, 572, 565, 560]))); P.append(cloth(d, zz_, 0) + (cloth(d, zz_, 1.) - cloth(d, zz_, 0.)) * off[:, None]); D.append(d); uv.append(np.c_[(X - db[0]) / (db[1] - db[0]), ((zz_ + 31) * 17.7 - 700 - db[2]) / (db[3] - db[2])])
 C.add('Drape', np.vstack(P), grid(nu_, len(YY)), 'Drape', skirtw(np.concatenate(D)), np.vstack(uv), None, centre=V(0, .6, -18))
 # ---------------------------------------------------------------- front panel: hangs between the slits, its hem runs down to her left
 xl = lambda z: mono(z, [-10.2, -11, -13, -16.4, -18.6], [-1.80, -1.60, -1.17, -.86, -.84]); xr = lambda z: mono(z, [-10.2, -11.2, -13, -16.4, -18.6], [1.95, 1.86, 1.52, 1.12, .96]); [R.chain('front' + S, [V(s * .95, y, z) for y, z in ((-2.0, -10.4), (-2.05, -12.8), (-2.0, -15.2), (-1.9, -18.2))], 'hips', kind='front') for S, s in (('L', 1), ('R', -1))]
@@ -92,7 +92,7 @@ for k, (d0, d1, zb) in enumerate(((236, 242, -14.6), (240, 246, -14.45))): z_ = 
 flower('KneeF', cloth(80, -20.4, .10), cloth(80, -20.4, 1) - cloth(80, -20.4, 0) + V(0, 0, .15), .86, False, skirtw(np.array([76.])) if 0 else (lambda P: skirtw(np.full(len(P), 76.))(P)), 5, .4)
 # ---------------------------------------------------------------- tail
 TP = [(0, 1.50, -8.62), (0, 3.0, -8.85), (0, 4.0, -9.9), (0, 5.75, -13.4), (0, 7.1, -16.2), (0, 8.9, -18.5), (0, 11.2, -20.0), (0, 13.2, -20.5), (0, 15.2, -20.3), (0, 17.4, -19.65)]; R.chain('tail', TP, 'hips', kind='tail'); tw_ = W.chain('tail', (-.2, .4), W.one('hips')); c = even(spline(TP, 200), 110)
-C.tube('Tail', c, [.23, .21, .19, .18, .17, .165, .16, .15], [.23, .21, .19, .18, .17, .165, .16, .15], 'Tail', tw_, 12, uv=np.c_[np.tile(np.linspace(0, 1, 13), 110), np.repeat(np.linspace(1, 0, 110), 13)], line='dark', lw=.020)
+C.tube('Tail', c, [.19, .175, .165, .16, .155, .15, .15, .14], [.19, .175, .165, .16, .155, .15, .15, .14], 'Tail', tw_, 12, uv=np.c_[np.tile(np.linspace(0, 1, 13), 110), np.repeat(np.linspace(1, 0, 110), 13)], line='dark', lw=.020)
 C.tube('TailSleeve', c[92:99], [.20, .26, .23, .22], [.20, .26, .23, .22], 'Brass', tw_, 12, line='dark', lw=.014); C.tube('TailRing', c[100:102], .23, .23, 'GoldDark', tw_, 12, line='dark', lw=.012); C.tube('TailNeck', c[103:110], [.20, .15, .22, .12], [.20, .15, .22, .12], 'Brass', tw_, 12, line='dark', lw=.014)
 td = nrm(c[-1] - c[-6]); ta_ = np.cross(td, V(1, 0, 0)); ta_ *= np.sign(ta_[2]); tn = V(1, 0, 0); at_ = lambda q, h=0: c[-1] + np.outer(np.atleast_2d(q)[:, 0], td) + np.outer(np.atleast_2d(q)[:, 1], ta_) + tn * h      # blade plan: along, up
 tq = lambda L: [(.96 * a + .28 * u, .96 * u - .28 * a) for a, u in (((680 - x) / 183, (880 - y) / 183) for x, y in L)]      # points of the enlarged sheet -> plan of the blade, a curved leaf like a horn
@@ -106,4 +106,4 @@ oj = V(0, torso(np.pi, -7.75, .30)[1], -7.75)       # clasp over the tail root
 DQ = [(0, .42), (.16, .16), (.22, -.08), (.13, -.36), (0, -.60), (-.13, -.36), (-.22, -.08), (-.16, .16)]
 C.ball('TailGemBack', oj + V(0, -.04, -.10), (.24, .05, .42), 'Black', trunk, 14, 9); C.ball('TailGem', oj + V(0, .08, -.10), (.105, .08, .20), 'Blue', trunk, 14, 10, line='dark', lw=.014)
 for m in (1, -1):       # the lyre-shaped clasp that holds the slit: heavy arms curl outwards at the top and close in a point below
-    L = [(.34 * m, .28), (.47 * m, .30), (.46 * m, .48), (.28 * m, .54), (.10 * m, .40), (.10 * m, .22), (.23 * m, .04), (.24 * m, -.16), (.075 * m, -.42), (.0, -.66)]; C.tube(f'TailMount{m}', np.array([oj + V(x, .05 + .03 * (z > .2), z) for x, z in spline(L, 56)]), [.03, .055, .075, .075, .070, .062, .068, .072, .07, .05], [.04, .06, .07, .07, .06, .05, .05, .05, .05, .02], 'Brass', trunk, 8, line='dark', lw=.016)
+    L = [(.34 * m, .28), (.47 * m, .30), (.46 * m, .48), (.28 * m, .54), (.10 * m, .40), (.10 * m, .22), (.23 * m, .04), (.24 * m, -.16), (.075 * m, -.42), (.0, -.66)]; C.tube(f'TailMount{m}', np.array([oj + V(.84 * x, .05 + .03 * (z > .2), .84 * z) for x, z in spline(L, 56)]), [.03, .055, .075, .075, .070, .062, .068, .072, .07, .05], [.04, .06, .07, .07, .06, .05, .05, .05, .05, .02], 'Brass', trunk, 8, line='dark', lw=.016)

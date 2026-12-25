@@ -21,15 +21,14 @@ for s, S in ((1, 'L'), (-1, 'R')):
     for z in zj:
         te = tedge(z, s * VX(np.array([z]))[0], s); q = torso(np.linspace(te, s * np.pi / 2, n), np.full(n, z), .09 if s > 0 else .06); P.append(q)
     P = np.array(P); EDGE[S] = P[:, 0].copy(); Q = P.reshape(-1, 3); C.add('Jacket' + S, Q, grid(n, len(zj)), 'Jacket', shoulderw, uvbox(jb, Q[:, 0], Q[:, 2]), 'dark', .022, centre=V(0, .3, -4.5))
-    L = EDGE[S][:33]; C.tube('Lapel' + S, L + V(0, -.02, 0), [.07, .085, .07, .03], [.05, .06, .05, .04], 'White', shoulderw, 8, line='dark', lw=.020)
+    L = EDGE[S][:33]; C.tube('Lapel' + S, L + V(0, -.05, 0), [.075, .09, .075, .03], [.05, .06, .05, .04], 'White', shoulderw, 8, line='dark', lw=.020)
 t = np.linspace(np.pi / 2, 3 * np.pi / 2, 49); T_, Z_ = np.meshgrid(t, zj); P = torso(T_, Z_, .07).reshape(-1, 3); C.add('JacketBack', P, grid(49, len(zj)), 'Jacket', shoulderw, uvbox(jb, 6.8 - P[:, 0], P[:, 2]), 'dark', .022, centre=V(0, .3, -4.5))
 for S, s in SG.items():    # raised straps crossing over the hip above each slit
     on_ = lambda x, z: torso(tedge(z, s * x, 1), z, .19)
     for i, L in enumerate(([(1.0, -8.35), (1.0, -8.9), (1.34, -9.3), (1.28, -9.75), (1.72, -10.5)], [(1.9, -8.45), (1.78, -8.95), (2.08, -9.35), (2.02, -9.8), (1.72, -10.5)], [(1.68, -9.2), (1.52, -9.6), (1.70, -10.05), (1.86, -9.6), (1.68, -9.2)], [(2.08, -9.35), (2.42, -9.75), (2.62, -10.4)])): C.tube(f'HipStrap{S}{i}', np.array([on_(a, b) for a, b in spline(L, 9 * len(L))]), .085, .045, 'White', trunk, 7, line='soft', lw=.022)
 # waist: stiff white panel, strap, buckle and its scroll
 def around(z0, z1, off, a0, a1, n=60, m=5, dz=lambda t: 0 * t, th=.04): t = np.linspace(a0, a1, n); return np.vstack([torso(t, z + dz(t), off + th * math.sin(np.pi * j / (m - 1)) ** .5) for j, z in enumerate(np.linspace(z0, z1, m))]).reshape(-1, 3), grid(n, m)
-P, F = around(-7.12, -8.42, .13, 0, 2 * np.pi, 97, 7); C.add('Waist', P, F, 'White', trunk, None, 'dark', .024)
-for z in (-7.16, -8.38): C.tube(f'WaistRim{z}', torso(np.linspace(0, 2 * np.pi, 97), np.full(97, z), .16), .04, .04, 'White', trunk, 6, caps=False, line='soft', lw=.018)
+P, F = around(-7.12, -8.42, .13, 0, 2 * np.pi, 97, 7); C.add('Waist', P, F, 'White', trunk, None, 'soft', .018)
 BZ = -7.82; tb0, tb1 = tedge(BZ, -.42, 1), 1.75; P, F = around(BZ + .30, BZ - .30, .21, tb0, tb1, 40, 5); C.add('Belt', P, F, 'Black', trunk, None, 'dark', .024)
 for i, x in enumerate((-.22, 1.42, 1.68)): C.ball(f'BeltStud{i}', torso(tedge(BZ, x, 1), BZ, .27), .045, 'Pearl', trunk, 8, 6)
 b0 = torso(tedge(BZ, .50, 1), BZ, .32); a = np.linspace(0, 2 * np.pi, 41); C.tube('BuckleRing', b0 + np.c_[.45 * np.cos(a), .05 * np.cos(a), .45 * np.sin(a)], .070, .060, 'Bronze', trunk, 8, caps=False, line='dark', lw=.018)
@@ -39,10 +38,13 @@ def curls(name, o, k, w8, mat='Silver', on=None, r=.045, flip=1, line='dark'):
     A_ = np.linspace(0, 4.6, 18); L = [[(0, -.5), (-.05, -.2), (-.03, .05)] + [(.23 + .20 * (1 - t / 5.4) * math.cos(t + 2.7), .24 + .20 * (1 - t / 5.4) * math.sin(t + 2.7)) for t in A_], [(-.05, -.15), (0, -.3)] + [(.17 - .15 * (1 - t / 5.4) * math.cos(t + 2.2), -.22 + .15 * (1 - t / 5.4) * math.sin(t + 2.2)) for t in A_], [(-.03, .05), (-.16, .25), (-.10, .5)], [(-.05, -.2), (-.22, -.1), (-.28, .08), (-.17, .14)], [(-.05, -.2), (-.25, -.32), (-.20, -.46)]]
     for i, l in enumerate(L): P = spline([on(o[0] + flip * a * k, o[1] + b * k) for a, b in l], 8 * len(l) if len(l) < 9 else 60); C.tube(f'{name}{i}', P, np.array([.6, 1, 1, .5]) * r, np.array([.6, 1, 1, .5]) * r, mat, w8, 7, line=line, lw=.014)
 on_ = lambda x, z, o=.245: torso(tedge(z, x, 1), z, o)
-P, F = around(BZ + .47, BZ - .47, .17, tedge(BZ, -1.72, 1), tedge(BZ, -.44, 1), 24, 7); C.add('BeltPlate', P, F, 'White', trunk, None, 'dark', .022)
+a_ = np.linspace(0, 1, 44) ** 1.5; te_ = tedge(BZ, -.40, 1); tp_ = te_ + (-2.5 - te_) * a_; ds = np.r_[0, np.cumsum(np.linalg.norm(np.diff(torso(tp_, np.full(44, BZ), .2), axis=0), axis=1))]; RD = .26; hh = np.where(ds < RD, .64 - RD + np.sqrt(np.maximum(0, RD ** 2 - (RD - np.minimum(ds, RD)) ** 2)), .64)      # the stiff plate the strap comes out of: rounded at the end, running back round the hip
+P = np.vstack([torso(tp_, BZ + .02 + q * hh, .20 + .10 * (1 - abs(q) ** 6)) for q in np.linspace(-1, 1, 13)]); C.add('BeltPlate', P, grid(44, 13), 'White', trunk, None, 'dark', .030)
+E_ = np.vstack([torso(tp_[::-1], BZ + .02 + hh[::-1], .23), torso(np.full(6, te_), BZ + .02 + np.linspace(.36, -.36, 6), .23), torso(tp_, BZ + .02 - hh, .23)]); C.tube('BeltPlateRim', E_, .030, .030, 'Rim', trunk, 6)
+on_ = lambda x, z, o=.32: torso(tedge(z, x, 1), z, o)
 def coil(o, r, a0, turns, tail): t = np.linspace(0, turns * 2 * np.pi, 34); q = r * (1 - .80 * t / t[-1]); return list(tail) + [(o[0] + a * math.cos(a0 + b), o[1] + a * math.sin(a0 + b)) for a, b in zip(q, t)]
-for i, (l, w) in enumerate(((coil((.10, -.12), .26, 2.7, 1.35, [(-.62, -.20), (-.42, -.34), (-.28, -.20)]), .078), (coil((.17, .24), .16, 3.6, 1.05, [(-.16, .02), (-.05, .10)]), .066), (coil((-.26, .06), .12, .2, 1.0, []), .056), ([(-.10, .16), (-.20, .32), (-.34, .44)], .060), ([(.34, -.20), (.40, -.02), (.34, .10)], .055), ([(-.05, -.36), (.12, -.44), (.30, -.40)], .055))):      # a cloud of coils: one large, two small, short leaves
-    P = spline([on_(-1.06 + a, BZ + b) for a, b in l], 70 if len(l) > 9 else 18); C.tube(f'BeltScroll{i}', P, np.array([.35, 1, 1, .8, .5]) * w, np.array([.35, 1, 1, .8, .5]) * w * .8, 'Silver', trunk, 7, line='dark', lw=.014)
+for i, (l, w) in enumerate(((coil((-.50, .12), .20, 2.4, 1.15, [(-.60, .46), (-.66, .40), (-.62, .26), (-.68, .16)]), .070), (coil((-.76, -.20), .19, 1.9, 1.2, [(-1.10, -.12), (-1.08, -.22), (-1.0, -.24), (-.95, -.12)]), .070), ([(-.33, .24), (-.26, .06), (-.27, -.16), (-.38, -.34), (-.56, -.44), (-.72, -.46)], .062), ([(-.44, -.08), (-.40, -.20), (-.48, -.32), (-.60, -.36)], .056), ([(-.22, -.20), (-.24, -.38), (-.38, -.50)], .050))):      # a cloud: two coils one above the other, long tails sweeping down and back
+    P = spline([on_(-.40 + a, BZ + b) for a, b in l], 70 if len(l) > 9 else 24); C.tube(f'BeltScroll{i}', P, np.array([.30, 1, 1, .85, .5]) * w * 1.5, np.array([.30, 1, 1, .85, .5]) * w * .7, 'Scroll', trunk, 7, line='dark', lw=.016)
 # ---------------------------------------------------------------- arms
 def armw(S, soft=.9):
     m = V(SG[S], 1, 1); d1, d2 = nrm(EL - S0), nrm(WR - EL)
@@ -133,14 +135,18 @@ def pillow(name, L, o, a, b, n, d, mat, w8, bend=None, uvk=1., lw=.022, m=7, wav
         for r in np.linspace(1, 0, m):
             q = c + (Q - c) * r; h = d * math.sqrt(1 - r ** 2) * (1 if sg > 0 else back_); q3 = o + np.outer(q[:, 0], a) + np.outer(q[:, 1], b) + np.outer(sg * h * (1 + waves * np.cos(np.arctan2(*(Q - c).T) * 5)) + (np.array([bend(*e) for e in q]) if bend else 0), n); P.append(q3); uv += [(.5 + .5 * e[0] / ex[0] * uvk, .5 + .5 * e[1] / ex[1] * uvk) for e in q]
     P = np.vstack(P); F1 = grid(K, m); F2 = [tuple(i + K * m for i in f)[::-1] for f in F1]; T_ = tris(F1 + F2); fn = np.cross(P[T_[:len(F1) * 2][:, 1]] - P[T_[:len(F1) * 2][:, 0]], P[T_[:len(F1) * 2][:, 2]] - P[T_[:len(F1) * 2][:, 0]]).sum(0); return C.add(name, P, T_ if fn @ n > 0 else T_[:, ::-1], mat, w8, uv, 'dark', lw, fix=False)
-BS = .92; KN = V(1.34, -1.66, -2.88); sw = lambda P: shoulderw(np.asarray(P)); fx, fz, fn_ = nrm(V(1, .18, .0)), V(0, -.15, 1), nrm(V(.12, -1, .1))
+BS = .92; KN = V(1.34, -1.62, -2.70); sw = lambda P: shoulderw(np.asarray(P)); fx, fz, fn_ = nrm(V(1, .18, .0)), V(0, -.15, 1), nrm(V(.12, -1, .1))
 def leafs(name, L, o, d, mat='Scarf', bend=None, k=1.): pillow(name, [(a * BS, b * BS) for a, b in L], o, fx, fz, fn_, d, mat, sw, bend, k, lw=.020)
 soft = lambda L: [q for a, b in zip(L, L[1:] + L[:1]) for q in (tuple(np.array(a) * .84 + np.array(b) * .16), tuple(np.array(a) * .5 + np.array(b) * .5), tuple(np.array(a) * .16 + np.array(b) * .84))]      # rounded corners
 sharp = lambda L: [q for a, b in zip(L, L[1:] + L[:1]) for q in (a, tuple(np.array(a) * .93 + np.array(b) * .07), tuple(np.array(a) * .5 + np.array(b) * .5), tuple(np.array(a) * .07 + np.array(b) * .93))]      # keeps corners
-leafs('BowIn', soft([(-.06, .20), (-.70, .40), (-1.40, .38), (-1.95, .10), (-1.62, -.62), (-1.10, -1.42), (-.62, -1.05), (-.06, -.20)]), KN, .34, bend=lambda x, y: -.08 - .05 * x * x)
-leafs('BowOut', soft([(.06, .20), (.42, .84), (1.10, 1.50), (1.68, 1.22), (1.98, .62), (2.24, -.02), (1.45, -.34), (.62, -.34), (.06, -.18)]), KN, .36, bend=lambda x, y: -.03 - .10 * max(0, x) - .34 * x * x - .34 * max(0, y))
-leafs('BowTailA', sharp([(-.14, .0), (.10, .0), (.44, -.95), (.40, -1.75), (.02, -2.55), (-.42, -1.60), (-.44, -.75)]), KN + V(-.02, .02, -.08), .06, bend=lambda x, y: .16 * sm(0, -1.0, y) - .10 * sm(-1.0, -2.4, y))
-leafs('BowTailB', sharp([(-.02, .02), (.18, .02), (.80, -.80), (1.12, -1.62), (1.02, -2.45), (.56, -1.85), (.18, -.95)]), KN + V(.06, .06, -.06), .06, bend=lambda x, y: .34 * sm(0, -1.5, y) - .05 * max(0, x))
-C.ball('BowKnot', KN + V(0, -.10, 0), (.19, .15, .27), 'Scarf', sw, 12, 8, line='dark', lw=.02)
-C.tube('BowPin', [KN + V(-.05, -.28, -.18), KN + V(.05, -.30, -.42)], [.10, .05], .05, 'Gold', sw, 8, line='dark', lw=.012); curls('GloveScroll', (0, 0), 1., armw('L'), 'Silver', lambda x, z: onarm(.885 - z * .10, .35 + x * 1.5, .37 - .3 * max(0, .85 - (.885 - z * .10)) * 0, 'L')[0], .028); C.ball('BowGem', KN + V(0, -.32, -.16), .08, 'Silver', sw, 8, 6, line='dark', lw=.012)
+sm_ = lambda L, K=(): [q for i, a in enumerate(L) for q in ([a] if i not in K else [tuple(np.array(a) * .95 + np.array(L[i - 1]) * .05), a, tuple(np.array(a) * .95 + np.array(L[(i + 1) % len(L)]) * .05)])]      # smooth outline that keeps the corners K
+def lie(off):      # keeps a hanging tail on the cloth of the breast
+    def f(x, y): X, Z = KN[0] + x, KN[2] + y; return KN[1] + .18 * x - .15 * y - torso(tedge(Z, min(X, 1.85), 1), Z, off)[1]
+    return f
+leafs('BowTailB', sm_([(.06, -.42), (.38, -.60), (.66, -1.10), (.80, -1.70), (.84, -2.30), (.56, -1.95), (.26, -1.45), (.06, -.90)], (4,)), KN, .05, bend=lie(.40))
+leafs('BowTailA', sm_([(-.10, -.45), (-.34, -.85), (-.56, -1.24), (-.42, -1.75), (-.17, -2.28), (.14, -1.80), (.38, -1.30), (.18, -.72)], (4,)), KN, .05, bend=lie(.52))
+leafs('BowIn', sm_([(-.05, .17), (-.36, .17), (-1.04, .38), (-1.70, .30), (-2.06, -.02), (-1.78, -.54), (-1.50, -.96), (-1.22, -1.52), (-.72, -1.30), (-.33, -.74), (-.08, -.26)], (4, 7)), KN, .32, bend=lambda x, y: -.08 - .05 * x * x)
+leafs('BowOut', sm_([(.08, .22), (.32, .56), (.68, .92), (1.20, 1.22), (1.66, 1.34), (1.70, .74), (1.82, .20), (2.06, -.26), (1.50, -.46), (.84, -.48), (.30, -.28)], (4, 7)), KN, .34, bend=lambda x, y: -.03 - .10 * max(0, x) - .22 * x * x - .14 * max(0, y))
+[C.ball(f'BowKnot{i}', KN + V(x, -.10 - .06 * (i == 1), z), (.115, .15, h), 'Cloth', sw, 14, 10, line='soft', lw=.016) for i, (x, z, h) in enumerate(((-.12, .02, .25), (.0, .0, .28), (.12, -.02, .24)))]      # the band is wound round in three folds
+onb = lambda x, z: KN + V(x, -.16 + .10 * abs(x), z); curls('BowCharmA', (-.10, -.44), .46, sw, 'Gold', onb, .034); curls('BowCharmB', (.26, -.46), .40, sw, 'Gold', onb, .030, -1); curls('GloveScroll', (0, 0), 1., armw('L'), 'Silver', lambda x, z: onarm(.885 - z * .10, .35 + x * 1.5, .37 - .3 * max(0, .85 - (.885 - z * .10)) * 0, 'L')[0], .028); C.ball('BowGem', KN + V(.08, -.22, -.36), .07, 'Gold', sw, 8, 6, line='dark', lw=.012)
 o = leg(np.array([.25]), np.array([-27.60]), .16)[0] * V(-1, 1, 1); flower('AnkleR', o, V(-.25, -1, .1), .46, False, legw('R'), 5, .4, .3)      # the black flower on her right ankle

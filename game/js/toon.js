@@ -33,7 +33,7 @@ export function makePalette(pal, lines) {
     else { put(r, 0, m.base, 0); put(r, 1, m.shade, m.lo); put(r, 2, m.spec ? m.spec[0] : null, m.hi); put(r, 3, null, m.spec ? m.spec[1] : 9); put(r, 4, null, m.cast); put(r, 5, [m.fill ? 1 : 0, m.proxy ? 1 : 0, 0]); }
   });
   const t = new THREE.DataTexture(d, W, pal.length, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true;
-  shared.uPal.value = t; shared.uLines.value = lines.map(c => new THREE.Vector3(...c));
+  shared.uPal.value = t; shared.uLines.value = Array.from({ length: 8 }, (_, i) => new THREE.Vector3(...(lines[i] || lines[0])));
 }
 
 const VERT = /* glsl */`
@@ -218,7 +218,7 @@ const LINE_VERT = /* glsl */`
 #include <common>
 #include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>
-attribute vec4 _mat; attribute vec4 _ol; uniform float uLineMin, uFlash, uAura; uniform vec3 uLines[4], uFlashColor, uFarLine; varying vec3 vC; varying float vFront;
+attribute vec4 _mat; attribute vec4 _ol; uniform float uLineMin, uFlash, uAura; uniform vec3 uLines[8], uFlashColor, uFarLine; varying vec3 vC; varying float vFront;
 void main(){
   vec3 objectNormal = _ol.xyz; vC = uLines[int(_mat.y + .5)];
   #include <morphnormal_vertex>

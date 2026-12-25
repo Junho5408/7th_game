@@ -51,7 +51,8 @@ def deeper(P):      # the back of the head is rounder than the ball it was built
     P = np.asarray(P, float); x, y, z = P.T; s = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1)); return P + np.c_[0 * x, .36 * s(.35, 1.7, y) * s(1.7, .7, z) * s(-7.5, -3.2, z), 0 * x]
 for q_ in C.parts:
     if q_['name'].startswith(('Brim', 'Crown', 'Hat', 'NeckCloth', 'NeckSkin', 'NeckShade')): continue
-    q_['P'] = headfit(q_['P']) if q_['name'].startswith(('Horn', 'Clasp')) else deeper(headfit(q_['P'])); q_['morph'] = {k: headfit(m) for k, m in q_['morph'].items()}
+    if q_['name'].startswith(('Horn', 'Clasp')): continue      # measured on the finished head
+    q_['P'] = deeper(headfit(q_['P'])); q_['morph'] = {k: headfit(m) for k, m in q_['morph'].items()}
 for q_ in C.parts:      # the cameo and its drop sit at the height of the sheet
     if q_['name'].startswith(('Brooch', 'Drop', 'Amber')): q_['P'] = q_['P'] + np.array([0, -.02, .30])
 exec(open(HERE + '/body.py').read())

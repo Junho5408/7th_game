@@ -142,3 +142,7 @@ pipeline/check/run.sh
 `rabbit/` 폴더에 있습니다. `/tmp/work`에 복사해서 돌리도록 경로가 적혀 있고, 순서는 다음과 같습니다.
 `head/face_tex.py` → `head/build.py` → `body/tex.py`, `body/build_body.py` → `rig/rig.py` → `rig/go3.sh`(동작 굽기, 압축).
 새 캐릭터는 이 방식 대신 `kit.py`를 씁니다. 더 짧고 빠릅니다.
+
+## 입체 부품은 재서 만들기
+
+뿔처럼 각도마다 다르게 보이는 부품은 한 장씩 눈으로 맞추면 다른 각도가 틀어진다. 여러 장에 같은 점(끝, 꺾이는 곳, 갈라지는 곳)을 찍고 `pipeline/measure.py`로 카메라와 3D 위치를 함께 푼다. 오차가 0.05 안팎이면 그 좌표로 뼈대를 짜고, 비교 그림도 여기서 나온 카메라로 찍는다.

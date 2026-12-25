@@ -157,28 +157,37 @@ C.ball('AmberCore', V(.01, DY + .075, -2.36), (.105, .09, .20), 'AmberDark', HEA
 
 def horn(s):
     dn = 1. if s < 0 else 0; m = V(s, 1, 1)
-    K = np.array([(1.40, .06, .98 - .06 * dn), (2.14, .60, .95 - .04 * dn), (2.60, .88, .56), (2.58, .50, .06), (2.42, -.12, -.24), (2.10, -.62, -.09), (1.76, -.96, .01), (1.60, -1.08, -.10), (1.32, -1.29, -.165), (.96, -1.52, -.255)]) * m
-    wd = [.25, .31, .36, .30, .255, .200, .190, .145, .110, .003]; n = 49; L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(K, axis=0), axis=1))]; t = np.sort(np.r_[np.linspace(0, L[-1], n - 6), L[2], L[4], L[2] - .06, L[2] + .06, L[4] - .06, L[4] + .06]); H = np.stack([np.interp(t, L, K[:, q]) for q in range(3)], 1); W_ = np.interp(t, L, wd)
+    K = np.array([(1.40, .06, .98 - .06 * dn), (2.02, .36, .88 - .04 * dn), (2.52, .58, .42), (2.66, .34, -.02), (2.46, -.14, -.26), (2.10, -.62, -.09), (1.76, -.96, .01), (1.60, -1.08, -.10), (1.32, -1.29, -.165), (.96, -1.52, -.255)]) * m
+    wd = [.22, .29, .36, .325, .265, .215, .195, .150, .112, .003]; n = 49; L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(K, axis=0), axis=1))]; t = np.sort(np.r_[np.linspace(0, L[-1], n - 6), L[2], L[4], L[2] - .06, L[2] + .06, L[4] - .06, L[4] + .06]); H = np.stack([np.interp(t, L, K[:, q]) for q in range(3)], 1); W_ = np.interp(t, L, wd)
     for _ in range(1): H[1:-1] = (H[:-2] + 2 * H[1:-1] + H[2:]) / 4
-    for _ in range(14): k_ = sm(L[3] * 1.15, L[3] * .7, t)[1:-1, None]; H[1:-1] = H[1:-1] * (1 - k_) + k_ * (H[:-2] + 2 * H[1:-1] + H[2:]) / 4      # the arm from the clasp comes round in one curve
+    for _ in range(30): k_ = sm(L[3] * 1.15, L[3] * .7, t)[1:-1, None]; H[1:-1] = H[1:-1] * (1 - k_) + k_ * (H[:-2] + 2 * H[1:-1] + H[2:]) / 4      # the arm from the clasp comes round in one curve
     T = np.gradient(H, axis=0)
     for _ in range(1): T[1:-1] = (T[:-2] + 2 * T[1:-1] + T[2:]) / 4
     T = nrm(T); f_ = sm(L[2] * .9, L[4], t)[:, None]; z = nrm(V(-s * .25, -.55, .80) * (1 - f_) + V(0, 0, 1.) * f_); up = nrm(z - T * np.sum(z * T, 1, keepdims=True)); o = np.cross(T, up); o *= np.sign(np.sum(o * V(s, -.6, 0), 1, keepdims=True))
-    rd = np.interp(t, L, [.30, .30, .25, .30, .42, .48, .60, .60, .5, .5])       # how high the ridge runs on the face of the blade
+    rd = np.interp(t, L, [.50, .52, .58, .64, .66, .66, .74, .78, .6, .5])       # how high the ridge runs on the face of the blade
     pt = lambda a, b, off=0.: H + up * (W_ * a)[:, None] + o * (W_ * b + off * np.clip(W_ / .10, 0, 1))[:, None]; bend = lambda q: np.exp(-((t - L[q]) / .13) ** 2)
-    rise = sm(L[3], L[2], t); deep_ = (sm(0, L[1], t) * sm(L[4] * .98, L[2] * 1.05, t)); chip = 1 + rise * (.02 * np.sin(t * 7.) + .02 * np.sin(t * 13.)) + .22 * np.exp(-((t - L[2]) / .09) ** 2) + .30 * np.exp(-((t - L[4]) / .07) ** 2) - sum(.05 * np.exp(-((t - q * L[2]) / .05) ** 2) for q in (.62, .90, 1.32)); ring = [pt(1., .04), pt(rd, .60), pt(-.68 + .10 * rise, .46), pt(-1. * chip, .0), pt(-.5, -.40 - .50 * deep_), pt(.55, -.40 - .38 * deep_)]; P = np.stack(ring + ring[:1], 1).reshape(-1, 3)
+    rise = sm(L[3], L[2], t); deep_ = (sm(0, L[1], t) * sm(L[4] * .98, L[2] * 1.05, t)); chip = 1 + rise * (.02 * np.sin(t * 7.) + .02 * np.sin(t * 13.)) + .34 * np.exp(-((t - L[2] - .04) / .13) ** 2) + .15 * np.exp(-((t - L[4]) / .07) ** 2) - sum(.05 * np.exp(-((t - q * L[2]) / .05) ** 2) for q in (.62, .90, 1.32)); ring = [pt(1., .04), pt(rd, .60), pt(-.68 + .10 * rise, .46), pt(-1. * chip, .0), pt(-.5, -.45 - .70 * deep_), pt(.45, -.40 - .45 * deep_)]; knob = np.exp(-(np.abs(t - L[2] - .06) / .20) ** 3)[:, None] * V(s * .08, .15, .03); ring = [q + knob * k_ for q, k_ in zip(ring, (.55, .35, .85, 1., .8, .6))]; P = np.stack(ring + ring[:1], 1).reshape(-1, 3)      # the blunt knob at the outer corner
     C.add(f'Horn{s}', P, grid(7, n) + [tuple(range(6)), tuple(range((n - 1) * 7, (n - 1) * 7 + 6))[::-1]], 'HornT', HEAD, np.c_[np.repeat(np.interp(t, [0, L[2], L[4], L[-1]], [0, .335, .633, 1]), 7), np.tile(np.arange(7) / 6, n)], line='dark', lw=.020)
     C.tube(f'HornPoint{s}', [H[-4], H[-1], H[-1] + T[-1] * .045], [.028, .026, .001], [.028, .026, .001], 'Ink2', HEAD, 6)
-    i = int(np.argmin(np.abs(t - L[2]))); c = pt(-.75, .10)[i]; C.tube(f'HornSpur{s}', [c - o[i] * .10 + up[i] * .12, c + V(s * .10, .10, -.02), c + V(s * .10, .20, -.06)], [.13, .07, .004], [.12, .07, .004], 'Horn', HEAD, 5, line='dark', lw=.016)
 for s in (-1, 1): horn(s)
+def slab(name, L, side, out, w, crown, cell, mat='ClaspT', k=16, lw=.010):
+    """A leaf or band of beaten metal along L: w its half width, crown how far its spine stands up, cell its place (0-1, 0-1) in the picture."""
+    L = even(spline(L, 60), k); T = nrm(np.gradient(L, axis=0)); N = nrm(np.tile(out, (k, 1)) - T * (T @ out)[:, None]); B = np.cross(T, N); B = B * np.sign(np.sum(B * side, 1, keepdims=True)); w = np.interp(np.linspace(0, 1, k), np.linspace(0, 1, len(w)), w); U = np.linspace(-1, 1, 7); A_ = []; Z_ = []
+    for i in range(k):
+        for u in U: q = L[i] + B[i] * w[i] * u; A_.append(q + N[i] * crown * (w[i] / max(w)) * (1 - abs(u) ** 1.5)); Z_.append(q - N[i] * (.012 + .02 * (1 - u * u)))
+    uv = np.c_[np.tile((U + 1) / 2, k), np.repeat(np.linspace(0, 1, k), 7)] * .46 + .02 + np.array(cell) * .5; n_ = 7 * k; F = grid(7, k); rim = [i * 7 for i in range(k)] + [(k - 1) * 7 + i for i in range(1, 7)] + [i * 7 + 6 for i in range(k - 2, -1, -1)] + list(range(5, 0, -1))
+    F = list(F) + [tuple(q + n_ for q in f[::-1]) for f in F]; Q = np.vstack([A_, Z_]); f0 = F[len(F) // 4]; good = np.cross(Q[f0[1]] - Q[f0[0]], Q[f0[2]] - Q[f0[0]]) @ N[k // 2] > 0; F += [(rim[i], rim[(i + 1) % len(rim)], rim[(i + 1) % len(rim)] + n_, rim[i] + n_) for i in range(len(rim))]
+    if (good := bool(good)): F[-len(rim):] = [f[::-1] for f in F[-len(rim):]]
+    T_ = tris(F); C.add(name, Q, T_ if good else T_[:, ::-1], mat, HEAD, np.r_[uv, uv], 'dark', lw, fix=False)
 def clasp(s):
-    """The silver clasp that holds the horn in the hair: a band across its root, a scroll at each end and pointed leaves behind."""
-    dn = .08 if s < 0 else 0; o = V(s * 2.08, .46, .94 - dn * .5); a = nrm(V(s * .05, .86, .50)); b = nrm(V(-s * .45, -.45, .80)); b = nrm(b - a * (a @ b)); n = np.cross(a, b); n = n * np.sign(n @ V(s, 0, 0)); f = lambda x, y, z=0.: o + (a * x + b * y) * .92 + n * z
-    for q in (-1, 1): C.ball(f'ClaspDisc{s}{q}', f(q * .33, -.02, .05), (.06, .16, .16), 'PewterD', HEAD, 12, 8, line='dark', lw=.014)
-    C.tube(f'ClaspBand{s}', [f(-.26, .0, .05), f(-.10, .10, .13), f(.08, .11, .13), f(.25, .03, .05)], [.07, .10, .10, .07], [.045, .055, .055, .045], 'Pewter', HEAD, 8, side=b, line='dark', lw=.012)
-    for q in (-1, 1):
-        g = np.linspace(0, 1.35 * 2 * np.pi, 26); r = .165 * (1 - .84 * g / g[-1]); x0, y0 = q * .33, -.02; C.tube(f'ClaspScroll{s}{q}', np.array([f(x0 + q * r_ * math.cos(g_ + .6), y0 - r_ * math.sin(g_ + .6), .155 + .03 * g_ / g[-1]) for g_, r_ in zip(g, r)]), np.linspace(.040, .026, 26), np.linspace(.036, .026, 26), 'Pewter', HEAD, 7, line='dark', lw=.010)
-    for j, (x1, y1, w) in enumerate(((-.24, .56, .17), (.0, .66, .15), (.22, .50, .16))): C.tube(f'ClaspLeaf{s}{j}', [f(x1 * .4, .04, .03), f(x1 * .85, y1 * .55, .06), f(x1, y1, .0)], [.03, w, .003], [.02, .028, .003], 'Pewter', HEAD, 6, side=a, line='dark', lw=.008)
+    """The silver clasp that holds the horn in the hair: an arched band, a rolled scroll at each end, leaves standing up behind it and feathers hanging below."""
+    dn = .08 if s < 0 else 0; o = V(s * 2.13, .36, .97 - dn * .5); a = nrm(V(s * .30, .82, .46)); b = nrm(V(-s * .45, -.45, .80)); b = nrm(b - a * (a @ b)); n = np.cross(a, b); n = n * np.sign(n @ V(s, 0, 0)); f = lambda x, y, z=0.: o + (a * x + b * y + n * (z - .02)) * .82
+    for i, (L, w, c) in enumerate((([(-.33, .04, .02), (-.29, .24, .05), (-.16, .44, .04), (.04, .66, .0)], [.045, .10, .085, .035, .002], .035), ([(-.06, .14, .03), (.06, .32, .05), (.18, .40, .03), (.34, .42, .0)], [.045, .08, .06, .03, .002], .03), ([(-.18, .06, .0), (-.14, .26, .02), (-.04, .40, .0)], [.05, .08, .05, .002], .02))): slab(f'ClaspLeaf{s}{i}', [f(*q) for q in L], a, n, w, c, (1, 0))
+    for i, (L, w) in enumerate((([(-.38, -.02, .05), (-.46, -.14, .05), (-.43, -.28, .02), (-.33, -.38, -.03)], [.05, .07, .05, .002]), ([(-.29, -.06, .07), (-.33, -.20, .08), (-.28, -.34, .04), (-.17, -.43, .0)], [.06, .075, .05, .002]), ([(-.21, -.04, .06), (-.21, -.15, .07), (-.15, -.24, .05), (-.05, -.29, .01)], [.05, .065, .04, .002]),
+                                 ([(.20, -.06, .05), (.20, -.20, .06), (.25, -.33, .03), (.35, -.42, -.02)], [.05, .065, .045, .002]), ([(.28, -.06, .07), (.31, -.20, .08), (.38, -.30, .04), (.48, -.35, -.02)], [.055, .07, .045, .002]), ([(.35, -.02, .05), (.42, -.12, .05), (.50, -.18, .02), (.58, -.18, -.03)], [.045, .055, .035, .002]))): slab(f'ClaspFeather{s}{i}', [f(*q) for q in L], b, n, w, .025, (1, 1), lw=.008)
+    slab(f'ClaspBand{s}', [f(-.23, .06, .08), f(-.13, .09, .11), f(.0, .13, .14), f(.13, .09, .11), f(.23, .06, .08)], b, n, [.06, .10, .125, .10, .06], .02, (0, 1), k=20)
+    for q in (-1, 1):      # the scrolls: a low dome with the spiral painted on it, thick at the rim
+        rr = [0, .35, .7, .94, 1., .92]; hh = [.150, .145, .132, .112, .070, -.02]; g = np.linspace(0, 2 * np.pi, 25); R0 = .190 if q < 0 else .155; x0, y0 = q * .285, .0; Q = np.array([f(x0 + R0 * r * math.cos(t), y0 + R0 * r * math.sin(t), z) for r, z in zip(rr, hh) for t in g]); C.add(f'ClaspScroll{s}{q}', Q, grid(25, 6), 'ClaspT', HEAD, np.array([(.25 + q * .23 * min(r, 1) * math.cos(t), .25 + .23 * min(r, 1) * math.sin(t)) for r in rr[:5] + [1.] for t in g]), 'dark', .012, centre=f(x0, y0, .02))
 for s in (-1, 1): clasp(s)
 # the far corner of the jaw turns away from the light
 def jawshade(s, k, mat, d):

@@ -97,7 +97,7 @@ float ramp(float x, float a, float b){ return smoothstep(a, b, x); }
 void main(){
   vec4 p0 = P(0), p4 = P(4), p5 = P(5); int type = int(p0.a + .5);
   vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.), geo = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(geo, cameraPosition - vW) < 0.) geo = -geo;
-  if (abs(vRest.x) < .0004 && vRest.y < -1.4 && vRest.z < -.1 && vRest.z > -.68 && abs(dot(n, normalize(cameraPosition - vW))) < .38 + abs(vRest.z + .375) * 1.5) discard; if (vUv2.x > 30. && abs(vRest.x) > .12 && dot(normalize(vN), normalize(cameraPosition - vW)) > .42) discard; // the ink beside the nose grows from the tip as the head turns
+  if (abs(vRest.x) < .0004 && vRest.y < -1.4 && vRest.z < -.1 && vRest.z > -.68 && abs(dot(n, normalize(cameraPosition - vW))) < .41 + abs(vRest.z + .375) * 1.6) discard; if (vUv2.x > 30. && abs(vRest.x) > .12 && dot(normalize(vN), normalize(cameraPosition - vW)) > .42) discard; // the ink beside the nose grows from the tip as the head turns
   float key = dot(n, uLight), nl = p5.y > .5 ? dot(normalize(vRaw), uFaceLight) : key; if (p5.x > .5) nl = max(nl, dot(n, uFill) - .12);
   float open = p4.a > 0. && dot(geo, uLight) > uGraze ? 1. - covered(vW + geo * .06, uShadowBias, p4.a, .8) : 1.;
   vec3 c;

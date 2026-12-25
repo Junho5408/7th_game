@@ -231,25 +231,30 @@ void main(){
     * .14
 #endif
     ; }      // she stands in the dark, a cold light behind her
-  if (vRest.x < -3.4) c *= mix(vec3(1.), vec3(.40, .32, .38), uBurn);      // the claws sink into the dark
+  if (vRest.x > 3.4) c *= mix(vec3(1.), vec3(1.06, .88, .97), uBurn);
+  if (vRest.x < -3.4) c = mix(c, vec3(dot(c, vec3(.33))) * vec3(.52, .36, .50) + vec3(.02, .008, .03), uBurn);      // the claws sink into the dark
 #ifdef TEX
 #ifdef BLUSH
-  c *= mix(vec3(1.), vec3(2.05, 1.25, 1.08), uBurn);
+  c *= mix(vec3(1.), vec3(1.42, 1.03, 1.10), uBurn);
+  if (uBurn > 0. && vRest.y < -.9 && abs(vRest.x) < .8) { // the flat line of the mouth gives way to a slow smile
+    float w = smoothstep(.62, .50, abs(vRest.x)) * smoothstep(.22, .15, abs(vRest.z + 1.02)) * uBurn; vec3 T0 = texture2D(uMap, vUv2).rgb; c *= mix(vec3(1.), clamp(texture2D(uMap, vUv2, 6.).rgb / max(T0, .01), .96, 12.), w);
+    float a = vRest.x / .50, z = vRest.z + 1.02 - .10 * a * a, th = .009 * (1. - .5 * a * a); c = mix(c, vec3(.30, .11, .13), smoothstep(th + .012, th - .004, abs(z)) * step(abs(a), 1.) * uBurn * .85); c += vec3(.10, .07, .075) * smoothstep(.07, .0, abs(z + .06)) * smoothstep(.9, .3, abs(a)) * uBurn; }
   { vec2 q = vec2(abs(vRest.x) / .085, (vRest.z + .40) / .20); c = mix(c, vec3(.92, .72, .74), smoothstep(1.1, .8, q.x + abs(q.y)) * uBurn * .75 * step(vRest.y, -1.2)); }      // a spark of light on the bridge of the nose
 #endif
 #ifdef COIF
-  c *= mix(vec3(1.), vec3(.62, .46, .74), uBurn);
+  c *= mix(vec3(1.), vec3(.42, .30, .52), uBurn);
 #endif
 #ifdef SHADE
-  if (uBurn > 0.) { float r = length((vUv2 - .5) / vec2(.464, .371)); c = mix(c, texture2D(uMap, vUv2).rgb * mix(vec3(.13, .10, .27), vec3(.26, .24, .52), smoothstep(.2, .95, r)), uBurn); c += (vec3(.05, .16, 1.1) * exp(-max(.985 - r, 0.) * 13.) + vec3(.65, .95, 1.1) * exp(-max(.985 - r, 0.) * 55.) * 1.4) * uBurn; }      // no shadow on the brim, but fire along its edge
+  if (uBurn > 0.) { float r = length((vUv2 - .5) / vec2(.464, .371)); c = mix(c, texture2D(uMap, vUv2).rgb * mix(vec3(.085, .070, .135), vec3(.19, .175, .34), smoothstep(.2, .95, r)), min(1., uBurn * 1.34)); c += (vec3(.05, .16, 1.1) * exp(-max(.985 - r, 0.) * 13.) + vec3(.65, .95, 1.1) * exp(-max(.985 - r, 0.) * 55.) * 1.4) * uBurn; }      // no shadow on the brim, but fire along its edge
 #endif
 #ifdef LID
-  c = mix(c, vec3(.075, .012, .030), uBurn * .92);      // a heavy, shadowed lid
+  c = mix(c, vec3(.060, .012, .030), uBurn * .94);      // a heavy, shadowed lid
 #endif
   if (uBurn > 0. && uWarm > 0.) { // her eyes burn red: the iris itself turns, a hot flush lies under them
     vec2 e = vec2(abs(vRest.x) - .82, vRest.z - .14); float near = smoothstep(.62, .45, abs(e.x)) * smoothstep(.55, .40, abs(e.y)) * step(vRest.y, -.6);
-    if (near > 0.) { vec3 T0 = texture2D(uMap, vUv2).rgb; float iris = smoothstep(.30, .55, (T0.b - T0.g) / (T0.b + .02)) * smoothstep(.03, .09, T0.b) * smoothstep(.95, .70, T0.g), k = dot(T0, vec3(.5, .3, .2)); vec3 h = mix(vec3(.10, .0, .012), vec3(1.05, .012, .20), smoothstep(.03, .22, k)); h += vec3(.2, .30, .42) * smoothstep(.30, .75, k); c = mix(c, h, iris * near * uBurn); }
-    vec2 q = vec2(abs(vRest.x) - .78, vRest.z + .34); float fl = exp(-dot(q * vec2(1.7, 3.6), q * vec2(1.7, 3.6))) * step(vRest.y, -.6), ha = smoothstep(.030, .012, abs(fract((q.x * 1.0 + q.y * .22) * 13.) - .5) * .16) * smoothstep(.40, .20, abs(q.x)) * smoothstep(.17, .06, abs(q.y)); c = mix(c, vec3(.62, .045, .11), (fl * .58 + ha * .16) * uBurn);
+    if (near > 0.) { vec3 T0 = texture2D(uMap, vUv2).rgb; float iris = smoothstep(.30, .55, (T0.b - T0.g) / (T0.b + .02)) * smoothstep(.03, .09, T0.b) * smoothstep(.95, .70, T0.g), k = dot(T0, vec3(.5, .3, .2)); vec3 h = mix(vec3(.10, .0, .012), vec3(1.05, .012, .20), smoothstep(.03, .22, k)); h += vec3(.2, .30, .42) * smoothstep(.30, .75, k); { float g = (vRest.z - .13) / .17; h = h * mix(1.2, .50, smoothstep(-.5, .8, g)) + vec3(.45, .85, .90) * smoothstep(-.05, -.70, g) * smoothstep(.03, .22, k); h = mix(h, vec3(.09, .02, .10), smoothstep(-1.05, -1.15, g)); } c = mix(c, h, iris * near * uBurn); }
+    { float e = (abs(vRest.x) - .80) / .37, lo = .185 + .09 * e * e, hi = .325 - .05 * e * e; c = mix(c, vec3(.045, .008, .022), smoothstep(lo - .012, lo + .012, vRest.z) * smoothstep(hi + .012, hi - .012, vRest.z) * step(vRest.y, -.6) * uBurn); }      // the upper lid hangs over a third of the iris
+    vec2 q = vec2(abs(vRest.x) - .78, vRest.z + .34); float fl = exp(-dot(q * vec2(1.7, 3.6), q * vec2(1.7, 3.6))) * step(vRest.y, -.6), ha = smoothstep(.030, .012, abs(fract((q.x * 1.0 + q.y * .22) * 13.) - .5) * .16) * smoothstep(.40, .20, abs(q.x)) * smoothstep(.17, .06, abs(q.y)); c = mix(c, vec3(.66, .030, .13), (fl * .78 + ha * .20) * uBurn * smoothstep(1.24, 1.14, abs(vRest.x)));
   }
 #endif
   gl_FragColor = vec4(c, 1.);

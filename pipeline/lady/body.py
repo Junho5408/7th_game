@@ -10,7 +10,8 @@ def shoulderw(P):          # cloth over the shoulder follows the collarbone and 
     P = np.asarray(P); w = trunk(P); k = sm(1.0, 2.1, np.abs(P[:, 0])) * sm(-4.6, -3.0, P[:, 2]) * .75
     for S, s in SG.items(): w = mixw(w, {'clavicle_' + S: np.ones(len(P))}, k * (P[:, 0] * s > 0))
     return w
-t = np.linspace(-1.35, 1.35, 61); z = np.linspace(-1.95, -7.0, 52); T_, Z_ = np.meshgrid(t, z); P = torso(T_, Z_).reshape(-1, 3); k_ = (lambda q: q * q * (3 - 2 * q))(np.clip((P[:, 2] + 3.05) / .5, 0, 1))[:, None]; r_ = np.interp(P[:, 2], [-3.0, -2.65, -2.35, -2.05, -1.70], [1.12, .81, .65, .57, .55]); P = P * (1 - k_) + k_ * np.c_[r_ * np.sin(T_.ravel()), .30 - .06 * (P[:, 2] + 2.6) - r_ * .95 * np.cos(T_.ravel()), P[:, 2]]; C.add('Bust', P, grid(61, 52), 'Bust', shoulderw, uvbox(bb, P[:, 0], P[:, 2]), centre=V(0, .3, -4.5))
+t = np.linspace(-1.35, 1.35, 61); z = np.linspace(-1.95, -7.0, 52); T_, Z_ = np.meshgrid(t, z); P = torso(T_, Z_).reshape(-1, 3); k_ = (lambda q: q * q * (3 - 2 * q))(np.clip((P[:, 2] + 3.05) / .5, 0, 1))[:, None]; r_ = np.interp(P[:, 2], [-3.0, -2.65, -2.35, -2.15, -1.95], [1.12, .81, .64, .54, .40]); rx = np.interp(P[:, 2], [-3.0, -2.65, -2.35, -2.10, -1.95], [1.20, 1.13, 1.07, .98, .60]); P = P * (1 - k_) + k_ * np.c_[rx * np.sin(T_.ravel()), .30 - .06 * (P[:, 2] + 2.6) - r_ * .95 * np.cos(T_.ravel()), P[:, 2]]; lx = np.interp(P[:, 2], [-7, -5, -4.6, -4.0, -3.7, -2.9, -2.4, -2.1], [.9, 1.1, 1.3, 1.45, 1.5, 1.30, 1.10, .99]); ov_ = np.clip((np.abs(P[:, 0]) - lx) / .15, 0, 1); ov_ = ov_ + .45 * np.clip((np.abs(P[:, 0]) - lx + .16) / .16, 0, 1) * (P[:, 2] > -3.6); P[:, 0] = np.clip(P[:, 0], -lx, lx); P[:, 1] += .35 * ov_; b_ = [f for f in tris(grid(61, 52))]; [C.add(n_, P, np.array([f for f in b_ if (P[f][:, 2].mean() > -3.72) == q]), n_, shoulderw, uvbox(bb, P[:, 0], P[:, 2]), centre=V(0, .3, -4.5)) for n_, q in (('BustT', True), ('Bust', False))]
+t = np.linspace(1.15, 2 * np.pi - 1.15, 41); z = np.array([-1.85, -1.97, -2.06, -2.2, -2.5, -2.9]); T_, Z_ = np.meshgrid(t, z); rx = np.interp(Z_, [-2.9, -2.35, -2.10, -1.95, -1.85], [1.12, 1.03, .95, .62, .50]); ry = np.interp(Z_, [-2.9, -2.35, -2.10, -1.95, -1.85], [1.0, .75, .66, .55, .45]); C.add('BustN', np.c_[(rx * np.sin(T_)).ravel(), (.34 - ry * np.cos(T_)).ravel(), Z_.ravel()], grid(41, 6), 'BustT', shoulderw, uvbox(bb, .55 + 0 * T_.ravel(), -3.0 + 0 * T_.ravel()), centre=V(0, .3, -4.5))      # and closes round the neck under the pearls
 # jacket: two fronts that meet below the bust, and a back
 VX = lambda z: mono(z, [-2.2, -2.7, -3.3, -4.0, -4.6, -5.1, -5.55, -5.8, -6.6, -8.8], [1.14, 1.24, 1.24, 1.08, .84, .52, .14, .0, -.32, -.40])      # neckline: x of the edge
 zj = np.r_[np.linspace(-2.2, -5.7, 34), np.linspace(-5.85, -8.8, 18)]; EDGE = {}
@@ -20,9 +21,21 @@ for s, S in ((1, 'L'), (-1, 'R')):
     P = []; n = 32
     for z in zj:
         te = tedge(z, s * VX(np.array([z]))[0], s); q = torso(np.linspace(te, s * np.pi / 2, n), np.full(n, z), .09 if s > 0 else .06); P.append(q)
-    P = np.array(P); EDGE[S] = P[:, 0].copy(); Q = P.reshape(-1, 3); C.add('Jacket' + S, Q, grid(n, len(zj)), 'Jacket', shoulderw, uvbox(jb, Q[:, 0], Q[:, 2]), 'dark', .022, centre=V(0, .3, -4.5))
-    L = EDGE[S][:33]; C.tube('Lapel' + S, L + V(0, -.05, 0), [.075, .09, .075, .03], [.05, .06, .05, .04], 'White', shoulderw, 8, line='dark', lw=.020)
-t = np.linspace(np.pi / 2, 3 * np.pi / 2, 49); T_, Z_ = np.meshgrid(t, zj); P = torso(T_, Z_, .07).reshape(-1, 3); C.add('JacketBack', P, grid(49, len(zj)), 'Jacket', shoulderw, uvbox(jb, 6.8 - P[:, 0], P[:, 2]), 'dark', np.repeat(np.where(np.arange(len(zj)) < len(zj) - 2, .022, 0), 49), centre=V(0, .3, -4.5))
+    P = np.array(P); EDGE[S] = P[:, 0].copy(); P = P[8:]; Q = P.reshape(-1, 3); C.add('Jacket' + S, Q, grid(n, len(P)), 'Jacket', shoulderw, uvbox(jb, Q[:, 0], Q[:, 2]), 'dark', np.where(Q[:, 2] > -3.3, 0, .022), centre=V(0, .3, -4.5))
+    L = EDGE[S][9:33]; C.tube('Lapel' + S, L + V(0, -.05, 0), [.012, .014, .02, .06, .075, .03], [.012, .014, .02, .05, .05, .04], 'White', shoulderw, 8, line='dark', lw=.014)
+t = np.linspace(np.pi / 2, 3 * np.pi / 2, 49); T_, Z_ = np.meshgrid(t, zj[7:]); P = torso(T_, Z_, .07).reshape(-1, 3); C.add('JacketBack', P, grid(49, (len(zj) - 7)), 'Jacket', shoulderw, uvbox(jb, 6.8 - P[:, 0], P[:, 2]), 'dark', np.repeat(np.where(np.arange((len(zj) - 7)) < (len(zj) - 7) - 2, .022, 0), 49), centre=V(0, .3, -4.5))
+# the shoulders: one smooth cloth from the neckline over the shoulder to a hard corner, then straight down the slope of the sleeve (outline read off the turn)
+def yoke(u, q):
+    """u: 0 at the neckline .. 1 on the upper arm; q: -1 down the back .. 0 on the ridge .. 1 down the front."""
+    u, q = np.broadcast_arrays(np.asarray(u, float), np.asarray(q, float)); xi = np.where(q > 0, np.interp(q, [0, .35, .7, 1], [1.05, 1.15, 1.22, 1.27]), 1.05 + .35 * q); x = xi + (3.74 - xi) * u; zt = A.YZ(x); H = A.YH(x)
+    a = np.abs(q) * np.pi / 2; k = sm(1.7, 2.7, x); round_ = np.where(q > 0, k, 1); dn = (1 - np.cos(a) ** .85) * round_ + np.abs(q) ** 1.45 * (1 - round_); z = zt - H * dn; fl = np.sin(a) ** .85 * round_ + np.abs(q) * (1 - round_); sh = x.shape; X, Z = x.ravel(), (zt - H).ravel(); yf = np.empty(X.size); yb = np.empty(X.size)
+    for i, (xx, zz) in enumerate(zip(X, Z)):
+        g = np.linspace(0, np.pi, 121); T = torso(g, np.full(121, zz), .14); m = T[:, 0].argmax(); xc = min(xx, T[m, 0]); yf[i] = np.interp(xc, T[:m + 1, 0], T[:m + 1, 1]); yb[i] = np.interp(xc, T[m:, 0][::-1], T[m:, 1][::-1])
+    yf, yb = yf.reshape(sh), yb.reshape(sh); yf = yf * (1 - k) + (-.36) * k; yb = np.maximum(yb, 1.55) * (1 - k) + 1.60 * k; return np.stack([x, .62 + (np.where(q > 0, yf, yb) - .62) * fl, z], -1)
+yu, yq = np.linspace(0, 1, 34), np.linspace(-1, 1, 49); U_, Q_ = np.meshgrid(yu, yq); YK = yoke(U_, Q_)
+for S, s in SG.items():
+    def yokew(P, S=S): P = np.asarray(P); return mixw(shoulderw(P), {'clavicle_' + S: .45 * np.ones(len(P)), 'upperarm_' + S: .55 * np.ones(len(P))}, sm(2.2, 3.5, np.abs(P[:, 0])))
+    P = YK.reshape(-1, 3) * V(s, 1, 1); C.add('Yoke' + S, P, grid(34, 49), 'Yoke', yokew, np.c_[U_.ravel(), .5 + .5 * Q_.ravel()], 'dark', .020, centre=V(s * 1.9, .5, -4.2))
 # waist: stiff white panel, strap, buckle and its scroll
 def around(z0, z1, off, a0, a1, n=60, m=5, dz=lambda t: 0 * t, th=.04): t = np.linspace(a0, a1, n); return np.vstack([torso(t, z + dz(t), off + th * math.sin(np.pi * j / (m - 1)) ** .5) for j, z in enumerate(np.linspace(z0, z1, m))]).reshape(-1, 3), grid(n, m)
 P, F = around(-7.12, -8.42, .13, -(np.pi - .85), np.pi - .85, 81, 7); C.add('Waist', P, F, 'White', trunk, None, 'soft', .018)
@@ -145,30 +158,32 @@ for S, s in SG.items():
 gw = legw('R'); onl = lambda x, z: leg(np.array([.42 + x * .80 / 1.2]), np.array([-14.35 + (z + 15.2) * .74]), .055)[0] * V(-1, 1, 1)
 og = lambda x, z: leg(np.array([.40 + x * .82]), np.array([z]), .06)[0] * V(-1, 1, 1); gq = lambda L: [((x - 298) / 254, -14.55 - (y - 250) / 254) for x, y in L]
 # ---------------------------------------------------------------- pearls, scarf
-for i, g in enumerate(np.linspace(-2.0, 2.0, 13)): x, y = .97 * math.sin(g), .36 - .84 * math.cos(g); C.ball(f'Pearl{i}', V(x * .93, y, -2.03 - .30 * math.cos(g)), .158, 'Pearl', neckw, 14, 10, line='soft', lw=.014)
-def pillow(name, L, o, a, b, n, d, mat, w8, bend=None, uvk=1., lw=.022, m=7, waves=0., back_=.45):
+for i, g in enumerate(np.linspace(-2.3, 2.3, 13)): x, y = .97 * math.sin(g), .36 - .86 * math.cos(g); C.ball(f'Pearl{i}', V(x * .93, y, -1.94 - .46 * math.cos(g)), .170, 'Pearl', neckw, 14, 10, line='soft', lw=.014)
+def pillow(name, L, o, a, b, n, d, mat, w8, bend=None, uvk=1., lw=.022, m=7, waves=0., back_=.45, line='dark'):
     """A puffed piece of cloth: outline L in the plane (a, b) around o, thickness d along n. bend(x, y) lifts it off the plane."""
     Q = spline(list(L) + [L[0]], 6 * len(L)); c = Q.mean(0); K = len(Q); P = []; uv = []; ex = np.abs(Q).max(0)
     for sg in (1, -1):
         for r in np.linspace(1, 0, m):
             q = c + (Q - c) * r; h = d * math.sqrt(1 - r ** 2) * (1 if sg > 0 else back_); q3 = o + np.outer(q[:, 0], a) + np.outer(q[:, 1], b) + np.outer(sg * h * (1 + waves * np.cos(np.arctan2(*(Q - c).T) * 5)) + (np.array([bend(*e) for e in q]) if bend else 0), n); P.append(q3); uv += [(.5 + .5 * e[0] / ex[0] * uvk, .5 + .5 * e[1] / ex[1] * uvk) for e in q]
-    P = np.vstack(P); F1 = grid(K, m); F2 = [tuple(i + K * m for i in f)[::-1] for f in F1]; T_ = tris(F1 + F2); fn = np.cross(P[T_[:len(F1) * 2][:, 1]] - P[T_[:len(F1) * 2][:, 0]], P[T_[:len(F1) * 2][:, 2]] - P[T_[:len(F1) * 2][:, 0]]).sum(0); return C.add(name, P, T_ if fn @ n > 0 else T_[:, ::-1], mat, w8, uv, 'dark', lw, fix=False)
-BS = .92; KN = V(1.38, -.66, -2.70); sw = lambda P: shoulderw(np.asarray(P)); fx, fz, fn_ = nrm(V(1, .18, .0)), V(0, -.15, 1), nrm(V(.12, -1, .1))
-def leafs(name, L, o, d, mat='Scarf', bend=None, k=1.): pillow(name, [(a * BS, b * BS) for a, b in L], o, fx, fz, fn_, d, mat, sw, bend, k, lw=.012)
+    P = np.vstack(P); F1 = grid(K, m); F2 = [tuple(i + K * m for i in f)[::-1] for f in F1]; T_ = tris(F1 + F2); fn = np.cross(P[T_[:len(F1) * 2][:, 1]] - P[T_[:len(F1) * 2][:, 0]], P[T_[:len(F1) * 2][:, 2]] - P[T_[:len(F1) * 2][:, 0]]).sum(0); return C.add(name, P, T_ if fn @ n > 0 else T_[:, ::-1], mat, w8, uv, None if mat == 'Scarf' else line, lw, fix=False)
+BS = .92; KN = V(1.46, -.46, -2.72); sw = lambda P: shoulderw(np.asarray(P)); fx, fz, fn_ = nrm(V(1, .18, .0)), V(0, -.15, 1), nrm(V(.12, -1, .1))
+def leafs(name, L, o, d, mat='Scarf', bend=None, k=1.): pillow(name, [(a * BS, b * BS) for a, b in L], o, fx, fz, fn_, d, mat, sw, bend, k, lw=.012, back_=1.1 if name == 'BowOut' else .5)
 soft = lambda L: [q for a, b in zip(L, L[1:] + L[:1]) for q in (tuple(np.array(a) * .84 + np.array(b) * .16), tuple(np.array(a) * .5 + np.array(b) * .5), tuple(np.array(a) * .16 + np.array(b) * .84))]      # rounded corners
 sharp = lambda L: [q for a, b in zip(L, L[1:] + L[:1]) for q in (a, tuple(np.array(a) * .93 + np.array(b) * .07), tuple(np.array(a) * .5 + np.array(b) * .5), tuple(np.array(a) * .07 + np.array(b) * .93))]      # keeps corners
 sm_ = lambda L, K=(): [q for i, a in enumerate(L) for q in ([a] if i not in K else [tuple(np.array(a) * .88 + np.array(L[i - 1]) * .12), a, tuple(np.array(a) * .88 + np.array(L[(i + 1) % len(L)]) * .12)])]      # smooth outline that keeps the corners K
 def lie(off):      # keeps a hanging tail on the cloth of the breast
     def f(x, y): X, Z = KN[0] + x, KN[2] + y; return KN[1] + .18 * x - .15 * y - torso(tedge(Z, min(X, 1.85), 1), Z, off)[1]
     return f
-leafs('BowTailB', sm_([(.06, -.42), (.38, -.60), (.66, -1.10), (.80, -1.70), (.84, -2.30), (.56, -1.95), (.26, -1.45), (.06, -.90)], (4,)), KN, .05, 'ScarfT', bend=lie(.40))
-leafs('BowTailA', sm_([(-.10, -.45), (-.34, -.85), (-.56, -1.24), (-.42, -1.75), (-.17, -2.28), (.14, -1.80), (.38, -1.30), (.18, -.72)], (4,)), KN, .05, 'ScarfT', bend=lie(.52))
-leafs('BowIn', sm_([(-.05, .17), (-.36, .20), (-.86, .34), (-1.48, .30), (-2.00, .08), (-1.76, -.42), (-1.40, -.86), (-1.09, -1.26), (-.62, -.88), (-.28, -.48), (-.08, -.26)], (4, 7)), KN, .12, bend=lambda x, y: .02 + 1.12 * max(0, -y) - .15 * max(0, y) + .04 * abs(x))
-leafs('BowOut', sm_([(.08, .18), (.36, .62), (.74, 1.04), (1.18, 1.18), (1.84, 1.34), (1.90, .70), (1.88, .12), (1.62, -.30), (1.10, -.46), (.32, -.22)], (4,)), KN, .11, bend=lambda x, y: .02 - .16 * max(0, x) - .64 * y + .07 * math.sin(x * 3.2 + y * 1.5))
-C.tube('BowKnot', [KN + V(0, -.05, .27), KN + V(0, -.15, .14), KN + V(0, -.18, 0), KN + V(0, -.15, -.14), KN + V(0, -.05, -.29)], [.25, .20, .19, .21, .27], [.05, .09, .10, .09, .05], 'Cloth', sw, 10, side=V(1, 0, 0), line='soft', lw=.018); [C.tube(f'BowCrease{i}', [KN + V(x * 1.5, -.13, .24), KN + V(x, -.275, .06), KN + V(x * 1.2, -.26, -.14)], [.004, .010, .003], .006, 'Lilac', sw, 5) for i, x in enumerate((-.035, .045))]      # a flat band, pinched in the middle
-onb = lambda x, z: torso(tedge(KN[2] + z, KN[0] + x, 1), KN[2] + z, .46 + .55 * max(0, -.22 - z)); 
-for i, (x, z, r) in enumerate(((-.13, -.36, .10), (.20, -.36, -.10))):       # two small bronze hearts, open in the middle, hang under the knot
-    q = np.array([(0, .17), (.13, .10), (.27, 0), (.13, -.10), (0, -.17), (-.13, -.10), (-.27, 0), (-.13, .10), (0, .17)]) * .60; ro = np.array([[math.cos(r), -math.sin(r)], [math.sin(r), math.cos(r)]]); q = q @ ro.T; C.tube(f'BowCharm{i}', np.array([onb(x + a, z + b) for a, b in spline(q, 40)]), .048, .024, 'Bronze', sw, 8, caps=False, line='dark', lw=.013); None
+leafs('BowTailB', sm_([(.06, -.42), (.38, -.60), (.66, -1.10), (.80, -1.70), (.84, -2.30), (.56, -1.95), (.26, -1.45), (.06, -.90)], (4,)), KN, .05, 'ScarfT', bend=lie(.17))
+leafs('BowTailA', sm_([(-.10, -.45), (-.34, -.85), (-.56, -1.24), (-.42, -1.75), (-.17, -2.28), (.14, -1.80), (.38, -1.30), (.18, -.72)], (4,)), KN, .05, 'ScarfT', bend=lie(.22))
+_b = lambda L: [(a / BS, b / BS) for a, b in L]
+leafs('BowIn', sm_(_b([(-.05, .16), (-.38, .18), (-.91, .27), (-1.40, .25), (-1.73, .11), (-1.97, -.07), (-1.88, -.29), (-1.65, -.55), (-1.34, -.86), (-1.05, -1.16), (-.62, -.86), (-.28, -.48), (-.08, -.26)]), (5, 9)), KN, .38, bend=lambda x, y: .02 + .26 * min(1, abs(x) / .7) + 1.12 * max(0, -y) - .15 * max(0, y) + .04 * abs(x))
+leafs('BowOut', sm_(_b([(.08, .11), (.23, .48), (.41, .79), (.76, 1.03), (1.20, 1.19), (1.55, 1.28), (1.69, 1.21), (1.65, .59), (1.63, .31), (1.84, -.29), (1.75, -.42), (1.47, -.53), (.94, -.57), (.59, -.44), (.32, -.29), (.12, -.18)]), (6, 8, 9)), KN, .34, bend=lambda x, y: -.12 + .15 * max(0, x) - .66 * y + .05 * math.sin(x * 3.2 + y * 1.5))
+pillow('BowKnot', [(-0.446, 0.084), (-0.434, 0.105), (-0.295, 0.185), (-0.152, 0.265), (-0.127, 0.26), (-0.043, 0.168), (0.058, 0.025), (0.104, -0.042), (0.1, -0.193), (0.083, -0.21), (-0.026, -0.231), (-0.119, -0.252), (-0.14, -0.235), (-0.178, -0.109), (-0.278, 0.0), (-0.421, 0.067)], KN + fn_ * .30, fx, fz, fn_, .22, 'Cloth', sw, None, 1., lw=.008, back_=1.2, line='dark')      # a band wound round the middle, leaning
+C.tube('BowSeam', [KN + V(-.05, -.46, -.27), KN + V(.02, -.56, -.46), KN + V(.11, -.70, -.76)], [.010, .014, .004], .008, 'Black', sw, 6)
+onb = lambda x, z: torso(tedge(KN[2] + z, KN[0] + x, 1), KN[2] + z, .27); 
+for i, (x, w0, w1, up) in enumerate(((-.15, .14, .17, .13), (.13, .14, .18, .11))):       # on each of the two ends, right under the knot, a plate of worked bronze with open lozenges
+    gu, gv = np.meshgrid(np.linspace(-1, 1, 9), np.linspace(0, 1, 9)); q = [onb(x * (1 + .35 * v) + u * (w0 + (w1 - w0) * v), -.24 - .40 * v) + V(0, -up - .03, 0) for u, v in zip(gu.ravel(), gv.ravel())]; C.add(f'BowPlate{i}', np.array(q), grid(9, 9), 'BowPlate', sw, np.c_[.5 + .5 * gu.ravel(), 1 - gv.ravel()], 'dark', .012, centre=KN + V(0, 3, 0))
 # the glove: a heart cut out over the back of the hand, the embroidery that closes it runs up the wrist
 hwL = lambda P: mixw({'forearm_L': np.ones(len(P))}, {'hand_L': np.ones(len(P))}, sm(-.35, .15, (np.asarray(P) - WR) @ FD))
 def onhand(b, a, off):

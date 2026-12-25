@@ -124,6 +124,9 @@ void main(){
 #ifdef TEX
     A = texture2D(uMap, vUv2).rgb;
 #endif
+#ifdef PETAL
+    if (gl_FrontFacing) A = mix(lin(74., 71., 88.), lin(26., 24., 34.), smoothstep(.15, 1., length((vUv2 - vec2(.5, .35)) * vec2(1.8, 1.5))));      // the bright side of a petal never shows from behind
+#endif
 #ifdef FACE
     if (uGaze.w > .001 && vRest.y < -.2) { // the eye redrawn inside its own lids so that the iris can roll and shrink. uGaze: across, up, size, on
       float sd = sign(vRest.x); vec2 e = vec2(abs(vRest.x), vRest.z), E = (e - vec2(.15, -.60)) / vec2(1.15, .95); if (E.x > 0. && E.x < 1. && E.y > 0. && E.y < 1.) { float hole = texture2D(uEye, E).r;
@@ -260,7 +263,11 @@ void main(){
     vec2 q = vec2(abs(vRest.x) - .78, vRest.z + .34); float fl = exp(-dot(q * vec2(1.7, 3.6), q * vec2(1.7, 3.6))) * step(vRest.y, -.6), ha = smoothstep(.030, .012, abs(fract((q.x * 1.0 + q.y * .22) * 13.) - .5) * .16) * smoothstep(.40, .20, abs(q.x)) * smoothstep(.17, .06, abs(q.y)); c = mix(c, vec3(.66, .030, .13), (fl * .78 + ha * .20) * uBurn * smoothstep(1.14, 1.02, abs(vRest.x)) * smoothstep(.10, .20, c.r));
   }
 #endif
-  gl_FragColor = vec4(c, 1.);
+  float alpha = 1.;
+#ifdef SHEER
+  alpha = texture2D(uMap, vUv2).a;      // the loops of the bow thin out towards their ends, the embroidery stays
+#endif
+  gl_FragColor = vec4(c, alpha);
   #include <colorspace_fragment>
 }`;
 
@@ -303,7 +310,7 @@ void main(){
 }`;
 
 export function surfaceMaterial(name, map) {
-  return new THREE.ShaderMaterial({ name, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(/^Hair/.test(name) ? { NORIM: 1 } : {}), ...(/^Fringe/.test(name) ? { TRESS: 1 } : {}), ...(/^(Hair_|HairF|HairSide|HairBack|PlaitT)$/.test(name) ? { COIF: 1 } : {}), ...(name === 'HairSide' ? { SIDEHAIR: 1 } : {}), ...(map ? { TEX: 1 } : {}), ...(name === 'Face' ? { FACE: 1 } : {}), ...(name === 'Face_' ? { BLUSH: 1 } : {}), ...(name === 'Lid_' ? { LID: 1 } : {}),  ...(name === 'Under' ? { SHADE: 1 } : {}), ...(/^(Solid|Tail)$/.test(name) ? { BLADE: 1, BLADE_A: '15.2' } : {}) } });
+  return new THREE.ShaderMaterial({ name, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: name === 'Scarf' ? THREE.FrontSide : THREE.DoubleSide, transparent: name === 'Scarf', defines: { ...(/^Petal(Tip|Blue|Black|Navy)$/.test(name) ? { PETAL: 1 } : {}), ...(name === 'Scarf' ? { SHEER: 1 } : {}), ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(/^Hair/.test(name) ? { NORIM: 1 } : {}), ...(/^Fringe/.test(name) ? { TRESS: 1 } : {}), ...(/^(Hair_|HairF|HairSide|HairBack|PlaitT)$/.test(name) ? { COIF: 1 } : {}), ...(name === 'HairSide' ? { SIDEHAIR: 1 } : {}), ...(map ? { TEX: 1 } : {}), ...(name === 'Face' ? { FACE: 1 } : {}), ...(name === 'Face_' ? { BLUSH: 1 } : {}), ...(name === 'Lid_' ? { LID: 1 } : {}),  ...(name === 'Under' ? { SHADE: 1 } : {}), ...(/^(Solid|Tail)$/.test(name) ? { BLADE: 1, BLADE_A: '15.2' } : {}) } });
 }
 export const lineMaterial = () => new THREE.ShaderMaterial({ uniforms: shared, vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
 const depthMaterial = () => new THREE.ShaderMaterial({ vertexShader: DEPTH_VERT, fragmentShader: 'void main(){ gl_FragColor = vec4(1.); }', side: THREE.DoubleSide });

@@ -1,6 +1,6 @@
 // Blue fire, crystal feathers, the slash, candles, the burning flower. Everything that is not her body.
 import * as THREE from 'three';
-import { beam } from './beam.js';
+import { beam, ink } from './beam.js';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), NOISE = `float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + 1.), f.x), f.y); } float fbm(vec2 p){ return ns(p) * .55 + ns(p * 2.1 + 7.) * .3 + ns(p * 4.3 + 3.) * .15; }`;
 export { NOISE };
 const glow = (vs, fs, u, o = {}) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: u, vertexShader: vs, fragmentShader: NOISE + fs, ...o });
@@ -52,7 +52,7 @@ export class Magic {
     this.scene = scene; this.fx = fx; this.t = 0; this.flames = new Flames(scene, 12); this.shards = new Fangs(scene);
     this.sig = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), sigil()); this.sig.visible = false; this.sig.renderOrder = 4; scene.add(this.sig); this.sigT = 9; this.bloom = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), flower()); this.bloom.visible = false; this.bloom.renderOrder = 9; this.bloom.frustumCulled = false; scene.add(this.bloom); this.bloomT = 9;
     // one frame of ink: white torn out of black, then the other way round
-    this.ink = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { k: { value: 0 }, asp: { value: 1.7 } }, vertexShader: 'varying vec2 u; void main(){ u = position.xy; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: NOISE + 'varying vec2 u; uniform float k, asp; void main(){ vec2 p = vec2(u.x * asp, u.y); float q = p.y - p.x * .30 + .95 - 1.05 * k, s = fbm(vec2(p.x * .5 + k * 3., q * 7.)) - .5, e = -q + s * .10; vec3 c = vec3(.004, .006, .040); c = mix(c, vec3(.05, .08, .80), smoothstep(-.34, -.10, e + s * .18)); c = mix(c, vec3(.28, .46, 1.05), smoothstep(-.20, -.08, e) * (.55 + .8 * smoothstep(-.1, .3, s))); c = mix(c, vec3(1.02, 1.08, 1.12), smoothstep(-.05, .06, e)); c += vec3(.10, .16, .9) * exp(-abs(e) * 5.) * .35; gl_FragColor = vec4(c, 1.); }' })); this.ink.frustumCulled = false; this.ink.renderOrder = 40; this.ink.visible = false; scene.add(this.ink);
+    this.ink = ink(NOISE); scene.add(this.ink);
     this.night = beam(NOISE); scene.add(this.night);
     this.dark = new THREE.Mesh(new THREE.SphereGeometry(24, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, uniforms: { a: { value: 0 } }, vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec3 p; uniform float a; void main(){ float y = p.y / 24.; gl_FragColor = vec4(mix(vec3(.006, .008, .035), vec3(.012, .035, .13), smoothstep(-.6, .5, y)), a); }' })); this.dark.renderOrder = 6; this.dark.visible = false; scene.add(this.dark);
   }

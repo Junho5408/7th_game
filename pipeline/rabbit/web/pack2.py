@@ -7,6 +7,7 @@ for o,(off,n) in zip(O,H): o['tri']=np.frombuffer(B,'<u4',n,off).reshape(-1,3).a
 import smile; smile.apply(O)
 import braid; braid.apply(O)
 import cheek; cheek.apply(O); import press; press.apply(O)
+import finish; finish.apply(O,MT,D); mats_=[]
 # drop triangles buried inside the head: everything here moves with the head bone, so what is hidden now stays hidden
 hd=[o for o in O if o['W'][:,hi].min()>.999 and not o['morph'] and not re.match('Hat|Brim|Crown',o['name'])]; vs=[];fs=[];k=0
 for o in hd: vs+=map(tuple,o['pos'].tolist()); fs+=[tuple(t) for t in (o['tri']+k).tolist()]; k+=len(o['pos'])
@@ -62,7 +63,7 @@ def acc(a,ct,ty,norm=False,target=None,mm=False):
 def img(p,size=None,q=90,**k):
     im=Image.open('raw/'+p); im=im.convert('RGB' if im.mode!='RGBA' or im.getextrema()[3][0]==255 else 'RGBA'); im=im.resize(size,Image.LANCZOS) if size else im; f=io.BytesIO(); im.save(f,'WEBP',quality=q,method=6,**k); return f.getvalue()
 images=[];textures=[];mats=[];tx={}
-for n,s,q in(('face.png',(2048,2048),94),('face_noeye.png',(1024,1024),92),('mouth.png',(256,256),90),('lace.png',None,95),('skirt.png',None,92),('sl_b.png',None,93),('sl_r.png',None,93),('torso.png',None,92)):
+for n,s,q in(('face.png',(2048,2048),94),('face_noeye.png',(1024,1024),92),('mouth.png',(256,256),90),('lace.png',None,95),('skirt.png',None,92),('sl_b.png',None,93),('sl_r.png',None,93),('torso.png',None,92),('ruffleA.png',None,90),('ruffleB.png',None,90),('cape.png',None,90),('sl_r2.png',None,93),('sl_b2.png',None,93)):
     d=img(n,s,q)
     while len(bin_)%4: bin_.append(0)
     BV.append({'buffer':0,'byteOffset':len(bin_),'byteLength':len(d)}); bin_.extend(d); images.append({'bufferView':len(BV)-1,'mimeType':'image/webp','name':n[:-4]}); textures.append({'sampler':1 if n=='lace.png' else 0,'extensions':{'EXT_texture_webp':{'source':len(images)-1}}}); tx[n]=len(textures)-1; print(n,len(d)//1024,'KB')
@@ -73,7 +74,7 @@ for n in bones:
 for i,n in enumerate(bones):
     if D['par'][n]: nodes[bones.index(D['par'][n])].setdefault('children',[]).append(i)
 IB=np.stack([np.linalg.inv(np.array(D['rest'][n])).T for n in bones]).reshape(NB,16)
-meshes=[]; tot=0; ol=0; order=['Solid','Hair','Face','Lid','Mouth','Lash','Torso','Skirt','Lace','SleeveRed','SleeveBlack','Lining','Hammer','Phone']; assert set(G)==set(order),set(G)
+meshes=[]; tot=0; ol=0; order=['Solid','Hair','Face','Lid','Mouth','Lash','Torso','Skirt','Lace','SleeveRed','SleeveBlack','Lining','Hammer','Phone','RuffleA','RuffleB','Cape','SleeveRedB','SleeveBlackB']; assert set(G)==set(order),set(G)
 mn=[]
 for gn in order:
     g=G[gn]; C=np.concatenate; n=g['n']; P=C(g['P']); I=C(g['I']); at={'POSITION':acc(P,5126,'VEC3',mm=True,target=34962),'NORMAL':acc(C(g['N']),5126,'VEC3',target=34962) if 0 else acc(np.c_[np.round(np.clip(C(g['N']),-1,1)*127),np.zeros(n)],5120,'VEC3',True,34962)}

@@ -94,6 +94,10 @@ ${NOISE}
 vec4 P(int i){ return texelFetch(uPal, ivec2(i, vMat), 0); }
 vec3 lin(float r, float g, float b){ vec3 c = vec3(r, g, b) / 255.; return pow((c + .055) / 1.055, vec3(2.4)); }
 float ramp(float x, float a, float b){ return smoothstep(a, b, x); }
+void crossLine(inout vec3 c, float x, float z, vec3 q, vec2 span, float on, float px){
+  float t = (x - span.x) / (span.y - span.x), d = (z - (q.x * x * x + q.y * x + q.z)) / sqrt(1. + pow(2. * q.x * x + q.y, 2.)), in_ = step(0., t) * step(t, 1.) * on;
+  c = mix(c, lin(206., 184., 197.), in_ * smoothstep(-.34, 0., d) * step(d, 0.) * t * .75); c = mix(c, lin(150., 124., 138.), in_ * smoothstep(.006 + .014 * t + px, .003, abs(d)) * (.18 + .50 * t));
+}
 void main(){
   vec4 p0 = P(0), p4 = P(4), p5 = P(5); int type = int(p0.a + .5);
   vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.), geo = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(geo, cameraPosition - vW) < 0.) geo = -geo;
@@ -110,14 +114,23 @@ void main(){
 #ifdef HAIR
   else if (type == 2) {
     float U = vUv2.x, V = vUv2.y, Z = vRest.z, lit = smoothstep(-.015, .055, nl) * open, g = 1. - smoothstep(-11.5, -2.5, Z);
-    vec3 A = mix(lin(238.,231.,234.), lin(234.,200.,218.), g), B = mix(lin(202.,184.,199.), lin(190.,146.,174.), g);
+    vec3 A = mix(lin(241.,238.,240.), lin(190.,157.,170.), g * g * .35 + g * .65), B = mix(lin(208.,194.,205.), lin(160.,126.,141.), g);
     A = mix(A, B, .26 * (1. - smoothstep(0., .75, nl))); c = mix(B, A, lit);
     float w = fwidth(U) * 9. * .55, ln = (1. - ramp(abs(n1d(U * 9.) - .5), max(0., .003 - w), .016 + w)) * (.0095 / (.0095 + w)) * ramp(n2(vec2(U * 5., V * .55)), .44, .60); c = mix(c, lin(158.,136.,154.), ln * .42);
     float sh = ramp(n2(vec2(U * 4.2, V * .10)), .54, .66) * lit; c = mix(c, lin(250.,246.,249.), sh * .45);
-    float lo = .62 + .95 * n1d(U * 4.6), hi = 1.22 + .5 * n1(U * 3.1), ring = ramp(Z, lo, lo + .035) * (1. - ramp(Z, hi - .16, hi));
-    float inhead = (1. - ramp(abs(vRest.x), 1.62, 1.80)) * (1. - ramp(vRest.y, 1.72, 1.90)); ring *= inhead * ramp(n1(U * 2.3), .40, .50);
-    float nape = (1. - ramp(Z, -.75, .45)) * ramp(vRest.y, .35, .95) * inhead; c = mix(c, lin(206.,184.,202.), nape * .70);
-    c = mix(c, vec3(1., .991, 1.), ring * ramp(dot(n, normalize(cameraPosition - vW)), .45, .72) * lit * .85 * (1. - .72 * max(uHush, uAsh)));
+    float lo = .62 + .95 * n1d(U * 4.6), hi = 1.22 + .5 * n1(U * 3.1), ring = ramp(Z, lo, lo + .16) * (1. - ramp(Z, hi - .16, hi));
+    float inhead = (1. - ramp(abs(vRest.x), 1.62, 1.80)) * (1. - ramp(vRest.y, 1.72, 1.90)); ring *= inhead * ramp(n1(U * 2.3), .40, .50) * (1. - ramp(vRest.y, .2, .6));
+    // the hair under the crossed locks at the back: one flat mauve band with a scalloped upper edge
+    float ex = (abs(vRest.x) + max(1.5 - vRest.y, 0.)) * 1.6, edge = min(.06 + .24 * smoothstep(.0, 1.6, abs(vRest.x)), .33 - 2.2 * max(0., 1.02 - vRest.y)) - .13 * pow(1. - abs(fract(ex) - .5) * 2., .8), px_ = fwidth(Z), nape = step(.36, vRest.y) * inhead * step(abs(vRest.x), 1.62 - .25 * step(Z, -.45)) * step(-2.2, Z);
+    float back = ramp(vRest.y, .45, .9) * inhead * step(edge, Z), tail = 1. - inhead; c = mix(c, mix(lin(208.,186.,195.), lin(176.,142.,156.), g), tail * step(-50., U) * ramp(n1(U * 3.3 + 3.) - .10 * ramp(-Z, 6., 1.), .60, .635) * ramp(-Z, .6, 2.6) * .85); if (U < -50.) c *= vec3(1.01, .955, .975); c = mix(c, A, back * .7); // locks combed across each other from tie to tie
+    crossLine(c, vRest.x, Z, vec3(-0.190, 0.768, 1.629), vec2(1.240, -0.450), back, px_);
+    crossLine(c, vRest.x, Z, vec3(-0.260, -1.320, 0.665), vec2(-1.560, -0.450), back, px_);
+    crossLine(c, vRest.x, Z, vec3(-0.430, 1.096, 0.688), vec2(1.110, -0.190), back, px_);
+    crossLine(c, vRest.x, Z, vec3(-0.054, -0.883, 0.281), vec2(-1.620, -0.060), back, px_);
+    crossLine(c, vRest.x, Z, vec3(-0.007, 0.737, 0.054), vec2(1.370, -0.060), back, px_);
+    crossLine(c, vRest.x, Z, vec3(-0.580, -1.986, -0.844), vec2(-1.690, -0.580), back, px_);
+    c = mix(c, mix(lin(196.,166.,180.), lin(180.,146.,160.), ramp(Z, edge - .15, -1.5)), nape * smoothstep(edge + px_, edge - px_, Z)); c = mix(c, lin(146.,116.,130.), nape * smoothstep(.022 + px_, .012, abs(Z - edge)) * .8);
+    c = mix(c, vec3(1., .991, 1.), ring * ramp(dot(n, normalize(cameraPosition - vW)), .45, .72) * lit * .62 * (1. - .72 * max(uHush, uAsh)));
     c *= mix(vec3(1.), vec3(.87, .84, .86), max(uHush, uAsh)); // the close shot on air: soft grey silver instead of white
   }
 #endif
@@ -137,8 +150,8 @@ void main(){
     if (uCheek + uSulk > .001 && vRest.y < -.2) { float sulk = min(1., max(uCheek, uSulk)); // the blown-up cheek: a flushed disc with its fold beside the mouth, and a sulky little mouth in place of the smile
       vec2 m = vec2(vRest.x + .03, vRest.z + .86); float px = length(fwidth(vRest.xz)) * .7, gone = smoothstep(1.25, .85, length(m / vec2(.36, .14)));
       A = mix(A, texture2D(uMap, vUv2 + vec2(0., .045)).rgb, gone * sulk);
-      A = mix(A, lin(255., 233., 222.), (vRest.x > 0. ? uWink : uSquint) * smoothstep(.22, .30, abs(vRest.x)) * smoothstep(-.62, -.52, vRest.z) * smoothstep(.20, .10, vRest.z)); // nothing of the open eye shows below the shut lid
-      A = mix(A, lin(255., 236., 226.), smoothstep(1.15, .80, length(vec2(vRest.x, vRest.z + .80) / vec2(.40, .125))) * sulk); // the smile she wears underneath
+      A = mix(A, lin(254., 238., 236.), (vRest.x > 0. ? uWink : uSquint) * smoothstep(.22, .30, abs(vRest.x)) * smoothstep(-.62, -.52, vRest.z) * smoothstep(.20, .10, vRest.z)); // nothing of the open eye shows below the shut lid
+      A = mix(A, lin(254., 240., 238.), smoothstep(1.15, .80, length(vec2(vRest.x, vRest.z + .80) / vec2(.40, .125))) * sulk); // the smile she wears underneath
       // the full cheek: one soft pale-pink round beside the mouth, crisp towards the nose and melting into the jaw, with a wet little shine on top; the other side only warms
       for (int i = 0; i < 2; i++) { float sd = i == 0 ? 1. : -1.; vec3 d = vRest * vec3(sd, 1., 1.) - vec3(.80, -1.18, -.82); vec2 q = vec2(dot(d.xy, vec2(.85, .53)) / .92, d.z / 1.06); float R = dot(d.xy, vec2(.53, -.85)) < -.62 ? 9. : length(q), ang = dot(normalize(q), vec2(-.96, .28)), soft = mix(.20, .015, smoothstep(-.4, .6, ang)), disc = smoothstep(.500 + px, .495 - soft - px, R);
         A = mix(A, A * vec3(1., .835, .845), disc * uCheek * (1. - uPressed.x) * (i == 0 ? 1. : .30));
@@ -146,7 +159,7 @@ void main(){
       // a tiny flat mouth: level along the top, its far corner turned down, a sliver of teeth underneath
       float shutm = sulk * (1. - smoothstep(.02, .10, uLips.x)) * (1. - uLips.z) * (1. - uPressed.x); float w = .235, x = (m.x - .055) / w, top = .030 + .016 * sin(x * 2.2) - .095 * pow(smoothstep(-.55, -1.05, x), 1.4), in_ = step(abs(x), 1.), ln = smoothstep(.0135 + px, .004, abs(m.y - top)) * smoothstep(1.06, .96, abs(x));
       float low = top - .078 * smoothstep(-1., -.45, x) * smoothstep(1., .75, x); float teeth = in_ * smoothstep(px, -px, m.y - top) * smoothstep(-px, px, m.y - low); A = mix(A, vec3(1., .985, .975), teeth * shutm); A = mix(A, vec3(.24, .06, .07), ln * shutm);
-      A = mix(A, lin(255., 233., 222.), uPressed.x * max(smoothstep(-.05, .02, vRest.x) * smoothstep(.30, .22, vRest.z), smoothstep(-.42, -.34, vRest.x) * smoothstep(-.12, -.20, vRest.z)));
+      A = mix(A, lin(254., 238., 236.), uPressed.x * max(smoothstep(-.05, .02, vRest.x) * smoothstep(.30, .22, vRest.z), smoothstep(-.42, -.34, vRest.x) * smoothstep(-.12, -.20, vRest.z)));
       if (uLips.x > .02) { // grumbling: a dark red mouth, wavy when she is startled, with a fang at its near corner. uLips: how far open, how jagged, how pursed
         float W = mix(.205, .27, uLips.y), X = (m.x - .035) / W, wob = .010 * uLips.y * sin(X * 8.5 + .6), up = .050 + .012 * cos(X * 3.) + wob - .035 * (1. - .7 * uLips.y) * X * X, lo = up - .245 * uLips.x * pow(max(0., 1. - pow(abs(X), 4.)), .55) * (1. - .18 * X) + wob * .6, in_ = step(abs(X), 1.) * smoothstep(-px, px, up - m.y) * smoothstep(-px, px, m.y - lo);
         vec3 M = mix(vec3(.31, .020, .035), vec3(.60, .10, .12), smoothstep(.05, -.04, m.y - mix(lo, up, .42)) ); float f1 = step(m.y, up) * smoothstep(px, -px, abs(X + .66) * W - .048 * (1. - (up - m.y) / .105)), f2 = step(m.y, up) * smoothstep(px, -px, abs(X - .72) * W - .024 * (1. - (up - m.y) / .045)), e = smoothstep(.013 + px, .003, min(abs(m.y - up), abs(m.y - lo))) * smoothstep(1.05, .98, abs(X));

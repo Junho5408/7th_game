@@ -83,7 +83,7 @@ def bust():
     p.pen([(0, -4.9), (.0, -5.6)], [.001, .012], (196, 120, 124))
     return p
 
-YZ = lambda x: np.interp(x, [.6, 1.05, 1.25, 1.52, 1.97, 2.24, 2.67, 3.10, 3.62, 3.74], [-1.89, -2.03, -2.24, -2.39, -2.50, -2.54, -2.56, -3.03, -3.57, -3.86])      # the line of the shoulder
+YZ = lambda x: np.interp(x, [.6, 1.05, 1.25, 1.52, 1.97, 2.24, 2.67, 3.10, 3.62, 3.74], [-1.80, -1.94, -2.14, -2.37, -2.50, -2.54, -2.56, -3.03, -3.57, -3.86])      # the line of the shoulder
 YH = lambda x: np.interp(x, [1, 1.9, 2.4, 2.7, 3.74], [1.14, 1.10, 1.5, 1.68, 1.30])      # and how far down its cloth reaches
 def yokecloth():
     """The cloth over the shoulder. x: 0 at the neckline .. 1 on the upper arm, y: -1 down the back .. 1 down the front. Grey panels with a white band between them, a seam at the armhole."""
@@ -104,9 +104,10 @@ def capcloth():
     side = lambda L, m=1: [(m * (x - 355) / 242, -(.55 + (y - 140) / 242)) for x, y in L]       # the lattice on top of the shoulder, seen from the side in the sheet
     def front(L, m):       # and its neighbour towards the front (m = 1) or the back
         o = np.array(L, float) - (1180, 540); u, v = o @ (.87, .49) / 275, o @ (-.49, .87) / 275; return [(m * (1.08 + a), -(1.85 + b)) for a, b in zip(u, v)]
-    T1, T2 = (238, 234, 236), (222, 218, 230)
-    h_ = [(.40, -.47), (.61, -.47), (.70, -.37), (.66, -.26), (.45, -.145)]; q = [(0, -.62)] + h_ + [(0, -.075)] + [(-x, y) for x, y in h_[::-1]]; tint(q, T1); p.pen(q + [q[0]], .0075, INK, smooth=2)      # the panel on the crest, with a peak
-    h_ = [(.665, -.66), (.80, -.55), (.83, -.40), (.74, -.27), (.52, -.13)]; p.pen([(-x, y) for x, y in h_] + [(0, -.02)] + h_[::-1], .0085, (52, 47, 60), smooth=2)      # the seam that runs round it and down both sides
+    T1, T2 = (245, 243, 244), (238, 235, 241)
+    p.poly([(.66, -.58), (.78, -.66), (.98, -.90), (1.0, -1.15), (.84, -1.15), (.72, -.86)], (208, 202, 229), blur=.035, alpha=.9); p.poly([(-.86, -.12), (-1.0, -.40), (-.86, -.62), (-.80, -.90), (-.9, -1.15), (-1.35, -1.15), (-1.35, -.12)], (216, 211, 234), blur=.05, alpha=.35)      # where the coat falls away from the armhole
+    q = [(-.08, -.615), (.12, -.485), (.26, -.48), (.50, -.50), (.69, -.515), (.64, -.42), (.50, -.25), (.28, -.18), (0, -.115), (-.30, -.085), (-.60, -.14), (-.75, -.25), (-.775, -.36), (-.70, -.455), (-.52, -.475), (-.33, -.48)]; tint(q, T1); p.pen(q + [q[0]], .0070, INK, smooth=2)      # the panel on the crest, a corner towards the front, round behind; its places were read off three pictures of the turn
+    p.pen([(-.73, -.84), (-.77, -.70), (-.81, -.615), (-.93, -.51), (-.945, -.40), (-.80, -.20), (-.60, -.07), (-.30, -.02), (0, -.04), (.30, -.115), (.52, -.19)], [.008, .007, .007, .007, .007, .0065, .005, .004, .004, .004, .005], (52, 47, 60), smooth=2); p.pen([(.52, -.19), (.67, -.34), (.72, -.48), (.70, -.56), (.655, -.63), (.67, -.725), (.72, -.84)], [.004, .004, .005, .006, .009, .010, .010], (52, 47, 60), smooth=2)      # the seam that runs round it and down both sides
     q = side([(328, 206), (292, 290), (255, 370), (275, 405), (355, 416), (435, 405), (455, 370), (418, 290), (382, 206), (374, 246), (384, 312), (355, 372), (330, 312), (338, 246)]); tint(q, T1); edge(q); p.pen(side([(225, 398), (300, 410), (360, 466), (410, 412), (485, 398)]), 0.016, INK, smooth=6)
     for m in (1, -1):
         q = side([(190, 180), (250, 180), (290, 210), (250, 310), (210, 370), (165, 360), (175, 250)], m); tint(q, T2); edge(q)
@@ -465,7 +466,7 @@ def veins(bg=BLACK, n=9, w=512, h=1024, sheen=(74, 74, 92)):
     return p.done()
 def collar():
     """Black stand-up collar, .5 in front, a turn wide. A golden line rises in an S on each side of the throat and runs on along the edge."""
-    p = Paint(1024, 512, (0, 1, 0, 1), (50, 50, 54), 2); p.field(lambda x, y, c: c * (1 - .30 * sm(.10, .20, np.abs(x - .5)))[..., None])
+    p = Paint(1024, 512, (0, 1, 0, 1), (50, 50, 54), 2); p.field(lambda x, y, c: c * (1 - .30 * sm(.10, .20, np.abs(x - .5)) * sm(.38, .66, y))[..., None])
     for k in (-1, 1):
         f = lambda L: [(.5 + k * x, y) for x, y in L]; L = [(.085, 0), (.078, .25), (.073, .47), (.082, .57), (.118, .68), (.165, .775), (.20, .83), (.26, .90), (.36, .94)]; p.pen(f(L), [.004, .007, .010, .011, .009, .006, .006, .006, .004], (150, 126, 62), smooth=10); p.pen(f(L), [.001, .003, .005, .006, .005, .003, .002, .002, .001], (228, 212, 136), smooth=10)
     return p.done()

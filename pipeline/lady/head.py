@@ -46,7 +46,7 @@ neckw = W.ladder(V(0, 0, 1), ['chest', ((-2.6, -2.1), 'neck'), ((-1.75, -1.15), 
 # the collar: its upper edge as an outline (degrees from the front, height), each side with one small hooked tongue; the rows below fall back into an even ring
 ED = np.array([(0, -1.845), (4, -1.755), (9, -1.64), (17, -1.54), (26, -1.465), (34, -1.42), (41, -1.37), (49, -1.31), (42, -1.45), (34.5, -1.585), (42, -1.49), (54, -1.40), (72, -1.28), (90, -1.17), (120, -1.12), (180, -1.18)]); se_ = np.linspace(0, 1, len(ED)); sq = np.linspace(0, 1, 91); fe, ze = np.interp(sq, se_, ED[:, 0]), np.interp(sq, se_, ED[:, 1]); f0 = np.interp(sq, se_, [0, 5, 10, 20, 30, 35, 39, 41, 43, 45, 49, 60, 75, 90, 120, 180]); fe, ze, f0 = np.r_[-fe[::-1], fe[1:]], np.r_[ze[::-1], ze[1:]], np.r_[-f0[::-1], f0[1:]]; P = []; UV_ = []
 for z, k in ((-3.0, 0), (-2.65, 0), (-2.35, 0), (-2.05, 0), (0, .35), (0, .7), (0, 1)):
-    zz_ = z if z else -2.05 + (ze + 2.05) * k; fi = f0 + (fe - f0) * k ** 3; r = np.interp(zz_, [-3.0, -2.65, -2.35, -2.05, -1.70, -1.36, -1.17], [1.15, .84, .68, .60, .575, .58, .60]); zz_ = zz_ + 0 * fi; kd_ = sm(-2.6, -2.1, zz_); P.append(np.c_[r * np.sin(np.radians(fi)), .30 + .315 * kd_ - .06 * (zz_ + 2.6) - r * (.985 + .525 * kd_) * np.cos(np.radians(fi)), zz_]); UV_.append(np.c_[(.5 + fi / 361), np.clip((zz_ + 3.0) / 2.0, 0, 1)])
+    zz_ = z if z else -2.05 + (ze + 2.05) * k; fi = f0 + (fe - f0) * k ** 3; r = np.interp(zz_, [-3.0, -2.65, -2.35, -2.05, -1.70, -1.36, -1.17], [1.15, .84, .68, .60, .575, .58, .60]); zz_ = zz_ + 0 * fi; kd_ = sm(-2.6, -2.1, zz_); P.append(np.c_[r * np.sin(np.radians(fi)), .30 + .315 * kd_ - .06 * (zz_ + 2.6) - r * (.985 + .525 * kd_) * np.cos(np.radians(fi)) + .20 * sm(-1.5, -2.1, zz_) * sm(95, 145, np.abs(fi)) - .13 * kd_ * (.6 + .4 * k) * np.interp(np.abs(fi), [18, 48, 80, 115], [0, 1, 1, 0]), zz_]); UV_.append(np.c_[(.5 + fi / 361), np.clip((zz_ + 3.0) / 2.0, 0, 1)])
 C.add('NeckCloth', np.vstack(P), grid(len(fe), 7), 'Collar', neckw, np.vstack(UV_), 'dark', .012)
 C.tube('NeckSkin', [(0, .52, -2.2), (0, .55, -1.7), (0, .57, -1.2), (0, .32, -.5)], [.545, .545, .520, .5], [.73, .74, .70, .58], 'SkinDim', neckw, 24)
 
@@ -238,7 +238,7 @@ def jawshade(s, k, mat, d):
     C.add(f'JawShade{mat}{s}', np.vstack(out), grid(6, len(out)), mat, HEAD, None, None, centre=V(0, -.3, -1))
 # and the head lays its shadow on the top of the neck, in the same tone as the underside of the jaw
 for q in range(5):
-    gn = np.linspace(-1.9, 1.9, 33); zn = np.linspace(0, 1, 6); G_, Z_ = np.meshgrid(gn, zn); zb = -1.50 + .014 * q + .17 * (1 - np.cos(G_)); z_ = zb + (-1.05 - zb) * Z_; rn = np.interp(z_, [-1.7, -1.2], [.49, .46]) + .004 + .0025 * q; yn = np.interp(z_, [-1.7, -1.2], [.22, .16])
+    gn = np.linspace(-1.9, 1.9, 33); zn = np.linspace(0, 1, 6); G_, Z_ = np.meshgrid(gn, zn); zb = -1.50 + .014 * q + .17 * (1 - np.cos(G_)); zb = zb + (-1.06 - zb) * sm(.55 + .03 * q, 1.25, np.abs(G_)); z_ = zb + (-1.05 - zb) * Z_; rn = np.interp(z_, [-1.7, -1.2], [.49, .46]) + .004 + .0025 * q; yn = np.interp(z_, [-1.7, -1.2], [.22, .16])
     C.add(f'NeckShade{q}', np.c_[(rn * np.sin(G_)).ravel(), (yn - rn * np.cos(G_)).ravel(), z_.ravel()], grid(33, 6), f'NeckS{q}', neckw, None, None, centre=V(0, .2, -1.3))
 for s in (-1, 1): [jawshade(s, .90 - .055 * q, f'Jaw{q}', .003 + .0015 * q) for q in range(7)]
 

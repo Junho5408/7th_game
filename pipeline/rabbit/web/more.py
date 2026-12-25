@@ -4,6 +4,7 @@ from scipy.spatial import cKDTree
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+lin=lambda c:[((v/255+.055)/1.055)**2.4 if v>10 else v/255/12.92 for v in c]
 nrm=lambda v:np.asarray(v,float)/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9)
 def tree(os_):
     V=[];F=[];k=0
@@ -75,7 +76,7 @@ def decal(O,src,P,mat,bv,W,name,off=.014,az=0,n=5):
         for j in range(n):
             u,v=i/(n-1),j/(n-1); x,z=(P[0]*(1-u)+P[1]*u)*(1-v)+(P[3]*(1-u)+P[2]*u)*v; h=bv.ray_cast(Vector((x,-9,z)),Vector((0,1,0)),12)
             if h[0] is None: return False
-            m=np.array(h[1]); m=m if m[1]<0 else -m; V.append(np.array(h[0])+m*off); N.append(m)
+            m=np.array(h[1]); m=m if m[1]<0 else -m; V.append(np.array(h[0])+(m if az==0 else np.array([0,-1.,0]))*off); N.append(m)
     V=np.array(V);N=np.array(N); T=[]
     for i in range(n-1):
         for j in range(n-1): a,b,c,d=i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j; T+=[(a,b,c),(a,c,d)]
@@ -88,7 +89,7 @@ def checks(O,old):
         for j in range(-5,6):
             c=np.array([596.,440.])+e1*i+e2*j
             if (i+j)%2 or c[0]<548 or c[1]>520: continue
-            Q=[c+(-e1-e2)*.5,c+(e1-e2)*.5,c+(e1+e2)*.5,c+(-e1+e2)*.5]; k+=decal(O,y[0],[((q[0]-465)/46.8,(735-q[1])/46.8-10.26) for q in Q],'Check',bv,W,f'YokeCheck{i}_{j}')
+            Q=[c+(-e1-e2)*.5,c+(e1-e2)*.5,c+(e1+e2)*.5,c+(-e1+e2)*.5]; k+=decal(O,y[0],[((q[0]-465)/46.8,(735-q[1])/46.8-10.26) for q in Q],'Check',bv,W,f'YokeCheck{i}_{j}',.035)
     print('checks on the yoke',k)
 def bows(O,old):
     c=old['HemKnot']['pos'].mean(0); out=np.array([.12,.17,-.26])
@@ -115,12 +116,17 @@ def plait(O,old):
     for o in O:
         if re.match(r'TopBraid_\d+r?$',o['name']):
             P=(o['pos']-C)@R.T+C; o['nrm']=o['nrm']@R.T; o['ol']=o['ol']@R.T
-            if o['name'].endswith('r'): q=P.reshape(-1,12,3); a=q.mean(1,keepdims=True); P=(a+(q-a)*1.05).reshape(-1,3)
-            o['pos']=P
+            if o['name'].endswith('r'): q=P.reshape(-1,12,3); a=q.mean(1,keepdims=True); P=(a+(q-a)*(.45+.60*np.sin(np.pi*np.linspace(0,1,len(q)))**.7)[:,None,None]).reshape(-1,3)
+            o['pos']=P-np.array([0,0,.11])
+    for o in [o for o in O if re.match(r'TopBraid_\d+r$',o['name'])]:      # and a second, thinner stroke in the gap above each
+        q=o['pos'].reshape(-1,12,3); a=q.mean(1,keepdims=True); m=len(q)//2; g=dict(o,name=o['name'][:-1]+'u',pos=((a+(q-a)*.55-a.mean(0))*[.62,.62,.62]+a.mean(0)+np.array([0,0,.235])).reshape(-1,3)); P=g['pos']
+        for i in range(len(P)):
+            c0=P[i]*[0,1,0]*0+np.array([0,P[i,1]*.3,1.0]); d=nrm(P[i]-c0); P[i]+=d*.035
+        O.append(g)
     r=next(o for o in O if re.match(r'TopBraid_\d+r$',o['name'])); L=[]
     for t in np.linspace(0,1,12):
-        y,z=-.56-.04*t,2.52-1.22*t; h=hair.ray_cast(Vector((9,y,z)),Vector((-1,0,0)),12)[0]; L.append(np.array([h.x+.05,y,z]))
-    L=np.array(L); w=np.interp(np.linspace(0,1,12),[0,.3,.7,1],[.004,.045,.075,.05]); a=np.linspace(0,2*np.pi,9)[:-1]; V=[];N=[]
+        y,z=-.56-.04*t,2.45-1.24*t; h=hair.ray_cast(Vector((9,y,z)),Vector((-1,0,0)),12)[0]; L.append(np.array([h.x+.05,y,z]))
+    L=np.array(L); w=np.interp(np.linspace(0,1,12),[0,.3,.7,1],[.004,.045,.06,.006]); a=np.linspace(0,2*np.pi,9)[:-1]; V=[];N=[]
     for p,q in zip(L,w):
         for g in a: V.append(p+np.array([.03*math.sin(g),q*math.cos(g),0])); N.append([math.sin(g)+.4,math.cos(g)*.4,.1])
     F=[(i*8+j,i*8+(j+1)%8,(i+1)*8+(j+1)%8) for i in range(11) for j in range(8)]+[(i*8+j,(i+1)*8+(j+1)%8,(i+1)*8+j) for i in range(11) for j in range(8)]; V=np.array(V);N=nrm(np.array(N));F=np.array(F); a_,b_,c_=V[F[:,0]],V[F[:,1]],V[F[:,2]]
@@ -154,20 +160,37 @@ def tube(O,src,name,Q,w,mat,W,close=False,ol=.010,K=8,flat=1.):
     O.append(dict(src,name=name,rest=V.copy() if src['rest'] is not None else None,pos=V,nrm=N,uv=np.zeros((len(V),2)),W=np.tile(W,(len(V),1)),mat=np.zeros(len(V),int),slots=mat,ol=N*ol,tri=F,morph={},line=len(mat)>1)); return O[-1]
 def tidy(O,old):
     k=old['CuffKnot']; c=k['pos'].mean(0); W=old['CuffBow1']['W'].mean(0)
-    for j,(a,b,t) in enumerate(((1.02,.20,.20),(.86,.15,-.12))):   # two open ribbon loops standing out from the clip
-        q=np.linspace(-2.7,2.7,26); R=np.c_[a*.5+a*.5*np.cos(q),b*np.sin(q)]; ct,st=math.cos(t),math.sin(t); tube(O,k,f'CuffLoop{j}',[c+np.array([.05+.62*(x*ct-z*st),.04*j+.78*(x*ct-z*st),x*st+z*ct+.02]) for x,z in R],.036,['Silver','OL_Dark'],W)
+    for j,(a,b,t) in enumerate(((.92,.21,.10),)):   # two open ribbon loops standing out from the clip
+        q=np.linspace(-2.7,2.7,26); R=np.c_[a*.5+a*.5*np.cos(q),b*np.sin(q)]; ct,st=math.cos(t),math.sin(t); tube(O,k,f'CuffLoop{j}',[c+np.array([.05+.58*(x*ct-z*st),.04*j+.52*(x*ct-z*st),.8*(x*st+z*ct)+.02]) for x,z in R],.075,['White','OL_Cloth'],W,flat=.22)
     o=old['HipStrap']; T=np.asarray(o['tri']); o['tri']=T[o['pos'][T].mean(1)[:,1]>-.25]
     for n in('PlushHatBrim','PlushHatTop','PlushHatBand'): old[n]['pos'][:,2]-=.17
     for s in(1,-1):    # the lace runs on under the two points at the back
         o=old[f'CollarFrill{s}']; P=o['pos'].copy(); n=len(P)//3; b=np.tile(P[:n],(3,1)); r=np.repeat([0,.57,1],n); f=np.clip((-4.55-b[:,2])/.35,0,1)*(b[:,1]>.35); P[:,2]-=f*r*.42; P[:,1]+=f*r*.05; o['pos']=P
+def hipbow(O,old,M):
+    # the white bow at the back hem, drawn over the sheet: knot on top, loops falling from it, two folded tails with notched ends
+    from mathutils.geometry import tessellate_polygon
+    src=[o for o in O if o['name'].startswith('Hem')]; P0=np.vstack([o['pos'] for o in src]); W0=np.vstack([o['W'] for o in src]); K=tree_(P0); o0=next(o for o in src if o['name'].startswith('HemKnot')); O[:]=[o for o in O if not o['name'].startswith('Hem')]
+    kx,ky=2.26,2.86; n=nrm(np.array([.55,.83,0])); hx=lambda zx:(419-(269+zx/7.37))/46.8; hz=lambda zy:(735-(790+zy/7.37))/46.8-10.26
+    at=lambda q,h:np.array([hx(q[0]),ky-(hx(q[0])-kx)*n[0]/n[1],hz(q[1])])+n*h
+    def slab(name,L,h,th,mats,ol,shade=None):
+        L=np.array(L,float); c=L.mean(0); m=len(L); F=np.array([at(q,h+th) for q in L]); B=np.array([at(q,h) for q in L]); T=[tuple(t) for t in tessellate_polygon([[Vector((q[0],q[1],0)) for q in L]])]
+        V=np.vstack([F,B]); T=T+[(a+m,d+m,b+m) for a,b,d in T]+[t for i in range(m) for t in((i,(i+1)%m,(i+1)%m+m),(i,(i+1)%m+m,i+m))]; T=np.array(T); N=np.vstack([np.tile(n,(m,1)),np.tile(-n,(m,1))]); rim=[]
+        for i in range(m): d=nrm(L[(i+1)%m]-L[i-1]); s_=np.sign(sum((L[j][0]*L[(j+1)%m][1]-L[(j+1)%m][0]*L[j][1]) for j in range(m))); r=np.array([d[1],-d[0]])*s_; rim.append(at(L[i]+r*7.37,h)-at(L[i],h))
+        rim=nrm(np.array(rim)); a,b,d=V[T[:,0]],V[T[:,1]],V[T[:,2]]; k=len(T)-2*m; f=np.cross(b-a,d-a); want=np.vstack([np.tile(n,(k//2,1)),np.tile(-n,(k-k//2,1)),np.repeat(rim,2,axis=0)]); fl=(f*want).sum(1)<0; T[fl]=T[fl][:,::-1]
+        O.append(dict(o0,name=name,rest=None,pos=V,nrm=N,uv=np.zeros((len(V),2)),W=W0[K.query(V)[1]].copy(),mat=np.zeros(len(V),int),slots=mats,ol=np.vstack([rim+n*.2,rim-n*.2])*ol,tri=T,morph={},line=ol>0))
+    M['BowFold']=dict(M['BlackCloth'],name='BowFold',base=lin((168,160,174)),shade=lin((168,160,174)),cast=0); M['BowDim']=dict(M['BlackCloth'],name='BowDim',base=lin((226,222,232)),shade=lin((226,222,232)),cast=0); A=['White','OL_Cloth']
+    slab('HemTailB',[(322,190),(300,450),(280,760),(338,735),(415,782),(402,500),(375,190)],-.10,.02,A,.012); slab('HemTailA',[(285,190),(225,400),(160,760),(90,1110),(168,1055),(238,1132),(262,800),(312,400),(332,190)],-.05,.02,A,.012)
+    slab('HemBowL',[(288,125),(215,150),(130,195),(62,300),(100,385),(145,470),(180,440),(216,398),(262,300),(298,215)],.0,.03,A,.012); slab('HemBowR',[(342,125),(400,135),(470,162),(540,215),(602,290),(530,375),(452,470),(415,410),(385,330),(350,270),(322,212)],.0,.03,A,.012); slab('HemKnot',[(304,108),(340,102),(368,125),(372,170),(346,204),(304,200),(284,165),(286,128)],.05,.04,A,.004)
+    def crease(j,p,q,w,h,mat='BowFold'): p,q=np.array(p,float),np.array(q,float); d=nrm(q-p); r=np.array([-d[1],d[0]])*w; slab(f'HemFold{j}',[p-r,p+r,q],h,.004,[mat],0)
+    for j,(p,q,w,h) in enumerate((((258,168),(140,320),7,.034),((272,196),(180,395),8,.034),((240,170),(105,270),5,.034),((372,150),(540,270),6,.034),((375,178),(500,345),7,.034),((350,215),(448,400),8,.034),((318,215),(276,770),6,-.024),((345,240),(345,690),5,-.076),((372,240),(385,700),4,-.076),((290,230),(178,1000),8,-.026))): crease(j,p,q,w,h)
 def bangs(O,old):
     # short tips that fill the two gaps over the brows
     F=old['Fringe']; W=F['W'].mean(0)
-    for j,(x0,x1,zt,w) in enumerate(((-.93,-1.00,.24,.17),(-.74,-.76,.34,.12),(.90,.95,.24,.17),(.70,.72,.33,.12))):
+    for j,(x0,x1,zt,w) in enumerate(((-.93,-1.00,.24,.17),(-.74,-.76,.34,.12),(.90,.95,.24,.17),(.70,.72,.33,.12),(-1.09,-1.12,.23,.15),(1.09,1.12,.23,.15),(-1.19,-1.22,.20,.12),(1.19,1.22,.20,.12))):
         P=F['pos']; Q=[]
         for t in np.linspace(0,1,12):
             x=x0+(x1-x0)*t; z=1.30+(zt-1.30)*t; m=(abs(P[:,0]-x)<.14)&(abs(P[:,2]-max(z,.55))<.22); Q.append((x,(np.percentile(P[m,1],30) if m.any() else -1.6)+.02,z))
-        Q=np.array(Q); Q[:,1]=np.polyval(np.polyfit(Q[:,2],Q[:,1],2),Q[:,2]); o=tube(O,F,f'FringeFill{j}',Q,w*np.interp(np.linspace(0,1,12),[0,.5,.85,1],[.8,1,.8,.25]),F['slots'],W,ol=.010,K=10,flat=.35); o['uv']=np.c_[np.tile(np.cos(np.linspace(0,2*np.pi,10,endpoint=False))*w,12)+11.3*j+5,np.repeat(np.linspace(0,1,12),10)]
+        Q=np.array(Q); Q[:,1]=np.polyval(np.polyfit(Q[:,2],Q[:,1],2),Q[:,2]); o=tube(O,F,f'FringeFill{j}',Q,w*np.interp(np.linspace(0,1,12),[0,.35,.85,1],[.05,1,.8,.25]),F['slots'],W,ol=.010 if j<4 else 0,K=10,flat=.35); o['uv']=np.c_[np.tile(np.cos(np.linspace(0,2*np.pi,10,endpoint=False))*w,12)+11.3*j+5,np.repeat(np.linspace(0,1,12),10)]
 def loops(O,old):
     # beside the ear the locks cross and leave a small dark opening
     F=old['LockC-1']; W=F['W'].mean(0); H=tree([o for o in O if o['slots'][0]=='Hair' and not o['name'].startswith(('Tail','Braid','Top'))])
@@ -179,6 +202,8 @@ def loops(O,old):
     for j,(P,w,h) in enumerate((([(476,196),(460,216),(446,240),(438,262),(441,282),(452,296)],.10,.02),([(468,186),(482,214),(480,244),(464,272),(444,296),(430,318)],.105,.05))):
         Q=lay(P,h); o=tube(O,F,f'SideLoop{j}',Q,w*np.interp(np.linspace(0,1,26),[0,.35,.8,1],[.05,1,.8,.1]),F['slots'],W,ol=.012,K=10); o['uv']=np.c_[np.tile(np.cos(np.linspace(0,2*np.pi,10,endpoint=False))*w,26)+3.7*j+21,np.repeat(np.linspace(0,1,26),10)]
     Q=lay([(474,210),(467,228),(459,248),(453,264),(449,277)],.0); o=tube(O,F,'SideGap',Q,np.interp(np.linspace(0,1,26),[0,.35,.7,.9,1],[.02,.10,.19,.15,.03]),['HairGap'],W,ol=0,K=10,flat=.2)
+    for j,(P,w,h) in enumerate((([(471,208),(462,232),(454,254),(450,276)],.045,.05),([(475,214),(470,236),(465,256),(456,276)],.055,.06),([(486,250),(474,266),(458,279),(440,285)],.11,.09))):
+        Q=lay(P,h); o=tube(O,F,f'GapLock{j}',Q,w*np.interp(np.linspace(0,1,26),[0,.35,.8,1],[.2,1,.8,.1]),F['slots'],W,ol=.010,K=10); o['uv']=np.c_[np.tile(np.cos(np.linspace(0,2*np.pi,10,endpoint=False))*w,26)+5.3*j+41,np.repeat(np.linspace(0,1,26),10)]
 
 def slot(O,old):
     # loose strands fill the gap between the hat's chain and the side hair
@@ -189,9 +214,84 @@ def inner(O):
     # one lock of each tail swings out on its own towards the sleeve, daylight between it and the rest
     for s in(1,-1):
         T=[o for o in O if re.match(rf'Tail(Split|Thin)?{s}[_0-9]',o['name'])]; P=np.vstack([o['pos'] for o in T]); WW=np.vstack([o['W'] for o in T]); KD=tree_(P); Q=[]
-        for z,dy in((-4.6,.45),(-5.8,.10),(-7.0,-.38),(-8.2,-.62),(-9.4,-.55),(-10.6,-.15),(-11.8,.25)):
+        for z,dy in((-4.6,.45),(-5.8,.10),(-7.0,-.42),(-8.2,-.62),(-9.2,-.32),(-10.1,.12),(-11.0,.42),(-11.8,.55)):
             m=abs(P[:,2]-z)<.3; y=np.percentile(P[m,1],3); x=np.median(P[m][P[m][:,1]<y+.5][:,0]); Q.append((x,y+dy,z))
-        Q=curve(Q,44); w=.20*np.interp(np.linspace(0,1,44),[0,.2,.6,.9,1],[.5,.9,1,.55,.03]); o=tube(O,T[0],f'TailInner{s}',Q,w,T[0]['slots'],WW[0],ol=.012,K=10,flat=.6); o['W']=WW[KD.query(o['pos'])[1]].copy(); o['uv']=np.c_[np.tile(np.cos(np.linspace(0,2*np.pi,10,endpoint=False))*.2,44)+17*s+9,np.repeat(np.linspace(0,1,44),10)]
+        Q=curve(Q,44); w=.27*np.interp(np.linspace(0,1,44),[0,.2,.6,.9,1],[.5,.9,1,.55,.03]); o=tube(O,T[0],f'TailInner{s}',Q,w,T[0]['slots'],WW[0],ol=.012,K=10,flat=.6); o['W']=WW[KD.query(o['pos'])[1]].copy(); o['uv']=np.c_[np.tile(np.cos(np.linspace(0,2*np.pi,10,endpoint=False))*.2,44)+17*s+9,np.repeat(np.linspace(0,1,44),10)]
+
+def grid(o,name,P,uv,W,mat,line,ol=.012,close=True,flip=False):
+    n,m=P.shape[:2]; T=[]
+    for i in range(n-1):
+        for j in range(m-1): a,b,c,d=i*m+j,i*m+j+1,(i+1)*m+j+1,(i+1)*m+j; T+=[(a,b,c),(a,c,d)]
+    T=np.array(T); V=P.reshape(-1,3); du=np.gradient(P,axis=1); 
+    if close: du[:,0]=du[:,-1]=P[:,1]-P[:,-2]
+    dv=np.gradient(P,axis=0); N=nrm(np.cross(du,dv)).reshape(-1,3)
+    if (N*(V-V.mean(0))*[1,1,0]).sum()<0: N=-N
+    a,b,c=V[T[:,0]],V[T[:,1]],V[T[:,2]]
+    if (np.cross(b-a,c-a)*N[T[:,0]]).sum()<0: T=T[:,::-1]
+    return dict(o,name=name,rest=None,pos=V.copy(),nrm=N,uv=uv.reshape(-1,2),W=W,mat=np.zeros(len(V),int),slots=[mat,line],ol=N*ol,tri=T,morph={},line=True)
+def cuffs2(O,old,M):
+    # the small white scalloped edge under the bow, along the inside of both wings of the short cape, with lilac behind it
+    M['CapeTip']=dict(M['BlackCloth'],name='CapeTip',base=lin((240,238,247)),shade=lin((240,238,247)),cast=0)
+    M['CapeIn']=dict(M['BlackCloth'],name='CapeIn',base=lin((150,143,164)),shade=lin((150,143,164)),cast=0)
+    src=[o for o in O if o['name'] in('CapeR','CapeL','Skirt')]; bv=tree(src); t=cKDTree(np.vstack([o['pos'] for o in src])); WW=np.vstack([o['W'] for o in src]); W=lambda V:WW[t.query(V)[1]]
+    # the frill goes on from the cape's own lower edge, so that it stays whole from every side
+    for s in('R','L'):
+        c=next(o for o in O if o['name']=='Cape'+s); P=c['pos'].reshape(15,61,3); m=np.arange(10,61); n=(len(m)-1)*4+1; at=np.linspace(m[0],m[-1],n); f=lambda R:np.stack([np.interp(at,np.arange(61),R[:,k]) for k in range(3)],1); lo=P[-1].copy(); k_=np.ones(9)/9
+        for k in range(3): lo[:,k]=np.convolve(np.pad(lo[:,k],4,mode='edge'),k_,'valid')
+        lo=f(lo); d=f(P[-1]-P[-4]); d[:,1]=0; d=nrm(d); d=np.repeat(nrm(d.mean(0,keepdims=True)),n,0); u=np.linspace(0,1,n); fade=np.clip(u/.12,0,1)
+        base=lo[:,1].copy()
+        for w in(.02,.08,.14,.20):
+            for i in range(n):
+                q=lo[i]+d[i]*w*fade[i]; h=bv.ray_cast(Vector((q[0],-9,q[2])),Vector((0,1,0)),12)[0]
+                if h is not None: base[i]=min(base[i],h.y-.03-.25*w)
+        base=np.minimum.reduce([np.pad(base,12,mode='edge')[12+r:len(base)+12+r] for r in range(-12,13)]); base=np.convolve(np.pad(base,20,mode='edge'),np.ones(41)/41,'valid')
+        def strip(rows,off,name,mat):
+            Q=np.zeros((len(rows),n,3))
+            for a,w in enumerate(rows):
+                q=lo+d*(w*fade)[:,None]; q[:,1]=base+.25*w-off; Q[a]=q
+            O.append(grid(c,name,Q,np.zeros((len(rows),n,2)),W(Q.reshape(-1,3)),mat,None,ol=0,close=False)); O[-1]['slots']=[mat]; O[-1]['line']=False
+        lobe=np.abs(np.sin(u*np.pi*6))**.6
+        strip([.012+0*u,.09+0*u,.19+.0*u],.0,'BowInner'+s,'CapeIn'); strip([.0*u+.012,.05+0*u,.07+.065*lobe],.035,'BowScallop'+s,'CapeTip')
+        # the wing is a loop of cloth: from its lower edge it runs back to the skirt, white along the fold
+        sk=tree([o for o in O if o['name']=='Skirt']); bk=np.array([(lambda h: h.y+.06 if h is not None else np.nan)(sk.ray_cast(Vector((q[0],-9,q[2]+.05)),Vector((0,1,0)),12)[0]) for q in lo]); ok=~np.isnan(bk); bk=np.interp(np.arange(n),np.where(ok)[0],bk[ok]); bk=np.maximum.reduce([np.pad(bk,8,mode='edge')[8+r:n+8+r] for r in range(-8,9)]); dy=np.maximum(bk-lo[:,1],.02)*np.sqrt(np.clip(1-(np.clip((u-.72)/.28,0,1)*.98)**2,0,1))+.004; sx=1 if s=='L' else -1
+        for nm_,mt,r0,r1 in(('BowRim','White',0,.16),('BowGusset','Cape',.16,1.)):
+            Q=np.stack([lo+np.c_[0*dy,np.minimum(dy*r,dy) if r1==1. else np.minimum(.11*(r/.16),dy),.10*np.sin(np.pi*min(1,r))*(-1)*np.ones(n)] if r1!=1. else lo+np.c_[0*dy,np.minimum(.11,dy)+(dy-np.minimum(.11,dy))*(r-.16)/.84,-.10*np.sin(np.pi*r)*np.ones(n)] for r in np.linspace(r0,r1,5)]); 
+            if nm_=='BowRim':      # a round white hem along the edge, whole from the side
+                q=lo+np.c_[0*dy,np.minimum(.10,dy*.6),np.full(n,.03)]
+                for k in range(3): q[:,k]=np.convolve(np.pad(q[:,k],8,mode='edge'),np.ones(17)/17,'valid')
+                tube(O,c,'BowHem'+s,q[::3],.055*np.interp(u[::3],[0,.15,.9,1],[.1,1,1,.05]),['White'],WW[0],ol=0); O[-1]['line']=False; O[-1]['W']=np.repeat(W(q[::3]),8,0); continue
+            O.append(grid(c,nm_+s,Q,np.stack([np.stack([at/60,np.full(n,.5+.2*(r-r0))],1) for r in np.linspace(r0,r1,5)]),W(Q.reshape(-1,3)),mt,None,ol=0,close=False)); O[-1]['slots']=[mt]; O[-1]['line']=False
+    # seen exactly from the side the wing is a full rounded pouch with a white hem: drawn as its own thin shell, which the shader shows only there
+    for nm_,c_ in(('PouchFill',(178,174,192)),('PouchRim',(244,241,250)),('PouchFold',(158,150,174))): M[nm_]=dict(M['BlackCloth'],name=nm_,base=lin(c_),shade=lin(c_),cast=0)
+    bx=tree([o for o in O if re.match(r'(Cape[RL]|Bow|Skirt)',o['name'])]); c=next(o for o in O if o['name']=='CapeR')
+    for sg,x0,out,folds in((-1,460.,[(536,564),(551,561),(562,572),(569,592),(578,612),(581,626),(574,634),(562,634),(549,622),(540,602)],[[(553,574),(560,592),(567,614),(568,624)],[(546,582),(553,602),(562,618)]]),
+            (1,125.,[(26,588),(39,592),(51,602),(52,614),(47,629),(37,640),(26,639),(17,631),(15,617),(20,600)],[[(30,597),(26,612),(26,628)],[(40,600),(36,614),(35,628)]])):
+        Y=lambda p: (460-p)/46.8 if sg<0 else (p-125)/46.8
+        q=np.array(out,float); m=len(q); t_=np.linspace(0,m,97); from scipy.interpolate import CubicSpline; C=CubicSpline(range(m+1),np.r_[q,q[:1]],bc_type='periodic')(t_); mid=q.mean(0)
+        def lift(E,o_):      # E: rows x cols x 2 in sheet pixels, laid just outside the bow
+            Q=np.zeros(E.shape[:2]+(3,)); Q[...,1]=Y(E[...,0]); Q[...,2]=(735-E[...,1])/46.8-10.26; return Q
+        G=lift(np.stack([mid+(C-mid)*r for r in(.02,.3,.6,.90)]),0); R=lift(np.stack([mid+(C-mid)*r for r in(.885,.94,1.)]),0); hx=[]
+        for y,z in np.vstack([G.reshape(-1,3),R.reshape(-1,3)])[:,1:]:
+            h=bx.ray_cast(Vector((sg*4.2,y,z)),Vector((-sg,0,0)),6)[0]; hx.append(abs(h.x) if h is not None else 0)
+        X=max(hx)+.05; print('pouch',sg,round(X,2)); G[...,0]=sg*X; R[...,0]=sg*(X+.012)
+        def put(name,Q,mt): O.append(grid(c,name,Q,np.zeros(Q.shape[:2]+(2,)),W(Q.reshape(-1,3)),mt,None,ol=0,close=False)); O[-1]['slots']=[mt]; O[-1]['line']=False
+        put(f'PouchFill{sg}',G,'PouchFill'); put(f'PouchRim{sg}',R,'PouchRim')
+        for k,f in enumerate(folds):
+            f=CubicSpline(np.linspace(0,1,len(f)),np.array(f,float))(np.linspace(0,1,24)); T=np.gradient(f,axis=0); T/=np.linalg.norm(T,axis=1,keepdims=True); N=np.c_[-T[:,1],T[:,0]]*(2.6*np.sin(np.pi*np.linspace(.04,.97,24))**.7)[:,None]; Q=lift(np.stack([f-N,f+N]),0); Q[...,0]=sg*(X+.008); put(f'PouchFold{sg}{k}',Q,'PouchFold')
+    # and the piping of the collar, seen from the side: one line from the nape to the breast
+    M['Piping']=dict(M['BlackCloth'],name='Piping',base=lin((244,176,174)),shade=lin((214,132,134)),cast=0); M['PipingS']=dict(M['Piping'],name='PipingS',base=lin((238,150,150)),shade=lin((238,150,150)))
+    pts=np.array([(440,358),(450,362),(461,367),(472,372.5),(483,380),(494,390),(504,402.5),(512,416),(518.5,431),(522.5,447),(524,462),(523.5,479)],float); tt=np.linspace(0,1,45); L_=np.r_[0,np.cumsum(np.hypot(*np.diff(pts,axis=0).T))]; L_/=L_[-1]; C=np.stack([np.interp(tt,L_,pts[:,k]) for k in(0,1)],1)
+    for _ in range(3): C[1:-1]=(C[:-2]+2*C[1:-1]+C[2:])/4
+    T_=np.gradient(C,axis=0); T_=T_/np.linalg.norm(T_,axis=1,keepdims=True); N_=np.c_[-T_[:,1],T_[:,0]]
+    for s in(1,-1):
+        src=[o for o in O if o['name'] in(f'Collar{s}',f'Yoke{s}0',f'Yoke{s}1','Torso') or o['name'].startswith('CollarLine') or o['name']==f'CollarFrill{s}']; b2=tree(src); t2=cKDTree(np.vstack([o['pos'] for o in src])); W2=np.vstack([o['W'] for o in src]); Q=np.zeros((2,45,3))
+        for a,w in enumerate((-1.3,1.3)):
+            q=C+N_*w*np.clip(np.minimum(tt/.1,1),.15,1)[:,None]; y,z=(460-q[:,0])/46.8,(735-q[:,1])/46.8-10.26
+            for i in range(45): h=b2.ray_cast(Vector((s*9,y[i],z[i])),Vector((-s,0,0)),9)[0]; Q[a,i]=(np.nan if h is None else h.x,y[i],z[i])
+        x=np.nanmean(Q[:,:,0]*s,0); ok=~np.isnan(x); x=np.interp(np.arange(45),np.where(ok)[0],x[ok]); x=np.maximum(x,np.convolve(np.pad(x,3,mode='edge'),np.ones(7)/7,'valid')); x=np.maximum(x,np.interp(tt,[0,.30,.34,.62,.70,1],[0,0,1.42,1.42,0,0])); x=np.maximum.reduce([np.pad(x,2,mode='edge')[2+r:47+r] for r in range(-2,3)]); Q[:,:,0]=s*(x+.13); print('pipe',s,ok.sum(),x[[0,10,22,34,44]].round(2))
+        o=grid(c,f'Piping{s}',Q,np.zeros((2,45,2)),W2[t2.query(Q.reshape(-1,3))[1]].copy(),'PipingS',None,ol=0,close=False); o['slots']=['PipingS']; o['line']=False; g=o['nrm']; k=np.sign((g[:,0]*s).mean()); o['nrm']=g*k
+        if k<0: o['tri']=o['tri'][:,::-1]
+        O.append(o)
 
 def spot(O,src,c,r,mat,name,off):
     # a small oval of colour lying on whatever cloth is there, seen from the front

@@ -163,7 +163,7 @@ class Character:
             m = s.mats[p['mat']]; key = p['mat'] if 'tex' in m else 'Solid'; g = G.setdefault(key, dict(P=[], N=[], UV=[], J=[], W=[], MA=[], OL=[], I=[], IL=[], M={}, n=0)); n = len(p['P']); W = np.zeros((n, len(bones)))
             for b, w in p['W'].items(): W[:, ID[b]] += w
             j = np.argsort(-W, axis=1)[:, :4]; w = np.take_along_axis(W, j, 1); assert w.sum(1).min() > 1e-6, p['name']; w /= w.sum(1, keepdims=True); wi = np.floor(w * 255).astype(int); wi[:, 0] += 255 - wi.sum(1); j = np.where(wi > 0, j, 0)
-            g['P'].append(p['P']); g['N'].append(p['N']); g['UV'].append(np.c_[p['uv'][:, 0], 1 - p['uv'][:, 1]]); g['J'].append(j); g['W'].append(wi); g['MA'].append(np.tile([mids.index(p['mat']), lids.index(p['line']) if p['line'] else 0, 0, 0], (n, 1))); g['OL'].append(np.c_[p['N'] * 127, np.minimum(p['lw'] / .06, 1) * 127]); g['I'].append(p['T'] + g['n'])
+            g['P'].append(p['P']); g['N'].append(p['N']); g['UV'].append(np.c_[p['uv'][:, 0], 1 - p['uv'][:, 1]]); g['J'].append(j); g['W'].append(wi); g['MA'].append(np.tile([mids.index(p['mat']), lids.index(p['line']) if p['line'] else 0, 4 if p['name'] == 'Crown' else 0, 0], (n, 1))); g['OL'].append(np.c_[p['N'] * 127, np.minimum(p['lw'] / .06, 1) * 127]); g['I'].append(p['T'] + g['n'])
             if p['line']: g['IL'].append(p['T'] + g['n'])
             for k, q in p['morph'].items(): d = np.asarray(q) - p['P']; g['M'].setdefault(k, []).append((g['n'], d, (normals(np.asarray(q), p['T']) - p['N']) * (0 if m['proxy'] else 1)))
             g['n'] += n

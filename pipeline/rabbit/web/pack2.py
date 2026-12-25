@@ -1,5 +1,5 @@
 # raw arrays + simplified indices -> one GLB (merged draw groups, 128-bone skin, 11 clips)
-import sys,json,pickle,struct,re,io,math; sys.path.insert(0,'../rig')
+import os,sys,json,pickle,struct,re,io,math; sys.path.insert(0,'../rig')
 import numpy as np; from PIL import Image
 import bpy; from mathutils import Vector; from mathutils.bvhtree import BVHTree
 D=pickle.load(open('raw/dump2.pkl','rb')); H=json.load(open('raw/simp_out.json')); B=open('raw/simp_out.bin','rb').read(); O=D['objs']; MT=D['mats']; bones=D['bones']; hi=bones.index('head')
@@ -8,6 +8,7 @@ import smile; smile.apply(O)
 import braid; braid.apply(O)
 import cheek; cheek.apply(O); import press; press.apply(O)
 import finish; finish.apply(O,MT,D); mats_=[]
+if os.environ.get('DUMP_PARTS'): pickle.dump([(o['name'],o['pos'],o['tri'],o['slots'][0]) for o in O],open(os.environ['DUMP_PARTS'],'wb'))
 # drop triangles buried inside the head: everything here moves with the head bone, so what is hidden now stays hidden
 hd=[o for o in O if o['W'][:,hi].min()>.999 and not o['morph'] and not re.match('Hat|Brim|Crown',o['name'])]; vs=[];fs=[];k=0
 for o in hd: vs+=map(tuple,o['pos'].tolist()); fs+=[tuple(t) for t in (o['tri']+k).tolist()]; k+=len(o['pos'])

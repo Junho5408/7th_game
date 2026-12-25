@@ -98,6 +98,10 @@ void crossLine(inout vec3 c, float x, float z, vec3 q, vec2 span, float on, floa
   float t = (x - span.x) / (span.y - span.x), d = (z - (q.x * x * x + q.y * x + q.z)) / sqrt(1. + pow(2. * q.x * x + q.y, 2.)), in_ = step(0., t) * step(t, 1.) * on;
   c = mix(c, lin(206., 184., 197.), in_ * smoothstep(-.34, 0., d) * step(d, 0.) * t * .75); c = mix(c, lin(150., 124., 138.), in_ * smoothstep(.006 + .014 * t + px, .003, abs(d)) * (.18 + .50 * t));
 }
+float profile() { // how far the camera stands to the side of the model: the direction to it, brought back into the model's own frame
+  vec3 wx = dFdx(vW), wy = dFdy(vW), rx = dFdx(vRest), ry = dFdy(vRest), V = normalize(cameraPosition - vW); float a = dot(wx, wx), b = dot(wx, wy), d = dot(wy, wy), k = max(a * d - b * b, 1e-20), u = dot(V, wx), v = dot(V, wy);
+  vec3 r = (rx * (u * d - v * b) + ry * (v * a - u * b)) / k + normalize(cross(rx, ry)) * dot(V, normalize(cross(wx, wy))); return smoothstep(.72, .88, abs(r.x) / max(length(r), 1e-6));
+}
 void main(){
   vec4 p0 = P(0), p4 = P(4), p5 = P(5); int type = int(p0.a + .5);
   vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.), geo = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(geo, cameraPosition - vW) < 0.) geo = -geo;
@@ -114,6 +118,7 @@ void main(){
 #ifdef HAIR
   else if (type == 2) {
     float U = vUv2.x, V = vUv2.y, Z = vRest.z, lit = smoothstep(-.015, .055, nl) * open, g = 1. - smoothstep(-11.5, -2.5, Z);
+    float swing = step(abs(abs(U - 9.) - 17.), .22) * step(Z, -4.), outer = (1. - swing) * smoothstep(1.7, 2.4, abs(vRest.x)); g = mix(g, 1. - smoothstep(-11.6, -7.8, Z), outer * .85); g = max(g, swing * .9); // the loose lock is mauve, the ones over it stay white far down
     vec3 A = mix(lin(241.,238.,240.), lin(190.,157.,170.), g * g * .35 + g * .65), B = mix(lin(208.,194.,205.), lin(160.,126.,141.), g);
     A = mix(A, B, .26 * (1. - smoothstep(0., .75, nl))); c = mix(B, A, lit);
     float w = fwidth(U) * 9. * .55, ln = (1. - ramp(abs(n1d(U * 9.) - .5), max(0., .003 - w), .016 + w)) * (.0095 / (.0095 + w)) * ramp(n2(vec2(U * 5., V * .55)), .44, .60); c = mix(c, lin(158.,136.,154.), ln * .42);
@@ -121,14 +126,14 @@ void main(){
     float lo = .62 + .95 * n1d(U * 4.6), hi = 1.22 + .5 * n1(U * 3.1), ring = ramp(Z, lo, lo + .16) * (1. - ramp(Z, hi - .16, hi));
     float inhead = (1. - ramp(abs(vRest.x), 1.62, 1.80)) * (1. - ramp(vRest.y, 1.72, 1.90)); ring *= inhead * ramp(n1(U * 2.3), .40, .50) * (1. - ramp(vRest.y, .2, .6));
     // the hair under the crossed locks at the back: one flat mauve band with a scalloped upper edge
-    float edge = min(-.06 + .14 * vRest.x * vRest.x, .28 - 1.5 * max(0., .95 - vRest.y)); // one smooth sweep, two loose locks running down to it
-    edge -= .13 * exp(-pow((vRest.x + .42) / .16, 2.)) + .15 * exp(-pow((vRest.x - .34) / .15, 2.));
+    float e1_ = -.13 + .26 * vRest.x * vRest.x, e2_ = .22 - 1.4 * (.98 - vRest.y), edge = -log(exp(-7. * e1_) + exp(-7. * e2_)) / 7.; // one smooth sweep, two loose locks running down to it
+    edge -= .09 * exp(-pow((vRest.x + .10) / .13, 2.));
     float px_ = fwidth(Z), nape = step(.36, vRest.y) * inhead * step(abs(vRest.x), 1.33) * step(-2.2, Z);
-    float back = ramp(vRest.y, .45, .9) * inhead * step(edge, Z), tail = 1. - inhead; c = mix(c, mix(lin(208.,186.,195.), lin(176.,142.,156.), g), tail * step(-50., U) * ramp(n1(U * 3.3 + 3.) - .10 * ramp(-Z, 6., 1.), .60, .635) * ramp(-Z, .6, 2.6) * .85); if (U < -50.) c *= vec3(1.01, .955, .975); c = mix(c, A, back * .7); // locks combed across each other from tie to tie
+    float back = ramp(vRest.y, .45, .9) * inhead * step(edge, Z), tail = 1. - inhead; c = mix(c, mix(lin(208.,186.,195.), lin(176.,142.,156.), g), tail * step(-50., U) * ramp(n1(U * 3.3 + 3.) - .10 * ramp(-Z, 6., 1.), .60, .635) * ramp(-Z, .6, 2.6) * .95); { float f = 3.78 - .594 * (vRest.z + 5.24) - .10 * (n1(U * 2.) - .5); c = mix(c, lin(207., 174., 186.), tail * profile() * step(-50., U) * ramp(f - vRest.y, -.04, .10) * ramp(-vRest.z, 4.4, 5.3) * (1. - ramp(-vRest.z, 8.4, 9.6)) * .9); } if (U < -50.) c *= vec3(1.01, .955, .975); c = mix(c, A, back * .7); // locks combed across each other from tie to tie
     { // a few long pen lines run down through the fringe
-      float fr = step(vRest.y, -.7) * step(abs(vRest.x), 1.3), t_ = clamp((1.75 - Z) / 1.5, 0., 1.), g_ = 9.; g_ = min(g_, abs(vRest.x - mix(-1.02, -.66, pow(t_, .55) + .05 * sin(t_ * 3.1)))); g_ = min(g_, abs(vRest.x - mix(-.62, -.34, pow(t_, .8))) + .02 * step(t_, .3)); g_ = min(g_, abs(vRest.x - mix(.02, .10, t_) - .05 * sin(t_ * 3.1)) + 9. * step(t_, .22));
-      g_ = min(g_, abs(vRest.x - mix(.56, .44, t_) - .05 * sin(t_ * 3.1)) + 9. * step(t_, .35)); g_ = min(g_, abs(vRest.x - mix(.68, .96, pow(t_, .6)))); float fw_ = fwidth(vRest.x);
-      c = mix(c, lin(176., 160., 172.), fr * smoothstep(.004 + .012 * t_ + fw_, .003, g_) * step(.02, t_) * step(t_, .99) * (.75 * smoothstep(0., .75, t_))); }
+      float fr = step(vRest.y, -.7) * step(abs(vRest.x), 1.3), t_ = clamp((1.9 - Z) / 1.66, 0., 1.), g_ = 9., b_ = .08 * sin(t_ * 3.1); // each line runs down from the crown into a gap between two locks
+      g_ = min(g_, abs(vRest.x - mix(-.72, -.84, pow(t_, .7)))); g_ = min(g_, abs(vRest.x - mix(-.36, -.39, t_) + b_)); g_ = min(g_, abs(vRest.x - mix(-.06, .33, pow(t_, .6)))); g_ = min(g_, abs(vRest.x - mix(.30, .66, pow(t_, .8)) - .4 * b_)); g_ = min(g_, abs(vRest.x - mix(.52, .80, pow(t_, .7)))); float fw_ = fwidth(vRest.x);
+      c = mix(c, lin(176., 160., 172.), fr * smoothstep(.004 + .012 * t_ + fw_, .003, g_) * step(.02, t_) * step(t_, .99) * (.75 * smoothstep(.0, .45, t_))); }
     crossLine(c, vRest.x, Z, vec3(-0.190, 0.768, 1.629), vec2(1.240, -0.450), back, px_);
     crossLine(c, vRest.x, Z, vec3(-0.260, -1.320, 0.665), vec2(-1.560, -0.450), back, px_);
     crossLine(c, vRest.x, Z, vec3(-0.430, 1.096, 0.688), vec2(1.110, -0.190), back, px_);
@@ -146,8 +151,19 @@ void main(){
 #ifdef TEX
     A = texture2D(uMap, vUv2).rgb;
 #endif
+#ifndef LADY
+    { float side = profile(); // seen in profile
+#ifdef FACE
+      A = mix(A, max(A, lin(253., 236., 231.)), side * smoothstep(-1.27, -1.33, vRest.z) * step(abs(vRest.x), .55)); // the pen line under the chin is only for the front
+#endif
+      if (vRest.y < -1. && vRest.z < -6. && vRest.z > -9. && min(length(A - lin(150., 143., 164.)), length(A - lin(240., 238., 247.))) < .008 && side > .5) discard; if (vRest.y < -1. && vRest.z < -6. && vRest.z > -9. && side < .5 && min(length(A - lin(178., 174., 192.)), min(length(A - lin(244., 241., 250.)), length(A - lin(158., 150., 174.)))) < .008) discard; if (vRest.z > -5. && length(A - lin(238., 150., 150.)) < .008 && side < .5) discard; // small trims drawn for one side only: the lace under the bow from the front, the piping of the collar from the side
+      if (vRest.y < .10 && vRest.z < -2.0 && vRest.z > -4.80 && vRest.y > -1.56 && abs(vRest.x) < 2.2) { float wh = step(.62, min(A.g, A.b)) * step(A.r - A.b, .07); A = mix(A, lin(122., 27., 33.), wh * side * step(vRest.y, -.10)); } // the lace in front is edge-on there, only the dark red facing and its piping are left
+      if (vRest.y > -.10 && vRest.y < 1. && vRest.z < -1.95 && vRest.z > -2.5 && abs(vRest.x) < 2.2) A = mix(A, lin(122., 27., 33.), step(.62, min(A.g, A.b)) * step(A.r - A.b, .07) * side);
+      if (abs(vRest.x) > 4.4 && vRest.z < -9.6 && vRest.z > -13.) { float ed = 1. - vUv2.y; A = mix(A, lin(202., 194., 212.), side * step(.75, min(A.r, A.b)) * smoothstep(.04, .10, vUv2.y) * smoothstep(.80, .74, vUv2.y) * .9); } // the lace of the sleeve is lilac inside its white edge
+      if (vRest.y < -.30 && vRest.z < -2.4 && vRest.z > -4.6 && length(A - lin(112., 24., 30.)) < .01) A = mix(A, lin(196., 30., 42.), side); }
+#endif
 #if defined(SHEER) && defined(LADY)
-    A = mix(A, lin(224., 220., 236.), .85 * smoothstep(.50, .80, -geo.x) * step(vRest.x, 1.45)); // seen from the side the stitching sinks into the fold
+    A = mix(A, lin(224., 220., 236.), .85 * smoothstep(.50, .80, -geo.x) * step(vRest.x, 1.45)); A = mix(A, lin(182., 170., 214.), .8 * smoothstep(-.10, -.55, geo.z) * smoothstep(-.4, .5, vRest.x) * step(vRest.x, 1.45)); // seen from the side the stitching sinks into the fold
 #endif
 #ifdef PETAL
     if (gl_FrontFacing) A = mix(lin(70., 67., 90.), lin(27., 26., 34.), smoothstep(-.10, 1.05, 1. - vUv2.y + 1.3 * (vUv2.x - .5) * (vUv2.x - .5) + .05 * cos(vUv2.x * 22.)));      // the bright side of a petal never shows from behind
@@ -315,7 +331,7 @@ void main(){
   // hundreds of strands would turn to noise far away, so their lines grow softer instead of staying one pixel wide
   float hair = step(abs(_mat.y - 2.), .5) * step(1e-6, uLineMin) * smoothstep(40., 110., distance(w.xyz, cameraPosition)); vC = mix(vC, uFarLine, hair * .75);
   float glow = max(_mat.y < .5 ? uFlash : 0., uAura * (_mat.y > 1.5 && _mat.y < 2.5 ? .7 : 1.)); vC = mix(vC, mix(uFlashColor, vec3(1.), .18 - .14 * uAura) * 1.5, min(1., glow)); // charged: the ink line turns to light
-  w.xyz += d * max(wd, min(far * (1. - (uFarLine.x < .1 ? .9 : .05) * hair), wd * (uFarLine.x < .1 ? 2.6 : 2.6 + 2.4 * hair))) * (1. + glow * (1.5 + 1.1 * uAura)); gl_Position = projectionMatrix * viewMatrix * w;
+  w.xyz += d * max(wd, min(far * (1. - (uFarLine.x < .1 ? .9 : -.30) * hair), wd * (uFarLine.x < .1 ? 2.6 : 2.6 + 5. * hair))) * (1. + glow * (1.5 + 1.1 * uAura)); w.xyz += normalize(cameraPosition - w.xyz) * (.045 * hair - .05 * _mat.z); gl_Position = projectionMatrix * viewMatrix * w;      // drawn a touch nearer, or a strand lying on the next one leaves a dotted line; _mat.z sinks the line of a dented surface behind its far ridge
 }`;
 const LINE_FRAG = /* glsl */`
 varying vec3 vC; varying float vFront;
@@ -336,7 +352,7 @@ void main(){
 }`;
 
 export function surfaceMaterial(name, map, lady = false) {
-  return new THREE.ShaderMaterial({ name, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: name === 'Scarf' ? THREE.FrontSide : THREE.DoubleSide, transparent: name === 'Scarf', defines: { ...(lady ? { LADY: 1 } : {}), ...(/^Petal(Tip|Blue|Vein|Black|Navy)$/.test(name) ? { PETAL: 1 } : {}), ...(name === 'Scarf' ? { SHEER: 1 } : {}), ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(/^Hair/.test(name) ? { NORIM: 1 } : {}), ...(/^Fringe/.test(name) ? { TRESS: 1 } : {}), ...(/^(Hair_|HairF|HairSide|HairBack|PlaitT)$/.test(name) ? { COIF: 1 } : {}), ...(name === 'HairSide' ? { SIDEHAIR: 1 } : {}), ...(map ? { TEX: 1 } : {}), ...(name === 'Face' ? { FACE: 1 } : {}), ...(name === 'Face_' ? { BLUSH: 1 } : {}), ...(name === 'Lid_' ? { LID: 1 } : {}),  ...(name === 'Under' ? { SHADE: 1 } : {}), ...(/^(Solid|Tail)$/.test(name) ? { BLADE: 1, BLADE_A: '15.2' } : {}) } });
+  return new THREE.ShaderMaterial({ name, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: name === 'Scarf' ? THREE.FrontSide : THREE.DoubleSide, transparent: name === 'Scarf', defines: { ...(lady ? { LADY: 1 } : {}), ...(/^Petal(Tip|Blue|Vein|Plain|Black|Navy)$/.test(name) ? { PETAL: 1 } : {}), ...(name === 'Scarf' ? { SHEER: 1 } : {}), ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(/^Hair/.test(name) ? { NORIM: 1 } : {}), ...(/^Fringe/.test(name) ? { TRESS: 1 } : {}), ...(/^(Hair_|HairF|HairSide|HairBack|PlaitT)$/.test(name) ? { COIF: 1 } : {}), ...(name === 'HairSide' ? { SIDEHAIR: 1 } : {}), ...(map ? { TEX: 1 } : {}), ...(name === 'Face' ? { FACE: 1 } : {}), ...(name === 'Face_' ? { BLUSH: 1 } : {}), ...(name === 'Lid_' ? { LID: 1 } : {}),  ...(name === 'Under' ? { SHADE: 1 } : {}), ...(/^(Solid|Tail)$/.test(name) ? { BLADE: 1, BLADE_A: '15.2' } : {}) } });
 }
 export const lineMaterial = () => new THREE.ShaderMaterial({ uniforms: shared, vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
 const depthMaterial = () => new THREE.ShaderMaterial({ vertexShader: DEPTH_VERT, fragmentShader: 'void main(){ gl_FragColor = vec4(1.); }', side: THREE.DoubleSide });

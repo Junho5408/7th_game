@@ -97,6 +97,7 @@ float ramp(float x, float a, float b){ return smoothstep(a, b, x); }
 void main(){
   vec4 p0 = P(0), p4 = P(4), p5 = P(5); int type = int(p0.a + .5);
   vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.), geo = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(geo, cameraPosition - vW) < 0.) geo = -geo;
+  if (abs(vRest.x) < .0004 && vRest.y < -1.4 && vRest.z < -.1 && vRest.z > -.62 && abs(dot(n, normalize(cameraPosition - vW))) < .38 + abs(vRest.z + .375) * 1.5) discard; // the ink beside the nose grows from the tip as the head turns
   float key = dot(n, uLight), nl = p5.y > .5 ? dot(normalize(vRaw), uFaceLight) : key; if (p5.x > .5) nl = max(nl, dot(n, uFill) - .12);
   float open = p4.a > 0. && dot(geo, uLight) > uGraze ? 1. - covered(vW + geo * .06, uShadowBias, p4.a, .8) : 1.;
   vec3 c;
@@ -204,18 +205,18 @@ void main(){
 #ifdef COIF
     float low = smoothstep(1.25, .15, vRest.z) * smoothstep(-.85, -1.25, vRest.y); // the fringe thins out to a light brown over the brow, the long hair sinks into warm black
     #ifdef SIDEHAIR
-    low *= .3;
+    low *= .15;
     #endif
-    g = g * mix(vec3(.96, .98, .84), vec3(.66, .55, .58), smoothstep(.5, -3., vRest.z)) + vec3(.052, .033, .028) * low * smoothstep(-1.1, .1, vRest.z);
+    g = g * mix(vec3(1.04, .93, 1.13), vec3(.76, .67, .86), smoothstep(.5, -3., vRest.z)) + vec3(.040, .026, .036) * low * smoothstep(-1.1, .1, vRest.z);
 #endif
 #ifdef BLUSH
-    g *= vec3(1.05, .975, .99) * mix(vec3(1.), vec3(1., .78, .69), smoothstep(.34, .92, lit)); g *= 1. + .28 * smoothstep(.04, .22, g.b - g.g); // the iris catches the lamp // light bleeds red through the edge of the cheek
+    g *= mix(vec3(1.), vec3(1., .955, .96), smoothstep(.34, .92, lit)); g *= 1. + .28 * smoothstep(.04, .22, g.b - g.g); // the iris catches the lamp // light bleeds red through the edge of the cheek
 #endif
 #ifdef SHADE
     g *= vec3(.70, .685, .80);
 #endif
     vec3 s = pow(max(g, 0.), vec3(1. / 2.2)); float hi = max(s.r, max(s.g, s.b)), lo = min(s.r, min(s.g, s.b)), pure = smoothstep(.30, .62, (hi - lo) / max(hi, .001)); pure = max(pure, step(1.001, max(c.r, max(c.g, c.b))));
-    vec3 t = s; t.b = mix(t.b, min(t.b, max(t.r, t.g)), .45); t *= mix(vec3(1.01, .955, .925), vec3(.915, .888, .858), smoothstep(.15, .85, dot(s, vec3(.3, .6, .1))));
+    vec3 t = s; t.b = mix(t.b, min(t.b, max(t.r, t.g)), .12); t *= mix(vec3(1.0, .965, .985), vec3(.952, .950, .950), smoothstep(.15, .85, dot(s, vec3(.3, .6, .1))));
     t *= mix(vec3(1.), vec3(1.05, 1.10, 1.13), smoothstep(.16, .26, s.r - s.g) * step(.7, s.r) * step(s.g * .85, s.b)); // the shade on her skin stays light
     s = mix(s, vec3(1., .90, .58), .42 * smoothstep(.55, .72, s.g) * smoothstep(.75, .95, s.r) * step(s.b, .5) * step(hi, 1.)); // and gold shines pale
     c = mix(c, pow(mix(t, s, pure), vec3(2.2)), uWarm * (1. - uDim) * (type == 0 ? 1. - .85 * p5.z : 1.)); }

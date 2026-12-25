@@ -145,7 +145,7 @@ for S, s in SG.items():
 gw = legw('R'); onl = lambda x, z: leg(np.array([.42 + x * .80 / 1.2]), np.array([-14.35 + (z + 15.2) * .74]), .055)[0] * V(-1, 1, 1)
 og = lambda x, z: leg(np.array([.40 + x * .82]), np.array([z]), .06)[0] * V(-1, 1, 1); gq = lambda L: [((x - 298) / 254, -14.55 - (y - 250) / 254) for x, y in L]
 # ---------------------------------------------------------------- pearls, scarf
-for i, g in enumerate(np.linspace(-2.05, 2.05, 15)): x, y = .97 * math.sin(g), .36 - .84 * math.cos(g); C.ball(f'Pearl{i}', V(x * .93, y, -1.93 - .23 * math.cos(g)), .142, 'Pearl', neckw, 14, 10, line='soft', lw=.014)
+for i, g in enumerate(np.linspace(-2.0, 2.0, 13)): x, y = .97 * math.sin(g), .36 - .84 * math.cos(g); C.ball(f'Pearl{i}', V(x * .93, y, -2.03 - .30 * math.cos(g)), .158, 'Pearl', neckw, 14, 10, line='soft', lw=.014)
 def pillow(name, L, o, a, b, n, d, mat, w8, bend=None, uvk=1., lw=.022, m=7, waves=0., back_=.45):
     """A puffed piece of cloth: outline L in the plane (a, b) around o, thickness d along n. bend(x, y) lifts it off the plane."""
     Q = spline(list(L) + [L[0]], 6 * len(L)); c = Q.mean(0); K = len(Q); P = []; uv = []; ex = np.abs(Q).max(0)

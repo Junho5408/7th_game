@@ -46,7 +46,7 @@
 <div id="load" class="off"><h1>무대 준비 중</h1><div><i></i></div><p>캐릭터를 불러오고 있어요</p></div>
 <script type="module">
 // one character per visit: the choice is kept for the reload that a change of character makes
-const q = s => document.querySelector(s), go = who => { document.body.dataset.who = who; q('#pick').remove(); q('#load').classList.remove('off'); if (who === 'lady') for (const [b, i, n] of [['attack', 'claw', '발톱 공격'], ['skill', 'flame', '꼬리 불꽃 스킬'], ['ult', 'bloom', '필살기']]) { const e = q(`#pad [data-act=${b}]`); e.querySelector('use').setAttribute('href', '#i-' + i); e.setAttribute('aria-label', n); } import('./js/main.js'); };
+const q = s => document.querySelector(s), go = who => { document.body.dataset.who = who; q('#pick').remove(); q('#load').classList.remove('off'); if (who === 'lady') for (const [b, i, n] of [['attack', 'claw', '발톱 공격'], ['skill', 'flame', '촛불 폭발, 이어서 꼬리 불꽃'], ['ult', 'bloom', '필살기']]) { const e = q(`#pad [data-act=${b}]`); e.querySelector('use').setAttribute('href', '#i-' + i); e.setAttribute('aria-label', n); } import('./js/main.js'); };
 for (const b of document.querySelectorAll('#pick button')) b.addEventListener('click', () => go(b.dataset.who));
 q('#b-swap').addEventListener('click', () => location.reload());
 const c = new URLSearchParams(location.search).get('c'); if (c === 'rabbit' || c === 'lady') go(c);

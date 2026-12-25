@@ -16,7 +16,7 @@ export const shared = {
   uLight: { value: LIGHT }, uFill: { value: FILL }, uFaceLight: { value: L0 },
   uPal: { value: null }, uLines: { value: [] },
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowRange: { value: 1 }, uShadowTexel: { value: 1 / 2048 }, uShadowBias: { value: .02 },
-  uLineMin: { value: 0 }, uFarLine: { value: new THREE.Vector3(.50, .40, .49) }, uFistOpen: { value: 0 }, uFlash: { value: 0 }, uAura: { value: 0 }, uClock: { value: 0 }, uDim: { value: 0 }, uDimRim: { value: new THREE.Color(.10, .32, 1.) }, uRim: { value: 0 }, uGraze: { value: .1 }, uFlashColor: { value: new THREE.Color(1, 0.05, 0.12) },
+  uLineMin: { value: 0 }, uFarLine: { value: new THREE.Vector3(.50, .40, .49) }, uFistOpen: { value: 0 }, uFlash: { value: 0 }, uAura: { value: 0 }, uClock: { value: 0 }, uDim: { value: 0 }, uBurn: { value: 0 }, uDimRim: { value: new THREE.Color(.10, .32, 1.) }, uRim: { value: 0 }, uGraze: { value: .1 }, uFlashColor: { value: new THREE.Color(1, 0.05, 0.12) },
 };
 
 // one row of eight texels per material
@@ -85,7 +85,7 @@ float n2(vec2 p){ return .5 * sn2(p) + .5; }
 const FRAG = /* glsl */`
 #include <common>
 precision highp int;
-uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform vec3 uLips; uniform vec4 uGaze, uPress; uniform vec3 uPressed; uniform sampler2D uEye; uniform float uFistOpen, uFlash, uCheek, uWink, uSquint, uGrin, uSulk, uHush, uAsh, uGraze, uRim, uAura, uClock, uDim, uWarm; uniform vec3 uDimRim;
+uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform vec3 uLips; uniform vec4 uGaze, uPress; uniform vec3 uPressed; uniform sampler2D uEye; uniform float uFistOpen, uFlash, uCheek, uWink, uSquint, uGrin, uSulk, uHush, uAsh, uGraze, uRim, uAura, uClock, uDim, uBurn, uWarm; uniform vec3 uDimRim;
 varying vec3 vN, vRaw, vRest, vW; varying vec2 vUv2; flat varying int vMat;
 ${SHADOW_GLSL}
 #ifdef HAIR
@@ -223,7 +223,7 @@ void main(){
 #ifdef SHADE
   c *= mix(vec3(1.), vec3(.62, .60, .74), uDim);
 #endif
-  if (uDim > 0.) { float e = 1. - abs(dot(normalize(n), normalize(cameraPosition - vW))); c = c * mix(vec3(1.), vec3(.15, .155, .24), uDim) + uDimRim * uDim * smoothstep(.62, .95, e) * .55
+  if (uDim > 0.) { float e = 1. - abs(dot(normalize(n), normalize(cameraPosition - vW))); c = c * mix(vec3(1.), vec3(.15, .155, .24), uDim) + uDimRim * uDim * smoothstep(.62, .95, e) * .55 * (1. - uBurn * step(vRest.y, -.7) * step(abs(vRest.x), 1.35) * step(-.9, vRest.z) * step(vRest.z, 2.5))
 #ifdef NORIM
     * .22
 #endif
@@ -231,6 +231,27 @@ void main(){
     * .14
 #endif
     ; }      // she stands in the dark, a cold light behind her
+  if (vRest.x < -3.4) c *= mix(vec3(1.), vec3(.40, .32, .38), uBurn);      // the claws sink into the dark
+#ifdef TEX
+#ifdef BLUSH
+  c *= mix(vec3(1.), vec3(2.05, 1.25, 1.08), uBurn);
+  { vec2 q = vec2(abs(vRest.x) / .085, (vRest.z + .40) / .20); c = mix(c, vec3(.92, .72, .74), smoothstep(1.1, .8, q.x + abs(q.y)) * uBurn * .75 * step(vRest.y, -1.2)); }      // a spark of light on the bridge of the nose
+#endif
+#ifdef COIF
+  c *= mix(vec3(1.), vec3(.62, .46, .74), uBurn);
+#endif
+#ifdef SHADE
+  if (uBurn > 0.) { float r = length((vUv2 - .5) / vec2(.464, .371)); c = mix(c, texture2D(uMap, vUv2).rgb * mix(vec3(.13, .10, .27), vec3(.26, .24, .52), smoothstep(.2, .95, r)), uBurn); c += (vec3(.05, .16, 1.1) * exp(-max(.985 - r, 0.) * 13.) + vec3(.65, .95, 1.1) * exp(-max(.985 - r, 0.) * 55.) * 1.4) * uBurn; }      // no shadow on the brim, but fire along its edge
+#endif
+#ifdef LID
+  c = mix(c, vec3(.075, .012, .030), uBurn * .92);      // a heavy, shadowed lid
+#endif
+  if (uBurn > 0. && uWarm > 0.) { // her eyes burn red: the iris itself turns, a hot flush lies under them
+    vec2 e = vec2(abs(vRest.x) - .82, vRest.z - .14); float near = smoothstep(.62, .45, abs(e.x)) * smoothstep(.55, .40, abs(e.y)) * step(vRest.y, -.6);
+    if (near > 0.) { vec3 T0 = texture2D(uMap, vUv2).rgb; float iris = smoothstep(.30, .55, (T0.b - T0.g) / (T0.b + .02)) * smoothstep(.03, .09, T0.b) * smoothstep(.95, .70, T0.g), k = dot(T0, vec3(.5, .3, .2)); vec3 h = mix(vec3(.10, .0, .012), vec3(1.05, .012, .20), smoothstep(.03, .22, k)); h += vec3(.2, .30, .42) * smoothstep(.30, .75, k); c = mix(c, h, iris * near * uBurn); }
+    vec2 q = vec2(abs(vRest.x) - .78, vRest.z + .34); float fl = exp(-dot(q * vec2(1.7, 3.6), q * vec2(1.7, 3.6))) * step(vRest.y, -.6), ha = smoothstep(.030, .012, abs(fract((q.x * 1.0 + q.y * .22) * 13.) - .5) * .16) * smoothstep(.40, .20, abs(q.x)) * smoothstep(.17, .06, abs(q.y)); c = mix(c, vec3(.62, .045, .11), (fl * .58 + ha * .16) * uBurn);
+  }
+#endif
   gl_FragColor = vec4(c, 1.);
   #include <colorspace_fragment>
 }`;
@@ -274,7 +295,7 @@ void main(){
 }`;
 
 export function surfaceMaterial(name, map) {
-  return new THREE.ShaderMaterial({ name, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(/^Hair/.test(name) ? { NORIM: 1 } : {}), ...(/^(Hair_|HairF|HairSide|HairBack|PlaitT)$/.test(name) ? { COIF: 1 } : {}), ...(name === 'HairSide' ? { SIDEHAIR: 1 } : {}), ...(map ? { TEX: 1 } : {}), ...(name === 'Face' ? { FACE: 1 } : {}), ...(name === 'Face_' ? { BLUSH: 1 } : {}), ...(name === 'Under' ? { SHADE: 1 } : {}) } });
+  return new THREE.ShaderMaterial({ name, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(/^Hair/.test(name) ? { NORIM: 1 } : {}), ...(/^(Hair_|HairF|HairSide|HairBack|PlaitT)$/.test(name) ? { COIF: 1 } : {}), ...(name === 'HairSide' ? { SIDEHAIR: 1 } : {}), ...(map ? { TEX: 1 } : {}), ...(name === 'Face' ? { FACE: 1 } : {}), ...(name === 'Face_' ? { BLUSH: 1 } : {}), ...(name === 'Lid_' ? { LID: 1 } : {}),  ...(name === 'Under' ? { SHADE: 1 } : {}) } });
 }
 export const lineMaterial = () => new THREE.ShaderMaterial({ uniforms: shared, vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
 const depthMaterial = () => new THREE.ShaderMaterial({ vertexShader: DEPTH_VERT, fragmentShader: 'void main(){ gl_FragColor = vec4(1.); }', side: THREE.DoubleSide });

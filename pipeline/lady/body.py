@@ -10,7 +10,7 @@ def shoulderw(P):          # cloth over the shoulder follows the collarbone and 
     P = np.asarray(P); w = trunk(P); k = sm(1.0, 2.1, np.abs(P[:, 0])) * sm(-4.6, -3.0, P[:, 2]) * .75
     for S, s in SG.items(): w = mixw(w, {'clavicle_' + S: np.ones(len(P))}, k * (P[:, 0] * s > 0))
     return w
-t = np.linspace(-1.35, 1.35, 61); z = np.linspace(-1.95, -7.0, 52); T_, Z_ = np.meshgrid(t, z); P = torso(T_, Z_).reshape(-1, 3); C.add('Bust', P, grid(61, 52), 'Bust', shoulderw, uvbox(bb, P[:, 0], P[:, 2]), centre=V(0, .3, -4.5))
+t = np.linspace(-1.35, 1.35, 61); z = np.linspace(-1.95, -7.0, 52); T_, Z_ = np.meshgrid(t, z); P = torso(T_, Z_).reshape(-1, 3); k_ = (lambda q: q * q * (3 - 2 * q))(np.clip((P[:, 2] + 3.05) / .5, 0, 1))[:, None]; r_ = np.interp(P[:, 2], [-3.0, -2.65, -2.35, -2.05, -1.70], [1.12, .81, .65, .57, .55]); P = P * (1 - k_) + k_ * np.c_[r_ * np.sin(T_.ravel()), .30 - .06 * (P[:, 2] + 2.6) - r_ * .95 * np.cos(T_.ravel()), P[:, 2]]; C.add('Bust', P, grid(61, 52), 'Bust', shoulderw, uvbox(bb, P[:, 0], P[:, 2]), centre=V(0, .3, -4.5))
 # jacket: two fronts that meet below the bust, and a back
 VX = lambda z: mono(z, [-2.2, -2.7, -3.3, -4.0, -4.6, -5.1, -5.55, -5.8, -6.6, -8.8], [1.14, 1.24, 1.24, 1.08, .84, .52, .14, .0, -.32, -.40])      # neckline: x of the edge
 zj = np.r_[np.linspace(-2.2, -5.7, 34), np.linspace(-5.85, -8.8, 18)]; EDGE = {}

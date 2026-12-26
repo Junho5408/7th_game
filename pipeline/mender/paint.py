@@ -73,7 +73,7 @@ def tress(p, L, R, seed, teal=False, band=(1.70, 1.92), lines=3, edge=1., tipz=.
             for o in r.uniform(-.95, .95, 2): p.pen(F_([(o, .10), (o, -.12), (o, -.34 * amp)]), [.002, .016, .002], c1, smooth=0, alpha=.55, mask=m, blur=.004)
     for e in (a, b):
         if band is None or band[0] < 2.2: p.pen(e, [.004, .012 * edge, .013 * edge, .010 * edge], ink, smooth=0)
-        else: p.pen(e[:40], [.004, .005, .002], d, smooth=0, alpha=.40); p.pen(e[41:], [.001, .004, .010, .012], ink, smooth=0)      # the back: smooth over the crown, parted below the strap
+        else: p.pen(e[:40], [.004, .005, .002], d, smooth=0, alpha=.40); p.pen(e[41:], [.001, .004, .014, .017], ink, smooth=0)      # the back: smooth over the crown, parted below the strap
     whole.im.paste(p.im, (int(x0), int(y0)))
 def hairpic(locks, back=False):
     """locks: the list built in head.py, in drawing order."""
@@ -93,8 +93,8 @@ def teal(locks):
     for k in locks: tress(p, teal=True, **k)
     return p
 def lens():
-    p = Paint(256, 256, (-1, 1, -1, 1), (24, 84, 92), 3); p.disc(0, -.55, 1.0, .75, (58, 146, 148), blur=.30); p.poly([(-1, 1), (1, 1), (1, .30), (.3, .46), (-.3, .44), (-1, .16)], (14, 50, 60), blur=.10, alpha=.9)
-    p.poly([(-.78, -.30), (.34, .62), (.52, .52), (-.66, -.46)], (140, 210, 208), blur=.015, alpha=.6); p.poly([(-.55, -.58), (.66, .42), (.72, .34), (-.46, -.66)], (110, 190, 190), blur=.015, alpha=.4); return p
+    p = Paint(256, 256, (-1, 1, -1, 1), (20, 74, 84), 3); p.disc(0, -.62, .95, .66, (52, 136, 140), blur=.34); p.poly([(-1, 1), (1, 1), (1, .30), (.3, .46), (-.3, .44), (-1, .16)], (14, 50, 60), blur=.10, alpha=.9)
+    p.poly([(-.78, -.30), (.34, .62), (.52, .52), (-.66, -.46)], (178, 232, 228), blur=.012, alpha=.8); p.poly([(-.55, -.58), (.66, .42), (.72, .34), (-.46, -.66)], (110, 190, 190), blur=.02, alpha=.18); return p
 def brass():
     """Turned brass: broad dark and bright bands round the barrel."""
     p = Paint(1024, 128, (0, 1, 0, 1), (148, 108, 54), 2); r = np.random.default_rng(3)

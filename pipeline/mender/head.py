@@ -75,11 +75,11 @@ def F(L, R, view=(fp, fp), **k): FL.append(dict(L=up_(view[0](L)), R=up_(view[1]
 TOP = 330
 # beside the face: her left read in the side view, her right mirrored
 S4 = ([(1405, 372), (1462, 440), (1500, 520), (1506, 600), (1500, 660), (1482, 752)], [(1440, 360), (1510, 440), (1536, 520), (1533, 600), (1524, 670), (1482, 752)])
-S3 = ([(1400, 380), (1430, 440), (1446, 520), (1455, 600), (1453, 690), (1437, 771)], [(1425, 372), (1490, 440), (1518, 520), (1522, 600), (1500, 700), (1437, 771)])
-S2 = ([(1396, 380), (1412, 440), (1424, 530), (1434, 610), (1440, 670), (1416, 738)], [(1415, 374), (1462, 440), (1490, 530), (1496, 610), (1476, 690), (1416, 738)])
-S1 = ([(1385, 385), (1362, 440), (1366, 530), (1386, 600), (1398, 650), (1397, 699)], [(1405, 378), (1440, 440), (1458, 530), (1462, 600), (1440, 660), (1397, 699)])
+S3 = ([(1400, 380), (1430, 440), (1446, 520), (1455, 600), (1453, 690), (1437, 771)], [(1425, 372), (1482, 440), (1505, 520), (1508, 600), (1492, 690), (1437, 771)])
+S2 = ([(1396, 380), (1412, 440), (1424, 530), (1434, 610), (1440, 670), (1416, 738)], [(1415, 374), (1456, 440), (1476, 530), (1480, 610), (1466, 680), (1416, 738)])
+S1 = ([(1385, 385), (1362, 440), (1366, 530), (1386, 600), (1398, 650), (1397, 699)], [(1405, 378), (1432, 440), (1446, 530), (1448, 600), (1432, 655), (1397, 699)])
 for i, (a, b) in enumerate((S4, S3, S2, S1)):
-    for m in (1, -1): A_, B_ = up_(sp(a)), up_(sp(b)); FL.append(dict(L=A_ if m > 0 else mir(B_), R=B_ if m > 0 else mir(A_), seed=20 + i * 2 + (m < 0), lines=2))
+    for m in (1, -1): A_, B_ = up_(sp(a)), up_(sp(b)); FL.append(dict(L=A_ if m > 0 else mir(B_), R=B_ if m > 0 else mir(A_), seed=20 + i * 2 + (m < 0), lines=(0, 1, 0, 1)[i]))
 # over the eyes
 F([(388, 330), (392, 400), (394, 455), (412, 497), (441, 548), (474, 600)], [(455, 340), (470, 400), (480, 455), (482, 520), (480, 565), (474, 600)], seed=31, lines=3)
 F([(254, 330), (248, 400), (246, 455), (243, 505), (226, 540), (214, 593)], [(300, 330), (285, 400), (272, 455), (255, 505), (236, 545), (214, 593)][::1], seed=37, lines=1)
@@ -224,7 +224,7 @@ for s in ():      # a gold clasp closes the strap where it goes under the hair
     k_ = int(np.argmin([abs((min(a__, 360 - a__) - 114.6) if (a__ < 180) == (s > 0) else 999) for a__ in (np.degrees(np.arctan2(Pc[:, 0], YC - Pc[:, 1])) % 360)])); C.tube(f'StrapBEnd{s}', [lay([Pc[k_] + B[k_] * d_], o_)[0] for d_, o_ in ((-.30, .07), (-.285, .20), (-.14, .22), (0, .225), (.14, .22), (.285, .20), (.30, .07))], .125, .034, 'Gold', HEAD, 10, side=T[k_], p=5, line='brown', lw=.014)
 for p_ in C.parts:      # what rides on the bob is measured from it
     if p_['name'].startswith(('StrapB', 'StrapKeep', 'StrapHole', 'CrownLn')) and not p_['name'].startswith('StrapBk'):
-        X = p_['P']; a_ = np.degrees(np.arctan2(X[:, 0], YC - X[:, 1])) % 360; r_ = np.hypot(X[:, 0], X[:, 1] - YC); h_ = hair(a_, X[:, 2]); X[:, :2] -= nrm(X[:, :2] - np.array([0, YC])) * (0 * a_)[:, None]; b_ = bob(a_, X[:, 2]); X[:, :2] += nrm(X[:, :2] - np.array([0, YC])) * ((np.hypot(b_[:, 0], b_[:, 1] - YC) - np.hypot(h_[:, 0], h_[:, 1] - YC)) * (sm(60, 95, np.minimum(a_, 360 - a_)) if p_['name'].startswith('Crown') else sm(86, 93, np.minimum(a_, 360 - a_)) if p_['name'] == 'StrapBack' else 1) + (.055 * sm(140, 112, np.minimum(a_, 360 - a_)) if p_['name'] == 'StrapBack' else 0))[:, None]
+        X = p_['P']; a_ = np.degrees(np.arctan2(X[:, 0], YC - X[:, 1])) % 360; r_ = np.hypot(X[:, 0], X[:, 1] - YC); h_ = hair(a_, X[:, 2]); X[:, :2] -= nrm(X[:, :2] - np.array([0, YC])) * (0 * a_)[:, None]; b_ = bob(a_, X[:, 2]); X[:, :2] += nrm(X[:, :2] - np.array([0, YC])) * ((np.hypot(b_[:, 0], b_[:, 1] - YC) - np.hypot(h_[:, 0], h_[:, 1] - YC)) * (sm(60, 95, np.minimum(a_, 360 - a_)) if p_['name'].startswith('Crown') else sm(86, 93, np.minimum(a_, 360 - a_)) if p_['name'] == 'StrapBack' else 1) + (-.035 * sm(141, 118, np.minimum(a_, 360 - a_)) if p_['name'] == 'StrapBack' else 0))[:, None]
 
 # the back strap lies on the hair that is really there, all the way down to the ear discs; lines and tips gather towards the nape
 def polar(X): return np.degrees(np.arctan2(X[:, 0], YC - X[:, 1])) % 360, X[:, 2], np.hypot(X[:, 0], X[:, 1] - YC)

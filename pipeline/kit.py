@@ -204,7 +204,7 @@ class Character:
             meshes.append({'name': gn, 'primitives': [pr], 'extras': ex, **({'weights': [0] * len(ks)} if ks else {})}); nodes.append({'name': gn, 'mesh': len(meshes) - 1, 'skin': 0}); mn.append(len(nodes) - 1); tot += len(I)
         nodes.append({'name': 'Character', 'rotation': [-math.sqrt(.5), 0, 0, math.sqrt(.5)], 'children': [ID[n] for n in bones if not R.par[n]] + mn}); root = len(nodes) - 1; anims = []
         for an, A in s.anims.items():
-            F = len(A['t']); ti = acc(np.arange(F) / 30, 5126, 'SCALAR', mm=True); sp = []; ch = []
+            F = len(A['t']); ti = acc(np.arange(F) / A.get('fps', 30), 5126, 'SCALAR', mm=True); sp = []; ch = []
             def tr(node, path, a): sp.append({'input': ti, 'output': a, 'interpolation': 'LINEAR'}); ch.append({'sampler': len(sp) - 1, 'target': {'node': node, 'path': path}})
             for n, q in A['q'].items(): tr(ID[n], 'rotation', acc(np.round(np.clip(q, -1, 1) * 32767), 5122, 'VEC4', True))
             for n, x in A.get('x', {}).items(): tr(ID[n], 'translation', acc(x + R.head[n] - R.head[R.par[n]], 5126, 'VEC3'))      # a bone that slides in its parent (a weapon in the hand)

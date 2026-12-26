@@ -35,7 +35,7 @@ def mirror(p):
 class Animator:
     def __init__(s, C, base, across=(0, -1, 0)):   # across: from the little finger towards the thumb, left hand at rest
         s.across = V(*across); s.C = C; s.R = C.rig; s.base = {k: np.array(v, float) for k, v in base.items()}; H, T = s.R.head, s.R.tail; s.L = {S: [H[f'{a}_{S}'] for a in ('upperarm', 'forearm', 'hand', 'thigh', 'shin', 'foot')] for S in 'LR'}
-    twist = {}; asked = plan = None      # twist: the middle of the range in which each wrist may turn (degrees)
+    fps = 30; twist = {}; asked = plan = None      # twist: the middle of the range in which each wrist may turn (degrees)
     def near(s, S, a):
         """How far the forearm goes along with the hand. The hand itself does not depend on it, so where the angle wraps round, `clip` spreads the turn over a few pictures."""
         c = s.twist.get(S, 0.); a = (a - c + 180) % 360 - 180 + c
@@ -62,8 +62,8 @@ class Animator:
             G1 = frame(d1, f) @ frame(r1, f0).T; G2 = frame(d2, np.cross(ax, d2)) @ frame(r2, f0).T; o['thigh_' + S] = H.T @ G1; o['shin_' + S] = G1.T @ G2; pi, yw = p['fp' + S]; G3 = rot((0, 0, 1), yw) @ rot((1, 0, 0), pi); o['foot_' + S] = G2.T @ G3; o['toe_' + S] = rot((1, 0, 0), -max(0, pi) * .8)
         return o, p['move']
     def clip(s, name, dur, fn, cyclic=False, props=None, marks=None):
-        """fn(t) -> pose, sampled at 30 frames a second."""
-        F = max(2, round(dur * 30) + 1); Q = {}; T = []; P = [fn(dur * i / (F - 1)) for i in range(F)]; s.asked = {'L': [], 'R': []}
+        """fn(t) -> pose, sampled at `fps` frames a second."""
+        F = max(2, round(dur * s.fps) + 1); Q = {}; T = []; P = [fn(dur * i / (F - 1)) for i in range(F)]; s.asked = {'L': [], 'R': []}
         for p in P: s.solve(p)
         s.plan = {S: s.calmed(a, cyclic) for S, a in s.asked.items()}; s.asked = None
         for i in range(F):
@@ -76,7 +76,7 @@ class Animator:
             for i in range(1, F):
                 if q[i] @ q[i - 1] < 0: q[i] = -q[i]
             Q[n] = q
-        s.C.anims[name] = dict(q=Q, t=np.array(T), cyclic=cyclic, props=props or {}, marks=marks or {})
+        s.C.anims[name] = dict(fps=s.fps, q=Q, t=np.array(T), cyclic=cyclic, props=props or {}, marks=marks or {})
     def keys(s, K, loop=0.):
         """[(time, pose), ...] -> fn(t). Smooth through the keys, no overshoot. loop = length of a cycle."""
         full = []; cur = dict(s.base)

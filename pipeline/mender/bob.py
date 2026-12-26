@@ -21,7 +21,7 @@ def lockat(k, t):
 BL = []
 for k in range(len(LK)):
     for m in ((0,) if k == len(LK) - 1 else (0, 1)):
-        a, b, z = lockat(k, np.linspace(0, 1, 26)); L, R_ = list(zip(a, z)), list(zip(b, z)); L, R_ = (L, R_) if not m else ([(360 - q, z_) for q, z_ in R_], [(360 - q, z_) for q, z_ in L]); d_ = (0, .16, -.10, .08, -.16, .05, .1)[k]; BL.append(dict(L=L, R=R_, seed=41 + k + 50 * m, lines=3, band=(2.26 + d_, 2.50 + d_ * 1.2), amp=(1.45, 1.1, 1.6)[k % 3], num=(k, m)))
+        a, b, z = lockat(k, np.linspace(0, 1, 26)); L, R_ = list(zip(a, z)), list(zip(b, z)); L, R_ = (L, R_) if not m else ([(360 - q, z_) for q, z_ in R_], [(360 - q, z_) for q, z_ in L]); d_ = (0, .16, -.10, .08, -.16, .05, .1)[k]; BL.append(dict(L=L, R=R_, seed=41 + k + 50 * m, lines=2, band=(2.26 + d_, 2.50 + d_ * 1.2), amp=(1.45, 1.1, 1.6)[k % 3], num=(k, m)))
 def boblocks(mat, tex, w8):
     x0, x1, y0, y1 = tex; ns, nt = 13, 56; s = np.linspace(-1, 1, ns); t = np.linspace(0, 1, nt); t = .55 * t + .45 * (1 - (1 - t) ** 2)
     for k in range(len(LK)):
@@ -31,9 +31,9 @@ def boblocks(mat, tex, w8):
             if m: Q = Q * V(-1, 1, 1); H[:, 0] = 360 - H[:, 0]
             T = tris(grid(2 * ns, nt, True)); c = np.repeat((G.mean(1) + I.mean(1)) / 2, 2 * ns, 0) * (V(-1, 1, 1) if m else 1); fn = np.cross(Q[T[:, 1]] - Q[T[:, 0]], Q[T[:, 2]] - Q[T[:, 0]]); T = T if np.sum(fn * (Q[T].mean(1) - c[T[:, 0]])) >= 0 else T[:, ::-1]
             C.add(f'Back{k}_{m}', Q, T, mat, w8, np.c_[(H[:, 0] - x0) / (x1 - x0), (arc(H[:, 1]) - y0) / (y1 - y0)], 'hair', .020 * (.35 + .65 * sm(3.49, 3.36, H[:, 1])), fix=False)
-            for j, (u_, a0, a1, w_) in enumerate(((-.30, .50 + .03 * (k % 3), .95, .013), (.22, .60 - .04 * (k % 2), .97, .015))):      # strands that run down to the point
+            for j, (u_, a0, a1, w_) in enumerate(((-.08, .56 + .03 * (k % 3), .97, .015),)):      # strands that run down to the point
                 tt = np.linspace(a0, a1, 30); a, b, z = lockat(k, tt); lo = sm(1.2, -.3, z); wd = np.clip((b - a) / 8, 0, 1); p_ = (a + b) / 2 + (b - a) / 2 * u_; o_ = .010 + (.045 * (k % 2) + .02) * lo + (.012 + .060 * lo) * math.sqrt(1 - u_ ** 2) * wd - .10 * np.clip((-.55 - z) / .6, 0, 1) ** 2 + .003; C.tube(f'BobLn{k}{m}{j}', bob(p_, z, o_) * (V(-1, 1, 1) if m else 1), w_ * np.interp(np.linspace(0, 1, 30), [0, .5, .8, 1], [.1, .8, 1.2, .1]), .006, 'HairLn', w8, 5)
     # free strands over the sides, each with its own point turned in
-    for i, (a0, a1, zt, w0, up) in enumerate(((108, 110.5, -1.30, .115, .10), (114, 117.5, -1.14, .13, .13), (121, 127, -1.25, .12, .10), (130, 137, -1.12, .12, .07))):
+    for i, (a0, a1, zt, w0, up) in enumerate(((108, 110.5, -1.30, .115, .10), (118, 123.5, -1.20, .15, .12), (130, 137, -1.12, .12, .07))):
         q = np.linspace(0, 1, 36); z = .95 + (zt - .95) * q; P = bob(a0 + (a1 - a0) * q, z, -.03 + (up + .03) * sm(0, .55, q) - .24 * np.clip((-.62 - z) / .6, 0, 1.2) ** 1.6); w_ = w0 * np.interp(q, [0, .25, .55, .8, .93, 1], [.02, .55, 1, .9, .45, .02]); T_ = nrm(np.gradient(P, axis=0)); ou = nrm(P * V(1, 1, 0) - V(0, YC, 0)); sd = nrm(np.cross(T_, ou))
         for s_ in (1, -1): M = V(s_, 1, 1); C.tube(f'BobSt{i}{s_}', P * M, w_, w_ * .40, 'HairLo', w8, 12, side=sd * M, line='hair', lw=.015); C.tube(f'BobSl{i}{s_}', ((P + sd * (w_ * .15)[:, None] + np.cross(sd, T_) * (w_ * .41)[:, None] * np.sign(np.sum(np.cross(sd, T_) * ou, 1))[:, None]) * M)[8:32], .010 * np.interp(np.linspace(0, 1, 24), [0, .6, 1], [.1, 1, .1]), .006, 'HairLn', w8, 5)

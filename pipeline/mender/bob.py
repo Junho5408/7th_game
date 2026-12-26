@@ -14,7 +14,7 @@ for _ in range(2): _R[1:-1] = (_R[:-2] + 2 * _R[1:-1] + _R[2:]) / 4; _R[:, 1:-1]
 def bob(a, z, off=0.):
     a, z = np.broadcast_arrays(np.asarray(a, float), np.asarray(z, float)); m = np.abs((a + 180) % 360 - 180); i = np.clip((z - _zg[0]) / (_zg[1] - _zg[0]), 0, 199.999); j = np.clip(m - 20, 0, 159.999); i0, j0 = i.astype(int), j.astype(int); u, v = i - i0, j - j0; r = _R[i0, j0] * (1 - u) * (1 - v) + _R[i0 + 1, j0] * u * (1 - v) + _R[i0, j0 + 1] * (1 - u) * v + _R[i0 + 1, j0 + 1] * u * v + off; p = np.radians(a); return np.stack([r * np.sin(p), YC - r * np.cos(p), z], -1)
 # the locks of one side: share of the way from the front edge to the middle of the back, tip (angle, height), where it leaves its neighbour
-LK = [(0., .19, 113, -1.24, -.12), (.19, .31, 133, -1.02, -.34), (.31, .52, 150, -1.32, .02), (.52, .63, 162, -.98, -.28), (.63, .85, 174, -1.16, .06), (.85, 1.15, 180, -1.04, -.05)]
+LK = [(0., .19, 113, -1.24, -.12), (.19, .31, 133, -1.02, -.34), (.31, .52, 150, -1.32, .02), (.52, .63, 162, -.98, -.28), (.63, .85, 174, -1.04, .06), (.85, 1.15, 180, -.92, -.05)]
 def lockat(k, t):
     """Edges and height of lock k; t: 0 at the crown ... 1 at the tip."""
     f0, f1, at_, zt, z0 = LK[k]; z = 3.488 + (zt - 3.488) * t; g = front(z); wp = lambda f: f + .055 * np.sin(np.pi * np.clip(f, 0, 1)) * (sm(.9, -.6, z) - .8 * np.exp(-((z - 1.2) / 1.0) ** 2)); a, b = g + (180 - g) * wp(f0), (g + (180 - g) * wp(f1) if f1 < 1 else 360 - (g + (180 - g) * wp(f0))); s = np.clip((z0 - z) / (z0 - zt), 0, 1); m, h = (a + b) / 2, (b - a) / 2; m = m + (at_ - m) * s ** 1.5; h = (h + .9 * sm(.35, -.25, z)) * np.clip(1 - s ** 1.35, 0, 1) ** .92; return m - h, m + h, z

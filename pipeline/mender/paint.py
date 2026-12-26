@@ -1,11 +1,11 @@
 """Pictures of the star-clock mender. Face and ear are drawn in the pixels of the head sheet (x right, y down as negative numbers)."""
 from shape import *
-SKIN, SKIN2 = (254, 229, 212), (225, 158, 134)
+SKIN, SKIN2 = (254, 225, 205), (225, 158, 134)
 N = lambda P: [(x, -y) for x, y in P]
 MI = lambda P: [(642 - x, y) for x, y in P]
 def face(lid=False):
     p = Paint(1536, 1536, (145, 497, -852.4, -500.4), SKIN, 2)
-    p.disc(384, -700, 34, 20, (255, 216, 200), blur=14, alpha=.45); p.disc(258, -700, 34, 20, (255, 216, 200), blur=14, alpha=.45)
+    p.disc(384, -700, 34, 20, (250, 194, 176), blur=14, alpha=.36); p.disc(258, -700, 34, 20, (250, 194, 176), blur=14, alpha=.36)
     if lid: return p
     for s in (1, -1):
         m = (lambda P: P) if s > 0 else MI; e = lambda P, **k: N(m(P))
@@ -22,7 +22,7 @@ def face(lid=False):
         p.poly([(cx + a, -b) for a, b in ((-20, 648), (-10, 646), (0, 650), (10, 646), (20, 648), (17, 658), (8, 666), (0, 668), (-8, 666), (-17, 658))], (255, 240, 160), smooth=6, blur=2, alpha=.75)
         for k in range(12):       # the clock ring
             a = math.radians(30 * k); r0, r1 = (.76, .90) if k % 3 else (.68, .91); p.pen([(cx + 26 * r0 * math.sin(a), -cy + 30.5 * r0 * math.cos(a)), (cx + 26 * r1 * math.sin(a), -cy + 30.5 * r1 * math.cos(a))], .95 if k % 3 else 1.25, (112, 66, 30), smooth=0, alpha=.7)
-        p.disc(cx, -cy, 3.9, 9.8, (62, 38, 30), blur=.4); p.disc(cx - .4, -cy + 3, 1.5, 4.2, (128, 112, 108), blur=.5); p.pen([(cx, -cy + 13), (cx, -cy + 9)], [.3, 1.3], (62, 38, 30), smooth=0); p.pen([(cx, -cy - 9), (cx, -cy - 13)], [1.3, .3], (62, 38, 30), smooth=0)
+        p.disc(cx, -cy, 3.3, 8.6, (72, 44, 32), blur=.8); p.disc(cx - .4, -cy + 3, 1.5, 4.2, (128, 112, 108), blur=.5); p.pen([(cx, -cy + 13), (cx, -cy + 9)], [.3, 1.3], (62, 38, 30), smooth=0); p.pen([(cx, -cy - 9), (cx, -cy - 13)], [1.3, .3], (62, 38, 30), smooth=0)
         p.disc(cx - 14.5, -621.5, 7.2, 7.8, (255, 255, 255), blur=.4); p.disc(cx + 13, -655, 3.0, 3.4, (255, 252, 232), blur=.6, alpha=.9)
         # lash
         L = [(364, 631), (369, 619), (377, 608), (388, 600.5), (400, 597), (413, 595.5), (427, 596.5), (438, 600), (448, 606), (457, 614), (464, 621.5), (471, 626), (463, 630), (460, 637), (454, 646), (444, 656), (450, 645), (453, 636), (452, 628), (446, 620), (437, 615), (428, 610), (418, 607.5), (406, 606.5), (395, 608), (386, 612), (378, 618), (371, 625)]
@@ -35,17 +35,17 @@ def face(lid=False):
         p.poly(e([(366, 584), (376, 577), (388, 575.5), (395, 579), (384, 583), (374, 587)]), (214, 158, 144), smooth=6, blur=2.6, alpha=.65)
     p.disc(321.5, -693, 3.1, 6.2, (255, 252, 248), blur=.9); p.disc(321.5, -708.5, 2.2, 2.2, (196, 132, 120), blur=.9, alpha=.8)
     # mouth
-    p.pen(N([(287.5, 749), (294, 752.6), (305, 754.6), (321, 755.6), (337, 754.6), (348, 752.6), (354.5, 749)]), [.9, 1.0, .85, .75, .85, 1.0, .9], (198, 128, 112)); p.pen(N([(286.5, 748), (290, 751), (296, 753.2)]), [1.1, 1.35, .3], (92, 60, 58)); p.pen(N([(355.5, 748), (352, 751), (346, 753.2)]), [1.1, 1.35, .3], (92, 60, 58))
+    p.pen(N([(286.5, 750), (294, 752.6), (305, 754.0), (321, 754.6), (337, 754.0), (348, 752.6), (355.5, 750)]), [.9, 1.0, .85, .75, .85, 1.0, .9], (198, 128, 112)); p.pen(N([(284, 748.6), (288.5, 751), (297, 753.2)]), [1.2, 1.7, .3], (92, 60, 58)); p.pen(N([(358, 748.6), (353.5, 751), (345, 753.2)]), [1.2, 1.7, .3], (92, 60, 58))
     p.disc(321, -771, 9, 3.4, (248, 200, 184), blur=2.6, alpha=.45)
     return p
 def ear():
     p = Paint(256, 384, (1505, 1598, -740, -612), SKIN, 3)
-    p.poly(N([(1536, 662), (1538, 646), (1550, 634), (1566, 634), (1576, 650), (1578, 670), (1570, 690), (1556, 706), (1534, 716), (1522, 712), (1530, 700), (1536, 690), (1530, 676)]), (229, 158, 136), smooth=6, blur=.6)
-    p.poly(N([(1562, 640), (1572, 654), (1574, 672), (1566, 690), (1558, 698), (1562, 680), (1562, 660), (1552, 648)]), (252, 216, 196), smooth=6, blur=.8); p.poly(N([(1536, 676), (1546, 668), (1556, 672), (1558, 686), (1550, 700), (1534, 712), (1542, 698), (1542, 686)]), (206, 126, 108), smooth=6, blur=1.2, alpha=.8)
+    p.poly(N([(1536, 662), (1538, 646), (1550, 634), (1566, 634), (1576, 650), (1578, 670), (1570, 690), (1556, 706), (1534, 716), (1522, 712), (1530, 700), (1536, 690), (1530, 676)]), (241, 192, 172), smooth=6, blur=.8)
+    p.poly(N([(1562, 640), (1572, 654), (1574, 672), (1566, 690), (1558, 698), (1562, 680), (1562, 660), (1552, 648)]), (252, 216, 196), smooth=6, blur=.8); p.poly(N([(1536, 676), (1546, 668), (1556, 672), (1558, 686), (1550, 700), (1534, 712), (1542, 698), (1542, 686)]), (224, 158, 138), smooth=6, blur=1.4, alpha=.7)
     p.pen(N([(1530, 712), (1526, 704), (1532, 694), (1538, 686), (1534, 676), (1530, 670)]), [.6, 1.3, 1.3, 1.1, .8, .3], (130, 78, 66)); p.pen(N([(1540, 652), (1550, 640), (1564, 640), (1573, 654), (1575, 672), (1568, 690)]), [.3, .9, 1.0, 1.0, .8, .2], (172, 108, 92))
     return p
 # ---------------------------------------------------------------- hair: drawn on the unrolled head (degrees across, length down the back of the head upwards)
-HA, HL, HD, HI = (182, 189, 205), (234, 238, 245), (141, 152, 179), (92, 102, 128)
+HA, HL, HD, HI = (178, 185, 200), (234, 238, 245), (141, 152, 179), (92, 102, 128)
 TA, TL, TD, TI = (27, 112, 134), (44, 140, 160), (16, 78, 102), (14, 48, 66)
 def tress(p, L, R, seed, teal=False, band=(1.70, 1.92), lines=3, edge=1., tipz=.9, marks=(), amp=1.):
     """One lock between its two edges (phi, z): cool towards the tip, a few hair lines, a broken band of light."""
@@ -58,8 +58,8 @@ def tress(p, L, R, seed, teal=False, band=(1.70, 1.92), lines=3, edge=1., tipz=.
         z = zt + tipz * (1 - i / 7) ; y = float(arc(z)); xx = np.linspace(pol[:, 0].min() - 3, pol[:, 0].max() + 3, 40); j = y + .10 * r.standard_normal(40).cumsum() * .25; p.poly([(xx[0], -1), *zip(xx, j), (xx[-1], -1)], d, alpha=.13 if band is None or band[0] < 2.2 else .19, mask=m, blur=.03)
     wide_ = band is not None and band[0] > 2.2
     for i in range(lines):       # hair lines, thin at both ends
-        s = (i + .5 + .5 * (r.random() - .5)) / lines; q = at(s); u0, u1 = r.uniform(0, .35), r.uniform(.70, 1.); k = slice(int(60 * u0), max(int(60 * u1), int(60 * u0) + 8)); p.pen(q[k], [.002, .010 * edge, .002], (16, 88, 112) if teal else (124, 136, 166), smooth=0, alpha=.75 if not wide_ else .40, mask=m)
-        if i % 2 == 0: p.pen(at(min(1, s + .10))[int(60 * .3):58], [.004, .030, .055, .01] if not wide_ else [.004, .05, .12, .16, .03], d, smooth=0, alpha=.55, mask=m, blur=.012 if not wide_ else .008)
+        s = (i + .5 + .5 * (r.random() - .5)) / lines; q = at(s); u0, u1 = r.uniform(0, .35), r.uniform(.70, 1.); k = slice(int(60 * u0), max(int(60 * u1), int(60 * u0) + 8)); p.pen(q[k], [.002, .010 * edge, .002], (16, 88, 112) if teal else (124, 136, 166), smooth=0, alpha=.75 if not wide_ else .22, mask=m)
+        if i % 2 == 0: p.pen(at(min(1, s + .10))[int(60 * .3):58], [.004, .030, .055, .01] if not wide_ else [.002, .02, .07, .17, .01], d, smooth=0, alpha=.55 if not wide_ else .75, mask=m, blur=.012 if not wide_ else .016)
     for q, k in marks: q = spline([(u, float(arc(z))) for u, z in q], 40); p.pen(q, [.002, .012 * k, .015 * k, .003], ink, smooth=0, mask=m); p.pen(q + [1.0, .02], [.004, .05 * k, .07 * k, .01], d, smooth=0, alpha=.45, mask=m, blur=.02)
     if band is not None:       # the light on the hair: a few groups of long tapering streaks
         z0, z1 = band; mid = (z0 + z1) / 2; full = np.interp(mid, B[::-1, 1], np.abs(b[:, 0] - a[:, 0])[::-1]); groups = 1 if full < 24 else 2 if full < 44 else 3
@@ -69,16 +69,17 @@ def tress(p, L, R, seed, teal=False, band=(1.70, 1.92), lines=3, edge=1., tipz=.
             n_ = max(5, int(full * wd * 2 / 1.5)) | 1; v = np.linspace(-1, 1, n_); P_ = []; Q_ = []; sl = .05 * np.sin(seed * 1.7 + g_ * 2.1)
             for i, o in enumerate(v):      # one patch of light with ragged edges: short teeth above, long ones below
                 e_ = (1 - .75 * abs(o) ** 2.2) * amp; j = r.uniform(.6, 1.25); P_.append((o, (.13 * j if i % 2 else .035) * e_ + sl * o)); Q_.append((o + r.uniform(-.3, .3) / n_, -(.045 if i % 2 else .20 * j) * e_ + sl * o))
-            up = r.uniform(-.09, .09); F_ = lambda L: [(q_[0], q_[1] + up) for q_ in F0(L)]; F0 = lambda L: [(np.interp(arc(mid) + h_, at(np.clip(sc + o_ * wd * 1.15, .05, .95))[::-1, 1], at(np.clip(sc + o_ * wd * 1.15, .05, .95))[::-1, 0]), arc(mid) + h_) for o_, h_ in L]; p.poly(F_(P_) + F_(Q_)[::-1], c1, alpha=.9 if not teal else .5, mask=m, blur=.004)
+            up = r.uniform(-.09, .09); F_ = lambda L: [(q_[0], q_[1] + up) for q_ in F0(L)]; F0 = lambda L: [(np.interp(arc(mid) + h_, at(np.clip(sc + o_ * wd * 1.15, .05, .95))[::-1, 1], at(np.clip(sc + o_ * wd * 1.15, .05, .95))[::-1, 0]), arc(mid) + h_) for o_, h_ in L]; p.poly(F_(P_) + F_(Q_)[::-1], c1, alpha=.34, mask=m, blur=.045); p.poly(F_(P_) + F_(Q_)[::-1], c1, alpha=.66 if not teal else .4, mask=m, blur=.012)
             for o in r.uniform(-.95, .95, 2): p.pen(F_([(o, .10), (o, -.12), (o, -.34 * amp)]), [.002, .016, .002], c1, smooth=0, alpha=.55, mask=m, blur=.004)
     for e in (a, b):
         if band is None or band[0] < 2.2: p.pen(e, [.004, .012 * edge, .013 * edge, .010 * edge], ink, smooth=0)
-        else: p.pen(e[:34], [.004, .007, .002], d, smooth=0, alpha=.7); p.pen(e[28:], [.001, .010, .014, .012], ink, smooth=0)      # the back: smooth over the crown, parted below the strap
+        else: p.pen(e[:34], [.004, .006, .002], d, smooth=0, alpha=.45); p.pen(e[28:], [.001, .010, .014, .012], ink, smooth=0)      # the back: smooth over the crown, parted below the strap
     whole.im.paste(p.im, (int(x0), int(y0)))
 def hairpic(locks, back=False):
     """locks: the list built in head.py, in drawing order."""
     x0, x1 = (4, 356) if back else (-128, 128); p = Paint(3072 if back else 2048, 1536, (x0, x1, float(arc(-1.8)), float(arc(3.49))), HA, 2)
     for k in locks: tress(p, **k)
+    if back: p.poly([(4, float(arc(-1.8))), (356, float(arc(-1.8))), (356, float(arc(-.1))), (4, float(arc(-.1)))], (120, 134, 170), blur=.42, alpha=.46); p.poly([(4, float(arc(-1.8))), (356, float(arc(-1.8))), (356, float(arc(-.75))), (4, float(arc(-.75)))], (104, 118, 158), blur=.25, alpha=.38)
     return p
 def teal(locks):
     p = Paint(1536, 768, (60, 300, float(arc(-1.9)), float(arc(1.4))), TA, 2)
@@ -89,8 +90,8 @@ def lens():
     p.poly([(-.78, -.30), (.34, .62), (.52, .52), (-.66, -.46)], (140, 210, 208), blur=.015, alpha=.6); p.poly([(-.55, -.58), (.66, .42), (.72, .34), (-.46, -.66)], (110, 190, 190), blur=.015, alpha=.4); return p
 def brass():
     """Turned brass: broad dark and bright bands round the barrel."""
-    p = Paint(1024, 128, (0, 1, 0, 1), (160, 114, 50), 2); r = np.random.default_rng(3)
-    for a, w, c in ((.03, .05, (128, 86, 32)), (.14, .035, (236, 198, 112)), (.20, .06, (132, 90, 34)), (.33, .03, (238, 202, 116)), (.39, .02, (226, 178, 86)), (.47, .07, (122, 80, 30)), (.60, .035, (238, 200, 114)), (.67, .05, (136, 92, 36)), (.79, .03, (236, 196, 110)), (.85, .015, (220, 172, 80)), (.93, .05, (126, 84, 32))): p.poly([(a - w, 0), (a + w, 0), (a + w, 1), (a - w, 1)], c, blur=.10)
+    p = Paint(1024, 128, (0, 1, 0, 1), (148, 108, 54), 2); r = np.random.default_rng(3)
+    for a, w, c in ((.03, .05, (92, 62, 28)), (.14, .035, (236, 198, 112)), (.20, .06, (98, 66, 30)), (.33, .03, (238, 202, 116)), (.39, .02, (226, 178, 86)), (.47, .07, (88, 58, 28)), (.60, .035, (238, 200, 114)), (.67, .05, (100, 68, 32)), (.79, .03, (236, 196, 110)), (.85, .015, (220, 172, 80)), (.93, .05, (90, 60, 28))): p.poly([(a - w, 0), (a + w, 0), (a + w, 1), (a - w, 1)], c, blur=.10)
     return p
 def strap():
     p = Paint(1024, 96, (0, 10, 0, 1), (98, 72, 56), 2); r = np.random.default_rng(5)

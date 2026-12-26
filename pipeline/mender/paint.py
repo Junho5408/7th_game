@@ -36,7 +36,7 @@ def face(lid=False):
     p.disc(321.5, -693, 3.1, 6.2, (255, 252, 248), blur=.9); p.disc(321.5, -708.5, 2.2, 2.2, (196, 132, 120), blur=.9, alpha=.8)
     # mouth
     p.pen(N([(287.5, 749), (294, 752.6), (305, 754.6), (321, 755.6), (337, 754.6), (348, 752.6), (354.5, 749)]), [.9, 1.0, .85, .75, .85, 1.0, .9], (198, 128, 112)); p.pen(N([(286.5, 748), (290, 751), (296, 753.2)]), [1.1, 1.35, .3], (92, 60, 58)); p.pen(N([(355.5, 748), (352, 751), (346, 753.2)]), [1.1, 1.35, .3], (92, 60, 58))
-    p.disc(321, -771, 11, 4.4, (248, 196, 178), blur=2.6, alpha=.75)
+    p.disc(321, -771, 9, 3.4, (248, 200, 184), blur=2.6, alpha=.45)
     return p
 def ear():
     p = Paint(256, 384, (1505, 1598, -740, -612), SKIN, 3)
@@ -45,7 +45,7 @@ def ear():
     p.pen(N([(1530, 712), (1526, 704), (1532, 694), (1538, 686), (1534, 676), (1530, 670)]), [.6, 1.3, 1.3, 1.1, .8, .3], (130, 78, 66)); p.pen(N([(1540, 652), (1550, 640), (1564, 640), (1573, 654), (1575, 672), (1568, 690)]), [.3, .9, 1.0, 1.0, .8, .2], (172, 108, 92))
     return p
 # ---------------------------------------------------------------- hair: drawn on the unrolled head (degrees across, length down the back of the head upwards)
-HA, HL, HD, HI = (187, 195, 210), (236, 240, 246), (147, 158, 185), (92, 102, 128)
+HA, HL, HD, HI = (182, 189, 205), (234, 238, 245), (141, 152, 179), (92, 102, 128)
 TA, TL, TD, TI = (27, 112, 134), (44, 140, 160), (16, 78, 102), (14, 48, 66)
 def tress(p, L, R, seed, teal=False, band=(1.70, 1.92), lines=3, edge=1., tipz=.9, marks=(), amp=1.):
     """One lock between its two edges (phi, z): cool towards the tip, a few hair lines, a broken band of light."""
@@ -61,12 +61,15 @@ def tress(p, L, R, seed, teal=False, band=(1.70, 1.92), lines=3, edge=1., tipz=.
         if i % 2 == 0: p.pen(at(min(1, s + .10))[int(60 * .3):58], [.004, .030, .055, .01], d, smooth=0, alpha=.55, mask=m, blur=.012)
     for q, k in marks: q = spline([(u, float(arc(z))) for u, z in q], 40); p.pen(q, [.002, .012 * k, .015 * k, .003], ink, smooth=0, mask=m); p.pen(q + [1.0, .02], [.004, .05 * k, .07 * k, .01], d, smooth=0, alpha=.45, mask=m, blur=.02)
     if band is not None:       # the light on the hair: a few groups of long tapering streaks
-        z0, z1 = band; mid = (z0 + z1) / 2; full = np.interp(mid, B[::-1, 1], np.abs(b[:, 0] - a[:, 0])[::-1]); groups = 1 if full < 16 else 2 if full < 30 else 3
+        z0, z1 = band; mid = (z0 + z1) / 2; full = np.interp(mid, B[::-1, 1], np.abs(b[:, 0] - a[:, 0])[::-1]); groups = 1 if full < 24 else 2 if full < 44 else 3
         for g_ in range(groups):
-            sc = (g_ + .5 + .18 * (r.random() - .5)) / groups; wd = min(.36, .33 / groups + 0 * full); nn = max(3, int(full * wd * 2 / 2.1)); 
-            core = np.array([(np.interp(arc(mid), at(v)[::-1, 1], at(v)[::-1, 0]), arc(mid) + .03 * np.sin(9 * v + seed)) for v in np.clip(sc + np.linspace(-1, 1, 12) * wd * .85, .06, .94)]); p.pen(core, [.004, .035, .045, .035, .004], c1, smooth=0, alpha=.85 if not teal else .5, mask=m, blur=.006)
-            for i, o in enumerate(np.linspace(-1, 1, nn)):
-                s = np.clip(sc + o * wd, .06, .94); k = (1 - .55 * o * o); up_, dn_ = (.10 + .20 * r.random()) * k * amp, (.10 + .26 * r.random()) * k * amp * (1.3 if i % 2 else .7); t = at(s); y = np.linspace(arc(mid + up_), arc(mid - dn_), 14); x = np.interp(y, t[::-1, 1], t[::-1, 0]); p.pen(np.c_[x, y], [.002, .040, .058, .030, .002], c1, smooth=0, alpha=.85 if not teal else .5, mask=m, blur=.006)
+            sc = (g_ + .5 + .18 * (r.random() - .5)) / groups; wd = min(.42, .40 / groups) * r.uniform(.8, 1.1); nn = max(3, int(full * wd * 2 / 2.1)); 
+            if groups > 1 and r.random() < .12: continue
+            n_ = max(5, int(full * wd * 2 / 1.5)) | 1; v = np.linspace(-1, 1, n_); P_ = []; Q_ = []; sl = .05 * np.sin(seed * 1.7 + g_ * 2.1)
+            for i, o in enumerate(v):      # one patch of light with ragged edges: short teeth above, long ones below
+                e_ = (1 - .75 * abs(o) ** 2.2) * amp; j = r.uniform(.6, 1.25); P_.append((o, (.13 * j if i % 2 else .035) * e_ + sl * o)); Q_.append((o + r.uniform(-.3, .3) / n_, -(.045 if i % 2 else .20 * j) * e_ + sl * o))
+            F_ = lambda L: [(np.interp(arc(mid) + h_, at(np.clip(sc + o_ * wd * 1.15, .05, .95))[::-1, 1], at(np.clip(sc + o_ * wd * 1.15, .05, .95))[::-1, 0]), arc(mid) + h_) for o_, h_ in L]; p.poly(F_(P_) + F_(Q_)[::-1], c1, alpha=.9 if not teal else .5, mask=m, blur=.004)
+            for o in r.uniform(-.95, .95, 2): p.pen(F_([(o, .10), (o, -.12), (o, -.34 * amp)]), [.002, .016, .002], c1, smooth=0, alpha=.55, mask=m, blur=.004)
     for e in (a, b): p.pen(e, [.004, .012 * edge, .013 * edge, .010 * edge], ink, smooth=0)
     whole.im.paste(p.im, (int(x0), int(y0)))
 def hairpic(locks, back=False):

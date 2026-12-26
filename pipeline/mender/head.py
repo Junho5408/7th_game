@@ -93,7 +93,7 @@ def In(b0, b1, tip, zt, seed, zt0=1.1, **k):
     for m in (0, 1): f = (lambda a: a) if not m else (lambda a: 360 - a); A_, B_ = [(f(b0), zt0), (f(b0), .4), (f(b0), -.3), (f(b0 + (tip - b0) * .3), -.8), (f(tip), zt)], [(f(b1), zt0), (f(b1), .4), (f(b1), -.3), (f(b1 + (tip - b1) * .3), -.8), (f(tip), zt)]; IL.append(dict(L=B_ if m else A_, R=A_ if m else B_, seed=seed + 50 * m, band=None, **k))
 In(150, 184, 170, -1.12, 61); 
 for m in (): f = (lambda L: L) if not m else (lambda L: [(360 - a, z) for a, z in L]); A_, B_ = f(sp([(1545, 575), (1588, 640), (1580, 700), (1560, 745), (1586, 798)])), f(sp([(1604, 575), (1632, 640), (1636, 710), (1630, 760), (1586, 798)])); IL.append(dict(L=B_ if m else A_, R=A_ if m else B_, seed=63 + 50 * m, band=None))
-[k.update(band=(1.70 + d_, 1.92 + d_ * 1.3), amp=a_) for i_, k in enumerate(FL) for d_, a_ in [((0, .20, -.16, .11, -.24)[i_ % 5], (1., .7, 1.2)[i_ % 3])]]; bf, tf = cached('hairpic', FL, key='F'); bk_, tk_ = cached('hairpic', [{a_: v_ for a_, v_ in k_.items() if a_ != 'num'} for k_ in BL], True, key='B'); bi, ti = cached('teal', IL)
+[k.update(band=(1.70 + d_, 1.92 + d_ * 1.3), amp=a_) for i_, k in enumerate(FL) for d_, a_ in [((0, .07, -.06, .04, -.08)[i_ % 5], (1., .7, 1.2)[i_ % 3])]]; bf, tf = cached('hairpic', FL, key='F'); bk_, tk_ = cached('hairpic', [{a_: v_ for a_, v_ in k_.items() if a_ != 'num'} for k_ in BL], True, key='B'); bi, ti = cached('teal', IL)
 C.mat('HairLo', (166, 175, 197), (136, 148, 180), thr=-.30, cast=.1)
 # the ends of the bob swing: five chains round the back, one beside each cheek
 HC = [(104, 'A_L'), (142, 'B_L'), (180, 'C'), (218, 'B_R'), (256, 'A_R')]

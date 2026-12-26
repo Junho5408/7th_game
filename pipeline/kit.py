@@ -174,6 +174,12 @@ class Character:
             if norm: q['normalized'] = True
             if mm: f = a.astype('f4').reshape(len(a), -1); q['min'] = f.min(0).tolist(); q['max'] = f.max(0).tolist()
             AC.append(q); return len(AC) - 1
+        def few(a, mm=False):      # a face movement touches few points: only those are stored
+            a = a.astype('f4'); ix = np.where(np.abs(a).max(1) > 1e-7)[0]
+            if len(ix) > .7 * len(a): return acc(a, 5126, 'VEC3', mm=mm)
+            q = {'componentType': 5126, 'count': len(a), 'type': 'VEC3', **({'min': a.min(0).tolist(), 'max': a.max(0).tolist()} if mm else {})}
+            if len(ix): i = acc(ix, 5125, 'SCALAR'); v = acc(a[ix], 5126, 'VEC3'); q['sparse'] = {'count': len(ix), 'indices': {'bufferView': AC[i]['bufferView'], 'componentType': 5125}, 'values': {'bufferView': AC[v]['bufferView']}}; del AC[-2:]
+            AC.append(q); return len(AC) - 1
         images, textures, mats, meshes, nodes = [], [], [], [], []; tx = {}
         for n, (im, q, wrap) in s.tex.items():
             f = io.BytesIO(); im.save(f, 'WEBP', quality=q, method=4); d = f.getvalue()
@@ -189,7 +195,7 @@ class Character:
             for k in ks:
                 dp = np.zeros((n, 3)); dn = np.zeros((n, 3))
                 for a, p, q in g['M'][k]: dp[a:a + len(p)] = p; dn[a:a + len(p)] = q
-                tg.append({'POSITION': acc(dp, 5126, 'VEC3', mm=True), 'NORMAL': acc(dn, 5126, 'VEC3')})
+                tg.append({'POSITION': few(dp, True), 'NORMAL': few(dn)})
             m = {'name': gn, 'doubleSided': True, 'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': 1}}
             if gn in tx: m['pbrMetallicRoughness']['baseColorTexture'] = {'index': tx[gn]}
             mats.append(m); pr = {'attributes': at, 'indices': acc(I.ravel(), ct, 'SCALAR', target=34963), 'material': len(mats) - 1}; ex = {}

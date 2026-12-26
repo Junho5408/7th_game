@@ -86,27 +86,13 @@ F([(196, 340), (178, 400), (166, 460), (161, 520), (162, 565), (165, 604)], [(26
 F([(262, 330), (254, 400), (248, 460), (250, 520), (262, 575), (296, 623)], [(300, 330), (290, 400), (284, 470), (286, 530), (292, 580), (296, 623)], seed=33, lines=1)
 F([(330, 330), (345, 400), (352, 470), (353, 540), (348, 590), (339, 626)], [(388, 330), (392, 400), (391, 455), (382, 520), (364, 575), (339, 626)], seed=34, lines=1)
 F([(270, 320), (260, 400), (256, 470), (260, 530), (280, 590), (319, 620)], [(372, 320), (384, 400), (383, 470), (372, 530), (353, 585), (319, 620)], seed=35, lines=1, marks=[(fp([(281, 400), (283, 450), (296, 500), (317, 549)]), .7), (fp([(358, 440), (346, 500), (330, 556)]), .6), (fp([(312, 400), (318, 460), (330, 520)]), .4), (fp([(268, 505), (285, 550), (311, 600)]), .5), (fp([(352, 530), (340, 575), (326, 606)]), .4)])
-BL = []      # behind the ears: from the crown down, her left first
-def Bk(a0, a1, b0, b1, tip, zt, seed, wide=1.0, **k):
-    """a: the angles of the two edges under the crown, b: where they are widest; tip: angle of the point."""
-    side_ = lambda a_, b_: [(a_, 3.488), (a_ + (b_ - a_) * .35, 2.95), (a_ + (b_ - a_) * .75, 2.2), (b_, 1.2), (b_ + (tip - b_) * .08, .55), (b_ + (tip - b_) * .26, 0), (b_ + (tip - b_) * .48, -.45), (b_ + (tip - b_) * .74, -.80), (tip, zt)]; L, R = side_(a0, b0), side_(a1, b1); BL.append(dict(L=L, R=R, seed=seed, **k))
-def Sw(L, R, seed, **k):
-    A_, B_ = sp(L), sp(R); BL.append(dict(L=A_, R=B_, seed=seed, **k)); BL.append(dict(L=[(360 - p, z) for p, z in B_], R=[(360 - p, z) for p, z in A_], seed=seed + 50, **k))
-Sw([(1480, 293), (1452, 320), (1462, 390), (1512, 470), (1572, 550), (1608, 620), (1622, 700), (1600, 800)], [(1520, 293), (1555, 322), (1610, 400), (1655, 480), (1680, 550), (1695, 640), (1680, 730), (1600, 800)], seed=71, lines=3)
-def Two(*a, seed, **k):
-    Bk(*a, seed=seed, **k); a0, a1, b0, b1, tip, zt = a; Bk(360 - a1, 360 - a0, 360 - b1, 360 - b0, 360 - tip, zt, seed + 50, **k)
-Two(144, 172, 141, 170, 171, -1.10, seed=41, lines=1); Two(100, 128, 109, 134, 136, -1.06, seed=42, lines=1); Two(122, 150, 126, 153, 156, -1.14, seed=43, lines=1); Bk(160, 200, 160, 200, 182, -1.18, 44, lines=1)
-NF = len(BL)
-for c_, tp, zt, sd in ():
-    for m in (0, 1): f_ = (lambda a: a) if not m else (lambda a: 360 - a); A_, B_ = [[(f_(c_ + d_ * w_), z_) for w_, z_ in ((.02, .30), (.45, .05), (.95, -.25), (.95, -.50))] + [(f_(tp), zt)] for d_ in (-5, 5)]; BL.append(dict(L=B_ if m else A_, R=A_ if m else B_, seed=sd + 50 * m, lines=1))
-for i_, k in enumerate(BL[:NF]): d_ = (0, .16, -.10, .08, -.16)[i_ % 5]; k.update(band=(2.26 + d_, 2.50 + d_ * 1.2), amp=(1.45, 1.1, 1.6)[i_ % 3])
-for k in BL[NF:]: k.update(band=None)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bob.py')).read())      # behind the ears: BL, bob(), boblocks()
 IL = []      # the teal hair underneath
 def In(b0, b1, tip, zt, seed, zt0=1.1, **k):
     for m in (0, 1): f = (lambda a: a) if not m else (lambda a: 360 - a); A_, B_ = [(f(b0), zt0), (f(b0), .4), (f(b0), -.3), (f(b0 + (tip - b0) * .3), -.8), (f(tip), zt)], [(f(b1), zt0), (f(b1), .4), (f(b1), -.3), (f(b1 + (tip - b1) * .3), -.8), (f(tip), zt)]; IL.append(dict(L=B_ if m else A_, R=A_ if m else B_, seed=seed + 50 * m, band=None, **k))
 In(150, 184, 170, -1.12, 61); 
 for m in (): f = (lambda L: L) if not m else (lambda L: [(360 - a, z) for a, z in L]); A_, B_ = f(sp([(1545, 575), (1588, 640), (1580, 700), (1560, 745), (1586, 798)])), f(sp([(1604, 575), (1632, 640), (1636, 710), (1630, 760), (1586, 798)])); IL.append(dict(L=B_ if m else A_, R=A_ if m else B_, seed=63 + 50 * m, band=None))
-[k.update(band=(1.70 + d_, 1.92 + d_ * 1.3), amp=a_) for i_, k in enumerate(FL) for d_, a_ in [((0, .10, -.08, .05, -.12)[i_ % 5], (1., .7, 1.2)[i_ % 3])]]; bf, tf = cached('hairpic', FL, key='F'); bk_, tk_ = cached('hairpic', BL, True, key='B'); bi, ti = cached('teal', IL)
+[k.update(band=(1.70 + d_, 1.92 + d_ * 1.3), amp=a_) for i_, k in enumerate(FL) for d_, a_ in [((0, .10, -.08, .05, -.12)[i_ % 5], (1., .7, 1.2)[i_ % 3])]]; bf, tf = cached('hairpic', FL, key='F'); bk_, tk_ = cached('hairpic', [{a_: v_ for a_, v_ in k_.items() if a_ != 'num'} for k_ in BL], True, key='B'); bi, ti = cached('teal', IL)
 C.mat('HairLo', (166, 175, 197), (136, 148, 180), thr=-.30, cast=.1)
 # the ends of the bob swing: five chains round the back, one beside each cheek
 HC = [(104, 'A_L'), (142, 'B_L'), (180, 'C'), (218, 'B_R'), (256, 'A_R')]
@@ -125,7 +111,6 @@ def cheekw(s, amt=.85):
     return lambda P: mixw({'head': np.ones(len(P))}, W.chain(f'cheek_{"L" if s > 0 else "R"}')(P), sm(.70, -.25, np.asarray(P)[:, 2]) * amt)
 C.mat('Lock', shade=(240, 242, 248), thr=-.10, soft=.05, tex=tf, cast=0); C.mat('LockB', shade=(206, 212, 228), thr=-.05, soft=.05, tex=tk_, cast=.25); C.mat('LockT', shade=(170, 188, 206), thr=0, soft=.05, tex=ti, cast=0)
 for i, k in enumerate(FL): lockmesh(f'Fringe{i}', k['L'], k['R'], 'Lock', off=.012 * (i % 3) + (.0 if i < 8 else .06), th=.05 if i < 8 else .06, tex=bf, tuck=.05, w8=cheekw(1 if i % 2 == 0 else -1) if i < 8 else HEAD, nu=11 if i in (0, 1, 13) else 9, nv=42)
-for i, k in enumerate(BL): lockmesh(f'Back{i}', k['L'], k['R'], 'LockB', off=(lambda a, z: -.05 + .05 * sm(88, 108, np.minimum(a % 360, 360 - a % 360)) + .20 * sm(3.2, 2.5, z) * sm(.0, 1.05, z) * sm(98, 111, np.minimum(a % 360, 360 - a % 360))) if i < 2 else [.05, .05, 0, 0, .03, .03, .015, .015, .045, .055, .055, *[.055] * 10][i], th=.09 if i < 11 else .07, tex=bk_, nu=13, nv=44, tuck=.12, roll=True, w8=bobw())
 # the bob's front edge turns in behind the ear: a broad lock seen from the front
 for s in (-1, 1):
     E_ = spline(sp([(1572, 572), (1584, 592), (1598, 616), (1610, 650), (1620, 690), (1620, 740), (1600, 800)]), 34); E_ = hair(E_[:, 0], E_[:, 1], -.07); k = np.interp(np.linspace(0, 1, 34), [0, .25, .5, .72, .88, 1], [.02, .50, .74, .84, .64, .02]); u_ = np.linspace(0, 1, 9); G = E_[:, None] + (V(-1, 0, 0) * k[:, None])[:, None] * u_[:, None] + (V(0, -1, 0) * (.16 * k)[:, None])[:, None] * np.sin(np.pi * u_)[:, None]; Bk2 = G[:, ::-1] + V(0, .06, 0); Q = np.concatenate([G, Bk2, G[:, :1]], 1); n_ = Q.shape[1]; P = Q.reshape(-1, 3) * V(s, 1, 1); T = tris(grid(n_, 34)); c = np.repeat((G.mean(1) + V(0, .03, 0)), n_, 0) * V(s, 1, 1); fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); T = T if np.sum(fn * (P[T].mean(1) - c[T[:, 0]])) >= 0 else T[:, ::-1]
@@ -136,8 +121,6 @@ C.mat('TealS', A.TA, A.TD, thr=-.35, cast=.3)
 for s in (-1, 1):      # the long points beside the neck
     for i, (L_, w_, d_) in enumerate((([(1.84, .10, .62), (1.93, .06, .05), (1.92, .02, -.45), (1.74, -.06, -1.02), (1.30, -.14, -1.54)], [.002, .05, .16, .19, .004], .06), ([(1.50, .56, .50), (1.76, .56, -.25), (1.62, .48, -.74), (1.22, .42, -1.16)], [.004, .16, .19, .004], .07),)):
         q_ = spline(np.array(L_), 24) + V(0, .78 + .12 * (i == 0), 0); C.tube(f'TealPt{i}{s}', q_ * V(s, 1, 1), np.interp(np.linspace(0, 1, 24), np.linspace(0, 1, len(w_)), w_), d_ * np.interp(np.linspace(0, 1, 24), [0, .45, .7, 1], [.02, 1, 1, .05]), 'TealS', bobw(.35), 12, side=V(s * .94, -.30, .15), line='hair', lw=.012); wq_ = np.interp(np.linspace(0, 1, 24), np.linspace(0, 1, len(w_)), w_); sd_ = nrm(V(s * .94, -.30, .15)); Tq = nrm(np.gradient(q_ * V(s, 1, 1), axis=0)); sd_ = nrm(sd_ - Tq * (Tq @ sd_)[:, None]); nq_ = np.cross(sd_, Tq); [C.tube(f'TealSt{i}{s}{j_}{g_ > 0}', (q_ * V(s, 1, 1) + sd_ * (wq_ * a_)[:, None] + nq_ * g_ * d_ * math.sqrt(1 - a_ * a_))[5:21], np.interp(np.linspace(0, 1, 16), [0, .5, 1], [.002, .013, .002]), .007, 'TealD', bobw(.35), 5) for j_, a_ in enumerate((.35, -.30)) for g_ in (-1, 1)]
-    for i, (L_, w_, d_) in enumerate((([(1.98, 1.72, .95), (2.26, 1.62, .30), (2.56, 1.42, -.30), (2.58, 1.30, -.66), (2.34, 1.20, -1.08)], [.02, .20, .27, .20, .003], .065), ([(1.90, 1.50, .70), (2.12, 1.40, .10), (2.36, 1.20, -.42), (2.36, 1.10, -.82), (2.10, 1.02, -1.26)], [.02, .18, .25, .18, .003], .065), ([(1.80, 1.34, .55), (1.96, 1.24, -.05), (2.14, 1.16, -.50), (2.12, 1.08, -.86), (1.88, 1.00, -1.16)], [.004, .11, .17, .13, .003], .06))):      # and the silver ones before them, each with its own point
-        q_ = spline(np.array(L_), 28); wq_ = np.interp(np.linspace(0, 1, 28), np.linspace(0, 1, 5), w_); sd_ = nrm(V(s * .94, -.30, .15)); C.tube(f'FrLk{i}{s}', q_ * V(s, 1, 1), wq_, d_ * np.interp(np.linspace(0, 1, 28), [0, .1, .7, 1], [.1, 1, 1, .05]), 'HairLo', bobw(.9), 12, side=sd_, line='hair', lw=.013); C.tube(f'FrLn{i}{s}', (q_ * V(s, 1, 1) + sd_ * (wq_ * .3 * s)[:, None] + V(0, -d_ * .97, 0))[4:24], np.interp(np.linspace(0, 1, 20), [0, .5, 1], [.002, .010, .002]), .006, 'HairLn', bobw(.9), 5) if i == 0 else None
 # one closed cap underneath, so that no gap opens between the locks
 ph, zc = np.meshgrid(np.linspace(-180, 180, 73), np.r_[3.499, 3.47, 3.40, 3.28, np.linspace(3.1, .55, 26)]); g_ = hair(ph, zc, -.12 * sm(3.499, 3.28, zc)); keep = [[min(abs(ph[j, i]), abs(ph[j, i + 1])) > 125 or zc[j + 1, i] > (1.95 if abs(ph[j, i]) < 52 else 1.35) for i in range(72)] for j in range(29)]; C.add('CapIn', g_.reshape(-1, 3), grid(73, 30, keep=keep), 'HairIn', HEAD, None, None, 0, centre=V(0, .3, 1))
 ph, zv = np.meshgrid(np.linspace(97, 263, 167), np.linspace(0, 1, 18)); pa = np.array([97, 109, 121, 135, 149, 160, 172, 180]); pz = np.array([-1.0, -1.36, -1.08, -1.34, -.98, -1.12, -.94, -1.04]); zb_ = np.interp(np.minimum(ph[0], 360 - ph[0]), pa, pz); zc = 1.2 + (zb_ - 1.2) * zv; ao_ = np.minimum(ph, 360 - ph); Q_ = hair(ph, zc, -.34 - .62 * sm(132, 100, ao_) * sm(1.5, .7, zc) - .16 * sm(-.3, -1.1, zc)).reshape(-1, 3); T_ = tris(grid(167, 18)); fn = np.cross(Q_[T_[:, 1]] - Q_[T_[:, 0]], Q_[T_[:, 2]] - Q_[T_[:, 0]]); T_ = T_ if np.sum(fn * (Q_[T_].mean(1) - V(0, .3, 0))) >= 0 else T_[:, ::-1]      # the under-hair as one curtain with a jagged hem
@@ -218,38 +201,21 @@ for p_ in C.parts:
     for c_, o_, w_ in PRESS:
         if p_['name'] in ('Back0', 'Back1') and len(c_) > 60: continue
         near = np.where(np.linalg.norm(X - c_[len(c_) // 2], axis=1) < 6)[0]; D = X[near][:, None] - c_[None]; k_ = np.argmin(np.sum(D * D, -1), 1); d_ = D[np.arange(len(near)), k_]; h_ = np.sum(d_ * o_[k_], 1); r_ = np.linalg.norm(d_ - o_[k_] * h_[:, None], axis=1); up = np.clip(h_ + .03, 0, None) * (h_ < .8) * sm(w_ + (.95 if len(c_) == 1 and w_ < .6 and p_['name'].startswith('Back') else .20), w_ + .03, r_); X[near] -= o_[k_] * up[:, None]
-# the bob stands off the head beside the straps and falls in one curve to its tips; the back strap rides on it
-def bell(X):
-    k = np.interp(X[:, 2], [-1.25, -1.0, -.8, -.6, -.4, -.2, 0, .3, .7, 1.1, 1.5], [.02, .06, .14, .21, .25, .25, .22, .13, .05, .01, 0]); return np.sign(X[:, 0]) * sm(.9, 2.1, np.abs(X[:, 0])) * k * sm(-.3, .5, X[:, 1])
-def dome(X):      # the back of the crown is a full round
-    return np.interp(X[:, 2], [.2, 1.0, 2.0, 2.5, 3.0, 3.25, 3.42, 3.5], [0, .19, .20, .24, .32, .36, .20, 0]) * sm(-.1, 1.7, X[:, 1])
-for p_ in C.parts:
-    if p_['name'].startswith(('Back', 'StrapB', 'StrapKeep', 'StrapHole', 'CrownLn')) and not p_['name'].startswith('StrapBk'): p_['P'][:, 1] += dome(p_['P'])
-for p_ in C.parts:
-    if p_['name'].startswith(('Back', 'StrapB', 'StrapKeep', 'StrapHole')) and not p_['name'].startswith('StrapBk'): p_['P'][:, 0] += bell(p_['P'])
+boblocks('LockB', bk_, bobw())
+for p_ in C.parts:      # what rides on the bob is measured from it
+    if p_['name'].startswith(('StrapB', 'StrapKeep', 'StrapHole', 'CrownLn')) and not p_['name'].startswith('StrapBk'):
+        X = p_['P']; a_ = np.degrees(np.arctan2(X[:, 0], YC - X[:, 1])) % 360; r_ = np.hypot(X[:, 0], X[:, 1] - YC); h_ = hair(a_, X[:, 2]); b_ = bob(a_, X[:, 2]); X[:, :2] += nrm(X[:, :2] - np.array([0, YC])) * ((np.hypot(b_[:, 0], b_[:, 1] - YC) - np.hypot(h_[:, 0], h_[:, 1] - YC)) * (sm(60, 95, np.minimum(a_, 360 - a_)) if p_['name'].startswith('Crown') else 1))[:, None]
 
 # the back strap lies on the hair that is really there, all the way down to the ear discs; lines and tips gather towards the nape
 def polar(X): return np.degrees(np.arctan2(X[:, 0], YC - X[:, 1])) % 360, X[:, 2], np.hypot(X[:, 0], X[:, 1] - YC)
-HV_ = polar(np.vstack([p_['P'] for p_ in C.parts if p_['name'].startswith('Back')]))
-def surf(a, z, da=3.5, dz=.10):
-    out = []
-    for a_, z_ in zip(np.atleast_1d(a), np.atleast_1d(z)): k_ = (np.abs(HV_[0] - a_) < da) & (np.abs(HV_[1] - z_) < dz); out.append(HV_[2][k_].max() if k_.any() else np.nan)
-    o = np.array(out); g = np.isfinite(o); return np.interp(np.arange(len(o)), np.arange(len(o))[g], o[g])
-p_ = C.parts[[q_['name'] for q_ in C.parts].index('StrapBack')]; X = p_['P'].reshape(90, 6, 3); ph_, zz_, rr_ = [q_.reshape(90, 6) for q_ in polar(X.reshape(-1, 3))]; want = np.maximum(surf(ph_[:, 2], zz_[:, 2], 3.5, .09), surf(ph_[:, 3], zz_[:, 3], 3.5, .09)) + .035
-for _ in range(5): want[1:-1] = (want[:-2] + 2 * want[1:-1] + want[2:]) / 4
-base = rr_[:, 2:4].mean(1); want = base + .02 - .55 * sm(121, 111, np.minimum(ph_[:, 2], 360 - ph_[:, 2]))
-ao = np.minimum(ph_[:, 2], 360 - ph_[:, 2]); dl = (want - rr_[:, 2:4].mean(1)) * sm(152, 138, ao); disc = {}
-for s in (-1, 1): q_ = sp([(1560, 546)])[0]; c_ = hair(q_[0] * s, q_[1], -.30); n_ = nrm(hair(q_[0] * s, 1.2, .3) - hair(q_[0] * s, 1.2) + V(0, -.075, 0)); disc[s] = (c_, n_)
-X = X + nrm((X - V(0, YC, 0)) * V(1, 1, 0)) * dl[:, None, None]
-for j_ in range(90):      # under the rim of the disc the strap goes in below it
-    s = 1 if ph_[j_, 2] < 180 else -1; c_, n_ = disc[s]; d_ = X[j_] - c_; h_ = d_ @ n_; r_ = np.linalg.norm(d_.mean(0) - n_ * h_.mean()); k_ = sm(.72, .36, r_); X[j_] -= n_ * (np.maximum(h_ - .02, 0) * k_)[:, None]
-X_ = polar(X.reshape(-1, 3)); fin = X_[2].reshape(90, 6)[:, 2:4].mean(1); lean = (lambda z6, r6: np.clip((r6[:, 3] - r6[:, 2]) / (z6[:, 3] - z6[:, 2] + 1e-9), -1.2, 1.2))(X_[1].reshape(90, 6), X_[2].reshape(90, 6))
-for q_ in C.parts:      # the hair is drawn in a little below the strap
-    if not q_['name'].startswith('Back') or q_['name'] in ('Back0', 'Back1'): continue
-    a_, z_, r_ = polar(q_['P']); o_ = np.argsort(ph_[:, 2]); zs = np.interp(a_, ph_[o_, 2], zz_[o_, 2:4].mean(1)); rs = np.interp(a_, ph_[o_, 2], fin[o_]) - .05 + np.interp(a_, ph_[o_, 2], lean[o_]) * np.clip(z_ - zs, -.36, .36); in_ = sm(ph_[:, 2].min() - 16, ph_[:, 2].min() - 8, a_) * sm(ph_[:, 2].max() + 16, ph_[:, 2].max() + 8, a_); k_ = sm(.85, .34, np.abs(z_ - zs)) * in_; d_ = np.maximum(r_ - rs, 0) * k_; q_['P'][:, :2] -= nrm(q_['P'][:, :2] - np.array([0, YC])) * d_[:, None]
+p_ = C.parts[[q_['name'] for q_ in C.parts].index('StrapBack')]; X = p_['P'].reshape(90, 6, 3)
+for s in (-1, 1):      # under the rim of the disc the strap goes in below it
+    q_ = sp([(1560, 546)])[0]; c_ = hair(q_[0] * s, q_[1], -.30); n_ = nrm(hair(q_[0] * s, 1.2, .3) - hair(q_[0] * s, 1.2) + V(0, -.075, 0))
+    for j_ in range(90):
+        if X[j_, :, 0].mean() * s > 0: d_ = X[j_] - c_; h_ = d_ @ n_; r_ = np.linalg.norm(d_.mean(0) - n_ * h_.mean()); X[j_] -= n_ * (np.maximum(h_ - .02, 0) * sm(.80, .38, r_))[:, None]
+    for p2 in C.parts:
+        if p2['name'].startswith(('Back', 'Bob')): d_ = p2['P'] - c_; h_ = d_ @ n_; r_ = np.linalg.norm(d_ - np.outer(h_, n_), axis=1); p2['P'] = p2['P'] - np.outer(np.maximum(h_ + .02, 0) * (h_ < .8) * sm(.95, .42, r_), n_)
 p_['P'] = X.reshape(-1, 3)
-for i, (a0, a1, z0, z1, w_) in enumerate(((168, 176, 1.0, -.92, .016), (192, 184, .9, -.90, .016))):
-    t_ = np.linspace(0, 1, 26); a_ = a0 + (a1 - a0) * t_ ** 1.6; z_ = z0 + (z1 - z0) * t_; r_ = surf(a_, z_, 2.5, .08); r_[1:-1] = (r_[:-2] + r_[1:-1] + r_[2:]) / 3; q_ = np.radians(a_); C.tube(f'BackVe{i}', np.stack([r_ * np.sin(q_), YC - r_ * np.cos(q_), z_], -1) + nrm(np.stack([np.sin(q_), -np.cos(q_), 0 * q_], -1)) * .004, w_ * np.interp(t_, [0, .3, .75, 1], [.1, .7, 1.3, .15]), .010, 'HairLn', bobw(), 5)
 
 # the gold cups a little larger; a rolled leather rim that follows the hair really lying below them
 def hits(o, d, tr):

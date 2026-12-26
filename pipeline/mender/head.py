@@ -194,7 +194,7 @@ for s in (-1, 1):      # strands of the teal hair behind the jaw, seen from in f
 
 # hair lies under the straps and the ear discs: whatever would come through is pressed down below them
 for s in (-1, 1):
-    q_ = sp([(1560, 546)])[0]; c_ = hair(q_[0] * s, q_[1], -.17); n_ = nrm(hair(q_[0] * s, 1.2, .3) - hair(q_[0] * s, 1.2) + V(0, -.075, 0)); PRESS.append((np.array([c_ - n_ * .06]), np.array([n_]), .44)); gn_ = nrm(V(s * .29, -.60, .75)); GO_ = V(s * .875, -1.215, 3.04) - gn_ * .11; PRESS.append((np.array([GO_ - gn_ * .46]), np.array([gn_]), .60)); 0
+    q_ = sp([(1560, 546)])[0]; c_ = hair(q_[0] * s, q_[1], -.17); n_ = nrm(hair(q_[0] * s, 1.2, .3) - hair(q_[0] * s, 1.2) + V(0, -.075, 0)); PRESS.append((np.array([c_ - n_ * .06]), np.array([n_]), .47)); gn_ = nrm(V(s * .29, -.60, .75)); GO_ = V(s * .875, -1.215, 3.04) - gn_ * .11; PRESS.append((np.array([GO_ - gn_ * .46]), np.array([gn_]), .60)); 0
 for p_ in C.parts:
     if not p_['name'].startswith(('Fringe', 'Back', 'Flap', 'SideLk', 'SideLn', 'FrL', 'Teal')): continue
     X = p_['P']
@@ -216,7 +216,7 @@ for s in (-1, 1):      # under the rim of the disc the strap goes in below it
     for j_ in range(90):
         if X[j_, :, 0].mean() * s > 0: d_ = X[j_] - c_; h_ = d_ @ n_; r_ = np.linalg.norm(d_.mean(0) - n_ * h_.mean()); X[j_] -= n_ * (np.maximum(h_ - .05, 0) * sm(.80, .38, r_))[:, None]
     for p2 in C.parts:
-        if p2['name'].startswith(('Back', 'Bob')): d_ = p2['P'] - c_; h_ = d_ @ n_; r_ = np.linalg.norm(d_ - np.outer(h_, n_), axis=1); p2['P'] = p2['P'] - np.outer(np.maximum(h_ + .06, 0) * (h_ < .8) * sm(.52, .42, r_), n_)
+        if p2['name'].startswith(('Back', 'Bob')): d_ = p2['P'] - c_; h_ = d_ @ n_; r_ = np.linalg.norm(d_ - np.outer(h_, n_), axis=1); p2['P'] = p2['P'] - np.outer(np.maximum(h_ + .06, 0) * (h_ < .8) * sm(.56, .45, r_), n_)
 p_['P'] = X.reshape(-1, 3)
 
 # the gold cups a little larger; a rolled leather rim that follows the hair really lying below them

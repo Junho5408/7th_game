@@ -65,11 +65,11 @@ def tress(p, L, R, seed, teal=False, band=(1.70, 1.92), lines=3, edge=1., tipz=.
         z0, z1 = band; mid = (z0 + z1) / 2; full = np.interp(mid, B[::-1, 1], np.abs(b[:, 0] - a[:, 0])[::-1]); groups = 1 if full < 24 else 2 if full < 44 else 3
         for g_ in range(groups):
             sc = (g_ + .5 + .18 * (r.random() - .5)) / groups; wd = min(.42, .40 / groups) * r.uniform(.8, 1.1); nn = max(3, int(full * wd * 2 / 2.1)); 
-            if groups > 1 and r.random() < .12: continue
+            if groups > 1 and r.random() < (.12 if wide_ else .26): continue
             n_ = max(5, int(full * wd * 2 / 1.5)) | 1; v = np.linspace(-1, 1, n_); P_ = []; Q_ = []; sl = .05 * np.sin(seed * 1.7 + g_ * 2.1)
             for i, o in enumerate(v):      # one patch of light with ragged edges: short teeth above, long ones below
                 e_ = (1 - .75 * abs(o) ** 2.2) * amp; j = r.uniform(.6, 1.25); P_.append((o, (.13 * j if i % 2 else .035) * e_ + sl * o)); Q_.append((o + r.uniform(-.3, .3) / n_, -(.045 if i % 2 else .20 * j) * e_ + sl * o))
-            up = r.uniform(-.09, .09); F_ = lambda L: [(q_[0], q_[1] + up) for q_ in F0(L)]; F0 = lambda L: [(np.interp(arc(mid) + h_, at(np.clip(sc + o_ * wd * 1.15, .05, .95))[::-1, 1], at(np.clip(sc + o_ * wd * 1.15, .05, .95))[::-1, 0]), arc(mid) + h_) for o_, h_ in L]; p.poly(F_(P_) + F_(Q_)[::-1], c1, alpha=.34, mask=m, blur=.045); p.poly(F_(P_) + F_(Q_)[::-1], c1, alpha=.66 if not teal else .4, mask=m, blur=.012)
+            up = r.uniform(-.09, .09) if wide_ else r.uniform(-.17, .17); F_ = lambda L: [(q_[0], q_[1] + up) for q_ in F0(L)]; F0 = lambda L: [(np.interp(arc(mid) + h_, at(np.clip(sc + o_ * wd * 1.15, .05, .95))[::-1, 1], at(np.clip(sc + o_ * wd * 1.15, .05, .95))[::-1, 0]), arc(mid) + h_) for o_, h_ in L]; p.poly(F_(P_) + F_(Q_)[::-1], c1, alpha=.34, mask=m, blur=.045); p.poly(F_(P_) + F_(Q_)[::-1], c1, alpha=.66 if not teal else .4, mask=m, blur=.012)
             for o in r.uniform(-.95, .95, 2): p.pen(F_([(o, .10), (o, -.12), (o, -.34 * amp)]), [.002, .016, .002], c1, smooth=0, alpha=.55, mask=m, blur=.004)
     for e in (a, b):
         if band is None or band[0] < 2.2: p.pen(e, [.004, .012 * edge, .013 * edge, .010 * edge], ink, smooth=0)

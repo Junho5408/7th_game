@@ -145,7 +145,7 @@ for s in ():
         for a_, r_ in ((.25, slice(6, 34)), (-.40, slice(10, 28))): C.tube(f'SideLn{i}{s}{a_ > 0}', (q_[r_] + sd[r_] * (w1[r_] * a_)[:, None] + ou[r_] * (w1[r_] * .42 * math.sqrt(1 - a_ * a_))[:, None]) * V(s, 1, 1), .009, .006, 'HairLn', bobw(), 5)
 # the nape: many fine tips in two tones, one layer over the other
 for i, (p_, zt_) in enumerate(zip(np.linspace(143, 217, 9), (-1.10, -1.28, -1.00, -1.17, -1.04, -1.20, -.98, -1.25, -1.08))):
-    z_ = np.linspace(-.45, zt_, 11); C.tube(f'NapeLk{i}', hair(p_ + (180 - p_) * .10 * np.linspace(0, 1, 11) ** 2, z_, -.20 - .16 * sm(-.3, -1.1, z_) - .03 * (i % 2)), np.interp(np.linspace(0, 1, 11), [0, .5, .8, 1], [.08, .19, .125, .002]), np.interp(np.linspace(0, 1, 11), [0, .8, 1], [.04, .04, .004]), 'TealC' if i % 2 else 'TealS', bobw(.9), 8, line='hair', lw=.010)
+    z_ = np.linspace(-.45, zt_ - .16, 11); C.tube(f'NapeLk{i}', hair(p_ + (180 - p_) * .10 * np.linspace(0, 1, 11) ** 2, z_, -.20 - .16 * sm(-.3, -1.1, z_) - .03 * (i % 2)), np.interp(np.linspace(0, 1, 11), [0, .4, .65, 1], [.08, .19, .13, .002]), np.interp(np.linspace(0, 1, 11), [0, .7, 1], [.04, .04, .004]), 'TealC' if i % 2 else 'TealS', bobw(.9), 8, line='hair', lw=.010)
 # strands in the teal hair, and the parting lines round the crown
 for i, p_ in enumerate(np.arange(106, 256, 7.5)):
     z_ = np.linspace(.75 - .25 * (i % 3), float(np.interp(p_, ph_t, zb_)) + .24, 16); ao = min(p_, 360 - p_) * np.ones(16); C.tube(f'TealLn{i}', hair(p_ + 2.5 * np.sin(np.linspace(0, 1.6, 16) + i), z_, -.325 - .62 * sm(132, 100, ao) * sm(1.5, .7, z_) - .16 * sm(-.3, -1.1, z_)), np.interp(np.linspace(0, 1, 16), [0, .5, 1], [.002, .012, .003]), .006, 'TealD', tealw, 5)

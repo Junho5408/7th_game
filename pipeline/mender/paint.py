@@ -79,6 +79,13 @@ def hairpic(locks, back=False):
     """locks: the list built in head.py, in drawing order."""
     x0, x1 = (4, 356) if back else (-128, 128); p = Paint(3072 if back else 2048, 1536, (x0, x1, float(arc(-1.8)), float(arc(3.49))), HA, 2)
     for k in locks: tress(p, **k)
+    if back:      # dark wedges that open from the partings towards the tips, and short ones under the strap
+        for n_, k in enumerate(locks):
+            for E_, d_ in ((k['L'], 1), (k['R'], -1)):
+                E_ = np.array(E_, float); z_ = np.linspace(1.0 - .5 * ((n_ + d_) % 3) / 2, E_[-1, 1] + .10, 24); a_ = np.interp(-z_, -E_[:, 1], E_[:, 0]); w_ = (3.6 + 1.4 * (n_ % 2)) * np.linspace(0, 1, 24) ** 1.3 * np.interp(np.linspace(0, 1, 24), [0, .75, 1], [1, 1, .1])
+                p.poly([(a, float(arc(z))) for a, z in zip(a_, z_)] + [(a + d_ * w, float(arc(z))) for a, z, w in zip(a_[::-1], z_[::-1], w_[::-1])], (136, 148, 184), blur=.004, alpha=.8)
+                z_ = np.linspace(1.62, .75 - .3 * (n_ % 2), 12); a_ = np.interp(-z_, -E_[:, 1], E_[:, 0]); w_ = 2.6 * np.linspace(1, 0, 12)
+                p.poly([(a, float(arc(z))) for a, z in zip(a_, z_)] + [(a + d_ * w, float(arc(z))) for a, z, w in zip(a_[::-1], z_[::-1], w_[::-1])], (146, 158, 192), blur=.004, alpha=.7)
     if back: p.poly([(4, float(arc(-1.8))), (356, float(arc(-1.8))), (356, float(arc(-.1))), (4, float(arc(-.1)))], (120, 134, 170), blur=.42, alpha=.46); p.poly([(4, float(arc(-1.8))), (356, float(arc(-1.8))), (356, float(arc(-.75))), (4, float(arc(-.75)))], (104, 118, 158), blur=.25, alpha=.38)
     return p
 def teal(locks):

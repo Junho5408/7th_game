@@ -1,0 +1,28 @@
+"""The star-clock mender (an original character). Measures were read off the head sheet (110 px a unit) and the body sheet (49.5 px a unit)."""
+import sys, os, hashlib, inspect, pickle; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(HERE)]
+from shape import *; import paint as A
+OUT = os.environ.get('OUT', HERE + '/out'); os.makedirs(OUT, exist_ok=True)
+def cached(n, *a, key=''):
+    """Pictures are only painted again when their code or their input changes."""
+    src = inspect.getsource(getattr(A, n)) + inspect.getsource(A.tress) * (n in ('hairpic', 'teal')) + str((A.SKIN, A.HA, A.TA)) + repr(a); k = f'{OUT}/{n}{key}_{hashlib.md5(src.encode()).hexdigest()[:8]}.pkl'
+    if not os.path.exists(k): p = getattr(A, n)(*a); pickle.dump((p.box, p.done()) if isinstance(p, Paint) else (None, p), open(k, 'wb'))
+    return pickle.load(open(k, 'rb'))
+C = Character(); R = C.rig; W = C.w; SG = {'L': 1, 'R': -1}
+FLOOR = -27.45
+R.bone('root', (0, 0, FLOOR), (0, 1, FLOOR)); R.bone('hips', (0, -.3, -9.5), (0, -.35, -7.6), 'root'); R.bone('spine', (0, -.35, -7.6), (0, -.25, -5.8), 'hips'); R.bone('chest', (0, -.2, -5.8), (0, .25, -2.5), 'spine'); R.bone('neck', (0, .30, -2.5), (0, .20, -1.3), 'chest'); R.bone('head', (0, .2, -1.25), (0, .2, 2.6), 'neck')
+C.line('dark', (34, 28, 34)); C.line('skin', (58, 38, 38)); C.line('hair', (54, 58, 76)); C.line('navy', (16, 18, 36)); C.line('brown', (34, 20, 16))
+C.mat('Face', shade=(250, 214, 200), thr=-.30, soft=.02, cast=0, proxy=True, tex=cached('face')[1], q=95); C.mat('Lid', shade=(250, 214, 200), thr=-.30, soft=.02, cast=0, proxy=True, tex=cached('face', True, key='lid')[1]); C.mat('Ear', shade=(246, 206, 192), thr=-.1, cast=0, tex=cached('ear')[1])
+C.mat('Lash', (32, 16, 16), (32, 16, 16), cast=0); C.mat('Brow', (112, 126, 152), (112, 126, 152), cast=0); C.mat('MouthIn', (156, 58, 62), (156, 58, 62), cast=0); C.mat('Tongue', (242, 142, 132), (242, 142, 132), cast=0); C.mat('Teeth', (255, 253, 250), (255, 253, 250), cast=0)
+C.mat('Skin', A.SKIN, A.SKIN2, thr=.02, cast=1.); C.mat('SkinDim', (240, 184, 162), A.SKIN2, thr=.15, cast=1.); C.mat('JawUnder', A.SKIN2, A.SKIN2, cast=0)
+C.mat('HairIn', (176, 184, 203), (150, 160, 186), cast=0); C.mat('HairS', A.HA, A.HD, thr=.05, cast=.1); C.mat('TealD', (16, 78, 102), (14, 66, 90), cast=0)
+C.mat('Strap', shade=(168, 160, 166), thr=-.05, tex=cached('strap')[1], cast=.25); C.mat('GearT', shade=(190, 170, 160), thr=-.1, tex=cached('gear')[1], cast=.1); C.mat('Leather', (94, 70, 54), (60, 44, 36), thr=.10, soft=.04, spec=((140, 100, 78), .97), cast=.3); C.mat('BrassT', shade=(176, 160, 150), thr=-.05, soft=.05, tex=cached('brass')[1], cast=.1); C.mat('BrassDark', (98, 66, 28), (74, 48, 22), cast=0); C.mat('HoleD', (36, 24, 20), (36, 24, 20), cast=0); C.mat('Gold', (168, 124, 60), (102, 70, 34), thr=.10, spec=((236, 202, 124), .93), cast=.2); C.mat('BadgeT', (178, 134, 62), (112, 76, 32), thr=.1, spec=((255, 232, 150), .90), cast=.2)
+C.mat('LensT', shade=(210, 220, 224), thr=-.2, soft=.2, tex=cached('lens')[1], cast=0)
+C.mat('JawLine', (62, 38, 36), (52, 32, 32), cast=0); C.mat('NavyIn', (34, 38, 58), (24, 26, 42), cast=0); C.mat('ScarfD', (30, 74, 86), (24, 60, 72), cast=0); C.mat('DialT', shade=(206, 204, 212), thr=-.1, tex=cached('dial')[1], cast=.1)
+exec(open(HERE + '/head.py').read())
+if os.path.exists(HERE + '/body.py'): exec(open(HERE + '/body.py').read())
+SW = dict(skirt=dict(w=12, rel=.95, air=.42, keep=.55, hang=0), charm=dict(w=14, rel=1.0, air=.10, keep=.2, hang=.9), lock=dict(w=13, rel=.8, air=.22, keep=.45, hang=.2))
+for c in R.chains.values(): c['sway'] = SW[c['kind']]
+C.extras['warm'] = 0; C.extras['caps'] = [['thigh_L', 1.35, 1.0], ['thigh_R', 1.35, 1.0], ['shin_L', 1.0, .8], ['shin_R', 1.0, .8], ['hips', 1.9, 1.9]]
+if __name__ == '__main__':
+    if os.path.exists(HERE + '/moves.py') and '--still' not in sys.argv: import moves; moves.make(C)
+    C.glb(OUT + '/mender.glb')

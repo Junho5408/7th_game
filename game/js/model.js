@@ -5,7 +5,7 @@ import { makePalette, surfaceMaterial, lineMaterial, shared } from './toon.js';
 
 export async function loadModel(url, light, onProgress) { // light: the LightDepth whose material draws the shadow twins
   const loader = new GLTFLoader().register(p => { p.textureLoader = new THREE.TextureLoader(p.options.manager); return { name: 'img-textures' }; });
-  const g = await loader.loadAsync(url, onProgress), json = g.parser.json, ex = json.extras; makePalette(ex.palette, ex.lines); shared.uWarm.value = 1;
+  const g = await loader.loadAsync(url, onProgress), json = g.parser.json, ex = json.extras; makePalette(ex.palette, ex.lines); shared.uWarm.value = ex.warm ?? 1;
   const root = new THREE.Group(); root.add(g.scene); const parts = {}, line = lineMaterial(), skinned = [], morphs = [], depth = []; g.scene.traverse(o => { if (o.isSkinnedMesh) skinned.push(o); });
   for (const m of skinned) {
     const name = m.name; m.frustumCulled = false; if (m.material.map) m.material.map.anisotropy = 8; m.material = surfaceMaterial(name === 'Hair' ? 'Hair_' : name === 'Face' ? 'Face_' : name, m.material.map || null, true);

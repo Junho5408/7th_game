@@ -67,7 +67,7 @@ def lockmesh(name, L, R, mat, off=0., th=.07, nu=9, nv=30, tex=None, w8=HEAD, lw
     if slide is not None: Q = slide(Q)
     F = grid(2 * nu, nv, True); x0, x1, y0, y1 = tex; uv = np.c_[(H[:, 0] - x0) / (x1 - x0), (arc(H[:, 1]) - y0) / (y1 - y0)]; n = 2 * nu
     T = tris(F); fn = np.cross(Q[T[:, 1]] - Q[T[:, 0]], Q[T[:, 2]] - Q[T[:, 0]]); c = np.repeat((G.mean(1) + I.mean(1)) / 2, n, 0)[T[:, 0]]; T = T if np.sum(fn * (Q[T].mean(1) - c)) >= 0 else T[:, ::-1]
-    return C.add(name, Q, T, mat, w8, uv, line, lw * sm(3.44, 3.08, H[:, 1]) * (.45 + .55 * sm(.9, -.1, H[:, 1]) if roll else 1), fix=False)
+    return C.add(name, Q, T, mat, w8, uv, line, lw * (.3 + .7 * sm(3.49, 3.36, H[:, 1])) * (.45 + .55 * sm(.9, -.1, H[:, 1]) if roll else 1), fix=False)
 FL = []      # the fringe and the hair beside the face, back to front; edges in pixels of the head sheet
 up_ = lambda L: [(L[0][0], 3.488), (L[0][0], 3.36), (L[0][0], (3.36 + L[0][1]) / 2)] + list(L) if L[0][1] < 3.2 else list(L)      # every strand starts at the root of the curl
 def F(L, R, view=(fp, fp), **k): FL.append(dict(L=up_(view[0](L)), R=up_(view[1](R)), **k))
@@ -96,8 +96,6 @@ Sw([(1480, 293), (1452, 320), (1462, 390), (1512, 470), (1572, 550), (1608, 620)
 def Two(*a, seed, **k):
     Bk(*a, seed=seed, **k); a0, a1, b0, b1, tip, zt = a; Bk(360 - a1, 360 - a0, 360 - b1, 360 - b0, 360 - tip, zt, seed + 50, **k)
 Two(144, 172, 141, 170, 171, -1.10, seed=41, lines=1); Two(100, 128, 109, 134, 136, -1.06, seed=42, lines=1); Two(122, 150, 126, 153, 156, -1.14, seed=43, lines=1); Bk(160, 200, 160, 200, 182, -1.18, 44, lines=1)
-Two(133, 147, 131, 146, 150, -.96, seed=45, lines=1)
-Bk(168, 183, 166, 182, 176, -1.02, 46, lines=1); Bk(192, 206, 193, 208, 199, -1.08, 47, lines=1)
 NF = len(BL)
 for c_, tp, zt, sd in ():
     for m in (0, 1): f_ = (lambda a: a) if not m else (lambda a: 360 - a); A_, B_ = [[(f_(c_ + d_ * w_), z_) for w_, z_ in ((.02, .30), (.45, .05), (.95, -.25), (.95, -.50))] + [(f_(tp), zt)] for d_ in (-5, 5)]; BL.append(dict(L=B_ if m else A_, R=A_ if m else B_, seed=sd + 50 * m, lines=1))
@@ -138,8 +136,8 @@ C.mat('TealS', A.TA, A.TD, thr=-.35, cast=.3)
 for s in (-1, 1):      # the long points beside the neck
     for i, (L_, w_, d_) in enumerate((([(1.84, .10, .62), (1.93, .06, .05), (1.92, .02, -.45), (1.74, -.06, -1.02), (1.30, -.14, -1.54)], [.002, .05, .16, .19, .004], .06), ([(1.50, .56, .50), (1.76, .56, -.25), (1.62, .48, -.74), (1.22, .42, -1.16)], [.004, .16, .19, .004], .07),)):
         q_ = spline(np.array(L_), 24) + V(0, .78 + .12 * (i == 0), 0); C.tube(f'TealPt{i}{s}', q_ * V(s, 1, 1), np.interp(np.linspace(0, 1, 24), np.linspace(0, 1, len(w_)), w_), d_ * np.interp(np.linspace(0, 1, 24), [0, .45, .7, 1], [.02, 1, 1, .05]), 'TealS', bobw(.35), 12, side=V(s * .94, -.30, .15), line='hair', lw=.012); wq_ = np.interp(np.linspace(0, 1, 24), np.linspace(0, 1, len(w_)), w_); sd_ = nrm(V(s * .94, -.30, .15)); Tq = nrm(np.gradient(q_ * V(s, 1, 1), axis=0)); sd_ = nrm(sd_ - Tq * (Tq @ sd_)[:, None]); nq_ = np.cross(sd_, Tq); [C.tube(f'TealSt{i}{s}{j_}{g_ > 0}', (q_ * V(s, 1, 1) + sd_ * (wq_ * a_)[:, None] + nq_ * g_ * d_ * math.sqrt(1 - a_ * a_))[5:21], np.interp(np.linspace(0, 1, 16), [0, .5, 1], [.002, .013, .002]), .007, 'TealD', bobw(.35), 5) for j_, a_ in enumerate((.35, -.30)) for g_ in (-1, 1)]
-    for i, (L_, w_, d_) in enumerate((([(1.98, 1.72, .95), (2.26, 1.62, .30), (2.58, 1.50, -.30), (2.60, 1.40, -.66), (2.34, 1.28, -1.06)], [.004, .13, .20, .15, .003], .065), ([(1.90, 1.50, .70), (2.12, 1.40, .10), (2.38, 1.30, -.42), (2.38, 1.20, -.82), (2.10, 1.10, -1.24)], [.004, .13, .20, .15, .003], .065), ([(1.80, 1.34, .55), (1.96, 1.24, -.05), (2.14, 1.16, -.50), (2.12, 1.08, -.86), (1.88, 1.00, -1.16)], [.004, .11, .17, .13, .003], .06))):      # and the silver ones before them, each with its own point
-        q_ = spline(np.array(L_), 28); wq_ = np.interp(np.linspace(0, 1, 28), np.linspace(0, 1, 5), w_); sd_ = nrm(V(s * .94, -.30, .15)); C.tube(f'FrLk{i}{s}', q_ * V(s, 1, 1), wq_, d_ * np.interp(np.linspace(0, 1, 28), [0, .1, .7, 1], [.1, 1, 1, .05]), 'HairLo', bobw(.9), 12, side=sd_, line='hair', lw=.013); C.tube(f'FrLn{i}{s}', (q_ * V(s, 1, 1) + sd_ * (wq_ * .3 * s)[:, None] + V(0, -d_ * .97, 0))[4:24], np.interp(np.linspace(0, 1, 20), [0, .5, 1], [.002, .010, .002]), .006, 'HairLn', bobw(.9), 5)
+    for i, (L_, w_, d_) in enumerate((([(1.98, 1.72, .95), (2.26, 1.62, .30), (2.56, 1.42, -.30), (2.58, 1.30, -.66), (2.34, 1.20, -1.08)], [.02, .20, .27, .20, .003], .065), ([(1.90, 1.50, .70), (2.12, 1.40, .10), (2.36, 1.20, -.42), (2.36, 1.10, -.82), (2.10, 1.02, -1.26)], [.02, .18, .25, .18, .003], .065), ([(1.80, 1.34, .55), (1.96, 1.24, -.05), (2.14, 1.16, -.50), (2.12, 1.08, -.86), (1.88, 1.00, -1.16)], [.004, .11, .17, .13, .003], .06))):      # and the silver ones before them, each with its own point
+        q_ = spline(np.array(L_), 28); wq_ = np.interp(np.linspace(0, 1, 28), np.linspace(0, 1, 5), w_); sd_ = nrm(V(s * .94, -.30, .15)); C.tube(f'FrLk{i}{s}', q_ * V(s, 1, 1), wq_, d_ * np.interp(np.linspace(0, 1, 28), [0, .1, .7, 1], [.1, 1, 1, .05]), 'HairLo', bobw(.9), 12, side=sd_, line='hair', lw=.013); C.tube(f'FrLn{i}{s}', (q_ * V(s, 1, 1) + sd_ * (wq_ * .3 * s)[:, None] + V(0, -d_ * .97, 0))[4:24], np.interp(np.linspace(0, 1, 20), [0, .5, 1], [.002, .010, .002]), .006, 'HairLn', bobw(.9), 5) if i == 0 else None
 # one closed cap underneath, so that no gap opens between the locks
 ph, zc = np.meshgrid(np.linspace(-180, 180, 73), np.r_[3.499, 3.47, 3.40, 3.28, np.linspace(3.1, .55, 26)]); g_ = hair(ph, zc, -.12 * sm(3.499, 3.28, zc)); keep = [[min(abs(ph[j, i]), abs(ph[j, i + 1])) > 125 or zc[j + 1, i] > (1.95 if abs(ph[j, i]) < 52 else 1.35) for i in range(72)] for j in range(29)]; C.add('CapIn', g_.reshape(-1, 3), grid(73, 30, keep=keep), 'HairIn', HEAD, None, None, 0, centre=V(0, .3, 1))
 ph, zv = np.meshgrid(np.linspace(97, 263, 167), np.linspace(0, 1, 18)); pa = np.array([97, 109, 121, 135, 149, 160, 172, 180]); pz = np.array([-1.0, -1.36, -1.08, -1.34, -.98, -1.12, -.94, -1.04]); zb_ = np.interp(np.minimum(ph[0], 360 - ph[0]), pa, pz); zc = 1.2 + (zb_ - 1.2) * zv; ao_ = np.minimum(ph, 360 - ph); Q_ = hair(ph, zc, -.34 - .62 * sm(132, 100, ao_) * sm(1.5, .7, zc) - .16 * sm(-.3, -1.1, zc)).reshape(-1, 3); T_ = tris(grid(167, 18)); fn = np.cross(Q_[T_[:, 1]] - Q_[T_[:, 0]], Q_[T_[:, 2]] - Q_[T_[:, 0]]); T_ = T_ if np.sum(fn * (Q_[T_].mean(1) - V(0, .3, 0))) >= 0 else T_[:, ::-1]      # the under-hair as one curtain with a jagged hem
@@ -151,8 +149,8 @@ C.mat('CurlS', (180, 190, 212), (150, 160, 190), thr=-.15, cast=0)
 C.mat('HairLn', (122, 134, 168), (104, 116, 150), cast=0); ph_t = np.linspace(97, 263, 167)
 lathe0 = [(0, .30), (.035, .20), (.055, .10), (.06, 0)]; t_ = np.linspace(0, 2 * np.pi, 25); C.add('CrownDot', np.array([(r * math.cos(t), YC + r * math.sin(t), 3.455 + h) for h, r in lathe0 for t in t_]), grid(25, 4), 'HairIn', HEAD, None, None, 0, centre=V(0, YC, 2))
 q = np.linspace(0, 1, 34); K_ = spline([(.02, 3.20), (-.09, 3.44), (-.21, 3.69), (-.19, 3.97), (-.02, 4.17), (.23, 4.28), (.48, 4.29), (.72, 4.18)], 34); dg = nrm(V(.74, .67, 0)); Cq = np.outer(K_[:, 0], dg) + np.c_[0 * q, 0 * q - .06, K_[:, 1]]; w_ = np.interp(q, [0, .18, .34, .48, .62, .76, .9, 1], [.03, .055, .125, .165, .13, .072, .025, .002])
-Cq = Cq[0] + (Cq - Cq[0]) * 1.14; w_ = w_ * 1.1; C.tube('Curl', Cq, w_, w_ * .85, 'CurlS', HEAD, 16, side=nrm(np.gradient(Cq, axis=0)) @ np.array([[0, 0, 0], [0, 0, 0], [0, 0, 0]]) + np.cross(nrm(np.gradient(Cq, axis=0)), V(-dg[1], dg[0], 0)), line='dark', lw=.030)
-cv_ = nrm(np.gradient(nrm(np.gradient(Cq, axis=0)), axis=0)); C.mat('CurlD', (136, 146, 178), (120, 130, 164), cast=0); [C.tube(f'CurlSh{g_ > 0}', (Cq + cv_ * (w_ * .42)[:, None] + V(dg[1], -dg[0], 0) * g_ * (w_ * .60)[:, None])[4:32], (w_ * .46)[4:32], (w_ * .24)[4:32], 'CurlD', HEAD, 8, side=cv_[4:32]) for g_ in (-1, 1)]
+Cq = Cq[0] + (Cq - Cq[0]) * 1.14; w_ = w_ * 1.1; C.tube('Curl', Cq, w_, w_ * .85, 'CurlS', HEAD, 16, side=nrm(np.gradient(Cq, axis=0)) @ np.array([[0, 0, 0], [0, 0, 0], [0, 0, 0]]) + np.cross(nrm(np.gradient(Cq, axis=0)), V(-dg[1], dg[0], 0)), line='dark', lw=np.repeat(np.interp(q, [0, .72, .9, 1], [.030, .028, .010, .004]), 17))
+cv_ = nrm(np.gradient(nrm(np.gradient(Cq, axis=0)), axis=0)); C.mat('CurlD', (136, 146, 178), (120, 130, 164), cast=0); [C.tube(f'CurlSh{g_ > 0}', (Cq + cv_ * (w_ * .42)[:, None] + V(dg[1], -dg[0], 0) * g_ * (w_ * .60)[:, None])[4:27], (w_ * .46)[4:27] * np.interp(np.arange(23), [0, 4, 17, 22], [.1, 1, 1, .05]), (w_ * .24)[4:27] * np.interp(np.arange(23), [0, 4, 17, 22], [.1, 1, 1, .05]), 'CurlD', HEAD, 8, side=cv_[4:27]) for g_ in (-1, 1)]
 nq = nrm(np.gradient(Cq, axis=0)); bn = V(dg[1], -dg[0], 0); wq = np.cross(nq, bn)
 for a_, k_ in ((.30, .010),):
     for s in (): r_ = slice(7, 18); C.tube(f'CurlLn{a_ > 0}{s}', Cq[r_] + wq[r_] * (w_[r_] * a_)[:, None] + bn * s * (w_[r_] * .85 * math.sqrt(1 - a_ * a_))[:, None], k_, .006, 'HairLn', HEAD, 5)
@@ -182,9 +180,9 @@ def lathe(name, o, n, prof, mat, n_=36, line='dark', lw=.016, w8=HEAD, up=V(0, 0
     n = nrm(n); a = nrm(np.cross(up, n)); b = np.cross(n, a); t = np.linspace(0, 2 * np.pi, n_ + 1); P = np.array([[o + n * h + (a * math.cos(q) * r + b * math.sin(q) * r * sq) for q in t] for h, r in prof]).reshape(-1, 3); T = tris(grid(n_ + 1, len(prof)))
     fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); m = P[T].mean(1) - o; m = m - np.outer(m @ n, n); T = T if np.sum(fn * m) >= 0 else T[:, ::-1]; return C.add(name, P, T, mat, w8, np.c_[np.tile(t / 2 / np.pi, len(prof)), np.repeat(np.linspace(0, 1, len(prof)), n_ + 1)], line, lw, fix=False, **k)
 for s in (-1, 1):
-    n = nrm(V(s * .29, -.60, .75)); o = V(s * .875, -1.215, 3.04) + n * .10
-    lathe(f'GogPad{s}', o, n, [(-.27, .52), (-.262, .60), (-.29, .645), (-.35, .665), (-.41, .655), (-.43, .640), (-.45, .655), (-.52, .685), (-.60, .675), (-.66, .62), (-.90, .58)], 'GogL', 48, lw=.016); ga_ = nrm(np.cross(V(0, 0, 1), n)); gb_ = np.cross(n, ga_); C.tube(f'GogStitch{s}', [o - n * .262 + (ga_ * math.cos(t) + gb_ * math.sin(t)) * .592 for t in np.linspace(0, 2 * np.pi, 49)], .010, .006, 'StitchP', HEAD, 5, caps=False)
-    lathe(f'GogCup{s}', o - n * .56, n, [(.18, .535), (.21, .558), (.25, .535), (.44, .515), (.48, .54), (.54, .545), (.57, .525), (.58, .485), (.52, .47)], 'BrassT', lw=.014); C.tube(f'GogBand{s}', [o - n * .30 + (nrm(np.cross(V(0, 0, 1), n)) * math.cos(a) + np.cross(n, nrm(np.cross(V(0, 0, 1), n))) * math.sin(a)) * .526 for a in np.linspace(0, 2 * np.pi, 41)], .018, .018, 'BrassDark', HEAD, 6, caps=False); C.tube(f'GogSeam{s}', [o - n * .43 + (ga_ * math.cos(t) + gb_ * math.sin(t)) * .642 for t in np.linspace(0, 2 * np.pi, 49)], .016, .016, 'GogD', HEAD, 6, caps=False)
+    n = nrm(V(s * .29, -.60, .75)); o = V(s * .875, -1.215, 3.04) - n * .11
+    lathe(f'GogPad{s}', o, n, [(-.27, .52), (-.262, .60), (-.29, .645), (-.35, .665), (-.38, .64)], 'GogL', 48, lw=.016); ga_ = nrm(np.cross(V(0, 0, 1), n)); gb_ = np.cross(n, ga_); C.tube(f'GogStitch{s}', [o - n * .262 + (ga_ * math.cos(t) + gb_ * math.sin(t)) * .592 for t in np.linspace(0, 2 * np.pi, 49)], .010, .006, 'StitchP', HEAD, 5, caps=False)
+    lathe(f'GogCup{s}', o - n * .56, n, [(.18, .535), (.21, .558), (.25, .535), (.44, .515), (.48, .54), (.54, .545), (.57, .525), (.58, .485), (.52, .47)], 'BrassT', lw=.014); C.tube(f'GogBand{s}', [o - n * .30 + (nrm(np.cross(V(0, 0, 1), n)) * math.cos(a) + np.cross(n, nrm(np.cross(V(0, 0, 1), n))) * math.sin(a)) * .526 for a in np.linspace(0, 2 * np.pi, 41)], .018, .018, 'BrassDark', HEAD, 6, caps=False)
     a_ = nrm(np.cross(V(0, 0, 1), n)); b_ = np.cross(n, a_); g = [(r, t) for r in (0, .2, .34, .475) for t in np.linspace(0, 2 * np.pi, 33)]; P = np.array([o - n * (.045 + .10 * (r / .505) ** 2 - .10) + (a_ * math.cos(t) + b_ * math.sin(t)) * r - n * .06 for r, t in g]); C.add(f'Lens{s}', P, grid(33, 4), 'LensT', HEAD, np.array([(.5 + r * math.cos(t) / 1.03, .5 + r * math.sin(t) / 1.03) for r, t in g]), None, 0, nor=np.tile(n, (len(P), 1)), centre=o - n * 3)
 PRESS = []
 def band(name, L, w, mat, off=.10, th=.045, n=60, line='dark', lw=.014, taper=None, dip=(0, 0)):
@@ -202,9 +200,9 @@ for s in (-1, 1):
 Bp = bp([(1935, 527), (2000, 494), (2075, 476), (2155, 472), (2235, 476), (2310, 494), (2375, 527)]); PE = sp([(1568, 545)])[0]; Pc, T, O, B = band('StrapBack', [(PE[0] + (360 - 2 * PE[0]) * (.5 + .5 * u_), Bp[3][1] - (Bp[3][1] - PE[1]) * abs(u_) ** 1.8) for u_ in np.linspace(-1, 1, 25)], .245, 'Strap', off=.075, n=90, dip=(.02, .02)); buckle('StrapBuckle', Pc[45], T[45], O[45], B[45], .28, .33, .058, fit=.105); p_ = C.parts[[q_['name'] for q_ in C.parts].index('StrapBack')]; X = p_['P']; ao = np.degrees(np.arctan2(X[:, 0], YC - X[:, 1])) % 360; ao = np.minimum(ao, 360 - ao); X[:, :2] += nrm(X[:, :2] - np.array([0, YC])) * (.0 * ao)[:, None]; C.tube('StrapBPin', [lay([Pc[45] + T[45] * d_], .175)[0] for d_ in (-.27, -.12, .02, .17)], .034, .034, 'Gold', HEAD, 8, side=V(0, 0, 1), line='brown', lw=.007)
 kp = 58; C.tube('StrapKeep', [lay([Pc[kp] + B[kp] * d_], o_)[0] for d_, o_ in ((-.25, .09), (-.235, .175), (0, .185), (.235, .175), (.25, .09))], .075, .026, 'Leather', HEAD, 10, side=T[kp], p=4, line='brown', lw=.014)
 for k_ in (36, 32, 28): C.ball(f'StrapHole{k_}', lay([Pc[k_]], .150)[0], .032, 'GogD', HEAD, 10, 6)
-c_ = V(0, -1.12, 2.98); C.tube('GogBridge', [(-.40, -1.27, 2.93), (-.18, -1.37, 2.975), (0, -1.40, 2.985), (.18, -1.37, 2.975), (.40, -1.27, 2.93)], [.17, .19, .19, .19, .17], [.045, .045, .045, .045, .045], 'Leather', HEAD, 16, side=V(0, .72, .7), p=4.5, line='dark', lw=.014)
+c_ = V(0, -1.12, 2.98); C.tube('GogBridge', [(-.42, -1.16, 2.80), (-.18, -1.38, 2.95), (0, -1.42, 2.97), (.18, -1.38, 2.95), (.42, -1.16, 2.80)], [.17, .19, .19, .19, .17], [.045, .045, .045, .045, .045], 'Leather', HEAD, 16, side=V(0, .72, .7), p=4.5, line='dark', lw=.014)
 
-for x_, k_ in ((-.15, .9), (.02, 1.), (.17, .8)): C.tube(f'BridgeCr{x_}', [V(x_ + .02 * h_, -1.40 + .07 * abs(x_) ** 1.2, 2.985) + V(0, .72, .70) * h_ * .17 * k_ + V(0, -.70, .72) * .047 for h_ in np.linspace(-1, 1, 8)], [.003, .014, .003], .006, 'GogD', HEAD, 5)
+for x_, k_ in ((-.15, .9), (.02, 1.), (.17, .8)): C.tube(f'BridgeCr{x_}', [V(x_ + .02 * h_, -1.42 + .12 * abs(x_) ** 1.2, 2.97) + V(0, .72, .70) * h_ * .17 * k_ + V(0, -.70, .72) * .047 for h_ in np.linspace(-1, 1, 8)], [.003, .014, .003], .006, 'GogD', HEAD, 5)
 
 C.mat('TealHi', (36, 126, 148), (30, 108, 130), cast=0)
 for s in (-1, 1):      # strands of the teal hair behind the jaw, seen from in front
@@ -213,7 +211,7 @@ for s in (-1, 1):      # strands of the teal hair behind the jaw, seen from in f
 
 # hair lies under the straps and the ear discs: whatever would come through is pressed down below them
 for s in (-1, 1):
-    q_ = sp([(1560, 546)])[0]; c_ = hair(q_[0] * s, q_[1], -.30); n_ = nrm(hair(q_[0] * s, 1.2, .3) - hair(q_[0] * s, 1.2) + V(0, -.075, 0)); PRESS.append((np.array([c_ + n_ * .08]), np.array([n_]), .53)); gn_ = nrm(V(s * .29, -.60, .75)); GO_ = V(s * .875, -1.215, 3.04) + gn_ * .10; PRESS.append((np.array([GO_ - gn_ * .75]), np.array([gn_]), .83)); g1_ = nrm(np.cross(V(0, 0, 1), gn_)); g2_ = np.cross(gn_, g1_); C.tube(f'GogRim{s}', [GO_ - gn_ * .625 + (g1_ * math.cos(t) + g2_ * math.sin(t)) * .690 for t in np.linspace(0, 2 * np.pi, 61)], .062, .055, 'GogL', HEAD, 10, caps=False, line='dark', lw=.014)
+    q_ = sp([(1560, 546)])[0]; c_ = hair(q_[0] * s, q_[1], -.30); n_ = nrm(hair(q_[0] * s, 1.2, .3) - hair(q_[0] * s, 1.2) + V(0, -.075, 0)); PRESS.append((np.array([c_ + n_ * .08]), np.array([n_]), .53)); gn_ = nrm(V(s * .29, -.60, .75)); GO_ = V(s * .875, -1.215, 3.04) - gn_ * .11; PRESS.append((np.array([GO_ - gn_ * .46]), np.array([gn_]), .60)); 0
 for p_ in C.parts:
     if not p_['name'].startswith(('Fringe', 'Back', 'Flap', 'SideLk', 'SideLn', 'FrL', 'Teal')): continue
     X = p_['P']
@@ -239,7 +237,7 @@ def surf(a, z, da=3.5, dz=.10):
     o = np.array(out); g = np.isfinite(o); return np.interp(np.arange(len(o)), np.arange(len(o))[g], o[g])
 p_ = C.parts[[q_['name'] for q_ in C.parts].index('StrapBack')]; X = p_['P'].reshape(90, 6, 3); ph_, zz_, rr_ = [q_.reshape(90, 6) for q_ in polar(X.reshape(-1, 3))]; want = np.maximum(surf(ph_[:, 2], zz_[:, 2], 3.5, .09), surf(ph_[:, 3], zz_[:, 3], 3.5, .09)) + .035
 for _ in range(5): want[1:-1] = (want[:-2] + 2 * want[1:-1] + want[2:]) / 4
-base = rr_[:, 2:4].mean(1); want = base + .02
+base = rr_[:, 2:4].mean(1); want = base + .02 - .55 * sm(121, 111, np.minimum(ph_[:, 2], 360 - ph_[:, 2]))
 ao = np.minimum(ph_[:, 2], 360 - ph_[:, 2]); dl = (want - rr_[:, 2:4].mean(1)) * sm(152, 138, ao); disc = {}
 for s in (-1, 1): q_ = sp([(1560, 546)])[0]; c_ = hair(q_[0] * s, q_[1], -.30); n_ = nrm(hair(q_[0] * s, 1.2, .3) - hair(q_[0] * s, 1.2) + V(0, -.075, 0)); disc[s] = (c_, n_)
 X = X + nrm((X - V(0, YC, 0)) * V(1, 1, 0)) * dl[:, None, None]
@@ -247,8 +245,27 @@ for j_ in range(90):      # under the rim of the disc the strap goes in below it
     s = 1 if ph_[j_, 2] < 180 else -1; c_, n_ = disc[s]; d_ = X[j_] - c_; h_ = d_ @ n_; r_ = np.linalg.norm(d_.mean(0) - n_ * h_.mean()); k_ = sm(.72, .36, r_); X[j_] -= n_ * (np.maximum(h_ - .02, 0) * k_)[:, None]
 X_ = polar(X.reshape(-1, 3)); fin = X_[2].reshape(90, 6)[:, 2:4].mean(1); lean = (lambda z6, r6: np.clip((r6[:, 3] - r6[:, 2]) / (z6[:, 3] - z6[:, 2] + 1e-9), -1.2, 1.2))(X_[1].reshape(90, 6), X_[2].reshape(90, 6))
 for q_ in C.parts:      # the hair is drawn in a little below the strap
-    if not q_['name'].startswith('Back') : continue
+    if not q_['name'].startswith('Back') or q_['name'] in ('Back0', 'Back1'): continue
     a_, z_, r_ = polar(q_['P']); o_ = np.argsort(ph_[:, 2]); zs = np.interp(a_, ph_[o_, 2], zz_[o_, 2:4].mean(1)); rs = np.interp(a_, ph_[o_, 2], fin[o_]) - .05 + np.interp(a_, ph_[o_, 2], lean[o_]) * np.clip(z_ - zs, -.36, .36); in_ = sm(ph_[:, 2].min() - 16, ph_[:, 2].min() - 8, a_) * sm(ph_[:, 2].max() + 16, ph_[:, 2].max() + 8, a_); k_ = sm(.85, .34, np.abs(z_ - zs)) * in_; d_ = np.maximum(r_ - rs, 0) * k_; q_['P'][:, :2] -= nrm(q_['P'][:, :2] - np.array([0, YC])) * d_[:, None]
 p_['P'] = X.reshape(-1, 3)
-for i, (a0, a1, z0, z1, w_) in enumerate(((168, 176, 1.0, -.92, .016), (192, 184, .9, -.90, .016), (155, 168, .95, -.86, .018), (205, 192, 1.0, -.88, .018), (142, 158, .8, -.82, .016), (218, 202, .85, -.80, .016))):
+for i, (a0, a1, z0, z1, w_) in enumerate(((168, 176, 1.0, -.92, .016), (192, 184, .9, -.90, .016))):
     t_ = np.linspace(0, 1, 26); a_ = a0 + (a1 - a0) * t_ ** 1.6; z_ = z0 + (z1 - z0) * t_; r_ = surf(a_, z_, 2.5, .08); r_[1:-1] = (r_[:-2] + r_[1:-1] + r_[2:]) / 3; q_ = np.radians(a_); C.tube(f'BackVe{i}', np.stack([r_ * np.sin(q_), YC - r_ * np.cos(q_), z_], -1) + nrm(np.stack([np.sin(q_), -np.cos(q_), 0 * q_], -1)) * .004, w_ * np.interp(t_, [0, .3, .75, 1], [.1, .7, 1.3, .15]), .010, 'HairLn', bobw(), 5)
+
+# the gold cups a little larger; a rolled leather rim that follows the hair really lying below them
+def hits(o, d, tr):
+    A, B_, C_ = tr; e1, e2 = B_ - A, C_ - A; p = np.cross(d, e2); det = np.sum(e1 * p, 1); ok = np.abs(det) > 1e-9; det = np.where(ok, det, 1); t0 = o - A; u = np.sum(t0 * p, 1) / det; q = np.cross(t0, e1); v = np.sum(q * d, 1) / det; t = np.sum(e2 * q, 1) / det; k = ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 0); return t[k].min() if k.any() else np.nan
+for s in (-1, 1):
+    n = nrm(V(s * .29, -.60, .75)); o = V(s * .875, -1.215, 3.04) - n * .11; ga_ = nrm(np.cross(V(0, 0, 1), n)); gb_ = np.cross(n, ga_)
+    for p_ in C.parts:
+        if p_['name'] in [f'{q_}{s}' for q_ in ('GogPad', 'GogStitch', 'GogCup', 'GogBand', 'GogSeam', 'Lens')]: d_ = p_['P'] - o; h_ = (d_ @ n)[:, None] * n; p_['P'] = o + h_ + (d_ - h_) * 1.09
+    TR = []
+    for p_ in C.parts:
+        if p_['name'].startswith(('Fringe', 'Back', 'CapIn')): q_ = p_['P'][p_['T']]; k_ = np.linalg.norm(q_.mean(1) - o, axis=1) < 2; TR.append(q_[k_])
+    TR = np.concatenate(TR).transpose(1, 0, 2); th_ = np.linspace(0, 2 * np.pi, 73)[:-1]; dr = ga_ * np.cos(th_)[:, None] + gb_ * np.sin(th_)[:, None]; hh = np.min([[hits(o + d_ * r_ + n * .30, -n, TR) for d_ in dr] for r_ in (.66, .70, .74, .78, .83)], 0); hh = .30 - hh; hh = np.interp(np.arange(72), np.arange(72)[np.isfinite(hh)], hh[np.isfinite(hh)]); print('goggle rim', s, hh.min().round(2), hh.max().round(2)); hh = np.clip(hh, -.95, -.26) + .13
+    hh = np.max([np.roll(hh, k_) for k_ in (-2, -1, 0, 1, 2)], 0)
+    for _ in range(10): hh = (np.roll(hh, 1) + 2 * hh + np.roll(hh, -1)) / 4
+    for p_ in C.parts:      # nothing of the pad shows below the rim
+        if p_['name'] in (f'GogPad{s}', f'GogStitch{s}'): d_ = p_['P'] - o; h_ = d_ @ n; an = np.degrees(np.arctan2(d_ @ gb_, d_ @ ga_)) % 360; p_['P'] = p_['P'] + n * (np.maximum(h_, np.interp(an, np.arange(73) * 5., np.r_[hh, hh[0]]) + .01) - h_)[:, None]
+    hh = np.r_[hh, hh[0]]; dr = np.vstack([dr, dr[:1]]); ring = lambda r_, h_: o + dr * r_ + n * np.asarray(h_)[..., None]
+    G = np.array([ring(.68, np.maximum(hh, -.36) + .02), ring(.715, np.maximum(hh, -.42) * .5 - .21), ring(.735, hh), ring(.60, hh - .06)]); T = tris(grid(73, 4)); P = G.reshape(-1, 3); fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); T = T if np.sum(fn * (P[T].mean(1) - o)) >= 0 else T[:, ::-1]; C.add(f'GogSkirt{s}', P, T, 'GogL', HEAD, None, None, 0, fix=False)
+    C.tube(f'GogRim{s}', ring(.735, hh), .058, .058, 'GogL', HEAD, 10, caps=False, line='dark', lw=.016)

@@ -1,7 +1,7 @@
 // Hair, cloth and tail of a kit-made character, solved live. Every chain carries its own feel (rig.chains[..].sway):
 // w how stiffly it returns, rel / air how much it is damped by the body / by the air, keep how much of its rest direction stays upright, hang how far it hangs down.
 import { Quaternion, Vector3 } from 'three';
-const V = () => new Vector3(), b = V(), c = V(), d = V(), e = V(), tip = V(), Q = new Quaternion(), R = new Quaternion(), DOWN = new Vector3(0, -1, 0), back = V(), mid = V(), last = V(), face = V(), sideAx = V(), sideCh = V(), RI = new Quaternion(), inv = new Quaternion(), turn = new Quaternion(), roll = new Quaternion(), bx = V(), by = V(), ax = V();
+const V = () => new Vector3(), b = V(), c = V(), d = V(), e = V(), tip = V(), Q = new Quaternion(), R = new Quaternion(), DOWN = new Vector3(0, -1, 0), back = V(), mid = V(), last = V(), face = V(), sideAx = V(), sideCh = V(), RI = new Quaternion(), inv = new Quaternion(), turn = new Quaternion(), roll = new Quaternion(), bx = V(), by = V(), ax = V(), ay = V();
 // how far (degrees from straight down) each link streams out behind her at a run
 const FLOW = { back: [46, 62, 70, 72, 70], side: [22, 34, 40, 42], skirt: [36, 56, 72, 78], tail: [36, 44, 60, 82, 104, 130, 156, 170] };
 const CURL = [6, 6, 34, 104];   // and how much further its ends roll up when she stops short
@@ -12,6 +12,13 @@ const OPEN = [[-.22, .2], [-.22, 2.2], [-.20, 1.8], [0, .4], [0, 0]];   // on th
 const HOOK = [[4, 6, -.8, 5, 6, 0], [4, 6, -.8, 5, 6, 0], [-2, 22, .9, 18, 4, -6], [10, 22, .9, 18, 12, -16], [8, 8, 2.4, 0, 8, -20]];   // how the end of each tongue bends into a hook at a run, from the front edge to the back (degrees; the first two chains carry one tongue and bend alike, the next two are the blades of the fork and part): upwards, how much that beats, when, outwards on the side of the trailing leg, upwards at a sprint, and how far the blade turns about its own line, so that it shows its outer face
 const LEAF = [0, 0, 0, 0], GAP = [4, 9, 14, 14], GAP2 = [2, 8, 13, 12];   // how much higher the cloth behind the side slit flies than the front leaf, so that the slit stands open; LEAF: the same for the back edge of that leaf, or it would fold up as it swings back: at a run and at a sprint (degrees per link)
 const BENT = [-.7, .75, .95], FORK = [-.1, .6, .5];   // how the bend is shared along the three bones of a tongue: the first gives way so that the tongue as a whole keeps its line
+// where the middle and the end of each tongue of the right side point through one stride of a run, in 14 steps read from the video (degrees from straight down, backwards); the left side is half a stride later. Then: how far it spreads outwards, and how far the left one is drawn to a middle way, so that it stays hidden behind the slit of the right one
+const LEAF_RUN = [[56, 58, 58, 52, 42, 42, 47, 47, 48, 50, 47, 42, 38, 46], [50, 60, 64, 58, 42, 28, 32, 43, 44, 46, 42, 32, 24, 34]];
+const LINE = [LEAF_RUN, LEAF_RUN, [[70, 80, 82, 62, 34, 24, 28, 36, 40, 48, 52, 46, 36, 42], [22, 40, 64, 78, 62, 40, 20, 13, 14, 16, 20, 26, 20, 12], 6, [68, .75]], [[104, 106, 102, 90, 68, 56, 56, 62, 72, 84, 94, 96, 90, 94], [94, 100, 112, 122, 112, 86, 54, 44, 46, 57, 76, 90, 84, 76], 26, [76, .85]]];
+// the same at a sprint, for the left side, in 16 steps
+const LEAF_DASH = [[69, 64, 60, 54, 42, 40, 44, 52, 52, 58, 56, 60, 63, 66, 68, 69], [76, 76, 70, 58, 38, 38, 46, 52, 58, 72, 76, 77, 76, 76, 76, 76]];
+const DASH = [LEAF_DASH, LEAF_DASH, [[64, 66, 67, 66, 60, 60, 58, 50, 47, 45, 43, 45, 49, 53, 57, 61], [64, 70, 74, 74, 62, 62, 68, 68, 58, 44, 36, 36, 42, 50, 56, 61]], [[122, 121, 119, 115, 107, 107, 106, 112, 114, 118, 122, 123, 123, 122, 122, 122], [126, 128, 132, 128, 116, 115, 112, 118, 116, 124, 134, 134, 130, 127, 126, 126]]];
+const beatAt = (L, f) => { const i = Math.floor(f), g = f - i, q = n => L[((i + n) % L.length + L.length) % L.length], A = q(-1), B = q(0), C = q(1), D = q(2); return (B + .5 * g * (C - A + g * (2 * A - 5 * B + 4 * C - D + g * (3 * (B - C) + D - A)))); };
 const WAY = { back: .20, side: .16, skirt: .26 };   // how far a link may lean sideways, beyond how it hangs at rest
 const SNUG = [.10, .16, .30, .46];   // the narrowest a skirt may be told to hang: how far (radians) each link may swing off its rest
 const END = [1], MID = [1, .66, .33];   // where along a link it is tested: cloth is long, a knee fits between two joints
@@ -54,8 +61,11 @@ export class Sway {
   }
   bend(k, C, d) {   // d: the way the tongue points. Its three bones share a bend, so that the end curls like cloth instead of flying as a stiff blade
     const s = C.deg < 180 ? 1 : -1, j = Math.min(4, Math.round(((s > 0 ? C.deg : 360 - C.deg) - 46) / 29.78)), H = HOOK[j], share = j > 1 ? FORK : BENT, z = this.race * Math.PI / 180, up = z * (H[0] + (H[4] - H[0]) * this.dash + H[1] * (1 - .5 * this.dash) * Math.sin(2 * this.beat + s * .6 + H[2]) + 8 * (k.o || 0) * (1 - this.dash)), out = z * H[3] * (k.o || 0) * (1 - .8 * this.dash) + this.stroll * H[3] * Math.PI / 180;
-    bx.crossVectors(DOWN, this.front).multiplyScalar(up).addScaledVector(by.crossVectors(d, sideAx), s * out); const a = bx.length(); if (a > 1e-4) bx.divideScalar(a); const P = RI.copy(Q); let B = k.b;
-    for (let i = 0; i < 3; i++) { turn.setFromAxisAngle(by.copy(bx).applyQuaternion(inv.copy(P).invert()), a * share[i]); if (i && H[5]) turn.premultiply(roll.setFromAxisAngle(ax.copy(d).applyQuaternion(inv), s * z * H[5] * .5 * (1 - this.dash))); if (i) { B = k.more[i - 1]; B.quaternion.copy(turn); } else B.quaternion.multiply(turn); P.multiply(turn); }
+    const T = LINE[j], D = DASH[j], q = this.dash, u = T ? this.race : 0, f = this.beat / 6.2832, lie = Math.atan2(d.dot(this.front), -d.y);
+    const own = n => { let v = beatAt(T[n], (f - .97) * 14 + (s > 0 ? 7 : 0)), w = beatAt(D[n], (f - .51) * 16 + (s > 0 ? 0 : 8)); if (T[3]) s > 0 ? v += (T[3][0] - v) * T[3][1] : w += (T[3][0] - w) * T[3][1]; return (v + (w - v) * q) * Math.PI / 180; };
+    const w1 = T && own(0), w0 = T && lie + .6 * (w1 - lie), S3 = T && [w0 - lie, w1 - w0, own(1) - w1];
+    bx.crossVectors(DOWN, this.front); by.crossVectors(d, sideAx); const P = RI.copy(Q); let B = k.b;
+    for (let i = 0; i < 3; i++) { ay.copy(bx).multiplyScalar(share[i] * up * (1 - u) + (T ? S3[i] * u : 0)).addScaledVector(by, share[i] * s * (out + (T && T[2] ? T[2] * Math.PI / 180 * u * (1 - q) : 0))); const a = ay.length(); if (a > 1e-4) ay.divideScalar(a); turn.setFromAxisAngle(ay.applyQuaternion(inv.copy(P).invert()), a); if (i && H[5]) turn.premultiply(roll.setFromAxisAngle(ax.copy(d).applyQuaternion(inv), s * z * H[5] * .5 * (1 - this.dash))); if (i) { B = k.more[i - 1]; B.quaternion.copy(turn); } else B.quaternion.multiply(turn); P.multiply(turn); }
   }
   facing(bone, out, ax, dt) {   // where a part of her faces, without the twist of each step; it follows a real turn at once
     const T = this.turn; face.copy(this.behind).transformDirection(this.bones[bone].matrixWorld).setY(0).normalize().applyQuaternion(RI.copy(R).invert()); const q = T[bone] ||= face.clone(); if (this.fresh) q.copy(face); q.lerp(face, 1 - Math.exp(-dt * 3)).normalize(); const g = Math.acos(Math.min(1, q.dot(face))), lag = .26; if (g > lag) q.lerp(face, 1 - lag / g).normalize();

@@ -20,14 +20,15 @@ def skirtw(deg, raw=False):
 FRONT = lambda z: mono(z, [-8.3, -10.2, -11.3, -13, -16, -18, -23, -27, -31], [34, 33, 38, 53, 58, 60, 62, 64, 62])       # degrees of the front edge
 def degy(y, z):       # the angle at which the cloth, at height z, lies y behind her
     d = np.linspace(62, 172, 441); return float(np.interp(y, np.maximum.accumulate(cloth(d, np.full(441, float(z)))[:, 1]), d))
-KA = [98.5, degy(2.29, -21.3), degy(3.05, -26.4), degy(3.6, -31)]; KB = [98.5, degy(2.29, -21.3), degy(3.98, -26.5), degy(4.7, -29.7), degy(5.0, -31)]; SA = lambda z: float(np.interp(-z, [12, 21.3, 26.4, 31], KA)); SB = lambda z: float(np.interp(-z, [12, 21.3, 26.5, 29.7, 31], KB)); 
+KA = [98.5, degy(2.29, -21.3), degy(2.72, -26.4), degy(3.3, -31)]; KB = [98.5, degy(2.29, -21.3), degy(3.98, -26.5), degy(4.7, -29.7), degy(5.0, -31)]; SA = lambda z: float(np.interp(-z, [12, 21.3, 26.4, 31], KA)); SB = lambda z: float(np.interp(-z, [12, 21.3, 26.5, 29.7, 31], KB)); 
 BE = lambda z: float(np.interp(-z, [23.8, 24.6, 26, 28, 30.6], [158, 161, 164.2, 164.6, 162.5])); CE = lambda z: float(np.interp(-z, [24.0, 24.8, 26, 27.5, 29], [158, 163.5, 168, 171, 173]))      # inner edge of the side panels and edge of the middle one: a narrow wedge stays open between them
 def degx(x, z): d = np.linspace(132, 179, 377); return float(np.interp(-x, -cloth(d, np.full(377, float(z)))[:, 0], d))
 def skewd(L, f): zs = [z for _, z in L]; ds = [f(q, z) for q, z in L]; return lambda z: float(np.interp(-z, [-q for q in zs], ds))
 def degb(x, z): d = np.linspace(140, 220, 641); return float(np.interp(-x, -cloth(d, np.full(641, float(z)))[:, 0], d))       # the same across the middle of her back
 # Every tongue is a blade of its own: two edges that meet in a point. The edge along the hem is traced from the sheet (distance behind her, or to her left as seen from behind, and height).
 SEAM = lambda z, d_=degy(6.38, -26.7): SB(z) + (BE(z) - SB(z)) * (d_ - SB(-26.7)) / (BE(-26.7) - SB(-26.7))      # where the side panel forks further down
-FE = lambda z: float(FRONT(np.array([z]))[0]); PA = lambda u, z: FE(z) + u * (SA(z) - FE(z)); HEMA = skewd([(degy(y, z), z) for y, z in ((3.05, -26.4), (2.2, -27.0), (1.1, -27.8), (.62, -28.8), (.30, -29.8)) if degy(y, z) > PA(.20, z)] + [(PA(.17, -30.6), -30.6), (PA(.11, -31.0), -31.0)], lambda q, z: q)
+FE = lambda z: float(FRONT(np.array([z]))[0]); PA = lambda u, z: FE(z) + u * (SA(z) - FE(z)); HEMA = skewd([(degy(y, z), z) for y, z in ((2.72, -26.4), (2.0, -27.0), (1.12, -27.8), (.66, -28.8), (.30, -29.8)) if degy(y, z) > PA(.20, z)] + [(PA(.17, -30.6), -30.6), (PA(.11, -31.0), -31.0)], lambda q, z: q)
+HEMB = skewd([(6.38, -26.7), (6.42, -27.2), (5.70, -27.85), (5.72, -28.3), (5.15, -29.2), (4.88, -30.0)], degy); HEMR = skewd([(4.95, -27.0), (4.30, -27.6), (4.15, -28.3), (4.05, -28.8), (3.35, -29.6), (2.95, -30.4)], degx)
 HEMC = skewd([(.31, -25.5), (.95, -26.3), (1.35, -27.0), (1.80, -27.9)], degb); HEMD = skewd([(.31, -25.5), (0, -25.9), (-.75, -26.5), (-.98, -27.2), (-1.75, -27.9)], degb); MID = lambda z: degb(.31, z)
 def close(f, g, z1, z2, p=1.): return lambda z: f(z) if z > z1 else f(z) + (g(z) - f(z)) * float(np.clip((z1 - z) / (z1 - z2), 0, 1)) ** p       # edge f runs into edge g at height z2
 FA = close(FE, lambda z: PA(.11, z), -29.7, -31.0)

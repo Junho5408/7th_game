@@ -37,14 +37,15 @@ def make(C):
     # The game carries her 9 on while it runs (`HALT` in player.js, same curve), so a foot that stands is moved back by exactly that much here
     gone = lambda t: 9 * math.exp(-t * 70 / 9)
     halt = K([(0, dict(move=(0, .6, -2.2), hips=(12, 0, -8), spine=(6, 0, 3), chest=(4, 0, 6), neck=(-2, 0, 0), head=(0, 0, 0), armL=(6.8, .6, -10.0), elbL=(.8, .8, 0), hdL=(.45, -.1, -.8), armR=(-7.0, 1.6, -9.4), elbR=(-.7, .8, .1), hdR=(-.55, .3, -.6), curlL=(10, 6, 8), curlR=(16, 8, 14), fpR=(-16, -5), fpL=(38, 14), knL=(-.10, -1, 0), knR=(-.12, -1, 0))),
-              (.13, dict(move=(.2, 2.4, -4.6), hips=(20, 0, -5), spine=(9, 0, 2), chest=(7, 0, 3), neck=(-3, 0, 1), head=(-5, 0, 1), armL=(7.6, -.9, -11.0), armR=(-7.0, 1.4, -9.8), hdL=(.68, -.05, -.7), hnL=(.2, -.6, .6), fpR=(0, -5), fpL=(42, 24), knL=(-.42, -1, 0))),
-              (.46, dict(move=(.3, 3.6, -8.0), hips=(25, 0, -4), spine=(11, 0, 2), chest=(8, 0, 2), neck=(-2, 0, 1), head=(-6, -4, 1), armL=(7.9, -2.6, -11.2), armR=(-6.7, .6, -10.2), hdL=(.76, -.1, -.6), hdR=(-.7, .1, -.5), fpL=(50, 28))),
-              (.62, dict(move=(.2, 3.4, -7.4), hips=(20, 0, -4), spine=(9, 0, 2), chest=(6, 0, 2), neck=(-4, 0, 1), head=(-10, -3, 1), armL=(7.9, -2.2, -11.2))),
-              (.86, dict(move=(0, 1.8, -3.0), hips=(9, 0, -4), spine=(4, 0, 2), chest=(1, 0, 2), neck=(0, 0, 1), head=(-1, 0, 2), armL=(7.3, -1.0, -11.0), armR=(-5.9, .7, -10.9), hdL=(.65, -.05, -.7), hdR=(-.5, -.1, -.8), fpL=(42, 20), knL=(-.25, -1, 0))),
-              (1.10, dict(low, move=(-.1, .5, -.55), hips=(1, -1, -5), armL=(6.5, .2, -10.9), fpL=(26, 6), knL=(.1, -1, 0))), (1.42, low)])
+              (.13, dict(move=(.2, 2.4, -4.6), hips=(20, 0, -5), spine=(9, 0, 2), chest=(7, 0, 3), neck=(-3, 3, 1), head=(-5, 6, 1), armL=(9.0, -.9, -10.4), armR=(-8.9, .8, -9.6), elbR=(-1, .7, .3), curlL=(14, 10, 3), hdL=(.68, -.05, -.7), hnL=(.2, -.6, .6), fpR=(0, -5), fpL=(42, 24), knL=(-.42, -1, 0))),
+              (.46, dict(move=(.3, 3.6, -8.0), hips=(25, 0, -4), spine=(11, 0, 2), chest=(8, 0, 2), neck=(-2, 3, 1), head=(-6, 7, 1), armL=(11.2, -2.4, -10.8), armR=(-9.3, .6, -9.9), hdL=(.76, -.1, -.6), hdR=(-.7, .1, -.5), fpL=(50, 28))),
+              (.62, dict(move=(.2, 3.4, -7.4), hips=(20, 0, -4), spine=(9, 0, 2), chest=(6, 0, 2), neck=(-3, 2, 1), head=(-4, 5, 1), armL=(11.4, -2.2, -11.2))),
+              (.73, dict(move=(.1, 2.6, -5.1), hips=(14, 0, -4), spine=(6, 0, 2), chest=(3, 0, 2), neck=(-6, 1, 1), head=(-17, 3, 1), armL=(10.4, -1.7, -11.4), armR=(-7.6, .8, -10.0))),
+              (.83, dict(move=(0, 1.8, -3.0), hips=(9, 0, -4), spine=(4, 0, 2), chest=(1, 0, 2), neck=(-5, 0, 1), head=(-10, 0, 2), armL=(8.8, -1.2, -11.6), armR=(-5.1, .9, -11.3), elbR=(-.7, .8, .1), hdL=(.65, -.05, -.7), hdR=(-.5, -.1, -.8), fpL=(42, 20), knL=(-.25, -1, 0))),
+              (1.05, dict(low, move=(-.1, .5, -.45), hips=(1, -1, -5), armL=(6.5, .2, -10.9), fpL=(26, 6), knL=(.1, -1, 0))), (1.42, low)])
     def stop(t):
-        o = halt(t); a = gone(t); o['footR'] = V(-1.35, -1.0 - a, G + .30 * sm(.9, 1.4, t)); u = sm(1.04, 1.40, t); b = 10.4 - a * sm(.0, .1, t)
-        o['footL'] = V(4.3 + (1.15 - 4.3) * u, b + (.5 - b) * u, G + 1.9 * (1 - u) + 2.2 * (1 - sm(0, .09, t)) + .9 * math.sin(math.pi * u)); return o
+        o = halt(t); a = gone(t); o['footR'] = V(-1.35, -1.0 - a, G + .30 * sm(.9, 1.4, t)); u = sm(.98, 1.34, t); b = 9.4 - a * sm(.0, .1, t)
+        o['footL'] = V(5.3 + (1.15 - 5.3) * u * u, b + (.5 - b) * u, G + 1.9 * (1 - u) + 2.2 * (1 - sm(0, .09, t)) + .9 * math.sin(math.pi * u)); return o
     A.clip('Stop', 1.42, stop)
     # ---------------------------------------------------------------- the claw: three calls, the crystal answers in front of her
     st = dict(footL=(1.5, 1.7, G), fpL=(0, 30), footR=(-1.35, -2.3, G), fpR=(0, 0))                                                          # step: right foot leads

@@ -3,7 +3,7 @@
 import { Quaternion, Vector3 } from 'three';
 const V = () => new Vector3(), b = V(), c = V(), d = V(), e = V(), tip = V(), Q = new Quaternion(), R = new Quaternion(), DOWN = new Vector3(0, -1, 0), back = V(), mid = V(), last = V(), face = V(), sideAx = V(), sideCh = V(), RI = new Quaternion(), inv = new Quaternion(), turn = new Quaternion(), roll = new Quaternion(), bx = V(), by = V(), ax = V(), ay = V();
 // how far (degrees from straight down) each link streams out behind her at a run
-const FLOW = { back: [46, 62, 70, 72, 70], side: [22, 34, 40, 42], skirt: [36, 56, 72, 78], tail: [36, 44, 60, 82, 104, 130, 156, 170] };
+const FLOW = { coat: [44, 58, 66, 70, 72, 74], back: [46, 62, 70, 72, 70], side: [22, 34, 40, 42], skirt: [36, 56, 72, 78], tail: [36, 44, 60, 82, 104, 130, 156, 170] };
 const CURL = [6, 6, 34, 104];   // and how much further its ends roll up when she stops short
 const FAN = [34, 58, 74, 82];   // how far the skirt stands out all round when it is thrown open (degrees)
 const EDGE = [-4, 11, 34, 54], REAR = [45, 59, 71, 80], EDGE2 = [43, 53, 58, 60], REAR2 = [64, 74, 83, 90];   // the front edge and the back of the coat at a run and at a sprint, read from the video (degrees from straight down)

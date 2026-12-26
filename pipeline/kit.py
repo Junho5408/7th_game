@@ -201,6 +201,7 @@ class Character:
             F = len(A['t']); ti = acc(np.arange(F) / 30, 5126, 'SCALAR', mm=True); sp = []; ch = []
             def tr(node, path, a): sp.append({'input': ti, 'output': a, 'interpolation': 'LINEAR'}); ch.append({'sampler': len(sp) - 1, 'target': {'node': node, 'path': path}})
             for n, q in A['q'].items(): tr(ID[n], 'rotation', acc(np.round(np.clip(q, -1, 1) * 32767), 5122, 'VEC4', True))
+            for n, x in A.get('x', {}).items(): tr(ID[n], 'translation', acc(x + R.head[n] - R.head[R.par[n]], 5126, 'VEC3'))      # a bone that slides in its parent (a weapon in the hand)
             tr(ID['hips'], 'translation', acc(A['t'] + R.head['hips'] - R.head[R.par['hips']], 5126, 'VEC3')); anims.append({'name': an, 'samplers': sp, 'channels': ch, 'extras': dict(props=A.get('props', {}), cyclic=A['cyclic'], marks=A.get('marks', {}), duration=(F - 1) / 30)})
         pal = [{k: ([list(m['spec'][0]), m['spec'][1]] if k == 'spec' and v else v) for k, v in m.items()} for m in s.mats.values()]
         rig = {'bones': {n: [R.head[n].round(4).tolist(), R.tail[n].round(4).tolist(), R.par[n]] for n in bones}, 'chains': R.chains}

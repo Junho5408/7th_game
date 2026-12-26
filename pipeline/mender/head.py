@@ -200,8 +200,10 @@ for p_ in C.parts:
     X = p_['P']
     for c_, o_, w_ in PRESS:
         if p_['name'] in ('Back0', 'Back1') and len(c_) > 60: continue
-        near = np.where(np.linalg.norm(X - c_[len(c_) // 2], axis=1) < 6)[0]; D = X[near][:, None] - c_[None]; k_ = np.argmin(np.sum(D * D, -1), 1); d_ = D[np.arange(len(near)), k_]; h_ = np.sum(d_ * o_[k_], 1); r_ = np.linalg.norm(d_ - o_[k_] * h_[:, None], axis=1); up = np.clip(h_ + .03, 0, None) * (h_ < .8) * sm(w_ + (.55 if len(c_) == 1 and w_ < .6 and p_['name'].startswith('Back') else .20), w_ + .03, r_); X[near] -= o_[k_] * up[:, None]
+        near = np.where(np.linalg.norm(X - c_[len(c_) // 2], axis=1) < 6)[0]; D = X[near][:, None] - c_[None]; k_ = np.argmin(np.sum(D * D, -1), 1); d_ = D[np.arange(len(near)), k_]; h_ = np.sum(d_ * o_[k_], 1); r_ = np.linalg.norm(d_ - o_[k_] * h_[:, None], axis=1); up = np.clip(h_ + .03, 0, None) * (h_ < .8) * sm(w_ + (.26 if len(c_) == 1 and w_ < .6 and p_['name'].startswith('Back') else .20), w_ + .03, r_); X[near] -= o_[k_] * up[:, None]
 boblocks('LockB', bk_, bobw())
+for s in (-1, 1):      # between the edge of the bob and the hair below it lies more hair: nothing is hollow, not from above either
+    zw = np.linspace(1.25, -.75, 22); aw = front(zw); kw = sm(-.80, .75, zw)[:, None]; W0 = bob(aw + 1.2, zw, -.05); W_ = np.stack([W0, W0 + (bob(aw + 5, zw, -.16) * .55 + hair(aw + 5, zw, -.10) * .45 - W0) * kw, W0 + (hair(aw + 14, zw, -.24) - W0) * kw], 1); W_ = W_.reshape(-1, 3) * V(s, 1, 1); T_w = tris(grid(3, 22)); C.add(f'BobWall{s}', np.vstack([W_, W_]), np.vstack([T_w, T_w[:, ::-1] + len(W_)]), 'HairLo', bobw(), None, None, 0, fix=False)
 for p_ in C.parts:      # what rides on the bob is measured from it
     if p_['name'].startswith(('StrapB', 'StrapKeep', 'StrapHole', 'CrownLn')) and not p_['name'].startswith('StrapBk'):
         X = p_['P']; a_ = np.degrees(np.arctan2(X[:, 0], YC - X[:, 1])) % 360; r_ = np.hypot(X[:, 0], X[:, 1] - YC); h_ = hair(a_, X[:, 2]); b_ = bob(a_, X[:, 2]); X[:, :2] += nrm(X[:, :2] - np.array([0, YC])) * ((np.hypot(b_[:, 0], b_[:, 1] - YC) - np.hypot(h_[:, 0], h_[:, 1] - YC)) * (sm(60, 95, np.minimum(a_, 360 - a_)) if p_['name'].startswith('Crown') else 1))[:, None]

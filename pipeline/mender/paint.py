@@ -73,7 +73,7 @@ def tress(p, L, R, seed, teal=False, band=(1.70, 1.92), lines=3, edge=1., tipz=.
             for o in r.uniform(-.95, .95, 2): p.pen(F_([(o, .10), (o, -.12), (o, -.34 * amp)]), [.002, .016, .002], c1, smooth=0, alpha=.55, mask=m, blur=.004)
     for e in (a, b):
         if band is None or band[0] < 2.2: p.pen(e, [.004, .012 * edge, .013 * edge, .010 * edge], ink, smooth=0)
-        else: p.pen(e[:40], [.004, .005, .002], d, smooth=0, alpha=.40); p.pen(e[36:], [.001, .004, .010, .012], ink, smooth=0)      # the back: smooth over the crown, parted below the strap
+        else: p.pen(e[:40], [.004, .005, .002], d, smooth=0, alpha=.40); p.pen(e[41:], [.001, .004, .010, .012], ink, smooth=0)      # the back: smooth over the crown, parted below the strap
     whole.im.paste(p.im, (int(x0), int(y0)))
 def hairpic(locks, back=False):
     """locks: the list built in head.py, in drawing order."""

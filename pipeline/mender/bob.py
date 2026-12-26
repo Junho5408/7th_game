@@ -1,7 +1,7 @@
 # the bob: one smooth bell from the crown to the tips, parted into overlapping locks (run inside build.py by head.py)
 _zg = np.linspace(-1.5, 3.499, 201); _ag = np.linspace(20, 180, 161)
 _bw = lambda z: mono(z, [-1.5, -1.25, -1.0, -.75, -.5, -.25, 0, .3, .7, 1.1, 1.5, 1.9, 2.3, 2.6, 2.9, 3.1, 3.25, 3.38, 3.46, 3.5], [1.86, 2.12, 2.36, 2.52, 2.60, 2.61, 2.58, 2.51, 2.41, 2.29, 2.17, 2.04, 1.88, 1.74, 1.56, 1.36, 1.10, .74, .38, .12])      # half its width
-_bd = lambda z: mono(z, [-1.5, -1.25, -1.0, -.8, -.6, -.35, -.1, .3, .85, 1.4, 1.9, 2.37, 2.84, 3.1, 3.25, 3.38, 3.46, 3.5], [1.60, 1.95, 2.30, 2.62, 2.80, 2.88, 2.88, 2.82, 2.68, 2.56, 2.46, 2.28, 1.94, 1.56, 1.27, .92, .62, .38])      # how far back it reaches
+_bd = lambda z: mono(z, [-1.5, -1.25, -1.0, -.8, -.6, -.35, -.1, .3, .85, 1.4, 1.9, 2.37, 2.84, 3.1, 3.25, 3.38, 3.46, 3.5], [1.60, 1.95, 2.30, 2.62, 2.80, 2.90, 2.93, 2.92, 2.82, 2.68, 2.52, 2.28, 1.94, 1.56, 1.27, .92, .62, .38])      # how far back it reaches
 _bc = lambda z: np.interp(z, [-1.5, 1.2, 2.2, 3.1, 3.5], [1.02, .98, .66, .30, .30])      # where it is widest
 def front(z):
     """The front edge: under the strap down to the ear disc, then behind the ear."""
@@ -9,19 +9,19 @@ def front(z):
 _R = np.zeros((201, 161))
 for i_, z_ in enumerate(_zg):
     w_, d_, c_ = float(_bw(z_)), float(_bd(z_)), float(_bc(z_)); q_ = np.linspace(0, np.pi / 2, 200); x_ = w_ * np.sin(q_) ** (2 / 2.25); y_ = c_ + (d_ - c_) * np.cos(q_) ** (2 / 2.25); yf = np.linspace(c_, c_ - 1.6, 80)[1:]; x_ = np.r_[x_, w_ - .16 * (c_ - yf) ** 2]; y_ = np.r_[y_, yf]; a_ = np.degrees(np.arctan2(x_, YC - y_)); o_ = np.argsort(a_); _R[i_] = np.interp(_ag, a_[o_], np.hypot(x_, y_ - YC)[o_])
-_h = hair(_ag[None], _zg[:, None]); _h = np.hypot(_h[..., 0], _h[..., 1] - YC); _k = sm(0, 26 - 11 * sm(1.6, 1.1, _zg)[:, None], _ag[None] - front(_zg)[:, None]); _k = _k + (1 - _k) * sm(2.0, .55, _zg)[:, None]; _R = (_h + .02) * (1 - _k) + _R * _k
+_h = hair(_ag[None], _zg[:, None]); _h = np.hypot(_h[..., 0], _h[..., 1] - YC); _k = sm(0, 26 - 17 * sm(2.0, 1.3, _zg)[:, None], _ag[None] - front(_zg)[:, None]); _k = _k + (1 - _k) * sm(2.0, .55, _zg)[:, None]; _R = (_h + .02) * (1 - _k) + _R * _k
 for _ in range(3): _R[1:-1] = (_R[:-2] + 2 * _R[1:-1] + _R[2:]) / 4; _R[:, 1:-1] = (_R[:, :-2] + 2 * _R[:, 1:-1] + _R[:, 2:]) / 4
 def bob(a, z, off=0.):
     a, z = np.broadcast_arrays(np.asarray(a, float), np.asarray(z, float)); m = np.abs((a + 180) % 360 - 180); i = np.clip((z - _zg[0]) / (_zg[1] - _zg[0]), 0, 199.999); j = np.clip(m - 20, 0, 159.999); i0, j0 = i.astype(int), j.astype(int); u, v = i - i0, j - j0; r = _R[i0, j0] * (1 - u) * (1 - v) + _R[i0 + 1, j0] * u * (1 - v) + _R[i0, j0 + 1] * (1 - u) * v + _R[i0 + 1, j0 + 1] * u * v + off; p = np.radians(a); return np.stack([r * np.sin(p), YC - r * np.cos(p), z], -1)
 # the locks of one side: share of the way from the front edge to the middle of the back, tip (angle, height), where it leaves its neighbour
-LK = [(0., .125, 111, -1.17, .20), (.125, .26, 122.5, -1.04, .02), (.26, .41, 136, -1.18, .22), (.41, .56, 150, -1.04, .10), (.56, .71, 163, -1.10, .25), (.71, .86, 173, -.96, .12), (.86, 1.14, 180, -1.04, .20)]
+LK = [(0., .14, 111, -1.18, .20), (.14, .32, 124.5, -1.00, .02), (.32, .50, 141, -1.22, .22), (.50, .67, 156, -.96, .10), (.67, .84, 170, -1.12, .25), (.84, 1.16, 180, -1.00, .15)]
 def lockat(k, t):
     """Edges and height of lock k; t: 0 at the crown ... 1 at the tip."""
     f0, f1, at_, zt, z0 = LK[k]; z = 3.488 + (zt - 3.488) * t; g = front(z); a, b = g + (180 - g) * f0, g + (180 - g) * f1; s = np.clip((z0 - z) / (z0 - zt), 0, 1); m, h = (a + b) / 2, (b - a) / 2; m = m + (at_ - m) * s ** 1.5; h = (h + .9 * sm(.35, -.25, z)) * np.clip(1 - s ** 1.35, 0, 1) ** .92; return m - h, m + h, z
 BL = []
 for k in range(len(LK)):
     for m in ((0,) if k == len(LK) - 1 else (0, 1)):
-        a, b, z = lockat(k, np.linspace(0, 1, 26)); a = a - 5 * (k == 0); L, R_ = list(zip(a, z)), list(zip(b, z)); L, R_ = (L, R_) if not m else ([(360 - q, z_) for q, z_ in R_], [(360 - q, z_) for q, z_ in L]); d_ = (0, .16, -.10, .08, -.16, .05, .1)[k]; BL.append(dict(L=L, R=R_, seed=41 + k + 50 * m, lines=2, band=(2.26 + d_, 2.50 + d_ * 1.2), amp=(1.45, 1.1, 1.6)[k % 3], num=(k, m)))
+        a, b, z = lockat(k, np.linspace(0, 1, 26)); a = a - 5 * (k == 0); L, R_ = list(zip(a, z)), list(zip(b, z)); L, R_ = (L, R_) if not m else ([(360 - q, z_) for q, z_ in R_], [(360 - q, z_) for q, z_ in L]); d_ = (0, .16, -.10, .08, -.16, .05, .1)[k]; BL.append(dict(L=L, R=R_, seed=41 + k + 50 * m, lines=1, band=(2.26 + d_, 2.50 + d_ * 1.2), amp=(1.45, 1.1, 1.6)[k % 3], num=(k, m)))
 def boblocks(mat, tex, w8):
     x0, x1, y0, y1 = tex; ns, nt = 13, 56; s = np.linspace(-1, 1, ns); t = np.linspace(0, 1, nt); t = .55 * t + .45 * (1 - (1 - t) ** 2)
     for k in range(len(LK)):

@@ -191,7 +191,7 @@ def sleeve(long=True):
     for u in np.linspace(.05, .95, 8): F([(u, .0), (u + .006, .04), (u - .004, .09)], [.012, .008, .001], .6)
     return p.done()
 
-GZ = [14.5, 17, 19, 21, 22.5, 24, 25.5, 31]; GC = ((247, 226, 199, 160, 125, 99, 82, 72), (246, 226, 199, 159, 123, 96, 79, 70), (251, 231, 204, 165, 129, 101, 84, 74))      # the grey of the skirt, height by height, as measured on the sheet
+GZ = [14.5, 17, 19, 21, 22.5, 24, 25.5, 31]; GC = ((247, 226, 199, 154, 109, 73, 52, 40), (246, 226, 199, 153, 107, 70, 49, 38), (251, 231, 204, 159, 114, 77, 56, 44))      # the grey of the skirt, height by height: the hip as on the sheet, the hem between the sheet and the darker one of the game
 def skirt():
     """Outer cloth of the long skirt. x: degrees around her from the front (40..320, 180 is the back), y: height. White at the hip, slate at the hem, gothic windows."""
     p = Paint(4096, 3072, (20, 340, -31.5, -8.2), WHITE, 1); GR, DK = np.array((96, 94, 104.)), np.array((36, 34, 42.))
@@ -238,8 +238,8 @@ def skirt():
         p.poly(D_, c); p.pen(D_ + [D_[0]], .030, ink, smooth=0)
         for q, r in J: p.pen(q, np.interp(np.linspace(0, 1, 8), np.linspace(0, 1, len(r)), r) * k_, c, smooth=2)
     mid = lambda L: (lambda z: float(np.interp(-z, Z7, L))); cb = mid([132.5, 132.5, 131.5, 131, 131, 130, 129]); cc = mid([188.1, 187.1, 185.9, 184.9, 184.1, 183.5, 182.9]); m_ = lambda f: (lambda a, z: 360 - f(-a, z)); sa = lambda a, z: beside(2.05 + a, z); sb = lambda a, z: along(cb(z), a, z)
-    gate(gy, -22.55, -1, (66, 72, 88), (42, 42, 50)); gate(m_(gy), -22.55, 1, (66, 72, 88), (42, 42, 50))
-    for x, z, w, c, fan in ( (sb, -23.5, 1.62, (36, 35, 42), 1), (lambda a, z: along(cc(z), a, z), -22.3, .85, (56, 61, 75), 0), (m_(sb), -23.5, 1.62, (36, 35, 42), 1)): window(x, z, w, c, fan)
+    gate(gy, -22.55, -1, (27, 28, 36), (20, 20, 26)); gate(m_(gy), -22.55, 1, (27, 28, 36), (20, 20, 26))
+    for x, z, w, c, fan in ( (sb, -23.5, 1.62, (22, 21, 27), 1), (lambda a, z: along(cc(z), a, z), -22.3, .85, (27, 28, 36), 0), (m_(sb), -23.5, 1.62, (22, 21, 27), 1)): window(x, z, w, c, fan)
     g_ = lambda L: [(along(180, a, z), z) for a, z in L]
     p.poly(g_([(-1.19, -22.47), (-1.12, -22.75), (-.98, -22.93), (-1.12, -23.18), (-1.12, -24.9), (-1.02, -25.38), (-.80, -25.42), (-.40, -25.10), (-.14, -24.62), (-.05, -25.4), (-.05, -31), (-3.0, -31), (-2.2, -28.5), (-1.45, -26.6), (-1.26, -25.2), (-1.26, -23.18), (-1.40, -22.93), (-1.26, -22.75)]), (62, 67, 82))
     for m in (0, 1):      # the inner fold of the side panels: a crease, and its own band of satin

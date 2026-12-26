@@ -54,7 +54,7 @@ class Animator:
             G1 = frame(d1, f) @ frame(r1, f0).T; G2 = frame(d2, np.cross(ax, d2)) @ frame(r2, f0).T; o['upperarm_' + S] = Cl.T @ G1; Hd = nrm(s.R.tail['hand_' + S] - WR); Ac = s.across * V(g, 1, 1); Ha = nrm(Ac - Hd * (Ac @ Hd)); Hn = np.cross(Hd, Ha); Hn *= np.sign(Hn[0]) * g; G3 = frame(p['hd' + S], p['hn' + S]) @ frame(Hd, Hn).T
             tw = G2.T @ G3; w = tw @ r2; a = nrm(np.cross(r2, w)) if np.linalg.norm(np.cross(r2, w)) > 1e-4 else V(1, 0, 0); B = rot(a, math.degrees(math.acos(np.clip(r2 @ w, -1, 1)))); T = B.T @ tw; ang = math.degrees(math.atan2(T[:, :] @ nrm(np.cross(r2, V(0, 0, 1))) @ np.cross(r2, nrm(np.cross(r2, V(0, 0, 1)))), T @ nrm(np.cross(r2, V(0, 0, 1))) @ nrm(np.cross(r2, V(0, 0, 1)))))
             ang = s.near(S, ang); G2 = G2 @ rot(r2, ang * .55); o['forearm_' + S] = G1.T @ G2; o['hand_' + S] = G2.T @ G3                    # half of the wrist's twist is taken by the forearm
-            c, th, sp = p['curl' + S]; ax = np.cross(Hd, -Hn); ax = nrm(ax)
+            c, th, sp = p['curl' + S]; Hn = getattr(s, 'row', {}).get(S, Hn); ax = np.cross(Hd, -Hn); ax = nrm(ax)
             for i, n in enumerate(('finger1', 'finger2', 'finger3', 'finger4')):
                 q = c * (1 + .10 * i); o[f'{n}a_{S}'] = rot(Hn, g * sp * (1.5 - i) * -1) @ rot(ax, q * .8); o[f'{n}b_{S}'] = rot(ax, q); o[f'{n}c_{S}'] = rot(ax, q * .7)
             o['thumba_' + S] = rot(nrm(np.cross(nrm(s.R.tail['thumba_' + S] - hd['thumba_' + S]), Hd)), th); o['thumbb_' + S] = rot(ax, th * .8)

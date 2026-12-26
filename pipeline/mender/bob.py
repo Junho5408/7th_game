@@ -1,7 +1,7 @@
 # the bob: one smooth bell from the crown to the tips, parted into overlapping locks (run inside build.py by head.py)
 _zg = np.linspace(-1.5, 3.499, 201); _ag = np.linspace(20, 180, 161)
-_bw = lambda z: mono(z, [-1.5, -1.25, -1.0, -.75, -.5, -.25, 0, .3, .7, 1.1, 1.5, 1.9, 2.3, 2.6, 2.9, 3.1, 3.25, 3.38, 3.46, 3.5], [1.86, 2.12, 2.36, 2.52, 2.60, 2.61, 2.58, 2.51, 2.41, 2.29, 2.17, 2.04, 1.88, 1.74, 1.56, 1.36, 1.10, .74, .38, .12])      # half its width
-_bd = lambda z: mono(z, [-1.5, -1.25, -1.0, -.8, -.6, -.35, -.1, .3, .85, 1.4, 1.9, 2.37, 2.84, 3.1, 3.25, 3.38, 3.46, 3.5], [1.60, 1.95, 2.30, 2.62, 2.80, 2.91, 2.97, 3.00, 2.95, 2.84, 2.68, 2.44, 2.08, 1.68, 1.35, .96, .63, .38])      # how far back it reaches
+_bw = lambda z: mono(z, [-1.5, -1.25, -1.0, -.75, -.5, -.25, 0, .3, .7, 1.1, 1.5, 1.9, 2.3, 2.6, 2.9, 3.1, 3.25, 3.38, 3.46, 3.5], [1.86, 2.12, 2.36, 2.52, 2.60, 2.61, 2.58, 2.51, 2.41, 2.29, 2.20, 2.08, 1.93, 1.79, 1.61, 1.40, 1.12, .74, .38, .12])      # half its width
+_bd = lambda z: mono(z, [-1.5, -1.25, -1.0, -.8, -.6, -.35, -.1, .3, .85, 1.4, 1.9, 2.37, 2.84, 3.1, 3.25, 3.38, 3.46, 3.5], [1.60, 1.95, 2.30, 2.62, 2.80, 2.91, 2.97, 3.01, 2.99, 2.91, 2.79, 2.60, 2.30, 1.92, 1.56, 1.12, .73, .42])      # how far back it reaches
 _bc = lambda z: np.interp(z, [-1.5, 1.2, 2.2, 3.1, 3.5], [1.02, .98, .66, .30, .30])      # where it is widest
 def front(z):
     """The front edge: under the strap down to the ear disc, then behind the ear."""
@@ -31,7 +31,7 @@ def boblocks(mat, tex, w8):
             if m: Q = Q * V(-1, 1, 1); H[:, 0] = 360 - H[:, 0]
             T = tris(grid(2 * ns, nt, True)); c = np.repeat((G.mean(1) + I.mean(1)) / 2, 2 * ns, 0) * (V(-1, 1, 1) if m else 1); fn = np.cross(Q[T[:, 1]] - Q[T[:, 0]], Q[T[:, 2]] - Q[T[:, 0]]); T = T if np.sum(fn * (Q[T].mean(1) - c[T[:, 0]])) >= 0 else T[:, ::-1]
             C.add(f'Back{k}_{m}', Q, T, mat, w8, np.c_[(H[:, 0] - x0) / (x1 - x0), (arc(H[:, 1]) - y0) / (y1 - y0)], 'hair', .020 * (.35 + .65 * sm(3.49, 3.36, H[:, 1])), fix=False)
-            for j, (u_, a0, a1, w_) in enumerate(((-.08, .56 + .03 * (k % 3), .97, .015),)):      # strands that run down to the point
+            for j, (u_, a0, a1, w_) in enumerate(((-.08, .56 + .03 * (k % 3), .97, .015),) + (((-.52, .62, .90, .014), (.42, .66, .93, .013)) if k < 2 else ())):      # strands that run down to the point
                 tt = np.linspace(a0, a1, 30); a, b, z = lockat(k, tt); lo = np.maximum(sm(.10, -.65, z), .35 * (k == 0) * sm(2.9, 2.2, z)); wd = np.clip((b - a) / 8, 0, 1); p_ = (a + b) / 2 + (b - a) / 2 * u_; o_ = .010 + (.045 * (k % 2 or 1.2 * (k == 0)) + .02) * lo + (.012 + .060 * lo) * math.sqrt(1 - u_ ** 2) * wd - .10 * np.clip((-.55 - z) / .6, 0, 1) ** 2 + .003; C.tube(f'BobLn{k}{m}{j}', bob(p_, z, o_) * (V(-1, 1, 1) if m else 1), w_ * np.interp(np.linspace(0, 1, 30), [0, .5, .8, 1], [.1, .8, 1.2, .1]), .006, 'HairLn', w8, 5)
     # free strands over the sides, each with its own point turned in
     for i, (a0, a1, zt, w0, up) in enumerate(((112, 113, -1.30, .12, .08),)):

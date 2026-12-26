@@ -44,7 +44,7 @@ export class MenderUlt {
     else if (t < T4) { const u = (t - T3) / (T4 - T3), k = 1 - (1 - u) ** 2; p.bone('head', 5.4 - .7 * k, -12.6 + 1.6 * k, -1.1, c.position); p.bone('head', -.35, -.6, -.05, at); fov = 26; roll = .06 * (1 - k); }
     else if (t < T5) { const u = (t - T4) / (T5 - T4), e = 1 - (1 - u) ** 2; c.position.set(mix(-20, -30, e), 4.5, mix(30, 52, e)); at.set(0, mix(13, 19, e), 0); fov = 46; }
     else if (t > T5 + .64 && t < T6) { const u = (t - T5 - .64) / (T6 - T5 - .64), e = 1 - (1 - u) ** 2; c.position.set(mix(10, 7.5, e), mix(12, 14.5, e), mix(34, 27, e)); at.set(-.6, 22.5, 0); fov = 44; roll = mix(.09, .05, e); }      // and close to her in the light
-    else if (t < T6) { const u = (t - T5) / (T6 - T5), e = 1 - (1 - u) ** 3; c.position.set(mix(-7, -13, e), mix(3.5, 6, e), mix(42, 62, e)); at.set(0, mix(19, 21, e), 0); fov = 50; }
+    else if (t < T6) { const u = (t - T5) / (T6 - T5), e = 1 - (1 - u) ** 3; c.position.set(mix(-6, -11, e), mix(5, 8, e), mix(38, 49, e)); at.set(0, mix(20, 21, e), 0); fov = 50; }
     else { const u = cl((t - T6) / (END - T6)), e = 1 - (1 - u) ** 3; c.position.set(mix(4.5, 2.2, e), 25.5, mix(30, 25, e)); at.set(.6, 25.2, 0); fov = 34; roll = mix(-.10, -.04, e); }
     c.lookAt(at); if (roll) c.rotateZ(roll); if (jolt > .01) { c.translateX(Math.sin(t * 91) * jolt); c.translateY(Math.sin(t * 77 + 1) * jolt); } if (c.fov !== fov * port) { c.fov = fov * port; c.updateProjectionMatrix(); }
     // the world
@@ -57,7 +57,7 @@ export class MenderUlt {
     { const n = this.tw, u = n.material.uniforms, s = t < T1 ? (t - .30) / .42 : t >= T3 && t < T4 ? (t - T3 - .12) / .44 : t >= T6 ? (t - T6 - .28) / .60 : 9; n.visible = s > 0 && s < 1; if (n.visible) { if (t < T1) { p.shaft(15.5, n.position); n.scale.setScalar(9); } else if (t < T4) { p.bone('head', 1.24, -1.75, .62, n.position); n.scale.setScalar(1.7); } else { p.bone('head', 1.75, -1.95, .7, n.position); n.scale.setScalar(2.7); } u.t.value = s; u.k.value = t >= T3 && t < T4 ? .55 : .9; u.rays.value = .22; u.seed.value = 5; n.quaternion.copy(c.quaternion); } }
     { const u = this.wave.material.uniforms, d = go > 0 ? go : t - PLANT; u.k.value = d > 0 ? 1 - Math.exp(-d * 3.4) : 0; u.a.value = d > 0 ? Math.exp(-d * 2.4) * 1.3 : 0; this.wave.visible = d > 0; } { p.shaft(17, this.beam.position).setY(0); const g = t > PLANT && t < GO ? .9 * Math.exp(-(t - PLANT) * 3) : 0; this.beam.scale.set(3 + 2 * g, 1, 3 + 2 * g); this.beam.material.uniforms.a.value = g; this.beam.visible = g > .01; }
     { const u = this.pane.material.uniforms; u.rush.value = Math.max(sm(.74, .82, t) * (1 - sm(1.0, 1.15, t)), go > 0 ? Math.exp(-go * 3.5) : 0); u.cold.value = hot; u.t.value = t; u.asp.value = c.aspect; }
-    shared.uDim.value = .30 * hot; shared.uDimRim.value.setRGB(.30, 1.3, 1.4); this.flash.style.opacity = Math.max(t > PLANT ? .55 * Math.exp(-(t - PLANT) * 16) : 0, go > 0 ? .62 * Math.exp(-go * 9) : 0, sm(END - .14, END, t)); if (t >= END) this.finish();
+    const near = t >= T3 && t < T4 ? .35 : 1; shared.uDim.value = .30 * hot * near; shared.uDimRim.value.setRGB(.30 * near, 1.3 * near, 1.4 * near); this.flash.style.opacity = Math.max(t > PLANT ? .55 * Math.exp(-(t - PLANT) * 16) : 0, go > 0 ? .62 * Math.exp(-go * 9) : 0, sm(END - .14, END, t)); if (t >= END) this.finish();
   }
   draw(r, sun) { shared.uLineMin.value = .00085; sun.render(r, this.scene, V(0, 12, 0)); r.render(this.scene, this.cam); }
 }

@@ -58,7 +58,7 @@ def tress(p, L, R, seed, teal=False, band=(1.70, 1.92), lines=3, edge=1., tipz=.
         z = zt + tipz * (1 - i / 7) ; y = float(arc(z)); xx = np.linspace(pol[:, 0].min() - 3, pol[:, 0].max() + 3, 40); j = y + .10 * r.standard_normal(40).cumsum() * .25; p.poly([(xx[0], -1), *zip(xx, j), (xx[-1], -1)], d, alpha=.13 if band is None or band[0] < 2.2 else .19, mask=m, blur=.03)
     wide_ = band is not None and band[0] > 2.2
     for i in range(lines):       # hair lines, thin at both ends
-        s = (i + .5 + .5 * (r.random() - .5)) / lines; q = at(s); u0, u1 = r.uniform(0, .35), r.uniform(.70, 1.); k = slice(int(60 * u0), max(int(60 * u1), int(60 * u0) + 8)); p.pen(q[k], [.002, .010 * edge, .002], (16, 88, 112) if teal else (124, 136, 166), smooth=0, alpha=.75 if not wide_ else .12, mask=m)
+        s = (i + .5 + .5 * (r.random() - .5)) / lines; q = at(s); u0, u1 = r.uniform(0, .35), r.uniform(.70, 1.); k = slice(int(60 * u0), max(int(60 * u1), int(60 * u0) + 8)); p.pen(q[k], [.002, .010 * edge, .002], (16, 88, 112) if teal else (124, 136, 166), smooth=0, alpha=.75 if not wide_ else .26, mask=m)
         if i % 2 == 0: p.pen(at(min(1, s + .10))[int(60 * .3):58], [.004, .030, .055, .01] if not wide_ else [.002, .02, .07, .17, .01], d, smooth=0, alpha=.55 if not wide_ else .75, mask=m, blur=.012 if not wide_ else .016)
     for q, k in marks: q = spline([(u, float(arc(z))) for u, z in q], 40); p.pen(q, [.002, .012 * k, .015 * k, .003], ink, smooth=0, mask=m); p.pen(q + [1.0, .02], [.004, .05 * k, .07 * k, .01], d, smooth=0, alpha=.45, mask=m, blur=.02)
     if band is not None:       # the light on the hair: a few groups of long tapering streaks

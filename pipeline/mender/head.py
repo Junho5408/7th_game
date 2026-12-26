@@ -109,7 +109,7 @@ def bobw(amt=1.):
 tealw = lambda P: mixw({'head': np.ones(len(P))}, bobw(.9)(P), .08 + .92 * sm(.9, 1.9, np.asarray(P)[:, 1]))      # the under-hair keeps still beside the ear
 def cheekw(s, amt=.85):
     return lambda P: mixw({'head': np.ones(len(P))}, W.chain(f'cheek_{"L" if s > 0 else "R"}')(P), sm(.70, -.25, np.asarray(P)[:, 2]) * amt)
-C.mat('Lock', shade=(240, 242, 248), thr=-.10, soft=.05, tex=tf, cast=0); C.mat('LockB', shade=(206, 212, 228), thr=-.05, soft=.05, tex=tk_, cast=.25); C.mat('LockT', shade=(170, 188, 206), thr=0, soft=.05, tex=ti, cast=0)
+C.mat('Lock', shade=(240, 242, 248), thr=-.10, soft=.05, tex=tf, cast=0); C.mat('LockB', shade=(222, 227, 240), thr=-.05, soft=.05, tex=tk_, cast=.25); C.mat('LockT', shade=(170, 188, 206), thr=0, soft=.05, tex=ti, cast=0)
 for i, k in enumerate(FL): lockmesh(f'Fringe{i}', k['L'], k['R'], 'Lock', off=.012 * (i % 3) + (.0 if i < 8 else .06), th=.05 if i < 8 else .06, tex=bf, tuck=.05, w8=cheekw(1 if i % 2 == 0 else -1) if i < 8 else HEAD, nu=11 if i in (0, 1, 13) else 9, nv=42)
 # the bob's front edge turns in behind the ear: a broad lock seen from the front
 for s in (-1, 1):
@@ -145,7 +145,7 @@ for s in ():
         for a_, r_ in ((.25, slice(6, 34)), (-.40, slice(10, 28))): C.tube(f'SideLn{i}{s}{a_ > 0}', (q_[r_] + sd[r_] * (w1[r_] * a_)[:, None] + ou[r_] * (w1[r_] * .42 * math.sqrt(1 - a_ * a_))[:, None]) * V(s, 1, 1), .009, .006, 'HairLn', bobw(), 5)
 # the nape: many fine tips in two tones, one layer over the other
 for i, (p_, zt_) in enumerate(zip(np.linspace(143, 217, 9), (-1.10, -1.28, -1.00, -1.17, -1.04, -1.20, -.98, -1.25, -1.08))):
-    z_ = np.linspace(-.45, zt_ - .16, 11); C.tube(f'NapeLk{i}', hair(p_ + (180 - p_) * .10 * np.linspace(0, 1, 11) ** 2, z_, -.20 - .16 * sm(-.3, -1.1, z_) - .03 * (i % 2)), np.interp(np.linspace(0, 1, 11), [0, .4, .65, 1], [.08, .19, .13, .002]), np.interp(np.linspace(0, 1, 11), [0, .7, 1], [.04, .04, .004]), 'TealC' if i % 2 else 'TealS', bobw(.9), 8, line='hair', lw=.010)
+    z_ = np.linspace(-.45, zt_ + .02, 11); C.tube(f'NapeLk{i}', hair(p_ + ((180 - p_) * .22 + 3 * (-1) ** i) * np.linspace(0, 1, 11) ** 2, z_, -.20 - .16 * sm(-.3, -1.1, z_) - .03 * (i % 2)), np.interp(np.linspace(0, 1, 11), [0, .4, .65, 1], [.08, .19, .13, .002]), np.interp(np.linspace(0, 1, 11), [0, .7, 1], [.04, .04, .004]), 'TealC' if i % 2 else 'TealS', bobw(.9), 8, line='hair', lw=.010)
 # strands in the teal hair, and the parting lines round the crown
 for i, p_ in enumerate(np.arange(106, 256, 7.5)):
     z_ = np.linspace(.75 - .25 * (i % 3), float(np.interp(p_, ph_t, zb_)) + .24, 16); ao = min(p_, 360 - p_) * np.ones(16); C.tube(f'TealLn{i}', hair(p_ + 2.5 * np.sin(np.linspace(0, 1.6, 16) + i), z_, -.325 - .62 * sm(132, 100, ao) * sm(1.5, .7, z_) - .16 * sm(-.3, -1.1, z_)), np.interp(np.linspace(0, 1, 16), [0, .5, 1], [.002, .012, .003]), .006, 'TealD', tealw, 5)
@@ -200,7 +200,7 @@ for p_ in C.parts:
     X = p_['P']
     for c_, o_, w_ in PRESS:
         if p_['name'] in ('Back0', 'Back1') and len(c_) > 60: continue
-        near = np.where(np.linalg.norm(X - c_[len(c_) // 2], axis=1) < 6)[0]; D = X[near][:, None] - c_[None]; k_ = np.argmin(np.sum(D * D, -1), 1); d_ = D[np.arange(len(near)), k_]; h_ = np.sum(d_ * o_[k_], 1); r_ = np.linalg.norm(d_ - o_[k_] * h_[:, None], axis=1); up = np.clip(h_ + .03, 0, None) * (h_ < .8) * sm(w_ + (.95 if len(c_) == 1 and w_ < .6 and p_['name'].startswith('Back') else .20), w_ + .03, r_); X[near] -= o_[k_] * up[:, None]
+        near = np.where(np.linalg.norm(X - c_[len(c_) // 2], axis=1) < 6)[0]; D = X[near][:, None] - c_[None]; k_ = np.argmin(np.sum(D * D, -1), 1); d_ = D[np.arange(len(near)), k_]; h_ = np.sum(d_ * o_[k_], 1); r_ = np.linalg.norm(d_ - o_[k_] * h_[:, None], axis=1); up = np.clip(h_ + .03, 0, None) * (h_ < .8) * sm(w_ + (.55 if len(c_) == 1 and w_ < .6 and p_['name'].startswith('Back') else .20), w_ + .03, r_); X[near] -= o_[k_] * up[:, None]
 boblocks('LockB', bk_, bobw())
 for p_ in C.parts:      # what rides on the bob is measured from it
     if p_['name'].startswith(('StrapB', 'StrapKeep', 'StrapHole', 'CrownLn')) and not p_['name'].startswith('StrapBk'):

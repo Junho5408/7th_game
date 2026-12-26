@@ -19,9 +19,9 @@ def make(C):
     A.clip('BattleIdle', 3.2, K([(0, bt), (1.55, dict(move=(1.10, -.8, -.72), chest=(-9, 4, -8), head=(18, 5, 30), armR=(-6.1, 2.6, -3.8), curlR=(15, -10, 43), hdR=(-.46, .42, .76)))], loop=3.2), True)
     # walk: one foot in front of the other, hips leading; run: light, upright, the long skirt trailing
     def walk(ph):
-        s, c = s_(ph + .02), c_(2 * ph); return dict(move=V(.32 * s_(ph + .05), 0, -.55 - .20 * c), hips=V(1, -5.0 * s_(ph + .05), -9 * c_(ph)), spine=V(1, 3.5 * s_(ph + .05), 5 * c_(ph)), chest=V(-2, 2.5 * s_(ph + .05), 9 * c_(ph)), neck=V(1, -1 * s_(ph), -2 * c_(ph)), head=V(1 + .8 * c, 0, -3 * c_(ph)),
-            armL=V(4.7, 1.0 + 2.9 * c_(ph), -11.8 + .5 * abs(c_(ph))), hdL=V(.12, .12 * c_(ph) - .15, -1), armR=V(-4.9, .2 - 2.5 * c_(ph), -11.7 + .5 * abs(c_(ph))), hdR=V(-.2, -.12 * c_(ph) - .2, -1), curlR=V(18, 8, 8), toeout=4)
-    A.clip('Walk', 1.10, A.gait(1.10, 15.5, .60, 1.5, .62, walk, heel=1.7), True, dict(speed=15.5))
+        c, a = c_(2 * ph), c_(ph - .105); return dict(move=V(.32 * s_(ph + .05), -.6, -.72 - .26 * c), hips=V(1, -5.0 * s_(ph + .05), -9 * c_(ph)), spine=V(1, 3.5 * s_(ph + .05), 5 * c_(ph)), chest=V(-4.5, 2.5 * s_(ph + .05), 9 * c_(ph)), neck=V(3.5, -1 * s_(ph), -2 * c_(ph)), head=V(3.0 - 1.4 * c_(2 * ph - .32), 1.6 * s_(ph + .05), -3 * c_(ph)),
+            armL=V(7.0, -.6 + 3.8 * a, -13.5 + .5 * abs(a)), hdL=V(.22, .25 * a - .22, -1), armR=V(-6.7, .8 - 3.8 * (.10 + c_(ph - .122) - .10 * c_(2 * ph - .244)), -13.5 + .5 * abs(a) + 1.1 * max(0, -a)), elbR=V(-.35, 1, 0), hdR=V(-.24, -.12 * a - .15, -1), curlR=V(26, 12, 0), toeout=4)
+    A.clip('Walk', 1.35, A.gait(1.35, 17.4, .60, 1.25, .30, walk, heel=2.6, late=2.1, roll=1.6), True, dict(speed=17.4))
     def run(ph):
         c = c_(2 * ph); k = c_(ph); return dict(move=V(.18 * s_(ph), 0, -.75 + .65 * c_(2 * ph - .36 * 2)), hips=V(16, -3 * s_(ph), -13 * k), spine=V(8, 2 * s_(ph), 8 * k), chest=V(4, 1.5 * s_(ph), 13 * k), neck=V(-9, 0, -3 * k), head=V(-12, 0, -4 * k), shL=V(0, -6 * k), shR=V(0, 6 * k),
             armL=V(4.9 - .8 * max(0, -k), -3.4 + 3.2 * k, -8.6 - 2.0 * k), elbL=V(.8, 1, -.1), hdL=V(-.1 + .1 * k, -.75 + .3 * k, -.45 - .5 * k), hnL=V(1, 0, .2), armR=V(-5.3 + .7 * max(0, k), -3.4 - 3.3 * k, -8.6 + 2.0 * k), elbR=V(-1, .7, 0), hdR=V(-.2, -.65 - .35 * k, -.5 + .5 * k), hnR=V(-1, 0, .3), curlR=V(20, 10, 10), curlL=V(28, 14, 2), toeout=2)

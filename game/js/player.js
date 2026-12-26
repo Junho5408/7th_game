@@ -62,9 +62,10 @@ export class Player {
     }
     const act = this.act, air = act && act.name === 'Jump' && act.t < .9, locked = act && !['Jump'].includes(act.name);
     // speed
-    if (moving && !locked) { const sprint = input.sprint && !this.tired; want = input.walk || input.len < .55 ? SPEED.Walk : sprint ? SPEED.Sprint : SPEED.Run; if (act && act.name === 'Jump' && !air) want *= .5; this.sprintT = want > 60 ? this.sprintT + dt : 0; }
+    if (moving && !locked) { const sprint = input.sprint && !this.tired; want = input.walk || input.len < .55 ? SPEED.Walk : sprint ? SPEED.Sprint : SPEED.Run; if (act && act.name === 'Jump' && !air) want *= .5; if (want > 60) { this.sprintT += dt; this.lapse = 0; } }
+    if (!(want > 60) && (this.lapse = (this.lapse || 0) + dt) > .22) this.sprintT = 0; // fingers never leave both keys at once: a sprint still counts for a moment after its key is let go
     if (want > 60) { this.stamina -= dt / 9; if (this.stamina <= 0) { this.stamina = 0; this.tired = true; } } else { this.stamina = Math.min(1, this.stamina + dt / 4); if (this.stamina > .3) this.tired = false; }
-    if (!moving && !act && this.speed > 62 && this.sprintT > .35) { this.start('Stop', { fade: .1, rate: 1.05 }); this.sprintT = 0; this.fx.dust(this.pos, 8); }
+    if (!moving && !act && this.speed > 50 && this.sprintT > .35) { this.start('Stop', { fade: .1, rate: 1.05 }); this.sprintT = 0; this.fx.dust(this.pos, 8); }
     if (!(air && !moving)) { const rate = act && act.name === 'Stop' ? 4.2 : want > this.speed ? 9 : locked ? 14 : 11; this.speed += (want - this.speed) * (1 - Math.exp(-rate * dt)); } if (this.speed < .15) this.speed = 0;
     // heading
     let goal = null; if (moving && !locked) goal = input.yaw; else if (locked && this.yawTo !== undefined && HITS.includes(act.name)) goal = this.yawTo; if (goal !== null) this.yaw += wrap(goal - this.yaw) * (1 - Math.exp(-(locked ? 18 : air ? 5 : 12) * dt));
@@ -88,7 +89,7 @@ export class Player {
     let sp = 0, sw = 0; for (const n of ['Walk', 'Run', 'Sprint']) { sp += this.w[n] * SPEED[n] * ch.clips[n].duration; sw += this.w[n]; } const pre = this.phase; if (sw > .001) this.phase += dt * Math.max(s, 6) / (sp / sw); if (!act && s > 8 && Math.floor(pre * 2 + .3) !== Math.floor(this.phase * 2 + .3)) { sfx.step(); if (s > 60) this.fx.dust(this.pos, 2); } this.phase %= 1;
     for (const n of LOOPS) { const d = ch.clips[n].duration; this.time[n] = SPEED[n] ? this.phase * d : (this.time[n] + dt) % d; } if (act) this.time[act.name] = Math.min(act.t, ch.clips[act.name].duration); else for (const n of ['Jump', ...HITS, 'Stop', 'IdlePose']) if (this.w[n]) this.time[n] = Math.min(this.time[n] + dt, ch.clips[n].duration);
     if (!act && !s && !this.battle) { this.idleT += dt; if (this.idleT > 9) { this.start('IdlePose', { fade: .3 }); this.idleT = 0; } } else if (!act) this.idleT = 0;
-    this.dt = dt; this.release(); this.pose(); shared.uFlash.value = Math.max(0, shared.uFlash.value - dt * 3.5);
+    this.dt = dt; this.release(); this.pose(); this.plant(dt); shared.uFlash.value = Math.max(0, shared.uFlash.value - dt * 3.5);
     // hair, sleeves, skirt
     { const k = this.act && this.act.name === 'Skill' ? THREE.MathUtils.smoothstep(this.act.t, .60, .82) * (1 - THREE.MathUtils.smoothstep(this.act.t, 1.35, 1.65)) : 0; ch.springs.settle = k; ch.springs.flow = null; } this.acc = Math.min(this.acc + dt * 30, 4); const n = Math.floor(this.acc); this.acc -= n; const hv = Math.hypot(this.vel.x, this.vel.z), dr = hv > .5 ? lerpT(Math.min(hv, 75), CARRY) / hv : 0; this.wind.set(-this.vel.x * dr, this.vel.z * dr, 0); if (n) ch.springs.update(n, 1 / 30, this.yaw, this.wind); ch.springs.show(this.acc);
     ch.root.updateMatrixWorld(true); const wb = ch.bones['weapon.L']; this.head.copy(HAND).applyMatrix4(wb.matrixWorld); this.grip.copy(GRIP).applyMatrix4(wb.matrixWorld);
@@ -122,7 +123,20 @@ export class Player {
     for (const m of M) { m.out.copy(m.q).slerp(m.b.quaternion, o.k); m.b.quaternion.copy(m.out); }
   }
   // back from the film: whatever a shot did to the head or the arm by hand is undone before the clips take over
-  release() { this.freeHead(); this.reach(null); }
+  release() { this.freeHead(); this.reach(null); if (this.legs) for (const g of this.legs) for (const m of g.m) if (m.on) { if (m.b.quaternion.equals(m.out)) m.b.quaternion.copy(m.q); m.on = false; } }
+  // a foot that stands on the floor stays where it was set down: the leg gives way at hip and knee, and the difference fades while the foot is in the air
+  plant(dt) {
+    const B = this.ch.bones, w = this.act ? 0 : THREE.MathUtils.smoothstep(this.w.Walk || 0, .35, .8); this.legs ||= ['L', 'R'].map(s => ({ m: ['thigh.', 'shin.', 'foot.'].map(n => ({ b: B[n + s], q: new THREE.Quaternion(), out: new THREE.Quaternion(), on: false })), toe: B['toe.' + s], was: V(), at: V(), off: V(), down: false }));
+    if (!(dt > 0) || (!w && this.legs.every(g => g.off.lengthSq() < 1e-4))) { for (const g of this.legs) { g.down = false; g.off.set(0, 0, 0); g.toe.getWorldPosition(g.was); } return; } this.ch.root.updateMatrixWorld(true);
+    const W = b => b.getWorldPosition(V()), wq = b => b.getWorldQuaternion(new THREE.Quaternion()), turn = (b, q) => { b.quaternion.copy(wq(b.parent).invert().multiply(q)); b.updateMatrixWorld(true); };
+    for (const g of this.legs) {
+      const p = W(g.toe), slow = Math.hypot(p.x - g.was.x, p.z - g.was.z) < 14 * dt, on = w > 0 && p.y < .48 && slow; g.was.copy(p);
+      if (on && !g.down) g.at.copy(p).add(g.off); g.down = on; if (on) { g.off.set(g.at.x - p.x, 0, g.at.z - p.z); if (g.off.length() > 3.2) { g.off.setLength(3.2); g.at.copy(p).add(g.off); } } else g.off.multiplyScalar(Math.exp(-11 * dt)); if (g.off.lengthSq() < 1e-5) continue;
+      const [h, k, f] = g.m.map(m => { m.q.copy(m.b.quaternion); m.on = true; return m.b; }), a = W(h), b = W(k), c = W(f), sole = wq(f), t = c.clone().add(g.off), l1 = a.distanceTo(b), l2 = b.distanceTo(c), d = t.clone().sub(a), L = Math.min(d.length(), (l1 + l2) * .9995); d.normalize();
+      const x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), y = Math.sqrt(Math.max(0, l1 * l1 - x * x)), pole = b.clone().sub(a).add(new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw)).multiplyScalar(.3)); pole.addScaledVector(d, -pole.dot(d)).normalize(); const knee = a.clone().addScaledVector(d, x).addScaledVector(pole, y), R = new THREE.Quaternion();
+      turn(h, R.setFromUnitVectors(b.sub(a).normalize(), knee.clone().sub(a).normalize()).multiply(wq(h))); const k2 = W(k); turn(k, R.setFromUnitVectors(W(f).sub(k2).normalize(), a.clone().addScaledVector(d, L).sub(k2).normalize()).multiply(wq(k))); turn(f, sole); for (const m of g.m) m.out.copy(m.b.quaternion);
+    }
+  }
   freeHead() { const A = this.aimed; if (A?.on) { A.on = false; const b = this.ch.bones.head; if (b.quaternion.equals(A.out)) b.quaternion.copy(A.q); b.position.copy(A.p); } }
   pose() {
     const { ch, props } = this; for (const k of PROPS) props[k] = 0; const q = {};

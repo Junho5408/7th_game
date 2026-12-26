@@ -72,12 +72,15 @@ class Animator:
         def f(t):
             i = int(np.clip(np.searchsorted(ts, t) - 1, 0, len(ts) - 2)); h = ts[i + 1] - ts[i]; u = min(1, max(0, (t - ts[i]) / h)); a, b, c, d = 2 * u ** 3 - 3 * u * u + 1, u ** 3 - 2 * u * u + u, -2 * u ** 3 + 3 * u * u, u ** 3 - u * u; return {k: a * Y[k][i] + b * h * D[k][i] + c * Y[k][i + 1] + d * h * D[k][i + 1] for k in names}
         return f
-    def gait(s, dur, speed, stance, lift, width, pose, bob=0., heel=0., kick=0., reach=0., late=1., roll=.5):
-        """A walk or run on the spot at `speed`: pose(phase, foot swing) adds the upper body. The planted foot moves back exactly as fast as the ground. late > 1: the free leg lingers behind and swings through late. roll: how far the ankle travels forward over the toes as the heel lifts."""
+    def gait(s, dur, speed, stance, lift, width, pose, bob=0., heel=0., kick=0., reach=0., late=1., roll=.5, way=None):
+        """A walk or run on the spot at `speed`: pose(phase, foot swing) adds the upper body. The planted foot moves back exactly as fast as the ground. late > 1: the free leg lingers behind and swings through late. roll: how far the ankle travels forward over the toes as the heel lifts. way: the free leg read from pictures, (phase, back, up, toe-down) at each."""
+        if way:
+            W = np.array([(stance, speed * dur * stance / 2 - roll, heel, 42)] + list(way) + [(1., -speed * dur * stance / 2, 0, -14)], float); wt, W = W[:, 0], W[:, 1:]; M = np.gradient(W, wt, axis=0); M[0, 0] = M[-1, 0] = speed * dur; M[-1, 1:] = 0
         A = s.L['L'][5]; half = speed * dur * stance / 2
         def leg(ph):
             ph %= 1.
-            if ph < stance: u = ph / stance; y = -half + 2 * half * u; z = 0; p = -22 * (1 - sm(0, .22, u)) + 42 * sm(.55, 1, u); z = 2.0 * sm(.6, 1, u) if heel == 0 else heel * sm(.6, 1, u); y -= roll * sm(.6, 1, u)
+            if ph < stance: u = ph / stance; y = -half + 2 * half * u; z = 0; p = (-14 if way else -22) * (1 - sm(0, .22, u)) + 42 * sm(.55, 1, u); z = 2.0 * sm(.6, 1, u) if heel == 0 else heel * sm(.6, 1, u); y -= roll * sm(.6, 1, u)
+            elif way: i = int(np.clip(np.searchsorted(wt, ph) - 1, 0, len(wt) - 2)); h = wt[i + 1] - wt[i]; u = (ph - wt[i]) / h; y, z, p = (2 * u ** 3 - 3 * u * u + 1) * W[i] + (u ** 3 - 2 * u * u + u) * h * M[i] + (3 * u * u - 2 * u ** 3) * W[i + 1] + (u ** 3 - u * u) * h * M[i + 1]
             else: u = ((ph - stance) / (1 - stance)) ** late; e = u * u * (3 - 2 * u); y = half - 2 * half * e - roll * (1 - e) - reach * math.sin(math.pi * sm(.42, 1, u)) + reach * .5 * math.sin(math.pi * min(1, u * 2.4)); z = 2.0 * (1 - u) ** 2 + lift * math.sin(math.pi * min(1, u * 1.02)) ** 1.2 * (1 - .35 * u); p = 42 + kick * math.sin(math.pi * min(1, u * 1.5)) - (64 + 0) * sm(.2 if late == 1 else .45, .95 if late == 1 else 1, u)
             return y, max(0, z), p
         def f(t):

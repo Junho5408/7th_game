@@ -86,7 +86,7 @@ def teal(locks):
     for k in locks: tress(p, teal=True, **k)
     return p
 def lens():
-    p = Paint(256, 256, (-1, 1, -1, 1), (24, 84, 92), 3); p.disc(0, -.35, .95, .75, (42, 122, 128), blur=.25); p.disc(.1, .62, .8, .34, (18, 62, 72), blur=.12, alpha=.8)
+    p = Paint(256, 256, (-1, 1, -1, 1), (24, 84, 92), 3); p.disc(0, -.55, 1.0, .75, (58, 146, 148), blur=.30); p.poly([(-1, 1), (1, 1), (1, .30), (.3, .46), (-.3, .44), (-1, .16)], (14, 50, 60), blur=.10, alpha=.9)
     p.poly([(-.78, -.30), (.34, .62), (.52, .52), (-.66, -.46)], (140, 210, 208), blur=.015, alpha=.6); p.poly([(-.55, -.58), (.66, .42), (.72, .34), (-.46, -.66)], (110, 190, 190), blur=.015, alpha=.4); return p
 def brass():
     """Turned brass: broad dark and bright bands round the barrel."""

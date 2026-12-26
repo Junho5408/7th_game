@@ -94,7 +94,7 @@ def In(b0, b1, tip, zt, seed, zt0=1.1, **k):
 In(150, 184, 170, -1.12, 61); 
 for m in (): f = (lambda L: L) if not m else (lambda L: [(360 - a, z) for a, z in L]); A_, B_ = f(sp([(1545, 575), (1588, 640), (1580, 700), (1560, 745), (1586, 798)])), f(sp([(1604, 575), (1632, 640), (1636, 710), (1630, 760), (1586, 798)])); IL.append(dict(L=B_ if m else A_, R=A_ if m else B_, seed=63 + 50 * m, band=None))
 [k.update(band=(1.70 + d_, 1.92 + d_ * 1.3), amp=a_) for i_, k in enumerate(FL) for d_, a_ in [((0, .07, -.06, .04, -.08)[i_ % 5], (1., .7, 1.2)[i_ % 3])]]; bf, tf = cached('hairpic', FL, key='F'); bk_, tk_ = cached('hairpic', [{a_: v_ for a_, v_ in k_.items() if a_ != 'num'} for k_ in BL], True, key='B'); bi, ti = cached('teal', IL)
-C.mat('HairLo', (166, 175, 197), (136, 148, 180), thr=-.30, cast=.1)
+C.mat('HairOv', (186, 193, 213), (178, 186, 209), thr=-.42, cast=0); C.mat('HairLo', (166, 175, 197), (136, 148, 180), thr=-.30, cast=.1)
 # the ends of the bob swing: five chains round the back, one beside each cheek
 HC = [(104, 'A_L'), (142, 'B_L'), (180, 'C'), (218, 'B_R'), (256, 'A_R')]
 for a_, n_ in HC: R.chain('hair' + n_, [hair(a_, .85, -.05), hair(a_, -.15, -.05), hair(a_, -1.15, -.20)], 'head', kind='lock', deg=a_)
@@ -224,7 +224,7 @@ for s in ():      # a gold clasp closes the strap where it goes under the hair
     k_ = int(np.argmin([abs((min(a__, 360 - a__) - 114.6) if (a__ < 180) == (s > 0) else 999) for a__ in (np.degrees(np.arctan2(Pc[:, 0], YC - Pc[:, 1])) % 360)])); C.tube(f'StrapBEnd{s}', [lay([Pc[k_] + B[k_] * d_], o_)[0] for d_, o_ in ((-.30, .07), (-.285, .20), (-.14, .22), (0, .225), (.14, .22), (.285, .20), (.30, .07))], .125, .034, 'Gold', HEAD, 10, side=T[k_], p=5, line='brown', lw=.014)
 for p_ in C.parts:      # what rides on the bob is measured from it
     if p_['name'].startswith(('StrapB', 'StrapKeep', 'StrapHole', 'CrownLn')) and not p_['name'].startswith('StrapBk'):
-        X = p_['P']; a_ = np.degrees(np.arctan2(X[:, 0], YC - X[:, 1])) % 360; r_ = np.hypot(X[:, 0], X[:, 1] - YC); h_ = hair(a_, X[:, 2]); X[:, :2] -= nrm(X[:, :2] - np.array([0, YC])) * (0 * a_)[:, None]; b_ = bob(a_, X[:, 2]); X[:, :2] += nrm(X[:, :2] - np.array([0, YC])) * ((np.hypot(b_[:, 0], b_[:, 1] - YC) - np.hypot(h_[:, 0], h_[:, 1] - YC)) * (sm(60, 95, np.minimum(a_, 360 - a_)) if p_['name'].startswith('Crown') else sm(86, 93, np.minimum(a_, 360 - a_)) if p_['name'] == 'StrapBack' else 1) + ((-.035 * sm(141, 118, np.minimum(a_, 360 - a_)) - .6 * (np.minimum(a_, 360 - a_) < 113)) if p_['name'] == 'StrapBack' else 0))[:, None]
+        X = p_['P']; a_ = np.degrees(np.arctan2(X[:, 0], YC - X[:, 1])) % 360; r_ = np.hypot(X[:, 0], X[:, 1] - YC); h_ = hair(a_, X[:, 2]); X[:, :2] -= nrm(X[:, :2] - np.array([0, YC])) * (0 * a_)[:, None]; b_ = bob(a_, X[:, 2]); X[:, :2] += nrm(X[:, :2] - np.array([0, YC])) * ((np.hypot(b_[:, 0], b_[:, 1] - YC) - np.hypot(h_[:, 0], h_[:, 1] - YC)) * (sm(60, 95, np.minimum(a_, 360 - a_)) if p_['name'].startswith('Crown') else sm(86, 93, np.minimum(a_, 360 - a_)) if p_['name'] == 'StrapBack' else 1) + ((-.035 * sm(141, 118, np.minimum(a_, 360 - a_)) - .6 * (np.minimum(a_, 360 - a_) < 117)) if p_['name'] == 'StrapBack' else 0))[:, None]
 
 # the back strap lies on the hair that is really there, all the way down to the ear discs; lines and tips gather towards the nape
 def polar(X): return np.degrees(np.arctan2(X[:, 0], YC - X[:, 1])) % 360, X[:, 2], np.hypot(X[:, 0], X[:, 1] - YC)

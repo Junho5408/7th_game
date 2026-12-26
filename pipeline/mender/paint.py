@@ -1,6 +1,6 @@
 """Pictures of the star-clock mender. Face and ear are drawn in the pixels of the head sheet (x right, y down as negative numbers)."""
 from shape import *
-SKIN, SKIN2 = (254, 225, 205), (225, 158, 134)
+SKIN, SKIN2 = (254, 221, 199), (225, 158, 134)
 N = lambda P: [(x, -y) for x, y in P]
 MI = lambda P: [(642 - x, y) for x, y in P]
 def face(lid=False):

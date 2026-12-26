@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>캐릭터 조작 테스트</title>
-<meta name="claude:search" content="3D 애니메이션 캐릭터를 직접 움직여 보는 조작 테스트 게임. 이동, 달리기, 점프, 공격, 스킬, 필살기. 캐릭터 두 명.">
+<meta name="claude:search" content="3D 애니메이션 캐릭터를 직접 움직여 보는 조작 테스트 게임. 이동, 달리기, 점프, 공격, 스킬, 필살기. 캐릭터 세 명.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <link rel="stylesheet" href="css/game.css">
@@ -23,6 +23,9 @@
   <symbol id="i-claw" viewBox="0 0 48 48"><path d="M9 6q15 10 17 37Q10 27 9 6zM21 4q13 12 12 38Q22 24 21 4zM33 5q9 12 5 33Q31 22 33 5zM4 16q9 6 12 22Q5 29 4 16z"/></symbol>
   <symbol id="i-flame" viewBox="0 0 48 48"><path d="M25 3q2 9 9 16 6 6.500 6 13.500A15.500 14 0 0 1 9 32q0-7 5-12 1 5 4 6Q17 13 25 3z"/><path class="cut" d="M25 25q6 5 6 10a6.500 6.500 0 0 1-13 0q0-3 2.500-5.500 1 2.500 2.500 3Q22.500 28 25 25z"/></symbol>
   <symbol id="i-bloom" viewBox="0 0 48 48"><g id="p5"><path id="pt" d="M24 21q-9-7-5-15 3 1 5-2 2 3 5 2 4 8-5 15z"/><use href="#pt" transform="rotate(72 24 25)"/><use href="#pt" transform="rotate(144 24 25)"/><use href="#pt" transform="rotate(216 24 25)"/><use href="#pt" transform="rotate(288 24 25)"/></g><circle class="cut" cx="24" cy="25" r="3.500"/></symbol>
+  <symbol id="i-spear" viewBox="0 0 48 48"><path d="M43 5L24 13q3 3 1 6l4 4q3-2 6 1z"/><path class="ln" d="M27 21L8 40"/><path class="ln" d="M4.500 38a6 6 0 1 1 5.500 5.500"/></symbol>
+  <symbol id="i-dial" viewBox="0 0 48 48"><circle class="ln" cx="24" cy="24" r="18.500"/><path class="ln" d="M24 8v3M24 37v3M8 24h3M37 24h3"/><path d="M21.500 27l1-15h3l1 13 8 6-2 2.500z"/></symbol>
+  <symbol id="i-burst" viewBox="0 0 48 48"><path d="M24 2q2.500 16.500 6 18.500T46 24q-14 2-16 3.500T24 46q-2.500-16.500-6-18.500T2 24q14-2 16-3.500T24 2z"/><path d="M38 6l1.300 3.700L43 11l-3.700 1.300L38 16l-1.300-3.700L33 11l3.700-1.300zM10 32l1.300 3.700L15 37l-3.700 1.300L10 42l-1.300-3.700L5 37l3.700-1.300z"/></symbol>
   <symbol id="i-swap" viewBox="0 0 48 48"><circle cx="24" cy="14" r="7"/><path d="M11 34q0-11 13-11t13 11z"/><path class="ln" d="M8 41h30M33 36.500l5.500 4.500-5.500 4.500"/></symbol>
 </svg>
 <canvas id="view" aria-label="게임 화면"></canvas>
@@ -42,14 +45,14 @@
 </div>
 <button id="skip" data-act="skip" aria-label="건너뛰기"><svg aria-hidden="true"><use href="#i-skip"/></svg><kbd>Esc</kbd></button>
 <div id="intro" class="off"><p class="pc">화면을 한 번 클릭한 뒤 <em></em> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동 <em></em> <kbd>드래그</kbd> 시점 <em></em> <kbd>휠</kbd> 거리 <em></em> <kbd>X</kbd> 걷기</p><p class="mo">왼쪽 원으로 이동 · 빈 곳을 밀어 시점 회전 · 두 손가락으로 거리 조절</p></div>
-<div id="pick" role="dialog" aria-label="캐릭터 고르기"><h1>누구로 할까요?</h1><div><button data-who="rabbit"><img src="img/rabbit.webp" alt=""><b>마술사 토끼</b><small>망치 연타 · 볼빵빵 필살기</small></button><button data-who="lady"><img src="img/lady.webp" alt=""><b>흰 모자 숙녀</b><small>발톱 수정 · 푸른 불꽃</small></button></div></div>
+<div id="pick" role="dialog" aria-label="캐릭터 고르기"><h1>누구로 할까요?</h1><div><button data-who="rabbit"><img src="img/rabbit.webp" alt=""><b>마술사 토끼</b><small>망치 연타 · 볼빵빵 필살기</small></button><button data-who="lady"><img src="img/lady.webp" alt=""><b>흰 모자 숙녀</b><small>발톱 수정 · 푸른 불꽃</small></button><button data-who="mender"><img src="img/mender.webp" alt=""><b>별시계 수리공</b><small>시곗바늘 창 · 시간 정지</small></button></div></div>
 <div id="load" class="off"><h1>무대 준비 중</h1><div><i></i></div><p>캐릭터를 불러오고 있어요</p></div>
 <script type="module">
 // one character per visit: the choice is kept for the reload that a change of character makes
-const q = s => document.querySelector(s), go = who => { document.body.dataset.who = who; q('#pick').remove(); q('#load').classList.remove('off'); if (who === 'lady') for (const [b, i, n] of [['attack', 'claw', '발톱 공격'], ['skill', 'flame', '촛불 폭발, 이어서 꼬리 불꽃'], ['ult', 'bloom', '필살기']]) { const e = q(`#pad [data-act=${b}]`); e.querySelector('use').setAttribute('href', '#i-' + i); e.setAttribute('aria-label', n); } import('./js/main.js'); };
+const q = s => document.querySelector(s), go = who => { document.body.dataset.who = who; q('#pick').remove(); q('#load').classList.remove('off'); for (const [b, i, n] of { lady: [['attack', 'claw', '발톱 공격'], ['skill', 'flame', '촛불 폭발, 이어서 꼬리 불꽃'], ['ult', 'bloom', '필살기']], mender: [['attack', 'spear', '창 공격'], ['skill', 'dial', '시간 정지 낙하'], ['ult', 'burst', '필살기']] }[who] || []) { const e = q(`#pad [data-act=${b}]`); e.querySelector('use').setAttribute('href', '#i-' + i); e.setAttribute('aria-label', n); } import('./js/main.js'); };
 for (const b of document.querySelectorAll('#pick button')) b.addEventListener('click', () => go(b.dataset.who));
 q('#b-swap').addEventListener('click', () => location.reload());
-const c = new URLSearchParams(location.search).get('c'); if (c === 'rabbit' || c === 'lady') go(c);
+const c = new URLSearchParams(location.search).get('c'); if (['rabbit', 'lady', 'mender'].includes(c)) go(c);
 </script>
 </body>
 </html>

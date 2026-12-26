@@ -15,6 +15,7 @@ def hair(phi, z, off=0.):
     phi, z = np.broadcast_arrays(np.asarray(phi, float), np.asarray(z, float)); w, yf, yb = np.moveaxis(_T(z.ravel()).reshape(z.shape + (3,)), -1, 0); a = np.abs((phi + 180) % 360 - 180); e_ = sm(.3, 1.2, z); w = w + _WF(z.ravel()).reshape(z.shape) * sm(0, 1, (106 - 8 * e_ - a) / (18 + 2 * e_))
     s, c = np.sin(np.radians(phi)), np.cos(np.radians(phi)); L = np.where(c > 0, YC - yf, yb - YC); p = np.where(c > 0, np.interp(z, [-1, 1.6, 2.6, 3.3], [1.6, 1.58, 1.75, 2.0]), np.interp(z, [-1, 1.5, 3.3], [2.25, 2.3, 2.0])); r = ((np.abs(s) / w) ** p + (np.abs(c) / L) ** p) ** (-1 / p)
     r = r - .05 * np.exp(-((a - 31) / 24) ** 2 - ((z - 2.52) / .36) ** 2)        # the goggles press it in
+    r = r + .10 * sm(97, 112, a) * sm(178, 140, a) * sm(2.75, 1.75, z) * sm(-.35, .65, z)      # the back hair falls outside the strap
     r = r + np.asarray(off); return np.stack([r * s, YC - r * c, z], -1)
 _g = np.linspace(-89, 89, 713); _k = np.linspace(1, 179, 713)
 def fp(P, off=0.):

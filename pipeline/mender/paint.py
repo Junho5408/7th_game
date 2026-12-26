@@ -55,10 +55,11 @@ def tress(p, L, R, seed, teal=False, band=(1.70, 1.92), lines=3, edge=1., tipz=.
     M = Image.new('L', p.im.size, 0); ImageDraw.Draw(M).polygon(p.p(pol), fill=255); m = np.asarray(M)
     p.poly(pol, c0); zt = min(A[-1, 1], B[-1, 1]); w = abs(b[:, 0] - a[:, 0]).max()
     for i in range(7):       # cool towards the tip
-        z = zt + tipz * (1 - i / 7) ; y = float(arc(z)); xx = np.linspace(pol[:, 0].min() - 3, pol[:, 0].max() + 3, 40); j = y + .10 * r.standard_normal(40).cumsum() * .25; p.poly([(xx[0], -1), *zip(xx, j), (xx[-1], -1)], d, alpha=.13, mask=m, blur=.03)
+        z = zt + tipz * (1 - i / 7) ; y = float(arc(z)); xx = np.linspace(pol[:, 0].min() - 3, pol[:, 0].max() + 3, 40); j = y + .10 * r.standard_normal(40).cumsum() * .25; p.poly([(xx[0], -1), *zip(xx, j), (xx[-1], -1)], d, alpha=.13 if band is None or band[0] < 2.2 else .19, mask=m, blur=.03)
+    wide_ = band is not None and band[0] > 2.2
     for i in range(lines):       # hair lines, thin at both ends
-        s = (i + .5 + .5 * (r.random() - .5)) / lines; q = at(s); u0, u1 = r.uniform(0, .35), r.uniform(.70, 1.); k = slice(int(60 * u0), max(int(60 * u1), int(60 * u0) + 8)); p.pen(q[k], [.002, .010 * edge, .002], (16, 88, 112) if teal else (124, 136, 166), smooth=0, alpha=.75, mask=m)
-        if i % 2 == 0: p.pen(at(min(1, s + .10))[int(60 * .3):58], [.004, .030, .055, .01], d, smooth=0, alpha=.55, mask=m, blur=.012)
+        s = (i + .5 + .5 * (r.random() - .5)) / lines; q = at(s); u0, u1 = r.uniform(0, .35), r.uniform(.70, 1.); k = slice(int(60 * u0), max(int(60 * u1), int(60 * u0) + 8)); p.pen(q[k], [.002, .010 * edge, .002], (16, 88, 112) if teal else (124, 136, 166), smooth=0, alpha=.75 if not wide_ else .40, mask=m)
+        if i % 2 == 0: p.pen(at(min(1, s + .10))[int(60 * .3):58], [.004, .030, .055, .01] if not wide_ else [.004, .05, .12, .16, .03], d, smooth=0, alpha=.55, mask=m, blur=.012 if not wide_ else .008)
     for q, k in marks: q = spline([(u, float(arc(z))) for u, z in q], 40); p.pen(q, [.002, .012 * k, .015 * k, .003], ink, smooth=0, mask=m); p.pen(q + [1.0, .02], [.004, .05 * k, .07 * k, .01], d, smooth=0, alpha=.45, mask=m, blur=.02)
     if band is not None:       # the light on the hair: a few groups of long tapering streaks
         z0, z1 = band; mid = (z0 + z1) / 2; full = np.interp(mid, B[::-1, 1], np.abs(b[:, 0] - a[:, 0])[::-1]); groups = 1 if full < 24 else 2 if full < 44 else 3
@@ -70,7 +71,9 @@ def tress(p, L, R, seed, teal=False, band=(1.70, 1.92), lines=3, edge=1., tipz=.
                 e_ = (1 - .75 * abs(o) ** 2.2) * amp; j = r.uniform(.6, 1.25); P_.append((o, (.13 * j if i % 2 else .035) * e_ + sl * o)); Q_.append((o + r.uniform(-.3, .3) / n_, -(.045 if i % 2 else .20 * j) * e_ + sl * o))
             up = r.uniform(-.09, .09); F_ = lambda L: [(q_[0], q_[1] + up) for q_ in F0(L)]; F0 = lambda L: [(np.interp(arc(mid) + h_, at(np.clip(sc + o_ * wd * 1.15, .05, .95))[::-1, 1], at(np.clip(sc + o_ * wd * 1.15, .05, .95))[::-1, 0]), arc(mid) + h_) for o_, h_ in L]; p.poly(F_(P_) + F_(Q_)[::-1], c1, alpha=.9 if not teal else .5, mask=m, blur=.004)
             for o in r.uniform(-.95, .95, 2): p.pen(F_([(o, .10), (o, -.12), (o, -.34 * amp)]), [.002, .016, .002], c1, smooth=0, alpha=.55, mask=m, blur=.004)
-    for e in (a, b): p.pen(e, [.004, .012 * edge, .013 * edge, .010 * edge], ink, smooth=0)
+    for e in (a, b):
+        if band is None or band[0] < 2.2: p.pen(e, [.004, .012 * edge, .013 * edge, .010 * edge], ink, smooth=0)
+        else: p.pen(e[:34], [.004, .007, .002], d, smooth=0, alpha=.7); p.pen(e[28:], [.001, .010, .014, .012], ink, smooth=0)      # the back: smooth over the crown, parted below the strap
     whole.im.paste(p.im, (int(x0), int(y0)))
 def hairpic(locks, back=False):
     """locks: the list built in head.py, in drawing order."""

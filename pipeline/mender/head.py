@@ -1,7 +1,7 @@
 # face, ears, hair and goggles (run inside build.py)
 HEAD = 'head'; fb = (-1.6, 1.6, -1.6, 1.6)
 nu, nv = 89, 116; ZT, ZB = 1.9, -1.372
-FT = table([(1.9, 1.36, -1.30, .30, 2), (1.6, 1.42, -1.42, .30, 2), (1.2, 1.46, -1.56, .22, 2.3), (.8, 1.48, -1.62, .16, 2.7), (.4, 1.47, -1.585, .13, 2.85), (.1, 1.43, -1.575, .13, 2.85), (-.2, 1.33, -1.585, .15, 2.75), (-.4, 1.21, -1.60, .16, 2.65), (-.6, 1.085, -1.63, .10, 2.5), (-.76, .980, -1.62, -.02, 2.35), (-.94, .795, -1.575, -.22, 2.15), (-1.03, .675, -1.55, -.36, 2), (-1.12, .545, -1.52, -.55, 2), (-1.21, .405, -1.49, -.82, 2.05), (-1.30, .262, -1.45, -1.08, 2.1), (-1.345, .145, -1.405, -1.22, 2.1), (-1.372, .03, -1.34, -1.30, 2)])
+FT = table([(1.9, 1.36, -1.30, .30, 2), (1.6, 1.42, -1.42, .30, 2), (1.2, 1.46, -1.56, .22, 2.3), (.8, 1.48, -1.62, .16, 2.95), (.4, 1.475, -1.585, .13, 3.2), (.1, 1.435, -1.575, .13, 3.15), (-.2, 1.335, -1.585, .15, 2.88), (-.4, 1.21, -1.60, .16, 2.65), (-.6, 1.085, -1.63, .10, 2.5), (-.76, .980, -1.62, -.02, 2.35), (-.94, .795, -1.575, -.22, 2.15), (-1.03, .675, -1.55, -.36, 2), (-1.12, .545, -1.52, -.55, 2), (-1.21, .405, -1.49, -.82, 2.05), (-1.30, .262, -1.45, -1.08, 2.1), (-1.345, .145, -1.405, -1.22, 2.1), (-1.372, .03, -1.34, -1.30, 2)])
 NOSE = table([(.55, 0, .12), (.35, .03, .12), (.2, .055, .11), (.1, .10, .11), (0, .185, .115), (-.09, .295, .13), (-.165, .365, .14), (-.215, .355, .145), (-.28, .30, .14), (-.34, .235, .13), (-.41, .165, .12), (-.5, .085, .11), (-.6, .03, .1), (-.7, 0, .1)])
 zz = np.linspace(0, 1, nv); zz = ZB + (ZT - ZB) * np.interp(zz, [0, .30, .72, 1], [0, (-.55 - ZB) / (ZT - ZB), (.55 - ZB) / (ZT - ZB), 1]); u = np.linspace(-1, 1, nu); P = []
 for z in zz:
@@ -94,7 +94,7 @@ def In(b0, b1, tip, zt, seed, zt0=1.1, **k):
 In(150, 184, 170, -1.12, 61); 
 for m in (): f = (lambda L: L) if not m else (lambda L: [(360 - a, z) for a, z in L]); A_, B_ = f(sp([(1545, 575), (1588, 640), (1580, 700), (1560, 745), (1586, 798)])), f(sp([(1604, 575), (1632, 640), (1636, 710), (1630, 760), (1586, 798)])); IL.append(dict(L=B_ if m else A_, R=A_ if m else B_, seed=63 + 50 * m, band=None))
 [k.update(band=(1.70 + d_, 1.92 + d_ * 1.3), amp=a_) for i_, k in enumerate(FL) for d_, a_ in [((0, .07, -.06, .04, -.08)[i_ % 5], (1., .7, 1.2)[i_ % 3])]]; bf, tf = cached('hairpic', FL, key='F'); bk_, tk_ = cached('hairpic', [{a_: v_ for a_, v_ in k_.items() if a_ != 'num'} for k_ in BL], True, key='B'); bi, ti = cached('teal', IL)
-C.mat('HairOv', (186, 193, 213), (178, 186, 209), thr=-.42, cast=0); C.mat('HairWall', (174, 182, 206), (160, 170, 198), thr=-.5, cast=.1); C.mat('HairLo', (174, 183, 205), (158, 168, 194), thr=-.30, cast=0)
+C.mat('HairOv', (186, 193, 213), (178, 186, 209), thr=-.42, cast=0); C.mat('HairWall', (174, 182, 206), (160, 170, 198), thr=-.5, cast=.1); C.mat('HairLo', (164, 174, 199), (148, 159, 187), thr=-.30, cast=0)
 # the ends of the bob swing: five chains round the back, one beside each cheek
 HC = [(104, 'A_L'), (142, 'B_L'), (180, 'C'), (218, 'B_R'), (256, 'A_R')]
 for a_, n_ in HC: R.chain('hair' + n_, [hair(a_, .85, -.05), hair(a_, -.15, -.05), hair(a_, -1.15, -.20)], 'head', kind='lock', deg=a_)
@@ -110,7 +110,7 @@ def bobw(amt=1.):
 tealw = lambda P: mixw({'head': np.ones(len(P))}, bobw(.9)(P), .08 + .92 * sm(.9, 1.9, np.asarray(P)[:, 1]))      # the under-hair keeps still beside the ear
 def cheekw(s, amt=.85):
     return lambda P: mixw({'head': np.ones(len(P))}, W.chain(f'cheek_{"L" if s > 0 else "R"}')(P), sm(.70, -.25, np.asarray(P)[:, 2]) * amt)
-C.mat('Lock', shade=(240, 242, 248), thr=-.10, soft=.05, tex=tf, cast=0); C.mat('LockB', shade=(222, 227, 240), thr=-.05, soft=.05, tex=tk_, cast=.25); C.mat('LockT', shade=(170, 188, 206), thr=0, soft=.05, tex=ti, cast=0)
+C.mat('Lock', shade=(240, 242, 248), thr=-.10, soft=.05, tex=tf, cast=0); C.mat('LockB', shade=(228, 232, 241), thr=-.05, soft=.05, tex=tk_, cast=.25); C.mat('LockT', shade=(170, 188, 206), thr=0, soft=.05, tex=ti, cast=0)
 for i, k in enumerate(FL): lockmesh(f'Fringe{i}', k['L'], k['R'], 'Lock', off=.012 * (i % 3) + (.0 if i < 8 else .06), th=.05 if i < 8 else .06, tex=bf, tuck=.05, w8=cheekw(1 if i % 2 == 0 else -1) if i < 8 else HEAD, nu=11 if i in (0, 1, 13) else 9, nv=42)
 # the bob's front edge turns in behind the ear: a broad lock seen from the front
 for s in (-1, 1):

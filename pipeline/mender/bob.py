@@ -21,7 +21,11 @@ def bob(a, z, off=0., fit=1):
 def surf(a, z, off=0., fit=1):
     """The hair's surface all the way round: measured in front, one bell from the ears back."""
     a, z, off = np.broadcast_arrays(np.asarray(a, float), np.asarray(z, float), np.asarray(off, float)); k = sm(38, 66, np.abs((a + 180) % 360 - 180))[..., None]; return hair(a, z, off) * (1 - k) + bob(a, z, off, fit) * k
-BELL = np.array([(-1.4, 2.10), (-1.1, 2.30), (-.8, 2.56), (-.45, 2.70), (-.15, 2.73), (.2, 2.66), (.45, 2.58), (.75, 2.42), (1.05, 2.28), (1.35, 2.15), (1.65, 2.03), (2.0, 1.92), (2.7, 1.62)]); BELL = np.c_[np.linspace(-1.4, 2.7, 80), np.interp(np.linspace(-1.4, 2.7, 80), BELL[:, 0], BELL[:, 1])]
+BELL = np.array([(-1.4, 2.10), (-1.1, 2.16), (-.8, 2.47), (-.45, 2.70), (-.15, 2.73), (.2, 2.66), (.45, 2.58), (.75, 2.42), (1.05, 2.28), (1.35, 2.15), (1.65, 2.03), (2.0, 1.92), (2.7, 1.62)]); BELL = np.c_[np.linspace(-1.4, 2.7, 80), np.interp(np.linspace(-1.4, 2.7, 80), BELL[:, 0], BELL[:, 1])]
+HDR = np.array([[1.67, 1.59, 1.52, 1.48, 1.46], [1.78, 1.69, 1.59, 1.51, 1.48], [1.86, 1.73, 1.61, 1.52, 1.45], [1.87, 1.73, 1.61, 1.49, 1.42], [1.86, 1.72, 1.60, 1.48, 1.40], [1.79, 1.65, 1.54, 1.42, 1.35], [1.64, 1.53, 1.40, 1.34, 1.28], [1.50, 1.35, 1.24, 1.15, 1.1], [1.19, 1.1, 1.05, 1., 1.]])      # the head itself: how far it reaches, by height (1.4 down to -1.0) and angle (50..90)
+def headr(m, z):
+    from scipy.ndimage import map_coordinates
+    return map_coordinates(HDR, [np.clip((1.4 - z) / .3, 0, 8), np.clip((m - 50) / 10, 0, 4)], order=1, mode='nearest') * sm(112, 96, m)
 def addlock(k, mat, w8, box, line='lock', lw=.027):
     """One traced lock: a thin leaf on the hair's surface, a little fuller in the middle of every point, its tips turned in."""
     a, z, S, Th, w = locks.lock_grid(k); nt, n = z.shape; kind = k['kind']; mid = np.sqrt(np.clip(1 - (2 * S - 1) ** 2, 0, 1))[None]; Zh = z[-1]; Ah_ = a[-1]; H = np.array([h_[1] for h_ in k['hem']]); wide = np.clip(np.abs(a[:, -1:] - a[:, :1]) / 14, .15, 1)
@@ -48,7 +52,7 @@ def addlock(k, mat, w8, box, line='lock', lw=.027):
         R_ = np.interp(z, BELL[:, 0], BELL[:, 1]); R_ = R_ - .13 * sm(.4, 1.2, z) * sm(2.4, 1.8, z) * sm(100, 90, m_); R_ = R_ + (r_ + .10 - R_) * sm(1.75, 2.6, z); R_ = R_ + .10 * sm(.45, 1.05, z) * sm(2.4, 1.8, z) * sm(95, 105, m_)      # over the end of the strap
         R_ = R_ - (.40 * sm(100, 74, m_) * sm(2.4, .8, z) if a.mean() < 180 else 0); R_ = R_ - .36 * sm(88, 62, m_) * sm(1.9, .5, z) * (1 - .35 * sm(-.2, -1., z)); R_ = R_ - .22 * sm(74, 58, m_) * sm(1.7, .4, z); R_ = R_ + (r_ + .10 - R_) * sm(70, 50, m_); R_ = R_ + (np.minimum(r_, R_) + .07 - R_) * sm(114, 126, m_) * sm(1.0, .3, z)
         R_ = R_ - (.30 * sm(108, 84, m_) * sm(1.7, .9, z) * sm(-.55, .15, z) if a.mean() < 180 else 0); fl_ = np.interp(z, [-1.3, -.9, -.5, -.2, .1, .4, .8, 1.2, 1.6, 2.0, 2.35], [1.62, 1.86, 2.04, 2.12, 2.15, 2.14, 2.08, 1.99, 1.92, 1.80, 0]) + .05 * k['lay'] / .15; R_ = np.where(a.mean() < 180, R_ + np.maximum(fl_ - R_, 0) * sm(66, 73, m_), R_)
-        w3_ = sm(68, 82, m_) if k['name'].startswith('BackS3') else 1.; Rn = mono(z, [-1.4, -1.1, -.8, -.45, -.1, .3, .8, 1.3, 1.8, 2.2, 2.7], [2.02, 2.24, 2.44, 2.59, 2.64, 2.58, 2.40, 2.18, 2.00, 1.88, 1.62]) * (1 - (.30 if a.mean() < 180 else .10) * sm(102, 74, m_) - .03 * sm(.5, 1.0, z) * sm(90, 74, m_)); Rn = Rn + (r_ + .10 - Rn) * sm(1.9, 2.6, z); Rn = Rn + (np.minimum(r_, Rn) + .07 - Rn) * sm(114, 128, m_) * sm(1.0, .3, z); R_ = R_ + (Rn - R_) * w3_      # one smooth arc from the strap to a tip that curls in
+        w3_ = 1.; Rn = mono(z, [-1.4, -1.1, -.8, -.45, -.1, .3, .8, 1.3, 1.8, 2.2, 2.7], [1.92, 2.12, 2.37, 2.58, 2.64, 2.58, 2.40, 2.18, 2.00, 1.88, 1.62]) * (1 - (.43 * sm(104, 77, m_) if a.mean() < 180 else .35 * sm(106, 80, m_) + .07 * sm(80, 56, m_)) - .03 * sm(.5, 1.0, z) * sm(90, 74, m_)); Rn = Rn + (r_ + .10 - Rn) * sm(1.9, 2.6, z); Rn = Rn + (np.minimum(r_, Rn) + .07 - Rn) * sm(114, 128, m_) * sm(1.0, .3, z) ; hd = headr(m_, z) + .08; Rn = np.maximum(Rn, hd + (r_ + .03 - hd) * (sm(.15, .85, z) if a.mean() > 180 else sm(.75, 1.35, z) * sm(84, 76, m_))); R_ = R_ + (Rn - R_) * w3_      # one smooth arc from the strap to a tip that curls in
         o = R_ - r_ + .70 * k['lay'] - .02 + .025 * mid * sm(2.6, 1.2, z) - (.15 * sm(.35, .85, S)[None] * sm(-.35, .15, z) if k['name'] == 'S3' else 0); Th = Th * 0
     if kind in 'BFS': o = o * sm(3.40, 2.85, z) - .035 * sm(3.02, 3.26, z)      # at the crown they grow out of one skin: no steps against the sky
     if kind == 'B': m_ = np.abs((a + 180) % 360 - 180); o = o - .26 * sm(-.25, -.95, z) * sm(102, 114, m_) * sm(150, 132, m_) - .20 * sm(-.05, -.80, z) * sm(112, 126, m_) * sm(158, 142, m_)      # the corners behind tuck in
@@ -58,6 +62,8 @@ def addlock(k, mat, w8, box, line='lock', lw=.027):
     if kind == 'T': o = o - .60 * sm(.6, 1.1, z) * sm(272, 286, m_)      # nor beside the strap in front
     if kind == 'T' and k['name'] != 'TealT0': o = o - .26 * sm(.0, -.8, z)      # the under-hair stays inside the locks over it
     if k['name'] == 'TealT0': o = o - .30 * sm(-.30, -1.0, z) - .16 * sm(136, 124, a % 360) * sm(.1, -.5, z)      # and closes in to the neck
+    if k['name'] == 'TealT2':      # the teal strand hangs between the two, close to the head
+        m_ = np.abs((a + 180) % 360 - 180); b_ = surf(a, z, 0., 0); r_ = np.hypot(b_[..., 0], b_[..., 1] - YC); Rt = np.interp(z, [-1.4, -1.1, -.8, -.45, -.1, .3, .95], [1.48, 1.51, 1.53, 1.57, 1.60, 1.54, 1.30]); o = Rt - r_ + .03 * mid; Th = Th * 0
     if kind == 'S': Th = Th * .30      # the side locks open towards their ends
     if k['name'] == 'TealT0': Th = Th * .12      # one smooth sheet: its teeth never stand edge-on like needles
     o = o - Th[None] * sm(0, 1, w) ** 1.6; th = (.045 if kind != 'T' else .03) * np.clip(w * 0 + (1 - np.linspace(0, 1, nt)[:, None]) * 7, .08, 1)

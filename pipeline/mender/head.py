@@ -235,3 +235,6 @@ for s in (-1, 1):
 for p_ in C.parts:      # no ink where hair was pressed down under strap, disc or goggles: it would show as broken dashes
     d_ = np.linalg.norm(p_['P'] - p_['P0'], axis=1) if p_['name'].startswith('Fringe') else None; p_.pop('P0', None)
     if d_ is not None: p_['lw'] = np.asarray(p_['lw']) * (1 - sm(.015, .06, d_))
+for p_ in C.parts:      # the sockets lie a little deeper towards the temples: in profile the eye stands as far behind the nose as on the turntable
+    if p_['name'].startswith(('Back', 'Fringe', 'Teal', 'Hair', 'Gog', 'Strap', 'Curl', 'Neck', 'Ear')): continue
+    X = p_['P']; X[:, 1] += .11 * np.exp(-((np.abs(X[:, 0]) - 1.02) / .40) ** 2 - ((X[:, 2] - .34) / .55) ** 2) * sm(.3, 0, X[:, 1])

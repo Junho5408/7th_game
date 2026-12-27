@@ -30,7 +30,7 @@ export function makePalette(pal, lines) {
       put(r, 0, cols[0], m.tip ? 3 : 1); put(r, 1, cols[1]); put(r, 2, cols[2]); put(r, 3, cols[3]); put(r, 4, thr, 0);
       if (m.tip) { put(r, 6, m.tip[0][1]); put(r, 7, m.tip[1][1]); }
     } else if (m.type === 'hair') { put(r, 0, null, 2); put(r, 4, null, m.cast); put(r, 5, [1, 0, 0]); }
-    else { put(r, 0, m.base, 0); put(r, 1, m.shade, m.lo); put(r, 2, m.spec ? m.spec[0] : null, m.hi); put(r, 3, null, m.spec ? m.spec[1] : 9); put(r, 4, null, m.cast); put(r, 5, [m.fill ? 1 : 0, m.proxy ? 1 : 0, m.name === 'Pearl' ? 1 : m.name === 'BrimLine' ? 2 : m.name === 'BrimLip' ? 4 : /^Tip(Blue|Sky|Gold)$/.test(m.name) ? 3 : m.name === 'Lock' ? -1 : 0]); }
+    else { put(r, 0, m.base, 0); put(r, 1, m.shade, m.lo); put(r, 2, m.spec ? m.spec[0] : null, m.hi); put(r, 3, null, m.spec ? m.spec[1] : 9); put(r, 4, null, m.cast); put(r, 5, [m.fill ? 1 : 0, m.proxy ? 1 : 0, m.name === 'Pearl' ? 1 : m.name === 'BrimLine' ? 2 : m.name === 'BrimLip' ? 4 : /^Tip(Blue|Sky|Gold)$/.test(m.name) ? 3 : m.name === 'Lock' ? -1 : /^(Tail(Navy|Star)|Shorts)$/.test(m.name) ? -2 : 0]); }
   });
   const t = new THREE.DataTexture(d, W, pal.length, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true;
   shared.uPal.value = t; shared.uLines.value = Array.from({ length: 8 }, (_, i) => new THREE.Vector3(...(lines[i] || lines[0])));
@@ -226,8 +226,8 @@ void main(){
   if (uAura > 0.) { // charged with the skill: a hot pink edge with gold sparks running along it
     float e = 1. - abs(dot(n, normalize(cameraPosition - vW))); vec3 q = vW * .9 + vec3(0., -uClock * 5., 0.); float sp = sin(q.x * 2.1 + sin(q.y * 1.3) * 2.) * sin(q.y * 1.9 + sin(q.z * 1.7) * 2.) * sin(q.z * 2.3 + q.x);
     c = mix(c, vec3(1., .03, .17), uAura * smoothstep(.42, .92, e) * .85); c = mix(c, vec3(1.5, .60, .10), uAura * smoothstep(.22, .50, sp) * smoothstep(.45, .75, e)); }
-  if (uRim > 0. && p5.y < .5) { float e = 1. - abs(dot(n, normalize(cameraPosition - vW))); c += vec3(.15, .13, .36) * uRim * (vRest.z < -9. && vRest.y > .3 ? uRimTail : 1.) * smoothstep(-.45, .0, n.y) * smoothstep(.58, .78, e) * smoothstep(.25, -.35, key); }
-  if (p5.z < -.5) { float e = 1. - abs(dot(normalize(vN), normalize(cameraPosition - vW))); c = mix(c, lin(236., 240., 250.), .62 * smoothstep(.66, .84, e) * smoothstep(-.15, .35, vN.y)); }      // a thin bright edge round her crown
+  if (uRim > 0. && p5.y < .5) { float e = 1. - abs(dot(n, normalize(cameraPosition - vW))); c += vec3(.15, .13, .36) * uRim * (p5.z < -1.5 ? .15 : 1.) * (vRest.z < -9. && vRest.y > .3 ? uRimTail : 1.) * smoothstep(-.45, .0, n.y) * smoothstep(.58, .78, e) * smoothstep(.25, -.35, key); }
+  if (p5.z < -.5 && p5.z > -1.5) { float e = 1. - abs(dot(normalize(vN), normalize(cameraPosition - vW))); c = mix(c, lin(236., 240., 250.), .62 * smoothstep(.66, .84, e) * smoothstep(-.15, .35, vN.y)); }      // a thin bright edge round her crown
   if (uGaze.w > 0. && (vMat == 13 || vMat == 32) && vRest.y < -.5 && abs(vRest.x) > .3 && c.g < c.r * .42 && c.b > c.g * 1.25) c *= mix(vec3(1.), vec3(.66, .54, .62), uGaze.w * smoothstep(.0, .12, c.b - c.g));
   if (uHush > 0.) { // the close shot on air: flushed skin, a beret of one deep wine red, quieter reds in the braid
     if (vMat == 13 || vMat == 32) { float pale = smoothstep(1., .25, length(vec2(vRest.x - .05, vRest.z + .78) / vec2(.62, .62))) * step(vRest.y, -.2) * step(-1.6, vRest.z); c *= mix(vec3(1.), mix(vec3(.965, .755, .885), vec3(.985, .885, .955), pale), uHush);

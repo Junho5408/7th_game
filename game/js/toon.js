@@ -16,7 +16,7 @@ export const shared = {
   uLight: { value: LIGHT }, uFill: { value: FILL }, uFaceLight: { value: L0 },
   uPal: { value: null }, uLines: { value: [] },
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowRange: { value: 1 }, uShadowTexel: { value: 1 / 2048 }, uShadowBias: { value: .02 },
-  uLineMin: { value: 0 }, uFarLine: { value: new THREE.Vector3(.58, .48, .56) }, uFistOpen: { value: 0 }, uFlash: { value: 0 }, uAura: { value: 0 }, uClock: { value: 0 }, uDim: { value: 0 }, uBurn: { value: 0 }, uTip: { value: 0 }, uDimRim: { value: new THREE.Color(.10, .32, 1.) }, uRim: { value: 0 }, uGraze: { value: .1 }, uFlashColor: { value: new THREE.Color(1, 0.05, 0.12) },
+  uLineMin: { value: 0 }, uFarLine: { value: new THREE.Vector3(.58, .48, .56) }, uFistOpen: { value: 0 }, uFlash: { value: 0 }, uAura: { value: 0 }, uClock: { value: 0 }, uDim: { value: 0 }, uBurn: { value: 0 }, uTip: { value: 0 }, uDimRim: { value: new THREE.Color(.10, .32, 1.) }, uRim: { value: 0 }, uRimTail: { value: 1 }, uGraze: { value: .1 }, uFlashColor: { value: new THREE.Color(1, 0.05, 0.12) },
 };
 
 // one row of eight texels per material
@@ -85,7 +85,7 @@ float n2(vec2 p){ return .5 * sn2(p) + .5; }
 const FRAG = /* glsl */`
 #include <common>
 precision highp int;
-uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform vec3 uLips; uniform vec4 uGaze, uPress; uniform vec3 uPressed; uniform sampler2D uEye; uniform float uFistOpen, uFlash, uTip, uCheek, uWink, uSquint, uGrin, uSulk, uHush, uAsh, uGraze, uRim, uAura, uClock, uDim, uBurn, uWarm; uniform vec3 uDimRim;
+uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform vec3 uLips; uniform vec4 uGaze, uPress; uniform vec3 uPressed; uniform sampler2D uEye; uniform float uFistOpen, uFlash, uTip, uCheek, uWink, uSquint, uGrin, uSulk, uHush, uAsh, uGraze, uRim, uRimTail, uAura, uClock, uDim, uBurn, uWarm; uniform vec3 uDimRim;
 varying vec3 vN, vRaw, vRest, vW; varying vec2 vUv2; flat varying int vMat;
 ${SHADOW_GLSL}
 #ifdef HAIR
@@ -223,7 +223,7 @@ void main(){
   if (uAura > 0.) { // charged with the skill: a hot pink edge with gold sparks running along it
     float e = 1. - abs(dot(n, normalize(cameraPosition - vW))); vec3 q = vW * .9 + vec3(0., -uClock * 5., 0.); float sp = sin(q.x * 2.1 + sin(q.y * 1.3) * 2.) * sin(q.y * 1.9 + sin(q.z * 1.7) * 2.) * sin(q.z * 2.3 + q.x);
     c = mix(c, vec3(1., .03, .17), uAura * smoothstep(.42, .92, e) * .85); c = mix(c, vec3(1.5, .60, .10), uAura * smoothstep(.22, .50, sp) * smoothstep(.45, .75, e)); }
-  if (uRim > 0. && p5.y < .5) { float e = 1. - abs(dot(n, normalize(cameraPosition - vW))); c += vec3(.15, .13, .36) * uRim * smoothstep(-.45, .0, n.y) * smoothstep(.58, .78, e) * smoothstep(.25, -.35, key); }
+  if (uRim > 0. && p5.y < .5) { float e = 1. - abs(dot(n, normalize(cameraPosition - vW))); c += vec3(.15, .13, .36) * uRim * (vRest.z < -9. && vRest.y > .3 ? uRimTail : 1.) * smoothstep(-.45, .0, n.y) * smoothstep(.58, .78, e) * smoothstep(.25, -.35, key); }
   if (uGaze.w > 0. && (vMat == 13 || vMat == 32) && vRest.y < -.5 && abs(vRest.x) > .3 && c.g < c.r * .42 && c.b > c.g * 1.25) c *= mix(vec3(1.), vec3(.66, .54, .62), uGaze.w * smoothstep(.0, .12, c.b - c.g));
   if (uHush > 0.) { // the close shot on air: flushed skin, a beret of one deep wine red, quieter reds in the braid
     if (vMat == 13 || vMat == 32) { float pale = smoothstep(1., .25, length(vec2(vRest.x - .05, vRest.z + .78) / vec2(.62, .62))) * step(vRest.y, -.2) * step(-1.6, vRest.z); c *= mix(vec3(1.), mix(vec3(.965, .755, .885), vec3(.985, .885, .955), pale), uHush);

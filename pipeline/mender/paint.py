@@ -12,18 +12,18 @@ def face(lid=False):
     for s in (1, -1):
         m = (lambda P: P) if s > 0 else MI; e = lambda P, **k: N(m(P))
         # white of the eye
-        p.poly(e([(368, 626), (374, 616), (386, 609), (400, 606), (420, 606), (436, 612), (451, 622), (454, 636), (449, 648), (436, 659), (424, 667), (404, 670), (388, 666), (378, 656), (372, 643)]), (251, 250, 251), smooth=8, blur=.5)
+        p.poly(e([(368, 626), (374, 616), (386, 609), (400, 606), (420, 606), (436, 612), (451, 622), (453, 635), (447, 645), (436, 653), (424, 659), (404, 661), (388, 658), (379, 650), (372, 639)]), (251, 250, 251), smooth=8, blur=1.1)
         p.poly(e([(424, 607), (440, 612), (450, 626), (450, 642), (445, 646), (443, 632), (436, 621), (427, 612)]), (196, 186, 194), smooth=6, blur=1.2, alpha=.85); p.poly(e([(370, 624), (378, 613), (392, 607), (386, 616), (379, 626), (374, 632)]), (206, 196, 202), smooth=6, blur=1, alpha=.7)
         # iris
-        cx = m([(405, 0)])[0][0]; cy = 638.5; g = Image.new('L', p.im.size, 0); q = p.p([(cx - 28, -cy + 30.2), (cx + 28, -cy - 30.2)]); ImageDraw.Draw(g).ellipse((*q[0], *q[1]), fill=255); clip = np.asarray(g)
-        p.disc(cx, -cy, 28.9, 31.1, (70, 40, 24)); 
+        cx = m([(405, 0)])[0][0]; cy = 636.8; g = Image.new('L', p.im.size, 0); q = p.p([(cx - 26.6, -cy + 29.4), (cx + 26.6, -cy - 29.4)]); ImageDraw.Draw(g).ellipse((*q[0], *q[1]), fill=255); clip = np.asarray(g)
+        p.disc(cx, -cy, 27.5, 30.3, (70, 40, 24)); 
         def iris(X, Y, a):
             y = -Y; x = X - cx; t = np.stack([np.interp(y, [607, 618, 632, 645, 652, 668], c) for c in ((146, 176, 202, 236, 250, 254), (88, 114, 134, 172, 214, 236), (38, 52, 60, 78, 118, 146))], -1); d = np.sqrt((x / 28) ** 2 + ((y - cy) / 32) ** 2); k = np.clip((d - .80) / .2, 0, 1)[..., None]; t = t * (1 - .42 * k * k)
             sh = np.clip((625 - y - .012 * x * x) / 12, 0, 1)[..., None]; t = t * (1 - .30 * sh); return np.where((clip > 127)[..., None], t, a)
         p.field(iris)
         p.poly([(cx + a, -b) for a, b in ((-20, 648), (-10, 646), (0, 650), (10, 646), (20, 648), (17, 658), (8, 666), (0, 668), (-8, 666), (-17, 658))], (255, 240, 160), smooth=6, blur=2, alpha=.75)
         for k in range(12):       # the clock ring
-            a = math.radians(30 * k); r0, r1 = (.76, .90) if k % 3 else (.68, .91); p.pen([(cx + 27.5 * r0 * math.sin(a), -cy + 31.5 * r0 * math.cos(a)), (cx + 27.5 * r1 * math.sin(a), -cy + 31.5 * r1 * math.cos(a))], .95 if k % 3 else 1.25, (120, 72, 32), smooth=0, alpha=.55)
+            a = math.radians(30 * k); r0, r1 = (.76, .90) if k % 3 else (.68, .91); a += .09 * math.sin(k * 2.4); p.poly([(cx + 26 * r_ * math.sin(a + d_), -cy + 28.8 * r_ * math.cos(a + d_)) for r_, d_ in ((.92, -.13), (.92, .13), (r0 - .22 + .08 * math.sin(k * 1.7), .0))], (150, 88, 30), blur=.9, alpha=.62)
         p.disc(cx, -cy, 4.0, 8.8, (66, 40, 28), blur=.7); p.disc(cx, -cy, 2.6, 7.0, (104, 76, 58), blur=.8, alpha=.7); p.pen([(cx, -cy + 10), (cx, -cy + 7)], [.3, 1.2], (74, 46, 34), smooth=0); p.pen([(cx, -cy - 7), (cx, -cy - 10)], [1.2, .3], (62, 38, 30), smooth=0)
         p.disc(cx - 14.5, -621.5, 7.2, 7.8, (255, 255, 255), blur=.4); p.disc(cx + 13, -655, 3.0, 3.4, (255, 252, 232), blur=.6, alpha=.9)
         # lash
@@ -35,7 +35,7 @@ def face(lid=False):
         p.pen(e([(390, 668.8), (404, 671), (418, 669)]), [.3, .9, .3], (120, 84, 76), alpha=.55)
         p.pen(e([(364, 607), (373, 596), (385, 590), (400, 587.6), (418, 587.6)]), [.3, 1.0, 1.3, 1.0, .3], (128, 82, 70), alpha=.9)
         p.poly(e([(366, 584), (376, 577), (388, 575.5), (395, 579), (384, 583), (374, 587)]), (214, 158, 144), smooth=6, blur=2.6, alpha=.65)
-    p.box = (box0[0], box0[1], box0[2] + 4, box0[3] + 4); p.poly([(322.5, -682.5), (325, -690), (322.5, -698), (317.5, -701), (314.5, -697), (316, -689)], (255, 251, 246), smooth=6, blur=.9); p.pen([(322, -704), (322.6, -707), (322, -710.5)], [.4, 1.2, .3], (112, 70, 62))
+    p.box = (box0[0], box0[1], box0[2] + 4, box0[3] + 4); p.poly([(322.5, -682.5), (325, -690), (322.5, -698), (317.5, -701), (314.5, -697), (316, -689)], (255, 251, 246), smooth=6, blur=.9) if 0 else 0; p.pen([(322, -704), (322.6, -707), (322, -710.5)], [.4, 1.2, .3], (112, 70, 62))
     # mouth
     p.box = (box0[0], box0[1], box0[2] + 8, box0[3] + 8)
     p.pen(N([(286.5, 750), (294, 752.6), (305, 754.0), (321, 754.6), (337, 754.0), (348, 752.6), (355.5, 750)]), [.9, 1.0, .85, .75, .85, 1.0, .9], (198, 128, 112)); p.pen(N([(284, 748.6), (288.5, 751), (297, 753.2)]), [1.2, 1.7, .3], (92, 60, 58)); p.pen(N([(358, 748.6), (353.5, 751), (345, 753.2)]), [1.2, 1.7, .3], (92, 60, 58))
@@ -129,8 +129,8 @@ def dial():
 def hairmap(locks, src, teal=False):
     """One picture for all the locks: each is laid over the ones before it, light above, dark wedges climbing from its points."""
     import locks as K
-    p = Paint(4096, 2048, (K.A0, K.A1, K.Z0, K.Z1), TA if teal else (165, 169, 182), 1); r = np.random.default_rng(5)
-    LT, MID, DK, LN = ((31, 104, 128), (22, 88, 112), (13, 62, 86), (10, 44, 64)) if teal else ((169, 173, 185), (141, 147, 167), (114, 120, 144), (80, 86, 114))
+    p = Paint(4096, 2048, (K.A0, K.A1, K.Z0, K.Z1), TA if teal else (160, 164, 178), 1); r = np.random.default_rng(5)
+    LT, MID, DK, LN = ((31, 104, 128), (22, 88, 112), (13, 62, 86), (10, 44, 64)) if teal else ((163, 167, 181), (136, 141, 163), (111, 116, 142), (80, 86, 114))
     for k in locks:
         a, z, S, _, _ = K.lock_grid(k); fr = k['kind'] == 'F'; hem = np.c_[a[-1], z[-1]]; out = np.vstack([np.c_[a[:, 0], z[:, 0]], hem, np.c_[a[::-1, -1], z[::-1, -1]]])
         xs = p.p(out); X, Y = np.array(xs).T; x0, x1, y0, y1 = max(0, int(X.min()) - 40), min(p.im.size[0], int(X.max()) + 40), max(0, int(Y.min()) - 40), min(p.im.size[1], int(Y.max()) + 40); g = Paint(1, 1, (0, 1, 0, 1), ss=1); g.kx, g.ky = p.kx, p.ky; g.box = (p.box[0] + x0 / p.kx, 0, 0, p.box[3] - y0 / p.ky); g.im = p.im.crop((x0, y0, x1, y1))
@@ -148,8 +148,9 @@ def hairmap(locks, src, teal=False):
             zh = z[-1, 0 if s_ == 0 else -1]; c_ = 0 if s_ == 0 else -1; e, q = a[:, c_] + d_ * .28, z[:, c_]; w = np.interp(q, [zh, .9, 1.6, 2.9, 3.3], [.5, .9, 1.3, 1.1, .1]) * (.6 if fr else 1); g.poly([*zip(e, q)] + [*zip((e + d_ * w)[::-1], q[::-1])], MID if fr or teal else (128, 134, 158), alpha=.8, mask=m, blur=.006)
             g.pen([*zip(e, q)], np.interp(q[::-1], [zh, .3, 1.4, 2.4, 3.3], [.007, .007, .006, .004, .001])[::-1], LN, smooth=0, mask=m)
         g.pen(hem, .008, LN, smooth=0, mask=m); p.im.paste(g.im, (x0, y0))
+    p.poly([(K.A0, K.Z0), (K.A0 + 8, K.Z0), (K.A0 + 8, K.Z0 + .16), (K.A0, K.Z0 + .16)], DK)      # a plain patch for the cut sides of the locks
     if not teal:
-        b_ = [(113, 1.05), (125, 1.2), (140, 1.4), (155, 1.53), (170, 1.6), (190, 1.6), (210, 1.5), (225, 1.35), (240, 1.17), (249, 1.07)]; p.poly([(a, z + .1) for a, z in b_] + [(a, z - .13) for a, z in b_[::-1]], (126, 133, 163), blur=.012, alpha=.75)      # under the strap
+        b_ = [(113, 1.05), (125, 1.2), (140, 1.4), (155, 1.53), (170, 1.6), (190, 1.6), (210, 1.5), (225, 1.35), (240, 1.17), (249, 1.07)]; p.poly([(a, z + .1) for a, z in b_] + [(a, z - .045) for a, z in b_[::-1]], (126, 133, 163), blur=.022, alpha=.6)      # under the strap
         for E in ([(6, 2.6), (12, 2.36), (24, 2.20), (38, 2.18), (52, 2.12), (60, 1.95), (67, 1.66)], [(341, 2.36), (330, 2.18), (318, 2.16), (308, 2.02), (297, 1.62), (292, 1.45)]): p.poly(E + [(E[-1][0], 3.2), (E[0][0], 3.2)], (126, 133, 160), blur=.02, alpha=.7)      # under the goggles and their straps
         def bat(c, w, z, h, t=0.):      # a light: a row of hollows, drawn out into points where they meet
             m_ = 1 + int(w > 4); h = h * .85; w = w * 1.08; k_ = np.r_[-1, np.sort(np.linspace(-1, 1, m_ + 1)[1:-1] + r.uniform(-.25, .25, m_ - 1)), 1]; uq = r.uniform(.25, 1.15, m_ + 1) * h; dq = r.uniform(.25, 1.35, m_ + 1) * h; uq[[0, -1]] *= r.uniform(.6, 1.3, 2); U, D = [], []

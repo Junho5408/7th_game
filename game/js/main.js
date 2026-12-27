@@ -4,7 +4,7 @@ const WHO = document.body.dataset.who || 'rabbit', $ = s => document.querySelect
 const fail = m => { $('#load p').textContent = m; $('#load').classList.add('err'); };
 let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: $('#view'), antialias: true, powerPreference: 'high-performance' }); } catch { fail('이 브라우저에서 3D(WebGL2)를 켤 수 없어요. 다른 브라우저로 열어 주세요.'); throw new Error('no webgl'); }
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 3, 3200), spots = [[0, -62], [-46, -96], [46, -96], [-150, 30], [150, 30], [0, 190]], blobs = spots.map(() => new THREE.Vector3()); const stage = new Stage(scene, blobs);
-const cards = new Cards(scene), fx = new Fx(scene), holo = fx.holo = new Holo(scene, fx), light = new LightDepth(touch ? 1536 : 2048, 28); shared.uLineMin.value = .00085; shared.uRim.value = 1; renderer.info.autoReset = false;
+const cards = new Cards(scene), fx = new Fx(scene), holo = fx.holo = new Holo(scene, fx), light = new LightDepth(touch ? 1536 : 2048, 28); shared.uLineMin.value = .00085; shared.uRim.value = 1; if (WHO === 'mender') shared.uRimTail.value = .4; renderer.info.autoReset = false;
 let scale = 1, baseFov = 38; const size = () => { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(touch ? devicePixelRatio || 1 : Math.max(1.5, devicePixelRatio || 1), 2) * scale); renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = baseFov = w < h ? 50 : 38; cam.updateProjectionMatrix(); if (film) film.size(w, h); }; let film = null; addEventListener('resize', () => { size(); draw(); }); size();
 
 const view = { yaw: -.17, pitch: .02, dist: 66, zoom: 80, at: new THREE.Vector3(0, 17, 0) }; let kos = 0, nth = 0;

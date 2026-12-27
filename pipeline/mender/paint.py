@@ -8,8 +8,10 @@ def face(lid=False, cast=()):
     p.disc(384, -700, 34, 20, (250, 194, 176), blur=14, alpha=.36); p.disc(258, -700, 34, 20, (250, 194, 176), blur=14, alpha=.36)
     if lid: return p
     p.poly([(140, -500), (500, -500), (500, -584), (440, -580), (400, -592), (360, -612), (321, -634), (282, -612), (242, -592), (200, -580), (140, -584)], (238, 192, 172), blur=7, alpha=.38)      # the fringe throws a soft shade on the brow
-    for c_, g_ in (((240, 190, 164), 4.6), ((229, 160, 130), 2.7)):      # and each lock its own clear warm shade beside it
-        for Q_ in cast: c0 = np.mean(Q_, 0); p.pen([*Q_, Q_[0]], g_, c_, smooth=0, blur=.35 if g_ < 3 else 1.3); p.poly(Q_, c_)
+    if cast:      # and each lock its own clear warm shade beside it: a band along its edge, not all that lies behind it
+        U = Image.new('L', p.im.size, 0); D_ = ImageDraw.Draw(U); [D_.polygon(p.p(Q_), fill=255) for Q_ in cast]; f_ = p.im.size[0] / 3072; B = np.asarray(U.filter(ImageFilter.GaussianBlur(24 * f_))).astype(float); O = np.asarray(U.filter(ImageFilter.GaussianBlur(9 * f_))).astype(float)
+        H_, W_ = O.shape; Y_ = (p.box[3] - (np.arange(H_) + .5) / p.ky)[:, None]; X_ = (p.box[0] + (np.arange(W_) + .5) / p.kx)[None]; band = np.clip((O - 14) / 26, 0, 1) * np.clip((252 - B) / 8, 0, 1) * np.clip((-583 - Y_) / 22, .12, 1) * np.clip((150 - np.abs(X_ - 321)) / 18, 0, 1);      # higher up and round the side it would stand alone on the bare skin when seen from beside
+        L1 = Image.fromarray((band * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(2.2 * f_)); under = Image.fromarray((np.clip((B - 40) / 120, 0, 1) * 150).astype('uint8')); p.im.paste(Image.new('RGB', p.im.size, (240, 192, 168)), (0, 0), under); p.im.paste(Image.new('RGB', p.im.size, (233, 170, 140)), (0, 0), L1.point(lambda v: int(v * .72)))
     box0 = p.box; p.box = (box0[0], box0[1], box0[2] + 7, box0[3] + 7)      # the eyes, a little lower than in the first sheet
     for s in (1, -1):
         m = (lambda P: P) if s > 0 else MI; e = lambda P, **k: N(m(P))
@@ -116,6 +118,12 @@ def strap():
 def gear():
     p = Paint(192, 192, (-1, 1, -1, 1), (146, 106, 54), 3); p.disc(0, 0, .93, .93, (112, 74, 30)); p.disc(0, 0, .86, .86, (142, 102, 48)); t = np.linspace(0, 2 * np.pi, 8 * 12 + 1)[:-1]; c = np.arange(len(t)) % 12
     p.disc(0, 0, .72, .72, (58, 38, 20)); [p.poly([(.70 * math.sin(a_ - .24), .70 * math.cos(a_ - .24)), (.70 * math.sin(a_ + .24), .70 * math.cos(a_ + .24)), (.12 * math.sin(a_ + 1.2), .12 * math.cos(a_ + 1.2)), (.12 * math.sin(a_ - 1.2), .12 * math.cos(a_ - 1.2))], (206, 164, 92)) for a_ in np.arange(6) * 2 * np.pi / 6]; p.disc(0, 0, .17, .17, (206, 164, 92)); p.disc(0, 0, .09, .09, (96, 62, 26)); p.poly([(-.7, .3), (-.3, .75), (-.1, .8), (-.8, .1)], (252, 224, 140), blur=.04, alpha=.6); return p
+def starbtn():
+    """A coat button: a raised rim, a dark ring, a five-pointed star folded along its rays."""
+    p = Paint(192, 192, (-1, 1, -1, 1), (136, 96, 46), 3); p.disc(0, 0, .95, .95, (104, 68, 28)); p.disc(0, 0, .88, .88, (150, 108, 52)); p.disc(0, 0, .74, .74, (54, 35, 20)); q_ = lambda a_, r_: (r_ * math.sin(a_), r_ * math.cos(a_))
+    for i_ in range(5):
+        a_ = 2 * np.pi * i_ / 5; p.poly([(0, 0), q_(a_, .72), q_(a_ - np.pi / 5, .33)], (206, 160, 86)); p.poly([(0, 0), q_(a_, .72), q_(a_ + np.pi / 5, .33)], (140, 98, 46))
+    p.pen([q_(t_, .81) for t_ in np.linspace(-1.35, -.25, 9)], [.0, .045, .0], (240, 206, 132)); return p
 def sheet(w, h, box, bg, ops):
     """A picture made of the strokes body.py works out: ('poly', points, colour, blur, alpha) | ('pen', points, widths, colour, alpha) | ('disc', x, y, a, b, colour, blur, alpha)."""
     p = Paint(w, h, box, bg, 2)
@@ -147,15 +155,16 @@ def hairmap(locks, src, teal=False):
         g_ = 'F' if fr else k['kind'][0]
         if teal:
             for h_ in (-.35, -.6, -.8): g.poly([(K.A0, h_), (K.A1, h_), (K.A1, 3), (K.A0, 3)], DK, mask=m, blur=.10, alpha=.45)      # deep under the hair, clearer at the points
-            for j_ in range(n * 3): s_ = (j_ + .5 + .3 * r.uniform(-1, 1)) / (n * 3); zh = float(np.interp(s_, S, z[-1])); q = np.linspace(zh + r.uniform(.55, 1.0), zh + r.uniform(.04, .22), 14); g.pen([*zip(at(np.full(14, s_), q), q)], r.uniform(.010, .026) * np.sin(np.pi * np.linspace(.03, .97, 14)), (12, 66, 90) if j_ % 3 else (24, 90, 114), smooth=0, alpha=.5, mask=m, blur=.003)
+            nn_ = n if k['name'] == 'T0' else n * 3
+            for j_ in range(nn_): s_ = (j_ + .5 + .3 * r.uniform(-1, 1)) / nn_; zh = float(np.interp(s_, S, z[-1])); q = np.linspace(zh + r.uniform(.55, 1.0), zh + r.uniform(.04, .22), 14); g.pen([*zip(at(np.full(14, s_), q), q)], r.uniform(.010, .026) * np.sin(np.pi * np.linspace(.03, .97, 14)), (12, 66, 90) if j_ % 3 else (24, 90, 114), smooth=0, alpha=.5, mask=m, blur=.003)
         else:      # broad light leaves and the shade between them, as listed in locks.py
             for d_ in (0, 360) if fr else (0,):
                 for P_ in K.SHADE[g_]: g.poly([(x_ + d_, z_) for x_, z_ in P_], (122, 128, 154), mask=m, blur=.006, alpha=.95 if not fr else .7)
-                for L_, w_ in K.STROKE[g_]: g.pen([(x_ + d_, z_) for x_, z_ in L_], w_ * .60 * np.array([.02, .35, .7, .95, 1, .95, .75, .4, .02]), (121, 126, 154), smooth=8, mask=m, blur=.007, alpha=.85 if not fr else .7)
+                for L_, w_ in K.STROKE[g_]: g.pen([(x_ + d_, z_) for x_, z_ in L_], w_ * .60 * np.array([.02, .35, .7, .95, 1, .95, .75, .4, .02]), (121, 126, 154), smooth=8, mask=m, blur=.007, alpha=(.55 if g_ == 'S' else .85) if not fr else .7)
             if not fr:
-                for h_ in (.25, .05, -.15, -.35, -.6): g.poly([(K.A0, h_), (K.A1, h_), (K.A1, K.Z0), (K.A0, K.Z0)], (102, 107, 134), mask=m, blur=.09, alpha=.045)      # it deepens toward the points
+                for h_ in (.25, .05, -.15, -.35, -.6): g.poly([(K.A0, h_), (K.A1, h_), (K.A1, K.Z0), (K.A0, K.Z0)], (102, 107, 134), mask=m, blur=.09, alpha=.026)      # it deepens toward the points
         zz = np.linspace(z[0, 0], 1, 2)
-        for i in range(max(1, n // 2) if teal else 0):      # fine hair lines
+        for i in range(max(1, n // 2) if teal and k['name'] != 'T0' else 0):      # fine hair lines
             s_ = (i + .5 + .3 * r.uniform(-1, 1)) / max(1, n // 2); zh = float(np.interp(s_, S, z[-1])); q = np.linspace(min(3.0, z[0, 0]) - r.uniform(.2, 1.2) * (1 if z[0, 0] > 2 else .2), zh + r.uniform(.05, .5), 18); g.pen([*zip(at(np.full(18, s_), q), q)], [.001, .006, .001], MID if not teal else DK, smooth=0, alpha=.06 if k['kind'] == 'B' else .10 if k['kind'] == 'S' else .30, mask=m)
         for s_, d_ in ((0., 1), (1., -1)):      # the edge: a soft shade over the crown, an ink line below
             zh = z[-1, 0 if s_ == 0 else -1]; c_ = 0 if s_ == 0 else -1; e, q = a[:, c_] + d_ * .28, z[:, c_]; w = np.interp(q, [zh, .9, 1.6, 2.3, 2.8, 3.1, 3.4], [.7, .7, .8, 1.7, 1.4, .4, 0]) * (.28 if fr or teal else .7 if k['kind'] == 'S' else 1) * r.uniform(.6, 1.25); (fr or teal) and g.poly([*zip(e, q)] + [*zip((e + d_ * w)[::-1], q[::-1])], MID if fr or teal else (138, 141, 160), alpha=.7, mask=m, blur=.012)

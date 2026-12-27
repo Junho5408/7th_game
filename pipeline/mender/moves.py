@@ -127,7 +127,7 @@ def make(C):
         if t > .34: u = min(1., (t - .34) / .90); q = halt(float(np.interp(.12 * u * (2 - u) + .88 * u * u * (3 - 2 * u), ha_, hs_))); o.update({k: q[k] for k in SP_ if k in q}); b_ = max(0., t - 1.20) / .16; o['gd'] = nrm(o['gd'] + V(0, 0, .13 * math.sin(math.pi * b_)) * (b_ < 1))      # it lands on her shoulder and springs once
         return o
     def stop(T, v=108, t0=.24, r=1.72, low=1.):
-        t = T if T < t0 else t0 + (T - t0) * r; o = swing(t); o['gp'] = o['gp'] + V(-2.4, -.4, 3.2) * (sm(.84, 1.02, t) * sm(1.34, 1.14, t)); o['move'] = o['move'] * V(1, 1, low); a = gone(T, v); o['footR'] = V(-1.9, -.9 - a - 1.8 * (1 - sm(.7, 1.2, t)), G + .0); o['footR'][1] = -.9 - a; u = sm(.52, 1.0, t); b = 8.4 - a * sm(0, .1, T); o['footL'] = V(2.6 + (1.55 - 2.6) * u, b + (.6 - b) * u, G + 1.7 * (1 - u) + 1.5 * (1 - sm(0, .09, t)) + .9 * math.sin(math.pi * u)); return o
+        t = T if T < t0 else t0 + (T - t0) * r; o = swing(t); o['gp'] = o['gp'] + V(0., -2.8, 5.6) * (sm(.84, 1.02, t) * sm(1.34, 1.14, t)); o['move'] = o['move'] * V(1, 1, low); a = gone(T, v); o['footR'] = V(-1.9, -.9 - a - 1.8 * (1 - sm(.7, 1.2, t)), G + .0); o['footR'][1] = -.9 - a; u = sm(.52, 1.0, t); b = 8.4 - a * sm(0, .1, T); o['footL'] = V(2.6 + (1.55 - 2.6) * u, b + (.6 - b) * u, G + 1.7 * (1 - u) + 1.5 * (1 - sm(0, .09, t)) + .9 * math.sin(math.pi * u)); return o
     A.clip('Stop', .90, stop); A.clip('Halt', .84, lambda T: stop(T, 86, .12, 1.74, .72))
     # ---------------------------------------------------------------- the spear: a wide sweep, a lunge, a spin overhead that comes down
     wide = dict(footL=(2.8, -9.8, G), fpL=(0, 6), footR=(-2.6, 9.4, G), fpR=(0, -74), knL=(.3, -1, 0), knR=(-1, -.35, 0))

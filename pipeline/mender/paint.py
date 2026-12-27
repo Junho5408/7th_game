@@ -1,6 +1,6 @@
 """Pictures of the star-clock mender. Face and ear are drawn in the pixels of the head sheet (x right, y down as negative numbers)."""
 from shape import *
-SKIN, SKIN2 = (241, 209, 188), (217, 150, 127)
+SKIN, SKIN2 = (241, 207, 184), (217, 150, 127)
 N = lambda P: [(x, -y) for x, y in P]
 MI = lambda P: [(642 - x, y) for x, y in P]
 def face(lid=False, cast=()):
@@ -10,8 +10,8 @@ def face(lid=False, cast=()):
     p.poly([(140, -500), (500, -500), (500, -588), (440, -590), (400, -604), (360, -622), (321, -632), (282, -622), (242, -604), (200, -590), (140, -588)], (238, 192, 172), blur=9, alpha=.16)
     if cast:      # and each lock its own clear warm shade beside it: a band along its edge, not all that lies behind it
         U = Image.new('L', p.im.size, 0); D_ = ImageDraw.Draw(U); [D_.polygon(p.p(Q_), fill=255) for Q_ in cast]; f_ = p.im.size[0] / 3072; B = np.asarray(U.filter(ImageFilter.GaussianBlur(24 * f_))).astype(float); O = np.asarray(U.filter(ImageFilter.GaussianBlur(9 * f_))).astype(float)
-        H_, W_ = O.shape; Y_ = (p.box[3] - (np.arange(H_) + .5) / p.ky)[:, None]; X_ = (p.box[0] + (np.arange(W_) + .5) / p.kx)[None]; band = np.clip((O - 14) / 26, 0, 1) * np.clip((-583 - Y_) / 22, 0, 1) * np.clip((150 - np.abs(X_ - 321)) / 18, 0, 1);      # higher up and round the side it would stand alone on the bare skin when seen from beside
-        L1 = Image.fromarray((band * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(2.2 * f_)); under = Image.fromarray((np.clip((B - 40) / 120, 0, 1) * 26).astype('uint8')); p.im.paste(Image.new('RGB', p.im.size, (240, 192, 168)), (0, 0), under); p.im.paste(Image.new('RGB', p.im.size, (233, 170, 140)), (0, 0), L1.point(lambda v: int(v * .22)))
+        H_, W_ = O.shape; Y_ = (p.box[3] - (np.arange(H_) + .5) / p.ky)[:, None]; X_ = (p.box[0] + (np.arange(W_) + .5) / p.kx)[None]; band = np.clip((O - 50) / 40, 0, 1) * np.clip((-560 - Y_) / 22, 0, 1) * np.clip((150 - np.abs(X_ - 321)) / 18, 0, 1);      # higher up and round the side it would stand alone on the bare skin when seen from beside
+        L1 = Image.fromarray((band * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(2.2 * f_)); under = Image.fromarray((np.clip((B - 40) / 120, 0, 1) * 26).astype('uint8')); p.im.paste(Image.new('RGB', p.im.size, (240, 192, 168)), (0, 0), under); p.im.paste(Image.new('RGB', p.im.size, (232, 164, 132)), (0, 0), L1.point(lambda v: int(v * .55)))
     box0 = p.box; p.box = (box0[0], box0[1], box0[2] + 7, box0[3] + 7)      # the eyes, a little lower than in the first sheet
     for s in (1, -1):
         m = (lambda P: P) if s > 0 else MI; e = lambda P, **k: N(m(P))
@@ -19,10 +19,10 @@ def face(lid=False, cast=()):
         p.poly(e([(368, 626), (374, 616), (386, 609), (400, 606), (420, 606), (436, 612), (451, 622), (453, 635), (447, 645), (436, 653), (424, 659), (404, 661), (388, 658), (379, 650), (372, 639)]), (243, 241, 245), smooth=8, blur=1.1)
         p.poly(e([(419, 610), (436, 615), (446, 621), (451, 630), (450.5, 640), (446, 632), (439, 625), (430, 620), (420, 617.5)]), (180, 180, 196), smooth=5, blur=.6, alpha=.95); p.poly(e([(371, 628), (380, 619), (392, 612), (388, 619), (380, 626), (375, 631)]), (192, 188, 202), smooth=6, blur=.9, alpha=.8)
         # iris
-        cx = m([(405, 0)])[0][0]; cy = 639.6; g = Image.new('L', p.im.size, 0); q = p.p([(cx - 24.9, -cy + 29.4), (cx + 24.9, -cy - 29.4)]); ImageDraw.Draw(g).ellipse((*q[0], *q[1]), fill=255); clip = np.asarray(g)
-        p.disc(cx, -cy, 26.4, 30.8, (58, 34, 24)); 
+        cx = m([(405, 0)])[0][0]; cy = 639.6; g = Image.new('L', p.im.size, 0); q = p.p([(cx - 26.7, -cy + 29.4), (cx + 26.7, -cy - 29.4)]); ImageDraw.Draw(g).ellipse((*q[0], *q[1]), fill=255); clip = np.asarray(g)
+        p.disc(cx, -cy, 28.3, 30.8, (58, 34, 24)); 
         def iris(X, Y, a):
-            y = -Y; x = X - cx; t = np.stack([np.interp(y, [607, 618, 632, 645, 652, 668], c) for c in ((112, 146, 190, 232, 249, 254), (62, 86, 122, 170, 214, 236), (28, 36, 50, 76, 118, 146))], -1); d = np.sqrt((x / 26.4) ** 2 + ((y - cy) / 32.8) ** 2); k = np.clip((d - .80) / .2, 0, 1)[..., None]; t = t * (1 - .42 * k * k)
+            y = -Y; x = (X - cx) / 1.07; t = np.stack([np.interp(y, [607, 618, 632, 645, 652, 668], c) for c in ((108, 138, 176, 216, 240, 250), (62, 84, 116, 158, 204, 230), (30, 38, 50, 70, 108, 140))], -1); d = np.sqrt((x / 26.4) ** 2 + ((y - cy) / 32.8) ** 2); k = np.clip((d - .80) / .2, 0, 1)[..., None]; t = t * (1 - .42 * k * k)
             th = np.arctan2(x / 28, (cy - y) / 32); sc = np.floor((th + .10 * np.sin(5 * th)) / (2 * np.pi) * 17).astype(int) % 17; f_ = np.array([.5, -.7, .2, 1., -.4, .6, -1., .3, .9, -.6, .4, -.9, .8, -.2, 1., -.8, .1])[sc]; r0_ = np.array([.42, .60, .36, .55, .46, .64, .40, .58, .34, .52, .62, .44, .56, .38, .50, .60, .45])[sc]; t = t * (1 + (.19 * f_ * np.clip((d - r0_) / .06, 0, 1) * np.clip((.97 - d) / .05, 0, 1))[..., None]) + np.array([14., 12., 2.]) * (np.clip(f_, 0, 1) * np.clip((d - r0_) / .06, 0, 1) * np.clip((.95 - d) / .05, 0, 1))[..., None]      # cut like a stone: crisp facets
             sh = np.clip((633 - y - .012 * x * x) / 18, 0, 1)[..., None]; t = t * (1 - .40 * sh); return np.where((clip > 127)[..., None], t, a)
         p.field(iris)
@@ -40,7 +40,8 @@ def face(lid=False, cast=()):
         p.pen(e([(388, 667.6), (396, 669.6), (405, 670.2), (418, 669.4)]), [.4, 1.3, 1.3, .3], (74, 46, 40))
         p.pen(e([(366.5, 609), (372, 602.5), (380, 597.4), (395, 592.8), (411, 592), (428, 595.6)]), [.3, 1.1, 1.3, 1.1, .8, .2], (96, 56, 50))
         p.poly(e([(369.5, 586.5), (373, 581.5), (379, 578), (386, 578.4), (393, 581.4), (400, 586), (390, 584.4), (380, 584.6)]), (196, 150, 134), smooth=6, blur=.8, alpha=.85)
-    p.box = (box0[0], box0[1], box0[2] + 4, box0[3] + 4); p.poly([(322.5, -682.5), (325, -690), (322.5, -698), (317.5, -701), (314.5, -697), (316, -689)], (255, 251, 246), smooth=6, blur=.9) if 0 else 0; p.pen([(321.4, -702.5), (322.8, -706.5), (322.6, -711.5)], [.2, .75, .2], (112, 70, 62))
+    p.box = (box0[0], box0[1], box0[2] + 4, box0[3] + 4); p.poly([(322.5, -682.5), (325, -690), (322.5, -698), (317.5, -701), (314.5, -697), (316, -689)], (255, 251, 246), smooth=6, blur=.9) if 0 else 0; p.pen([(318.0, -701.5), (319.4, -705.5), (319.2, -710.5)], [.2, .75, .2], (112, 70, 62))
+    p.poly([(314.6, -680), (316.8, -689), (316.6, -697), (314, -703.5), (310.2, -704), (308.6, -699), (310.2, -690)], (248, 226, 210), smooth=6, blur=.9)      # the light on the tip of her nose
     # mouth
     p.box = (box0[0], box0[1], box0[2] + 8, box0[3] + 8)
     p.pen(N([(286.5, 749.8), (294, 752.0), (305, 753.4), (321, 753.9), (337, 753.4), (348, 752.0), (355.5, 749.8)]), [.7, .75, .5, .35, .5, .75, .7], (208, 146, 128), alpha=.8); p.pen(N([(284.5, 748.0), (289, 750.6), (301, 752.9)]), [1.0, 1.35, .2], (74, 44, 42)); p.pen(N([(357.5, 748.0), (353, 750.6), (341, 752.9)]), [1.0, 1.35, .2], (74, 44, 42))
@@ -141,8 +142,8 @@ def dial():
 def hairmap(locks, src, teal=False):
     """One picture for all the locks: each is laid over the ones before it, light above, dark wedges climbing from its points."""
     import locks as K
-    p = Paint(4096, 2048, (K.A0, K.A1, K.Z0, K.Z1), TA if teal else (165, 171, 185), 2); r = np.random.default_rng(5)
-    LT, MID, DK, LN = ((25, 79, 103), (19, 69, 93), (13, 55, 78), (10, 42, 62)) if teal else ((165, 171, 185), (134, 140, 162), (108, 114, 137), (52, 54, 82))
+    p = Paint(4096, 2048, (K.A0, K.A1, K.Z0, K.Z1), TA if teal else (169, 174, 187), 2); r = np.random.default_rng(5)
+    LT, MID, DK, LN = ((25, 79, 103), (19, 69, 93), (13, 55, 78), (10, 42, 62)) if teal else ((169, 174, 187), (134, 140, 162), (108, 114, 137), (52, 54, 82))
     if not teal: p.poly([(60, K.Z0), (296, K.Z0), (296, .1), (60, .1)], (116, 121, 144)); p.poly([(279, 0), (300, 0), (300, 1.7), (279, 1.7)], (116, 121, 144), blur=.03); p.poly([(K.A0, K.Z0), (60, K.Z0), (60, .8), (K.A0, .8)], (138, 143, 164)); p.poly([(296, K.Z0), (K.A1, K.Z0), (K.A1, .8), (296, .8)], (138, 143, 164))      # what shows between two points is in shade
     for k in locks:
         a, z, S, _, _ = K.lock_grid(k); fr = k['kind'] == 'F'; hem = np.c_[a[-1], z[-1]]; out = np.vstack([np.c_[a[:, 0], z[:, 0]], hem, np.c_[a[::-1, -1], z[::-1, -1]]])

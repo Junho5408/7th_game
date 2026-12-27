@@ -30,7 +30,7 @@ export function makePalette(pal, lines) {
       put(r, 0, cols[0], m.tip ? 3 : 1); put(r, 1, cols[1]); put(r, 2, cols[2]); put(r, 3, cols[3]); put(r, 4, thr, 0);
       if (m.tip) { put(r, 6, m.tip[0][1]); put(r, 7, m.tip[1][1]); }
     } else if (m.type === 'hair') { put(r, 0, null, 2); put(r, 4, null, m.cast); put(r, 5, [1, 0, 0]); }
-    else { put(r, 0, m.base, 0); put(r, 1, m.shade, m.lo); put(r, 2, m.spec ? m.spec[0] : null, m.hi); put(r, 3, null, m.spec ? m.spec[1] : 9); put(r, 4, null, m.cast); put(r, 5, [m.fill ? 1 : 0, m.proxy ? 1 : 0, m.name === 'Pearl' ? 1 : m.name === 'BrimLine' ? 2 : m.name === 'BrimLip' ? 4 : /^Tip(Blue|Sky|Gold)$/.test(m.name) ? 3 : m.name === 'Lock' ? -1 : /^(Tail(Navy|Star)|Shorts)$/.test(m.name) ? -2 : 0]); }
+    else { put(r, 0, m.base, 0); put(r, 1, m.shade, m.lo); put(r, 2, m.spec ? m.spec[0] : null, m.hi); put(r, 3, null, m.spec ? m.spec[1] : 9); put(r, 4, null, m.cast); put(r, 5, [m.fill ? 1 : 0, m.proxy ? 1 : 0, m.name === 'Pearl' ? 1 : m.name === 'BrimLine' ? 2 : m.name === 'BrimLip' ? 4 : /^Tip(Blue|Sky|Gold)$/.test(m.name) ? 3 : /^LockC?$/.test(m.name) ? -1 : /^(Tail(Navy|Star)|Shorts)$/.test(m.name) ? -2 : 0]); }
   });
   const t = new THREE.DataTexture(d, W, pal.length, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true;
   shared.uPal.value = t; shared.uLines.value = Array.from({ length: 8 }, (_, i) => new THREE.Vector3(...(lines[i] || lines[0])));

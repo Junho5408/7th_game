@@ -1,6 +1,6 @@
 """Pictures of the star-clock mender. Face and ear are drawn in the pixels of the head sheet (x right, y down as negative numbers)."""
 from shape import *
-SKIN, SKIN2 = (245, 213, 192), (217, 150, 127)
+SKIN, SKIN2 = (241, 209, 188), (217, 150, 127)
 N = lambda P: [(x, -y) for x, y in P]
 MI = lambda P: [(642 - x, y) for x, y in P]
 def face(lid=False, cast=()):
@@ -171,7 +171,7 @@ def hairmap(locks, src, teal=False):
         for s_, d_ in ((0., 1), (1., -1)):      # the edge: a soft shade over the crown, an ink line below
             zh = z[-1, 0 if s_ == 0 else -1]; c_ = 0 if s_ == 0 else -1; e, q = a[:, c_] + d_ * .28, z[:, c_]; w = np.interp(q, [zh, .9, 1.6, 2.3, 2.8, 3.1, 3.4], [.7, .7, .8, 1.7, 1.4, .4, 0]) * (.28 if fr or teal else .7 if k['kind'] == 'S' else 1) * r.uniform(.6, 1.25); (fr or teal) and g.poly([*zip(e, q)] + [*zip((e + d_ * w)[::-1], q[::-1])], MID if fr or teal else (138, 141, 160), alpha=.7, mask=m, blur=.012)
             if k['kind'] in 'BS':      # beside every seam the hair falls away into a dark groove that opens towards the points
-                for wd_, al_ in ((2.6, .42), (1.2, .5)): f_ = np.interp(q, [zh, zh + .25, zh + .9, zh + 1.7, zh + 2.4], [.15, 1, .8, .35, 0]); g.poly([*zip(e, q)] + [*zip((e + d_ * wd_ * f_)[::-1], q[::-1])], (92, 97, 124), alpha=al_, mask=m, blur=.010)
+                for wd_, al_ in (((2.6, .42), (1.2, .5)) if k['kind'] == 'B' else ((2.0, .26), (.8, .5))): f_ = np.interp(q, [zh, zh + .25, zh + .9, zh + 1.7, zh + 2.4], [.15, 1, .8, .35, 0]); g.poly([*zip(e, q)] + [*zip((e + d_ * wd_ * f_)[::-1], q[::-1])], (92, 97, 124), alpha=al_, mask=m, blur=.010)
             if k['kind'] in 'BS':      # a seam shows as a line near the points; higher up only the main ones do
                 top_ = 2.1 if 'ink' not in k else max(k['ink'][int(s_)], zh + .02); g.pen([*zip(e, q)], np.interp(q[::-1], [zh, zh + .3, top_ - .4, top_], [.0012, .0042, .0036, .0016])[::-1] * (q < top_ + .02), LN, smooth=0, mask=m, alpha=.9); continue
             g.pen([*zip(e, q)], np.interp(q[::-1], [zh, zh + .25, max(1.0, zh + .8), 1.5, 2.3, 2.75, 3.0], [.0010, .0030, .0022, .002, .002, .0008, .0001])[::-1] * (q < k.get('ink', (9, 9))[int(s_)] + .02), LN, smooth=0, mask=m)

@@ -17,7 +17,7 @@ def bob(a, z, off=0.):
 def surf(a, z, off=0.):
     """The hair's surface all the way round: measured in front, one bell from the ears back."""
     a, z, off = np.broadcast_arrays(np.asarray(a, float), np.asarray(z, float), np.asarray(off, float)); k = sm(38, 66, np.abs((a + 180) % 360 - 180))[..., None]; return hair(a, z, off) * (1 - k) + bob(a, z, off) * k
-BELL = np.array([(-1.4, 2.10), (-1.1, 2.30), (-.8, 2.50), (-.45, 2.64), (-.15, 2.69), (.2, 2.64), (.45, 2.56), (.75, 2.40), (1.05, 2.28), (1.35, 2.15), (1.65, 2.03), (2.0, 1.92), (2.7, 1.62)]); BELL = np.c_[np.linspace(-1.4, 2.7, 80), np.interp(np.linspace(-1.4, 2.7, 80), BELL[:, 0], BELL[:, 1])]
+BELL = np.array([(-1.4, 2.10), (-1.1, 2.30), (-.8, 2.46), (-.45, 2.60), (-.15, 2.65), (.2, 2.60), (.45, 2.52), (.75, 2.40), (1.05, 2.28), (1.35, 2.15), (1.65, 2.03), (2.0, 1.92), (2.7, 1.62)]); BELL = np.c_[np.linspace(-1.4, 2.7, 80), np.interp(np.linspace(-1.4, 2.7, 80), BELL[:, 0], BELL[:, 1])]
 def addlock(k, mat, w8, box, line='lock', lw=.018):
     """One traced lock: a thin leaf on the hair's surface, a little fuller in the middle of every point, its tips turned in."""
     a, z, S, Th, w = locks.lock_grid(k); nt, n = z.shape; kind = k['kind']; mid = np.sqrt(np.clip(1 - (2 * S - 1) ** 2, 0, 1))[None]; Zh = z[-1]; Ah_ = a[-1]; H = np.array([h_[1] for h_ in k['hem']]); wide = np.clip(np.abs(a[:, -1:] - a[:, :1]) / 14, .15, 1)
@@ -39,7 +39,11 @@ def addlock(k, mat, w8, box, line='lock', lw=.018):
     if kind in 'BS': m_ = a % 360; o = o - (.12 * sm(.30, -1.15, z) + .05 * sm(.6, -.2, z) * sm(255, 235, m_)) * sm(118, 140, m_) * sm(262, 240, m_) - .12 * sm(1.2, .2, z) * sm(225, 242, m_) * sm(270, 254, m_)      # the tips at the back curl in to the neck
     if kind in 'BS':      # from the front and from behind its outline is one bell, read off the turntable: narrow under the strap, widest low down, turned in at the ends
         m_ = np.abs((a + 180) % 360 - 180); b_ = surf(a, z); r_ = np.hypot(b_[..., 0], b_[..., 1] - YC); bell = np.interp(z, BELL[:, 0], BELL[:, 1]) - r_ + .30 * k['lay'] + .03 * leaf * sm(.35, 1., w); k_ = sm(84, 95, m_) * sm(116, 100, m_) * sm(2.7, 1.9, z); o = o * (1 - k_) + bell * k_
-    if kind == 'S' and a.mean() > 180: o = o + .25 * sm(.55, 1.05, z) * sm(2.75, 2.2, z) * sm(290, 270, a)      # they lie over the end of the strap
+    if kind == 'S':      # the side locks lie on one smooth bell from the crown to the points: nothing dents it
+        m_ = np.abs((a + 180) % 360 - 180); b_ = surf(a, z); r_ = np.hypot(b_[..., 0], b_[..., 1] - YC); w_b = surf(np.where(a > 180, 360 - 120., 120.), z); r_b = np.hypot(w_b[..., 0], w_b[..., 1] - YC)
+        R_ = np.interp(z, BELL[:, 0], BELL[:, 1]); R_ = R_ - .13 * sm(.4, 1.2, z) * sm(2.4, 1.8, z) * sm(100, 90, m_); R_ = R_ + (r_ + .10 - R_) * sm(1.75, 2.6, z); R_ = R_ + .10 * sm(.45, 1.05, z) * sm(2.4, 1.8, z) * sm(95, 105, m_)      # over the end of the strap
+        R_ = R_ - (.40 * sm(100, 74, m_) * sm(2.4, .8, z) if a.mean() < 180 else 0); R_ = R_ - .36 * sm(88, 62, m_) * sm(1.9, .5, z) * (1 - .35 * sm(-.2, -1., z)); R_ = R_ + (r_ + .10 - R_) * sm(70, 50, m_); R_ = R_ + (np.minimum(r_, R_) + .07 - R_) * sm(114, 126, m_) * sm(1.0, .3, z)
+        o = R_ - r_ + .45 * k['lay'] + .025 * mid * sm(2.6, 1.2, z) - (.15 * sm(.35, .85, S)[None] * sm(-.35, .15, z) if k['name'] == 'S3' else 0); Th = Th * 0
     if kind == 'B': m_ = np.abs((a + 180) % 360 - 180); o = o - .26 * sm(-.25, -.95, z) * sm(102, 114, m_) * sm(150, 132, m_)      # the corners behind tuck in
     if kind == 'T': m_ = a % 360; o = o - .30 * sm(1.3, .3, z) * sm(118, 140, m_) * sm(270, 250, m_)      # nor does the under-hair come through where the locks close in
     if kind == 'T': o = o - .60 * sm(.6, 1.1, z) * sm(272, 286, m_)      # nor beside the strap in front
@@ -49,7 +53,7 @@ def addlock(k, mat, w8, box, line='lock', lw=.018):
     if k['name'] == 'TealT0': Th = Th * .12      # one smooth sheet: its teeth never stand edge-on like needles
     o = o - Th[None] * sm(0, 1, w) ** 1.6; th = (.045 if kind != 'T' else .03) * np.clip(w * 0 + (1 - np.linspace(0, 1, nt)[:, None]) * 7, .08, 1)
     if k.get('leaf'): th = th * np.clip((a[:, -1:] - a[:, :1]) / 7, .08, 1) * (.30 + .70 * mid) * (1 - w ** 6)      # thin at its edges, sharp at its point
-    if kind in 'BS' and k.get('leaf'): m_ = np.abs((a + 180) % 360 - 180); th = th + (.16 if kind == 'S' else .09) * mid * sm(.25, .55, w) * (1 - w ** 3) * sm(70, 88, m_) * sm(136, 112, m_) * np.clip(np.abs(a[:, -1:] - a[:, :1]) / 14, 0, 1)      # full leaves: seen edge-on they must not shrink to hairs
+    if kind in 'BS' and k.get('leaf'): m_ = np.abs((a + 180) % 360 - 180); th = th + (.07 if kind == 'S' else .09) * mid * sm(.25, .55, w) * (1 - w ** 3) * sm(70, 88, m_) * sm(136, 112, m_) * np.clip(np.abs(a[:, -1:] - a[:, :1]) / 14, 0, 1)      # full leaves: seen edge-on they must not shrink to hairs
     G, I = surf(a, z, o), surf(a, z, o - th - .006)
     if kind == 'F' and k['name'][-3:] in ('F2a', 'F2b', 'F3a', 'F3b', 'F3c'): m_ = np.abs((a + 180) % 360 - 180); d_ = ((.12 if a.mean() % 360 < 180 else .24) * sm(22, 36, m_) * sm(1.5, .5, z))[..., None] * V(0, 1, 0); G, I = G + d_, I + d_      # beside the face they hang back: from the side the eye and the cheek stay free
     Q = np.concatenate([G, I[:, ::-1]], 1).reshape(-1, 3); T = tris(grid(2 * n, nt, True)); hem = [((nt - 1) * 2 * n + i, (nt - 1) * 2 * n + i + 1, (nt - 1) * 2 * n + 2 * n - 2 - i, (nt - 1) * 2 * n + 2 * n - 1 - i) for i in range(n - 1)]; T = np.vstack([T, tris(hem)])

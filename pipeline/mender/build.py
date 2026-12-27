@@ -10,7 +10,7 @@ def cached(n, *a, key=''):
 C = Character(); R = C.rig; W = C.w; SG = {'L': 1, 'R': -1}
 FLOOR = -27.45
 R.bone('root', (0, 0, FLOOR), (0, 1, FLOOR)); R.bone('hips', (0, -.3, -9.5), (0, -.35, -7.6), 'root'); R.bone('spine', (0, -.35, -7.6), (0, -.25, -5.8), 'hips'); R.bone('chest', (0, -.2, -5.8), (0, .25, -2.5), 'spine'); R.bone('neck', (0, .30, -2.5), (0, .20, -1.3), 'chest'); R.bone('head', (0, .2, -1.25), (0, .2, 2.6), 'neck')
-C.line('dark', (34, 28, 34)); C.line('skin', (58, 38, 38)); C.line('hair', (54, 58, 76)); C.line('lock', (76, 82, 108)); C.line('navy', (16, 18, 36)); C.line('brown', (34, 20, 16))
+C.line('dark', (34, 28, 34)); C.line('skin', (58, 38, 38)); C.line('hair', (54, 58, 76)); C.line('lock', (50, 54, 78)); C.line('navy', (16, 18, 36)); C.line('brown', (34, 20, 16))
 C.mat('Face', shade=(250, 214, 200), thr=-.30, soft=.02, cast=0, proxy=True, tex=cached('face')[1], q=95); C.mat('Lid', shade=(250, 214, 200), thr=-.30, soft=.02, cast=0, proxy=True, tex=cached('face', True, key='lid')[1]); C.mat('Ear', shade=(250, 226, 216), thr=-.6, cast=0, tex=cached('ear')[1])
 C.mat('Lash', (32, 16, 16), (32, 16, 16), cast=0); C.mat('Brow', (128, 137, 157), (128, 137, 157), cast=0); C.mat('MouthIn', (156, 58, 62), (156, 58, 62), cast=0); C.mat('Tongue', (242, 142, 132), (242, 142, 132), cast=0); C.mat('Teeth', (255, 253, 250), (255, 253, 250), cast=0)
 C.mat('Skin', A.SKIN, A.SKIN2, thr=.02, cast=1.); C.mat('SkinDim', (240, 184, 162), A.SKIN2, thr=-.82, cast=0); C.mat('JawUnder', (228, 166, 143), (222, 158, 136), cast=0)

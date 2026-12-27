@@ -24,7 +24,7 @@ def skin(x, z):
         j = int(np.clip(np.searchsorted(zz, b) - 1, 0, nv - 2)); k = (b - zz[j]) / (zz[j + 1] - zz[j]); o.append(np.interp(a, FACE_P[j, :, 0], FACE_P[j, :, 1]) * (1 - k) + np.interp(a, FACE_P[j + 1, :, 0], FACE_P[j + 1, :, 1]) * k)
     return np.array(o).reshape(x.shape)
 # the nose's own contour: a thin fin on its ridge, seen as a small angled line from beside and not at all from the front
-zn = np.linspace(.06, -.33, 26); nw = .036 * np.interp(np.linspace(0, 1, 26), [0, .35, .72, .9, 1], [0, .5, 1, .7, 0]); C.mat('NoseLn', (146, 92, 80), (150, 98, 88), cast=0, thr=-1); yn = skin(0 * zn, zn); yn = yn
+zn = np.linspace(-.20, -.33, 26); nw = .036 * np.interp(np.linspace(0, 1, 26), [0, .35, .72, .9, 1], [0, .5, 1, .7, 0]); C.mat('NoseLn', (146, 92, 80), (150, 98, 88), cast=0, thr=-1); yn = skin(0 * zn, zn); yn = yn
 # the light on the nose is a small card across its ridge: seen from the front, edge-on from beside
 hz_ = spline(np.array([(.010, -.02), (.044, -.075), (.050, -.13), (.026, -.185), (-.016, -.19), (-.034, -.14), (-.022, -.075), (.010, -.02)]), 26)[:-1]; nh_ = len(hz_); hz_ = np.vstack([hz_.mean(0) + (hz_ - hz_.mean(0)) * q_ for q_ in (.02, .35, .7, 1)]); C.mat('NoseHi', (252, 236, 224), (252, 234, 222), cast=0, thr=-1); th_ = tris(grid(nh_, 4, True)); C.add('NoseHi', np.c_[hz_[:, 0], skin(0 * hz_[:, 0], hz_[:, 1]) - .004, hz_[:, 1]], np.vstack([th_, th_[:, ::-1]]), 'NoseHi', HEAD, None, None, 0, nor=np.tile(V(0, -1, 0), (len(hz_), 1)), fix=False)
 # lids and lashes: the eye itself is painted; to blink, a patch of skin rolls down over it and a real lash comes out
@@ -96,7 +96,7 @@ for i_, (a0, a1, z0, z1, o0, o1, w_) in enumerate(()):
     q_ = np.linspace(0, 1, 34); z_ = z0 + (z1 - z0) * q_; W_ = np.array([surf(x_, y_, o_).ravel() for x_, y_, o_ in zip(a0 + (a1 - a0) * q_ ** 2, z_, o0 + (o1 - o0) * np.sin(np.pi * .62 * q_) - .10 * q_ ** 5)])
     if abs((a0 + 180) % 360 - 180) < 120: W_ = W_ * V(1.05, 1, 1)
     C.tube(f'Stray{i_}', W_, w_ * np.interp(q_, [0, .3, .65, 1], [.02, .8, 1, .02]), .010, 'HairFill', HEAD, 6, side=nrm(np.cross(np.gradient(W_, axis=0), W_ * V(1, 1, 0) - V(0, YC, 0))), line='lock', lw=.008)
-mid_ = FACE_P[:, nu // 2]; tip_ = int(np.argmin(np.where((mid_[:, 2] > -.6) & (mid_[:, 2] < .35), mid_[:, 1], 9))); print('nose tip', mid_[tip_].round(3)); zt_ = mid_[tip_, 2]; zq_ = np.linspace(zt_ + .24, zt_ - .10, 22); yq_ = np.interp(zq_, mid_[:, 2], mid_[:, 1]); f_ = np.interp(np.linspace(0, 1, 22), [0, .3, .75, 1], [.0, .008, .010, .0]); NP = np.vstack([np.c_[0 * zq_, yq_ + .006, zq_], np.c_[0 * zq_, yq_ - f_, zq_]]); NF = grid(22, 2)
+mid_ = FACE_P[:, nu // 2]; tip_ = int(np.argmin(np.where((mid_[:, 2] > -.6) & (mid_[:, 2] < .35), mid_[:, 1], 9))); print('nose tip', mid_[tip_].round(3)); zt_ = mid_[tip_, 2]; zq_ = np.linspace(min(zt_ + .24, -.205), zt_ - .10, 22); yq_ = np.interp(zq_, mid_[:, 2], mid_[:, 1]); f_ = np.interp(np.linspace(0, 1, 22), [0, .3, .75, 1], [.0, .008, .010, .0]); NP = np.vstack([np.c_[0 * zq_, yq_ + .006, zq_], np.c_[0 * zq_, yq_ - f_, zq_]]); NF = grid(22, 2)
 C.mat('NoseLine', (176, 108, 88), (176, 108, 88), cast=0); C.add('NoseLine', NP, np.vstack([tris(NF), tris(NF)[:, ::-1]]), 'NoseLine', HEAD, None, None, 0, fix=False)
 CAST = []
 for k in locks.LOCKS:      # the shade of the fringe on her brow: every lock seen from the front, a little lower
@@ -120,7 +120,7 @@ for i_, (a_, r1_, wd_) in enumerate(((109, 1., .034), (134, 1., .022), (167.5, 1
     q_ = np.linspace(0, 1, 26); r1_ = r1_ * 1.35 if q_[0] == 0 else r1_; r1_ = float(crv_(a_)[1][np.abs(crv_(a_)[0] - 3.27).argmin()]); r_ = .03 + (r1_ - .03) * q_; az_ = a_ + 40 * (1 - q_) ** 2.4; W_ = []
     for aa, rr in zip(az_, r_): zs_, rs_ = crv_(aa); W_.append(surf(aa, float(np.interp(rr, rs_, zs_)), .012).ravel() + V(0, 0, .036))
     C.tube(f'Whorl{i_}', np.array(W_), wd_ * np.interp(q_, [0, .4, .85, 1], [.12, .55, .9, .35]), .006, 'Whorl', HEAD, 6, side=np.cross(nrm(np.gradient(np.array(W_), axis=0)), V(0, 0, 1)))
-q = np.linspace(0, 1, 34); K_ = spline([(.02, 3.20), (-.09, 3.44), (-.21, 3.69), (-.19, 3.97), (-.02, 4.17), (.23, 4.28), (.48, 4.29), (.72, 4.18)], 34); dg = nrm(V(.52, .854, 0)); Cq = np.outer(K_[:, 0] * 1.08, dg) + np.c_[0 * q, 0 * q - .58, K_[:, 1] - .11]; w_ = np.interp(q, [0, .18, .34, .48, .62, .76, .9, 1], [.075, .10, .150, .170, .13, .072, .025, .002])
+q = np.linspace(0, 1, 34); K_ = spline([(.02, 3.20), (-.09, 3.44), (-.21, 3.69), (-.19, 3.97), (-.02, 4.17), (.23, 4.28), (.48, 4.29), (.72, 4.18)], 34); dg = nrm(V(.52, .854, 0)); Cq = np.outer(K_[:, 0] * 1.08, dg) + np.c_[0 * q, 0 * q - .58, K_[:, 1] - .11]; w_ = np.interp(q, [0, .18, .34, .48, .62, .76, .9, 1], [.012, .062, .125, .160, .13, .072, .025, .002])
 Cq = Cq[0] + (Cq - Cq[0]) * V(1.06, 1.06, 1.00) + np.outer(.12 * sm(.30, 1., q) ** 1.5 - .07 * np.sin(np.pi * np.clip(q / .6, 0, 1)), V(dg[1], -dg[0], 0)); w_ = w_ * 1.12; C.tube('Curl', Cq, w_ * .82, w_ * .66, 'CurlS', HEAD, 16, side=np.cross(nrm(np.gradient(Cq, axis=0)), V(-dg[1], dg[0], 0)), line='hair', lw=np.repeat(np.interp(q, [0, .72, .9, 1], [.016, .015, .007, .004]), 17))
 cv_ = nrm(np.gradient(nrm(np.gradient(Cq, axis=0)), axis=0)); C.mat('CurlD', (139, 146, 172), (128, 136, 164), cast=0); 0 and [C.tube(f'CurlSh{g_ > 0}', (Cq + cv_ * (w_ * .26)[:, None] + V(dg[1], -dg[0], 0) * g_ * (w_ * .62)[:, None])[4:22], (w_ * .50)[4:22] * np.interp(np.arange(18), [0, 4, 12, 17], [.1, 1, 1, .05]), (w_ * .24)[4:22] * np.interp(np.arange(18), [0, 4, 12, 17], [.1, 1, 1, .05]), 'CurlD', HEAD, 8, side=cv_[4:22]) for g_ in (-1, 1)]
 nq = nrm(np.gradient(Cq, axis=0)); bn = V(dg[1], -dg[0], 0); wq = np.cross(nq, bn)
@@ -214,7 +214,7 @@ def hits(o, d, tr):
 for s in (-1, 1):
     n = nrm(V(s * .31, -.58, .75)); o = V(s * .875, -1.215 - GF, 3.12 + GU) - nrm(V(s * .41, -.52, .75)) * .17; ga_ = nrm(np.cross(V(0, 0, 1), n)); gb_ = np.cross(n, ga_)
     for p_ in C.parts:
-        if p_['name'] in [f'{q_}{s}' for q_ in ('GogPad', 'GogStitch', 'GogCup', 'GogBand', 'GogSeam', 'Lens')]: d_ = p_['P'] - o; h_ = (d_ @ n)[:, None] * n; p_['P'] = o + h_ + (d_ - h_) * (1.03 if p_['name'].startswith(('GogPad', 'GogSt')) else 1.09) + n * (0 if p_['name'].startswith(('GogPad', 'GogSt')) else .10)
+        if p_['name'] in [f'{q_}{s}' for q_ in ('GogPad', 'GogStitch', 'GogCup', 'GogBand', 'GogSeam', 'Lens')]: d_ = p_['P'] - o; h_ = (d_ @ n)[:, None] * n; p_['P'] = o + h_ + (d_ - h_) * (.985 if p_['name'].startswith(('GogPad', 'GogSt')) else 1.09) + n * (0 if p_['name'].startswith(('GogPad', 'GogSt')) else .10)
     TR = []
     for p_ in C.parts:
         if p_['name'].startswith(('Fringe', 'Back', 'CapIn')): q_ = p_['P'][p_['T']]; k_ = np.linalg.norm(q_.mean(1) - o, axis=1) < 2; TR.append(q_[k_])

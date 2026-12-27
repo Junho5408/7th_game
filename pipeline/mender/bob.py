@@ -47,7 +47,10 @@ def addlock(k, mat, w8, box, line='lock', lw=.018):
     if k['name'] == 'TealT0': Th = Th * .9
     o = o - Th[None] * sm(0, 1, w) ** 1.6; th = (.045 if kind != 'T' else .03) * np.clip(w * 0 + (1 - np.linspace(0, 1, nt)[:, None]) * 7, .08, 1)
     if k.get('leaf'): th = th * np.clip((a[:, -1:] - a[:, :1]) / 7, .08, 1) * (.30 + .70 * mid) * (1 - w ** 6)      # thin at its edges, sharp at its point
-    G, I = surf(a, z, o), surf(a, z, o - th - .006); Q = np.concatenate([G, I[:, ::-1]], 1).reshape(-1, 3); T = tris(grid(2 * n, nt, True)); hem = [((nt - 1) * 2 * n + i, (nt - 1) * 2 * n + i + 1, (nt - 1) * 2 * n + 2 * n - 2 - i, (nt - 1) * 2 * n + 2 * n - 1 - i) for i in range(n - 1)]; T = np.vstack([T, tris(hem)])
+    if kind in 'BS' and k.get('leaf'): m_ = np.abs((a + 180) % 360 - 180); th = th + (.16 if kind == 'S' else .09) * mid * sm(.25, .55, w) * (1 - w ** 3) * sm(70, 88, m_) * sm(136, 112, m_) * np.clip(np.abs(a[:, -1:] - a[:, :1]) / 14, 0, 1)      # full leaves: seen edge-on they must not shrink to hairs
+    G, I = surf(a, z, o), surf(a, z, o - th - .006)
+    if kind == 'F' and k['name'][-3:] in ('F2a', 'F2b', 'F3a', 'F3b', 'F3c'): m_ = np.abs((a + 180) % 360 - 180); d_ = ((.12 if a.mean() % 360 < 180 else .24) * sm(22, 36, m_) * sm(1.5, .5, z))[..., None] * V(0, 1, 0); G, I = G + d_, I + d_      # beside the face they hang back: from the side the eye and the cheek stay free
+    Q = np.concatenate([G, I[:, ::-1]], 1).reshape(-1, 3); T = tris(grid(2 * n, nt, True)); hem = [((nt - 1) * 2 * n + i, (nt - 1) * 2 * n + i + 1, (nt - 1) * 2 * n + 2 * n - 2 - i, (nt - 1) * 2 * n + 2 * n - 1 - i) for i in range(n - 1)]; T = np.vstack([T, tris(hem)])
     k_ = (nt // 2) * 2 * n + n // 2; fn = np.cross(Q[T[:, 1]] - Q[T[:, 0]], Q[T[:, 2]] - Q[T[:, 0]]); own = np.where((T == k_).any(1))[0]; T = T if np.sum(fn[own] @ ((Q[k_] - V(0, YC, 0)) * V(1, 1, 0))) >= 0 else T[:, ::-1]
     nh = len(hem) * 2; f2 = np.cross(Q[T[-nh:, 1]] - Q[T[-nh:, 0]], Q[T[-nh:, 2]] - Q[T[-nh:, 0]]); T[-nh:] = T[-nh:] if f2[:, 2].sum() <= 0 else T[-nh:, ::-1]
     ua = a.copy(); ua[:, 0] += .28; ua[:, -1] -= .28; U = np.concatenate([ua, ua[:, ::-1]], 1).ravel(); Z = np.concatenate([z, z[:, ::-1]], 1).ravel(); uv = np.c_[(U - box[0]) / (box[1] - box[0]), (Z - box[2]) / (box[3] - box[2])]

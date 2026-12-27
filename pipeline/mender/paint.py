@@ -7,11 +7,11 @@ def face(lid=False, cast=()):
     p = Paint(1536, 1536, (145, 497, -852.4, -500.4), SKIN, 2)
     p.disc(384, -700, 34, 20, (250, 194, 176), blur=14, alpha=.36); p.disc(258, -700, 34, 20, (250, 194, 176), blur=14, alpha=.36)
     if lid: return p
-    p.poly([(140, -500), (500, -500), (500, -584), (440, -580), (400, -592), (360, -612), (321, -634), (282, -612), (242, -592), (200, -580), (140, -584)], (238, 192, 172), blur=7, alpha=.38)      # the fringe throws a soft shade on the brow
+    p.poly([(140, -500), (500, -500), (500, -584), (440, -580), (400, -592), (360, -612), (321, -634), (282, -612), (242, -592), (200, -580), (140, -584)], (238, 192, 172), blur=9, alpha=.16)      # the fringe throws a soft shade on the brow
     if cast:      # and each lock its own clear warm shade beside it: a band along its edge, not all that lies behind it
         U = Image.new('L', p.im.size, 0); D_ = ImageDraw.Draw(U); [D_.polygon(p.p(Q_), fill=255) for Q_ in cast]; f_ = p.im.size[0] / 3072; B = np.asarray(U.filter(ImageFilter.GaussianBlur(24 * f_))).astype(float); O = np.asarray(U.filter(ImageFilter.GaussianBlur(9 * f_))).astype(float)
         H_, W_ = O.shape; Y_ = (p.box[3] - (np.arange(H_) + .5) / p.ky)[:, None]; X_ = (p.box[0] + (np.arange(W_) + .5) / p.kx)[None]; band = np.clip((O - 14) / 26, 0, 1) * np.clip((252 - B) / 8, 0, 1) * np.clip((-583 - Y_) / 22, 0, 1) * np.clip((150 - np.abs(X_ - 321)) / 18, 0, 1);      # higher up and round the side it would stand alone on the bare skin when seen from beside
-        L1 = Image.fromarray((band * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(2.2 * f_)); under = Image.fromarray((np.clip((B - 40) / 120, 0, 1) * 150).astype('uint8')); p.im.paste(Image.new('RGB', p.im.size, (240, 192, 168)), (0, 0), under); p.im.paste(Image.new('RGB', p.im.size, (233, 170, 140)), (0, 0), L1.point(lambda v: int(v * .5)))
+        L1 = Image.fromarray((band * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(2.2 * f_)); under = Image.fromarray((np.clip((B - 40) / 120, 0, 1) * 70).astype('uint8')); p.im.paste(Image.new('RGB', p.im.size, (240, 192, 168)), (0, 0), under); p.im.paste(Image.new('RGB', p.im.size, (233, 170, 140)), (0, 0), L1.point(lambda v: int(v * .5)))
     box0 = p.box; p.box = (box0[0], box0[1], box0[2] + 7, box0[3] + 7)      # the eyes, a little lower than in the first sheet
     for s in (1, -1):
         m = (lambda P: P) if s > 0 else MI; e = lambda P, **k: N(m(P))
@@ -104,7 +104,7 @@ def teal(locks):
     return p
 def lens():
     p = Paint(256, 256, (-1, 1, -1, 1), (16, 60, 72), 3); p.disc(-.25, -.5, .8, .6, (34, 98, 108), blur=.34); p.disc(.55, .55, .6, .6, (12, 46, 56), blur=.3, alpha=.8); p.poly([(-1, 1), (1, 1), (1, .30), (.3, .46), (-.3, .44), (-1, .16)], (14, 50, 60), blur=.10, alpha=.9)
-    p.poly([(.30, -1), (1, -.45), (1, .55), (.62, .30)], (14, 54, 64), blur=.05, alpha=.75); p.poly([(-.80, -.22), (.30, .70), (.40, .64), (-.73, -.33)], (186, 236, 232), blur=.010, alpha=.85); p.poly([(-.70, -.42), (.46, .57), (.50, .53), (-.67, -.47)], (178, 232, 228), blur=.010, alpha=.7); p.poly([(-.55, -.58), (.66, .42), (.72, .34), (-.46, -.66)], (110, 190, 190), blur=.02, alpha=.18); return p
+    p.poly([(.30, -1), (1, -.45), (1, .55), (.62, .30)], (14, 54, 64), blur=.05, alpha=.75); p.poly([(-.80, -.12), (-.10, .62), (.34, .80), (.52, .62), (-.05, .30), (-.62, -.34)], (112, 184, 186), blur=.07, alpha=.62); p.poly([(-.72, -.06), (-.10, .58), (.22, .72), (.30, .64), (-.04, .44), (-.62, -.18)], (188, 232, 230), blur=.05, alpha=.5); return p
 def brass():
     """Turned brass: broad dark and bright bands round the barrel."""
     p = Paint(1024, 128, (0, 1, 0, 1), (148, 108, 54), 2); r = np.random.default_rng(3)

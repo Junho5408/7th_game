@@ -26,14 +26,16 @@ def addlock(k, mat, w8, box, line='lock', lw=.018):
     if kind == 'S': b_ = surf(a, z); r_ = np.hypot(b_[..., 0], b_[..., 1] - YC); o = o + np.clip(np.interp(z, [-1.3, -.8, 0, .8, 1.4, 1.75, 2.1], [2.16, 2.38, 2.48, 2.24, 1.86, 1.60, 0]) - (.34 * sm(88, 66, np.abs((a + 180) % 360 - 180)) + .32 * sm(93, 112, np.abs((a + 180) % 360 - 180))) * sm(.9, .2, z) - r_, 0, None) * (1 - (k['name'] == 'S3') * sm(.10, .5, S)[None]) + .11 * sm(.0, 1.3, z) * sm(2.9, 1.9, z) * sm(82, 96, np.abs((a + 180) % 360 - 180))      # it lies outside the ear
     if kind == 'S': o = o * (1 - .55 * sm(.45, 1.1, z) * sm(2.2, 1.7, z) * sm(104, 84, np.abs((a + 180) % 360 - 180)))      # smooth past the strap, no shoulder
     if kind == 'S' and a.mean() > 180: o = o - np.clip(.42 * sm(276, 287, a) * sm(1.5, .7, z), 0, np.clip(o - .10, 0, None))      # before her right ear it closes in to the cheek
-    if kind == 'S' and a.mean() < 180: o = o - .62 * sm(98, 68, a) * sm(-.85, -.2, z) * sm(1.7, .9, z)      # towards the ear the locks turn in, one after the other
+    if kind == 'S' and a.mean() < 180: o = o - .46 * sm(98, 68, a) * sm(1.8, .5, z) * (1 - .55 * sm(-.25, -1.0, z))      # towards the ear the locks turn in, one after the other
     if k['name'] == 'S3': o = o - .15 * sm(.35, .85, S)[None] * sm(-.35, .15, z)      # its front edge slips under the fringe
     if k['name'] == 'F2': o = o + .20 * sm(1.3, .2, z)      # it stands off the cheek, forward
     if kind == 'F': m_ = np.abs((a + 180) % 360 - 180); o = o + sm(48, 18, m_) * (.02 * sm(2.2, 1.5, z) + .15 * sm(1.35, .5, z) - .25 * (np.clip(1.75 - z, 0, None) / 1.35) ** 1.3); Th = Th * (1 - .6 * sm(40, 20, np.abs((Ah_ + 180) % 360 - 180)))      # seen from beside the fringe falls in one line and its points stand before the brow
     if k.get('leaf') and kind == 'B': o = o - .10 * w ** 2.5 - .20 * sm(-.35, -1.0, z)      # the points at the back close in to the nape
-    if kind == 'S' and a.mean() < 180: o = o - .24 * sm(.05, -.80, z) * sm(94, 66, a)      # in front of the ear its end closes in to the jaw
+    if kind == 'S' and a.mean() < 180: o = o - .06 * sm(.05, -.80, z) * sm(94, 66, a)      # in front of the ear its end closes in to the jaw
     if kind == 'S': o = o - .32 * sm(-.42, -1.18, z) ** 1.3 * (1 if k['name'] not in ('S1a', 'S3') else .5)      # the ends curl inwards
     if kind == 'S': m_ = np.abs((a + 180) % 360 - 180); o = o + .08 * sm(.45, -.45, z) * sm(-1.25, -.75, z) * sm(66, 82, m_) * sm(104, 92, m_)      # seen from the front the side locks swing out before they turn in
+    if kind in 'BS': m_ = a % 360; o = o - (.30 * sm(-.30, -1.05, z) + .12 * sm(.6, -.2, z) * sm(255, 235, m_)) * sm(118, 140, m_) * sm(262, 240, m_) - .12 * sm(1.2, .2, z) * sm(225, 242, m_) * sm(270, 254, m_)      # the tips at the back curl in to the neck
+    if kind == 'T': m_ = a % 360; o = o - .30 * sm(1.3, .3, z) * sm(118, 140, m_) * sm(270, 250, m_)      # nor does the under-hair come through where the locks close in
     if kind == 'T' and k['name'] != 'TealT0': o = o - .26 * sm(.0, -.8, z)      # the under-hair stays inside the locks over it
     if k['name'] == 'TealT0': o = o - .30 * sm(-.30, -1.0, z)      # and closes in to the neck
     if kind == 'S': Th = Th * .30      # the side locks open towards their ends

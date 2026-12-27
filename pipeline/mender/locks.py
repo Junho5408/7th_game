@@ -36,10 +36,10 @@ LOCKS = [
  L_('F0', [(56, 3.38), (62, 2.4), (65, 1.5), (65, .9), (63.5, .56)], [(66, 3.4), (78, 2.4), (87, 1.5), (92, 1.0), (92, .62)], [(63.5, .56), (65.8, .06), (70.5, .62), (74.5, .26), (79, .66), (92, .56), (92, .62)], kind='F', lay=-.05, bulge=.03, teeth=3, tuck=.04, dark=(1.3, .25), run=.8),
  # her left: the broad side lock over strap and ear, its points turned in to the jaw
  L_('S1c', D2, [(82, 3.44), (90, 3.2), (98, 2.75), (103.5, 2.25), (107, 1.75), (110.5, 1.2), (115, .7), (119, .25), (120.6, -.1), (120.6, -.4)],
-    [(105, -.48, .08), (102.5, -1.10, .24), (113.5, -.16, .03), (115.8, -.78, .14), (120.6, -.4, .06)], kind='S', lay=.085, bulge=.06, teeth=3, tuck=.0, run=1.1, dark=(.6, -.45)),
- L_('S1b', D1, sh(D2, 1.5), [(89, -.24, .04), (87.5, -1.12, .26), (99, -.16, .03), (100.5, -.84, .16), (107, -.48, .08)], kind='S', lay=.105, bulge=.07, teeth=3, tuck=.0, run=1.1, dark=(.5, -.45)),
- L_('S1a', [(62, 3.40), (72, 2.9), (76, 2.4), (75.5, 1.9), (74.5, 1.5), (75, 1.0), (76.5, .5), (77, .1), (75.5, -.2), (72, -.45)], sh(D1, 1.5),
-    [(72, -.45, .16), (59.5, -.84, .50), (81, -.36, .10), (79.0, -.86, .28), (91, -.24, .04)], kind='S', lay=.12, bulge=.07, teeth=3, tuck=.0, run=1.1, dark=(.55, -.40)),
+    [(105, -.48, .08), (106.5, -1.06, .24), (120.6, -.4, .06)], kind='S', lay=.085, bulge=.06, teeth=3, tuck=.0, run=1.1, dark=(.6, -.45)),
+ L_('S1b', D1, sh(D2, 1.5), [(91, -.24, .04), (90.5, -1.10, .26), (107, -.48, .08)], kind='S', lay=.105, bulge=.07, teeth=3, tuck=.0, run=1.1, dark=(.5, -.45)),
+ L_('S1a', [(62, 3.40), (72, 2.9), (76, 2.4), (76, 1.9), (76, 1.5), (78, 1.0), (81, .5), (83, .1), (83, -.2), (80, -.45)], sh(D1, 1.5),
+    [(80, -.45, .14), (67, -.92, .46), (84, -.52, .14), (91, -.24, .04)], kind='S', lay=.12, bulge=.07, teeth=3, tuck=.0, run=1.1, dark=(.55, -.40)),
  # her right: the side lock behind the leather disc, and the broad one before the ear
  L_('S2', E12, [(296, 3.42), (288, 2.9), (283, 2.2), (281, 1.5), (281, 1.0), (277.5, .6), (273.5, .1), (272.4, -.3), (273, -.6)],
     [(247.7, -.45, .06), (257.0, -.94, .15), (259.5, -.50, .06), (274.5, -1.16, .28), (273, -.6, .12)], kind='S', lay=.10, bulge=.05, teeth=5, tuck=.0, run=1.0, dark=(.55, -.28)),
@@ -71,7 +71,7 @@ def edge(E, n=200):
     Q = spline(E, n); o = np.argsort(-Q[:, 1], kind='stable'); Q = Q[o]; z = np.linspace(Q[0, 1], Q[-1, 1], n); a = np.interp(-z, -Q[:, 1], Q[:, 0]); w = np.hanning(33); w /= w.sum(); s = np.convolve(np.pad(a, 16, mode='reflect', reflect_type='odd'), w, 'valid'); return np.c_[a + (s - a) * sm(1.9, 2.4, z), z]
 def lock_grid(k, nt=44, n0=8):
     """Angle, height, place across (0..1), and how far the hem is tucked in, for every point of the lock."""
-    H = [(*h_, None)[:3] for h_ in (deep(k['hem'], 1.60 if k['kind'] == 'B' else 1.25) if k['kind'] in 'BS' else k['hem'])]; X_ = [0] + [i for i in range(1, len(H) - 1) if (H[i][1] - H[i - 1][1]) * (H[i + 1][1] - H[i][1]) < 0] + [len(H) - 1]; n = n0 if len(X_) < 8 else 6; Ah, Zh, Th = [], [], []      # points and cuts; what lies between them bends the edge
+    H = [(*h_, None)[:3] for h_ in (deep(k['hem'], 1.35 if k['kind'] == 'B' else 1.25) if k['kind'] in 'BS' else k['hem'])]; X_ = [0] + [i for i in range(1, len(H) - 1) if (H[i][1] - H[i - 1][1]) * (H[i + 1][1] - H[i][1]) < 0] + [len(H) - 1]; n = n0 if len(X_) < 8 else 6; Ah, Zh, Th = [], [], []      # points and cuts; what lies between them bends the edge
     for j in range(len(X_) - 1):
         p, q = H[X_[j]], H[X_[j + 1]]; low = q[1] < p[1]; w = max(4, int(n * min(1.7, .55 + abs(p[0] - q[0]) / 12 + abs(p[1] - q[1]) * .5))); u = np.linspace(0, 1, w) ** 1.25; tuck = lambda h_, d_: d_ if h_[2] is None else h_[2]
         if X_[j + 1] - X_[j] > 1: D = spline([h_[:2] for h_ in H[X_[j]:X_[j + 1] + 1]], 80); l_ = np.r_[0, np.cumsum(np.hypot(np.diff(D[:, 0]) / 25, np.diff(D[:, 1])))]; v = np.linspace(0, 1, w); v = 1 - (1 - v) ** 1.25 if low else v ** 1.25; a, z = np.interp(v * l_[-1], l_, D[:, 0]), np.interp(v * l_[-1], l_, D[:, 1]); u = 1 - v if low else v

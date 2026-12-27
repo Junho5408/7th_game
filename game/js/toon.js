@@ -12,7 +12,7 @@ const opening = () => { // white where the eye is open; the picture spans x .15.
   x.bezierCurveTo(290, 320, 325, 270, 372, 237); x.bezierCurveTo(430, 195, 510, 167, 600, 167); x.bezierCurveTo(690, 167, 760, 185, 808, 210); x.bezierCurveTo(870, 245, 915, 300, 944, 352); x.bezierCurveTo(940, 400, 930, 445, 918, 480); x.bezierCurveTo(870, 522, 830, 538, 775, 540); x.lineTo(398, 546); x.bezierCurveTo(360, 545, 340, 535, 330, 525); x.bezierCurveTo(300, 480, 275, 440, 257, 387); x.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t; };
 export const shared = {
-  uCheek: { value: 0 }, uWink: { value: 0 }, uSquint: { value: 0 }, uGrin: { value: 0 }, uSulk: { value: 0 }, uAsh: { value: 0 }, uLips: { value: new THREE.Vector3() }, uGaze: { value: new THREE.Vector4(0, 0, 1, 0) }, uEye: { value: opening() }, uPress: { value: new THREE.Vector4(426, 393, 31, 38) }, uPressed: { value: new THREE.Vector3() }, uHush: { value: 0 }, uWarm: { value: 0 },
+  uCheek: { value: 0 }, uWink: { value: 0 }, uSquint: { value: 0 }, uGrin: { value: 0 }, uSulk: { value: 0 }, uAsh: { value: 0 }, uLips: { value: new THREE.Vector3() }, uGaze: { value: new THREE.Vector4(0, 0, 1, 0) }, uEye: { value: opening() }, uPress: { value: new THREE.Vector4(426, 393, 31, 38) }, uPressed: { value: new THREE.Vector3() }, uHush: { value: 0 }, uMute: { value: 0 }, uWarm: { value: 0 },
   uLight: { value: LIGHT }, uFill: { value: FILL }, uFaceLight: { value: L0 },
   uPal: { value: null }, uLines: { value: [] },
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowRange: { value: 1 }, uShadowTexel: { value: 1 / 2048 }, uShadowBias: { value: .02 },
@@ -85,7 +85,7 @@ float n2(vec2 p){ return .5 * sn2(p) + .5; }
 const FRAG = /* glsl */`
 #include <common>
 precision highp int;
-uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform vec3 uLips; uniform vec4 uGaze, uPress; uniform vec3 uPressed; uniform sampler2D uEye; uniform float uFistOpen, uFlash, uTip, uCheek, uWink, uSquint, uGrin, uSulk, uHush, uAsh, uGraze, uRim, uRimTail, uAura, uClock, uDim, uBurn, uWarm; uniform vec3 uDimRim;
+uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform vec3 uLips; uniform vec4 uGaze, uPress; uniform vec3 uPressed; uniform sampler2D uEye; uniform float uFistOpen, uFlash, uTip, uCheek, uWink, uSquint, uGrin, uSulk, uHush, uMute, uAsh, uGraze, uRim, uRimTail, uAura, uClock, uDim, uBurn, uWarm; uniform vec3 uDimRim;
 varying vec3 vN, vRaw, vRest, vW; varying vec2 vUv2; flat varying int vMat;
 ${SHADOW_GLSL}
 #ifdef HAIR
@@ -156,6 +156,9 @@ void main(){
     vec4 p1 = P(1), p2 = P(2); vec3 A = p0.rgb;
 #ifdef TEX
     A = texture2D(uMap, vUv2).rgb;
+#ifdef BLUSH
+    if (uMute > .5 && vRest.y < -.5 && abs(vRest.x) < .56 && abs(vRest.z + .735) < .085) A = texture2D(uMap, vUv2 + vec2(0., .055)).rgb;      // an open mouth takes the place of the drawn one
+#endif
 #endif
 #ifndef LADY
     { float side = profile(); // seen in profile

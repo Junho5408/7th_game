@@ -11,7 +11,7 @@ def face(lid=False, cast=()):
     if cast:      # and each lock its own clear warm shade beside it: a band along its edge, not all that lies behind it
         U = Image.new('L', p.im.size, 0); D_ = ImageDraw.Draw(U); [D_.polygon(p.p(Q_), fill=255) for Q_ in cast]; f_ = p.im.size[0] / 3072; B = np.asarray(U.filter(ImageFilter.GaussianBlur(24 * f_))).astype(float); O = np.asarray(U.filter(ImageFilter.GaussianBlur(9 * f_))).astype(float)
         H_, W_ = O.shape; Y_ = (p.box[3] - (np.arange(H_) + .5) / p.ky)[:, None]; X_ = (p.box[0] + (np.arange(W_) + .5) / p.kx)[None]; band = np.clip((O - 14) / 26, 0, 1) * np.clip((252 - B) / 8, 0, 1) * np.clip((-583 - Y_) / 22, 0, 1) * np.clip((150 - np.abs(X_ - 321)) / 18, 0, 1);      # higher up and round the side it would stand alone on the bare skin when seen from beside
-        L1 = Image.fromarray((band * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(2.2 * f_)); under = Image.fromarray((np.clip((B - 40) / 120, 0, 1) * 26).astype('uint8')); p.im.paste(Image.new('RGB', p.im.size, (240, 192, 168)), (0, 0), under); p.im.paste(Image.new('RGB', p.im.size, (233, 170, 140)), (0, 0), L1.point(lambda v: int(v * .20)))
+        L1 = Image.fromarray((band * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(2.2 * f_)); under = Image.fromarray((np.clip((B - 40) / 120, 0, 1) * 26).astype('uint8')); p.im.paste(Image.new('RGB', p.im.size, (240, 192, 168)), (0, 0), under); p.im.paste(Image.new('RGB', p.im.size, (233, 170, 140)), (0, 0), L1.point(lambda v: int(v * .06)))
     box0 = p.box; p.box = (box0[0], box0[1], box0[2] + 7, box0[3] + 7)      # the eyes, a little lower than in the first sheet
     for s in (1, -1):
         m = (lambda P: P) if s > 0 else MI; e = lambda P, **k: N(m(P))
@@ -142,7 +142,7 @@ def hairmap(locks, src, teal=False):
     """One picture for all the locks: each is laid over the ones before it, light above, dark wedges climbing from its points."""
     import locks as K
     p = Paint(4096, 2048, (K.A0, K.A1, K.Z0, K.Z1), TA if teal else (160, 164, 178), 2); r = np.random.default_rng(5)
-    LT, MID, DK, LN = ((25, 79, 103), (19, 69, 93), (13, 55, 78), (10, 42, 62)) if teal else ((166, 169, 184), (138, 142, 163), (112, 116, 137), (56, 58, 84))
+    LT, MID, DK, LN = ((25, 79, 103), (19, 69, 93), (13, 55, 78), (10, 42, 62)) if teal else ((170, 173, 188), (138, 142, 163), (112, 116, 137), (56, 58, 84))
     if not teal: p.poly([(60, K.Z0), (296, K.Z0), (296, .1), (60, .1)], (116, 121, 144)); p.poly([(279, 0), (300, 0), (300, 1.7), (279, 1.7)], (116, 121, 144), blur=.03); p.poly([(K.A0, K.Z0), (60, K.Z0), (60, .8), (K.A0, .8)], (138, 143, 164)); p.poly([(296, K.Z0), (K.A1, K.Z0), (K.A1, .8), (296, .8)], (138, 143, 164))      # what shows between two points is in shade
     for k in locks:
         a, z, S, _, _ = K.lock_grid(k); fr = k['kind'] == 'F'; hem = np.c_[a[-1], z[-1]]; out = np.vstack([np.c_[a[:, 0], z[:, 0]], hem, np.c_[a[::-1, -1], z[::-1, -1]]])
@@ -161,8 +161,8 @@ def hairmap(locks, src, teal=False):
             for j_ in range(nn_): s_ = (j_ + .5 + .3 * r.uniform(-1, 1)) / nn_; zh = float(np.interp(s_, S, z[-1])); q = np.linspace(zh + r.uniform(.55, 1.0), zh + r.uniform(.04, .22), 14); g.pen([*zip(at(np.full(14, s_), q), q)], r.uniform(.010, .026) * np.sin(np.pi * np.linspace(.03, .97, 14)), (12, 66, 90) if j_ % 3 else (24, 90, 114), smooth=0, alpha=.5, mask=m, blur=.003)
         else:      # broad light leaves and the shade between them, as listed in locks.py
             for d_ in (0, 360) if fr else (0,):
-                for P_ in K.SHADE[g_]: g.poly([(x_ + d_, z_) for x_, z_ in P_], (128, 133, 155), mask=m, blur=.012, alpha=.86 if not fr else .7)
-                for L_, w_ in K.STROKE[g_]: g.pen([(x_ + d_, z_) for x_, z_ in L_], w_ * .60 * np.array([.02, .35, .7, .95, 1, .95, .75, .4, .02]), (118, 123, 148), smooth=8, mask=m, blur=.009, alpha=(.55 if g_ == 'S' else .85) if not fr else .7)
+                for P_ in K.SHADE[g_]: g.poly([(x_ + d_, z_) for x_, z_ in P_], (121, 126, 153), mask=m, blur=.012, alpha=.90 if not fr else .78)
+                for L_, w_ in K.STROKE[g_]: g.pen([(x_ + d_, z_) for x_, z_ in L_], w_ * .60 * np.array([.02, .35, .7, .95, 1, .95, .75, .4, .02]), (107, 112, 142), smooth=8, mask=m, blur=.009, alpha=(.55 if g_ == 'S' else .85) if not fr else .7)
             if not fr:
                 for h_ in (.25, .05, -.15, -.35, -.6): g.poly([(K.A0, h_), (K.A1, h_), (K.A1, K.Z0), (K.A0, K.Z0)], (102, 107, 134), mask=m, blur=.09, alpha=.026)      # it deepens toward the points
         zz = np.linspace(z[0, 0], 1, 2)

@@ -51,7 +51,7 @@ BLADES = [
  blade('S2a', up(E12, .9) + [(250.6, .8), (247.4, .2), (247.2, -.22), (249, -.52)], [(280, 3.45), (272, 3.0), (266, 2.4), (263, 1.7), (260.4, 1.0), (256, .4), (252.8, -.05), (252.4, -.45)], (253.8, -.76), .095, kind='S', ink=(2.9, .5)),
  blade('S3', [(297, 3.40), (291, 2.8), (286, 2.0), (283.4, 1.4), (281.6, .8), (280.8, .35), (282, 0), (285.4, -.42), (291, -.71), (299, -.95)], [(310, 3.38), (307, 2.6), (305, 1.8), (304, 1.2), (303, .7), (302.4, .2), (302.8, -.3), (304.4, -.72)], (310, -1.12), .110, kind='S', ink=(1.0, .0)),
 ]
-_bk = lambda P, d=12.: [(q[0] + d * float(np.clip((118 - q[0]) / 42, 0, 1) * np.interp(q[1], [-.9, -.4, 0, .5, 1.2, 2.1], [-.40, -.22, .22, .50, .45, 0])) if 55 < q[0] < 118 else q[0], *q[1:]) for q in P]      # her left locks hang further back: the ear and more of the cheek show beside them
+_bk = lambda P, d=12.: [(q[0] + d * float(np.clip((118 - q[0]) / 42, 0, 1) * np.interp(q[1], [-.9, -.4, 0, .5, 1.2, 2.1], [-.40, -.28, .04, .16, .24, 0])) if 55 < q[0] < 118 else q[0], *q[1:]) for q in P]      # her left locks hang further back: the ear and more of the cheek show beside them
 _up = lambda P: [(q[0], q[1] if q[1] > 0 else q[1] * .42, *q[2:]) for q in P]      # those that lie below end higher: fewer, broader points along the hem
 BLADES = [dict(k, L=_up(k['L']), R=_up(k['R']), hem=_up(k['hem'])) if k['name'] in ('B2', 'B5', 'B8', 'B11') else k for k in BLADES]
 BLADES = [dict(k, L=_bk(k['L']), R=_bk(k['R']), hem=_bk(k['hem'])) if k['name'].startswith('S1') else k for k in BLADES]

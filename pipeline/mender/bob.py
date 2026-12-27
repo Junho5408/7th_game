@@ -43,7 +43,7 @@ def addlock(k, mat, w8, box, line='lock', lw=.018):
         m_ = np.abs((a + 180) % 360 - 180); b_ = surf(a, z); r_ = np.hypot(b_[..., 0], b_[..., 1] - YC); w_b = surf(np.where(a > 180, 360 - 120., 120.), z); r_b = np.hypot(w_b[..., 0], w_b[..., 1] - YC)
         R_ = np.interp(z, BELL[:, 0], BELL[:, 1]); R_ = R_ - .13 * sm(.4, 1.2, z) * sm(2.4, 1.8, z) * sm(100, 90, m_); R_ = R_ + (r_ + .10 - R_) * sm(1.75, 2.6, z); R_ = R_ + .10 * sm(.45, 1.05, z) * sm(2.4, 1.8, z) * sm(95, 105, m_)      # over the end of the strap
         R_ = R_ - (.40 * sm(100, 74, m_) * sm(2.4, .8, z) if a.mean() < 180 else 0); R_ = R_ - .36 * sm(88, 62, m_) * sm(1.9, .5, z) * (1 - .35 * sm(-.2, -1., z)); R_ = R_ - .22 * sm(74, 58, m_) * sm(1.7, .4, z); R_ = R_ + (r_ + .10 - R_) * sm(70, 50, m_); R_ = R_ + (np.minimum(r_, R_) + .07 - R_) * sm(114, 126, m_) * sm(1.0, .3, z)
-        o = R_ - r_ + .45 * k['lay'] + .025 * mid * sm(2.6, 1.2, z) - (.15 * sm(.35, .85, S)[None] * sm(-.35, .15, z) if k['name'] == 'S3' else 0); Th = Th * 0
+        o = R_ - r_ + .70 * k['lay'] - .02 + .025 * mid * sm(2.6, 1.2, z) - (.15 * sm(.35, .85, S)[None] * sm(-.35, .15, z) if k['name'] == 'S3' else 0); Th = Th * 0
     if kind == 'B': m_ = np.abs((a + 180) % 360 - 180); o = o - .26 * sm(-.25, -.95, z) * sm(102, 114, m_) * sm(150, 132, m_)      # the corners behind tuck in
     if kind == 'T': m_ = a % 360; o = o - .30 * sm(1.3, .3, z) * sm(118, 140, m_) * sm(270, 250, m_)      # nor does the under-hair come through where the locks close in
     if kind == 'T': o = o - .60 * sm(.6, 1.1, z) * sm(272, 286, m_)      # nor beside the strap in front

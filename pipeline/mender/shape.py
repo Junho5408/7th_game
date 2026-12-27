@@ -20,6 +20,7 @@ def hair(phi, z, off=0.):
     r = r + .06 * sm(97, 112, a) * sm(178, 140, a) * sm(2.75, 1.75, z) * sm(-.35, .65, z)      # the back hair falls outside the strap
     if _BN[0] is not None: r = r * (1 + (_BN[0](z) - 1) * sm(102, 113, a) * sm(178, 138, a))
     r = r * (1 + .012 * np.exp(-((z - 3.05) / .30) ** 2) * sm(62, 105, a)) * (1 + .015 * np.exp(-((z - 2.4) / .35) ** 2) * sm(62, 105, a))
+    r = r - .16 * np.exp(-(a / 26) ** 2) * sm(2.0, 1.1, z) - .24 * np.exp(-(a / 24) ** 2) * sm(1.35, .5, z)      # the fringe lies close to the brow
     r = r + np.asarray(off); return np.stack([r * s, YC - r * c, z], -1)
 _bz = np.linspace(-1.25, 3.0, 60); _bk = np.array([_BX(q_) / hair(np.arange(103, 150.), q_)[:, 0].max() for q_ in _bz]); _BN[0] = lambda z: np.interp(z, _bz, _bk)
 _g = np.linspace(-89, 89, 713); _k = np.linspace(1, 179, 713)

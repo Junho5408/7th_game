@@ -45,8 +45,8 @@ def face(lid=False):
 def ear():
     p = Paint(256, 384, (1505, 1598, -740, -612), SKIN, 3)
     p.poly(N([(1554, 664), (1561, 652), (1570, 644), (1577, 646), (1580, 662), (1576, 684), (1566, 700), (1568, 682), (1563, 668)]), (236, 180, 156), smooth=6, blur=1.0)
-    p.poly(N([(1551, 666), (1562, 668), (1568, 680), (1565, 694), (1558, 703), (1548, 705), (1533, 711), (1536, 704), (1547, 696), (1550, 688), (1545, 679)]), (208, 146, 120), smooth=5, blur=.7)
-    p.pen(N([(1551, 668), (1555, 656), (1564, 645), (1574, 642), (1580, 652), (1582, 668), (1576, 688)]), [.4, 1.6, 1.9, 1.8, 1.6, 1.2, .3], (150, 92, 76)); p.pen(N([(1544, 677), (1549, 687), (1547, 695), (1537, 704), (1533, 711)]), [.8, 1.5, 1.3, 1.3, .5], (104, 58, 48)); p.pen(N([(1551, 667), (1562, 668), (1568, 680), (1565, 694)]), [.3, .9, 1.0, .3], (160, 100, 82))
+    p.poly(N([(1551, 666), (1562, 668), (1568, 680), (1565, 694), (1558, 703), (1548, 705), (1533, 711), (1536, 704), (1547, 696), (1550, 688), (1545, 679)]), (224, 166, 140), smooth=5, blur=.7)
+    p.pen(N([(1551, 668), (1555, 656), (1564, 645), (1574, 642), (1580, 652), (1582, 668), (1576, 688)]), [.4, 1.6, 1.9, 1.8, 1.6, 1.2, .3], (186, 122, 100)); p.pen(N([(1544, 677), (1549, 687), (1547, 695), (1537, 704), (1533, 711)]), [.5, 1.0, .9, .9, .3], (132, 80, 66)); p.pen(N([(1551, 667), (1562, 668), (1568, 680), (1565, 694)]), [.3, .9, 1.0, .3], (160, 100, 82))
     return p
 # ---------------------------------------------------------------- hair: drawn on the unrolled head (degrees across, length down the back of the head upwards)
 HA, HL, HD, HI = (173, 177, 189), (234, 237, 243), (138, 145, 170), (88, 95, 120)
@@ -131,7 +131,7 @@ def hairmap(locks, src, teal=False):
     """One picture for all the locks: each is laid over the ones before it, light above, dark wedges climbing from its points."""
     import locks as K
     p = Paint(4096, 2048, (K.A0, K.A1, K.Z0, K.Z1), TA if teal else (160, 164, 178), 1); r = np.random.default_rng(5)
-    LT, MID, DK, LN = ((22, 88, 112), (17, 77, 101), (12, 60, 84), (10, 44, 64)) if teal else ((166, 169, 184), (138, 142, 163), (112, 116, 137), (78, 82, 104))
+    LT, MID, DK, LN = ((25, 79, 103), (19, 69, 93), (13, 55, 78), (10, 42, 62)) if teal else ((166, 169, 184), (138, 142, 163), (112, 116, 137), (78, 82, 104))
     if not teal: p.poly([(60, K.Z0), (296, K.Z0), (296, .1), (60, .1)], (116, 121, 144)); p.poly([(279, 0), (300, 0), (300, 1.7), (279, 1.7)], (116, 121, 144), blur=.03); p.poly([(K.A0, K.Z0), (60, K.Z0), (60, .8), (K.A0, .8)], (138, 143, 164)); p.poly([(296, K.Z0), (K.A1, K.Z0), (K.A1, .8), (296, .8)], (138, 143, 164))      # what shows between two points is in shade
     for k in locks:
         a, z, S, _, _ = K.lock_grid(k); fr = k['kind'] == 'F'; hem = np.c_[a[-1], z[-1]]; out = np.vstack([np.c_[a[:, 0], z[:, 0]], hem, np.c_[a[::-1, -1], z[::-1, -1]]])
@@ -142,43 +142,32 @@ def hairmap(locks, src, teal=False):
             s_, z_ = [0.], [hi + jit * r.uniform(-.5, 1)]
             for i in range(n): c0 = (i + .5 + .22 * r.uniform(-1, 1)) / n; s_ += [c0]; z_ += [lo + jit * .6 * r.uniform(-1, .8)]; s_ += [(i + 1) / n + (.12 * r.uniform(-1, 1) / n if i < n - 1 else 0)]; z_ += [hi + jit * r.uniform(-1, 1)]
             sf = np.linspace(0, 1, 30 * n + 1); i_ = np.clip(np.searchsorted(s_, sf) - 1, 0, len(s_) - 2); u = (sf - np.array(s_)[i_]) / (np.array(s_)[i_ + 1] - np.array(s_)[i_]); up = i_ % 2 == 1; q = np.where(up, u ** 1.7, 1 - (1 - (1 - u) ** 1.7)); zf = np.where(up, np.array(z_)[i_] + (np.array(z_)[i_ + 1] - np.array(z_)[i_]) * u ** 1.7, np.array(z_)[i_ + 1] + (np.array(z_)[i_] - np.array(z_)[i_ + 1]) * (1 - u) ** 1.7); zf = np.maximum(zf, np.interp(sf, S, z[-1]) + .0); g.poly([*zip(at(sf, zf), zf)] + [*hem[::-1]], c, alpha=al, mask=m, blur=.003)
-        if teal or fr: wedge(hi + .35, lo + .35, MID, .55 if not fr else .30, .28); wedge(hi, lo, dk, .92 if not fr else .75, .22)
-        else:      # the points stay light: the shade climbs in slim blades out of the cuts between them, and lies in a few long hollows
-            wedge(hi + .10, lo + .10, (154, 157, 172), .45, .30); zh_ = z[-1]; c_i = [i for i in range(2, len(S) - 2) if zh_[i] > zh_[i - 1] and zh_[i] >= zh_[i + 1]]; wd = max(4., float(np.ptp(a[-1])))
-            def blade(c, z0, z1, w0, col, al, pk=.3, lean=0., blur=.003):      # pointed at both ends, widest at pk
-                u = np.linspace(0, 1, 30); b = w0 / wd * np.where(u < pk, sm(0, pk, u), (1 - np.clip((u - pk) / (1 - pk), 0, 1)) ** 1.35); zz_ = z0 + (z1 - z0) * u; m0 = c + lean / wd * np.sin(u * np.pi * .8); L_, R_ = np.clip(m0 - b, 0, 1), np.clip(m0 + b, 0, 1); g.poly([*zip(at(L_, zz_), zz_)] + [*zip(at(R_, zz_)[::-1], zz_[::-1])], col, alpha=al, mask=m, blur=blur)
-            if k['kind'] in 'BS':      # the lower half lies in shade; pale leaves come down into it, each to a sharp point, and slits climb between them
-                sf = np.linspace(0, 1, 60); zl = np.interp(sf, S, zh_); up = lambda h: np.maximum(zl, -.35 + h + .10 * np.sin(sf * 9 + r.uniform(0, 6)))
-                for h in np.linspace(1.35, .25, 9): q = up(h); g.poly([*zip(at(sf, q), q)] + [*hem[::-1]], (98, 103, 128), alpha=.16, mask=m, blur=.05)
-                nl = max(2, int(round(wd / 9.))); sd_ = math.copysign(1, float(a[-1].mean()) - 181)
-                for i in range(nl):
-                    c = (i + .5 + .16 * r.uniform(-1, 1)) / nl; w0 = wd / nl * r.uniform(.40, .52); tip = float(np.interp(c, S, zh_)) * .55 - .19 + r.uniform(.10, .75); top = 1.9; u = np.linspace(0, 1, 40); zz_ = top + (tip - top) * u; b = w0 / wd * np.minimum(1, (1 - u) * 2.3) ** .8; m0 = c - sd_ * 1.5 / wd * u ** 3; L_, R_ = np.clip(m0 - b, 0, 1), np.clip(m0 + b, 0, 1); g.poly([*zip(at(L_, zz_), zz_)] + [*zip(at(R_, zz_)[::-1], zz_[::-1])], (169, 173, 187), alpha=.88, mask=m, blur=.005)
-                for i in range(nl - 1): c = (i + 1 + .10 * r.uniform(-1, 1)) / nl; z0 = r.uniform(-.05, .30); blade(c, z0, z0 + r.uniform(.9, 1.6), r.uniform(.8, 1.7), (106, 111, 137), .80, .25, -.4 * sd_, .005)
-                for c, z0 in [(S[i], zh_[i]) for i in c_i]: blade(c, z0 - .3, z0 + r.uniform(.7, 1.2), 2.2, (92, 97, 123), .85, .3, 0., .006)
-            for c, z0 in ([(S[i], zh_[i]) for i in c_i] + [(0., zh_[0]), (1., zh_[-1])]) * 0:
-                sd_ = math.copysign(1, float(a[-1].mean()) - 181) if k['kind'] == 'B' else 0; h_ = r.uniform(1.4, 2.4); l_ = r.uniform(-.9, .9) + 1.5 * sd_; blade(c, z0 - .62, z0 + h_, 5.2, (138, 141, 160), .85, .28, l_ * 1.6, .016); blade(c, z0 - .42, z0 + h_ * .62, 2.7, (108, 112, 134), .85, .30, l_, .006)
-            nb = max(1, int(wd / (24 if k['kind'] == 'B' else 26)))
-            for i in range(nb * 0): c = (i + r.uniform(.2, .8)) / nb; z0 = float(np.interp(c, S, zh_)) + r.uniform(.10, .45); h_ = r.uniform(1.0, 1.9); l_ = r.uniform(-1, 1) + 1.2 * (math.copysign(1, float(a[-1].mean()) - 181) if k['kind'] == 'B' else 0); blade(c, z0, z0 + h_, r.uniform(1.6, 2.6), (142, 145, 163), .65, .35, l_ * 1.6, .014); i % 2 or blade(c, z0 + .12, z0 + h_ * .6, .9, (120, 124, 146), .55, .4, l_)
+        g_ = 'F' if fr else k['kind'][0]
+        if teal:
+            for h_ in (-.35, -.6, -.8): g.poly([(K.A0, h_), (K.A1, h_), (K.A1, 3), (K.A0, 3)], DK, mask=m, blur=.10, alpha=.45)      # deep under the hair, clearer at the points
+        else:      # broad light leaves and the shade between them, as listed in locks.py
+            for d_ in (0, 360) if fr else (0,):
+                for P_ in K.SHADE[g_]: g.poly([(x_ + d_, z_) for x_, z_ in P_], (122, 128, 154), mask=m, blur=.006, alpha=.95 if not fr else .7)
+                for L_, w_ in K.STROKE[g_]: g.pen([(x_ + d_, z_) for x_, z_ in L_], w_ * .56 * np.array([.02, .35, .7, .95, 1, .95, .75, .4, .02]), (129, 134, 160), smooth=8, mask=m, blur=.007, alpha=.85 if not fr else .7)
+            if not fr:
+                for h_ in (.25, .05, -.15, -.35, -.6): g.poly([(K.A0, h_), (K.A1, h_), (K.A1, K.Z0), (K.A0, K.Z0)], (102, 107, 134), mask=m, blur=.09, alpha=.10)      # it deepens toward the points
         zz = np.linspace(z[0, 0], 1, 2)
-        for i in range(max(1, n // 2)):      # fine hair lines
+        for i in range(max(1, n // 2) if teal else 0):      # fine hair lines
             s_ = (i + .5 + .3 * r.uniform(-1, 1)) / max(1, n // 2); zh = float(np.interp(s_, S, z[-1])); q = np.linspace(min(3.0, z[0, 0]) - r.uniform(.2, 1.2) * (1 if z[0, 0] > 2 else .2), zh + r.uniform(.05, .5), 18); g.pen([*zip(at(np.full(18, s_), q), q)], [.001, .006, .001], MID if not teal else DK, smooth=0, alpha=.06 if k['kind'] == 'B' else .10 if k['kind'] == 'S' else .30, mask=m)
         for s_, d_ in ((0., 1), (1., -1)):      # the edge: a soft shade over the crown, an ink line below
-            zh = z[-1, 0 if s_ == 0 else -1]; c_ = 0 if s_ == 0 else -1; e, q = a[:, c_] + d_ * .28, z[:, c_]; w = np.interp(q, [zh, .9, 1.6, 2.3, 2.8, 3.1, 3.4], [.7, .7, .8, 1.7, 1.4, .4, 0]) * (.28 if fr or teal else .7 if k['kind'] == 'S' else 1) * r.uniform(.6, 1.25); g.poly([*zip(e, q)] + [*zip((e + d_ * w)[::-1], q[::-1])], MID if fr or teal else (138, 141, 160), alpha=.7, mask=m, blur=.012)
-            if k['name'] in ('B1', 'B3', 'B8', 'B10', 'B12') or (k['name'], s_) == ('B4', 1.): continue      # the lock beside it lies on top there: a second line would only run beside the first
+            zh = z[-1, 0 if s_ == 0 else -1]; c_ = 0 if s_ == 0 else -1; e, q = a[:, c_] + d_ * .28, z[:, c_]; w = np.interp(q, [zh, .9, 1.6, 2.3, 2.8, 3.1, 3.4], [.7, .7, .8, 1.7, 1.4, .4, 0]) * (.28 if fr or teal else .7 if k['kind'] == 'S' else 1) * r.uniform(.6, 1.25); (fr or teal) and g.poly([*zip(e, q)] + [*zip((e + d_ * w)[::-1], q[::-1])], MID if fr or teal else (138, 141, 160), alpha=.7, mask=m, blur=.012)
+            if k['kind'] in 'BS':      # a seam shows as a line near the points; higher up only the main ones do
+                top_ = 2.1 if (k['name'], int(s_)) in K.INK or (k['name'], s_) in (('S1c', 1.), ('S2', 0.), ('S1a', 0.), ('S3', 0.)) else .55; g.pen([*zip(e, q)], np.interp(q[::-1], [zh, zh + .3, top_ - .4, top_], [.0045, .0055, .004, .0001])[::-1] * (q < top_ + .02), LN, smooth=0, mask=m, alpha=.9 if (k['name'], s_) != ('S3', 1.) else 0); continue
             g.pen([*zip(e, q)], np.interp(q[::-1], [zh, zh + .75, max(1.0, zh + .8), 1.5, 2.3, 2.75, 3.0], [.0022 if k['kind'] == 'B' else .006, .006, .0025, .002, .002, .0008, .0001])[::-1], LN, smooth=0, mask=m)
         g.pen(hem, .005 if k['kind'] == 'B' else .008, (104, 110, 138) if k['kind'] == 'B' else LN, smooth=0, mask=m); p.im.paste(g.im, (x0, y0))
     if not teal:      # two strands cross over her brow
         for Q_ in ([(-10.5, 1.75), (-8.6, 1.42), (-4.6, 1.08), (.8, .80)], [(11.0, 1.75), (8.8, 1.42), (4.2, 1.06), (-1.4, .80)]): p.poly(Q_ + [(x_ - math.copysign(1.5, Q_[0][0]) * k_, z_ - .10 * k_) for (x_, z_), k_ in zip(Q_[::-1], (0, 1, 1, .2))], (139, 143, 165), blur=.006, alpha=.55); p.pen(Q_, [.0008, .0045, .0035, .0005], LN, smooth=4, alpha=.8)
-    p.poly([(K.A0, K.Z0), (K.A0 + 8, K.Z0), (K.A0 + 8, K.Z0 + .16), (K.A0, K.Z0 + .16)], DK)      # a plain patch for the cut sides of the locks
+    p.poly([(K.A0, K.Z0), (K.A0 + 8, K.Z0), (K.A0 + 8, K.Z0 + .16), (K.A0, K.Z0 + .16)], DK); not teal and p.poly([(K.A0 + 4, K.Z0), (K.A0 + 8, K.Z0), (K.A0 + 8, K.Z0 + .16), (K.A0 + 4, K.Z0 + .16)], LT, blur=.02)      # a plain patch for the cut sides of the locks: dark at the points, plain hair at the crown
     if not teal:
         b_ = [(113, 1.05), (125, 1.2), (140, 1.4), (155, 1.53), (170, 1.6), (190, 1.6), (210, 1.5), (225, 1.35), (240, 1.17), (249, 1.07)]; p.poly([(a, z + .1) for a, z in b_] + [(a, z - .045) for a, z in b_[::-1]], (126, 133, 163), blur=.022, alpha=.6)      # under the strap
         for E in ([(6, 2.6), (12, 2.36), (24, 2.20), (38, 2.18), (52, 2.12), (60, 1.95), (67, 1.66)], [(341, 2.36), (330, 2.18), (318, 2.16), (308, 2.02), (297, 1.62), (292, 1.45)]): p.poly(E + [(x_, z_ + .42) for x_, z_ in E[::-1]], (126, 133, 160), blur=.05, alpha=.6)      # under the goggles and their straps
-        for c, w, z in ((118, 5, 2.7), (141, 6, 2.55), (160, 5, 2.95), (171, 3, 3.0), (186, 3.4, 2.9), (197, 5, 2.9), (216, 6, 2.6), (243, 5, 2.75), (268, 5, 2.8)): q = np.linspace(0, 1, 16); b = w * np.minimum(q * 3, 1) * (1 - q) ** 1.2; zz = 3.46 + (z - 3.46) * q; x = c + (c - 180) * .05 * q; p.poly([*zip(x - b, zz)] + [*zip((x + b)[::-1], zz[::-1])], (138, 144, 169), blur=.008, alpha=.55)      # the whorl: a few broad partings that run out over the crown
-        def bat(c, w, z, h, t=0.):      # a light: a row of hollows, drawn out into points where they meet
-            m_ = 1 + int(w > 4); h = h * r.uniform(.80, 1.15); w = w * r.uniform(.6, 1.35); z = z + r.uniform(-.06, .06); al = r.uniform(.45, .92) * (.78 if 100 < c < 260 else 1); k_ = np.r_[-1, np.sort(np.linspace(-1, 1, m_ + 1)[1:-1] + r.uniform(-.25, .25, m_ - 1)), 1]; uq = r.uniform(.25, 1.15, m_ + 1) * h; dq = r.uniform(.25, 1.35, m_ + 1) * h; uq[[0, -1]] *= r.uniform(.6, 1.3, 2); U, D = [], []
-            for i in range(m_):
-                q = np.linspace(0, 1, 11); x = c + w * (k_[i] + (k_[i + 1] - k_[i]) * q); g = np.abs(2 * q - 1) ** 2.4; lz = z + t * (k_[i] + (k_[i + 1] - k_[i]) * q); U += [*zip(x, lz + .16 * h + g * np.where(q < .5, uq[i], uq[i + 1]))]; D += [*zip(x, lz - .10 * h - g * np.where(q < .5, dq[i], dq[i + 1]))]
-            p.poly(U + D[::-1], (232, 234, 241), blur=.006, alpha=al)
-        for c, w, z, h, t in ((78, 4.5, 2.36, .20, .02), (87, 3.2, 2.33, .16, 0), (97, 2.6, 2.40, .16, -.05), (107, 3.4, 2.34, .16, -.04), (117.5, 5.2, 2.44, .22, -.03), (132, 6, 2.52, .22, .02), (146, 3.4, 2.42, .22, -.05), (162, 5, 2.37, .18, -.02), (179, 7, 2.31, .16, 0), (196, 5, 2.38, .20, .05), (214, 3.2, 2.45, .20, 0), (229, 6, 2.50, .22, 0), (247, 4.6, 2.42, .20, 0), (264, 3.6, 2.30, .18, .03), (274, 4.6, 2.30, .16, 0),
-            (303, 3.6, 1.73, .20, .02), (313, 3.4, 1.74, .20, .02), (324.5, 2.6, 1.74, .16, .02), (330.5, 2.0, 1.72, .18, .02), (337, 1.6, 1.74, .16, .02), (-14.5, 1.8, 1.78, .18, 0), (-6, 5.2, 1.76, .20, -.02), (3.0, 2.8, 1.74, .22, 0), (9.5, 2.4, 1.74, .18, 0), (14.6, 1.3, 1.72, .16, 0), (25, 2.2, 1.80, .18, 0), (32.5, 3.2, 1.78, .22, 0), (45.5, 4.6, 1.82, .18, .02)): bat(c, w, z, h, t)
+        for L_, al_ in ((K.LIGHT, .62), (K.LIGHTF, .92)):      # the lights: hollow shapes drawn out into points
+            for Q_ in L_:
+                c_ = np.mean(Q_, 0); Q_ = [tuple(np.array(u_) * (1 - t_) + np.array(v_) * t_ + (c_ - (np.array(u_) + v_) / 2) * .12 * 4 * t_ * (1 - t_)) for u_, v_ in zip(Q_, Q_[1:] + Q_[:1]) for t_ in np.linspace(0, .9, 8)]      # hollow sides
+                for d_ in (0, 360): p.poly([(x_ + d_, z_) for x_, z_ in Q_], (230, 232, 240), blur=.005, alpha=al_)
     return p

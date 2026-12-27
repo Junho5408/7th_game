@@ -87,7 +87,7 @@ def make(C):
     def run(ph, L=0.):
         k = c_(ph + .05) - .10 * c_(2 * ph + .1); b = c_(2 * ph + .2); return dict(move=V(.16 * s_(ph), 0, -1.5 - 1.5 * L + (.60 - .1 * L) * b), hips=V(20 + 9 * L, -3 * s_(ph), -11 * k), spine=V(11 + 6 * L, 2 * s_(ph), 5 * k), chest=V(9 + 6 * L, 2.5 * s_(ph), 17.5 * k - 6), neck=V(-13 - 6 * L, 0, 1 - 5 * k), head=V(-18 - 9 * L, 2.4 * c_(ph + .12), 5 - 3 * k), shL=V(-2, -6 * k), shR=V(4, -16 + 3 * k),
             armL=V(4.4 + 1.0 * k, -2.0 + (3.7 + .6 * L) * k, -6.6 - 3.0 * k), elbL=V(.4, .9, -.3 + .3 * k), hdL=V(-.05, -.75 + .7 * k, -.1 - .5 * k), hnL=V(1, 0, .2), curlL=V(66, 40, 0),
-            gw=0, gm=.8, gr=-5.2 + 1.0 * L, gl=-4., lw=0, tR=-1, gp=V(-5.7 - .25 * k, 3.4 - .4 * L - 1.0 * k, -8.8 + 1.4 * L - (.55 - .25 * L) * c_(2 * ph + .05) + (.3 - .2 * L) * k), gd=V(.13 - .03 * k, .86 + .08 * L, -.44 + .20 * L - (.10 - .06 * L) * c_(2 * ph - .08)), gn=V(-1, -.1, .1), elbR=V(-.5, .7, .3), hdR=V(.10, -.35, -.92), toeout=3)
+            gw=0, gm=.8, gr=-5.2 + 1.0 * L, gl=-4., lw=0, tR=-1, gp=V(-5.7 - .25 * k, 3.4 - .4 * L - 1.0 * k, -8.8 + 1.4 * L - (.55 - .25 * L) * c_(2 * ph + .05) + (.3 - .2 * L) * k), gd=V(.13 - .03 * k, .86 + .05 * L, -.44 + .06 * L - (.10 - .06 * L) * c_(2 * ph - .08)), gn=V(-1, -.1, .1), elbR=V(-.5, .7, .3), hdR=V(.10, -.35, -.92), toeout=3)
     A.clip('Run', .62, A.gait(.62, 86, .28, 0, .55, run, heel=2.2, roll=1.4, way=free), True, props=dict(speed=86))
     A.clip('Sprint', .50, A.gait(.50, 108, .36, 0, .50, lambda ph: run(ph, 1.), heel=2.2, roll=1.4, way=dash), True, props=dict(speed=108))
     # in the air

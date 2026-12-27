@@ -347,7 +347,7 @@ void main(){
   // hundreds of strands would turn to noise far away, so their lines grow softer instead of staying one pixel wide
   float hair = step(abs(_mat.y - 2.), .5) * step(1e-6, uLineMin) * smoothstep(40., 110., distance(w.xyz, cameraPosition)); vC = mix(vC, uFarLine, hair * .75);
   float glow = max(_mat.y < .5 ? uFlash : 0., uAura * (_mat.y > 1.5 && _mat.y < 2.5 ? .7 : 1.)); vC = mix(vC, mix(uFlashColor, vec3(1.), .18 - .14 * uAura) * 1.5, min(1., glow)); // charged: the ink line turns to light
-  w.xyz += d * max(wd, min(far * (1. - (uFarLine.x < .1 ? .9 : -.30) * hair), wd * (uFarLine.x < .1 ? 2.6 : 2.6 + 5. * hair))) * (1. + glow * (1.5 + 1.1 * uAura)); w.xyz += normalize(cameraPosition - w.xyz) * (.045 * hair - .05 * _mat.z); gl_Position = projectionMatrix * viewMatrix * w;      // drawn a touch nearer, or a strand lying on the next one leaves a dotted line; _mat.z sinks the line of a dented surface behind its far ridge
+  w.xyz += d * max(wd, min(far * (1. - (uFarLine.x < .1 ? .9 : -.30) * hair), wd * (uFarLine.x < .1 ? 2.6 : 2.6 + 5. * hair))) * (1. + glow * (1.5 + 1.1 * uAura)); w.xyz += normalize(cameraPosition - w.xyz) * (.045 * hair * step(.004, _ol.w) - .05 * _mat.z); gl_Position = projectionMatrix * viewMatrix * w;      // drawn a touch nearer, or a strand lying on the next one leaves a dotted line; _mat.z sinks the line of a dented surface behind its far ridge
 }`;
 const LINE_FRAG = /* glsl */`
 varying vec3 vC; varying float vFront;

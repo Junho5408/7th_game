@@ -11,7 +11,7 @@ def face(lid=False, cast=()):
     if cast:      # and each lock its own clear warm shade beside it: a band along its edge, not all that lies behind it
         U = Image.new('L', p.im.size, 0); D_ = ImageDraw.Draw(U); [D_.polygon(p.p(Q_), fill=255) for Q_ in cast]; f_ = p.im.size[0] / 3072; B = np.asarray(U.filter(ImageFilter.GaussianBlur(24 * f_))).astype(float); O = np.asarray(U.filter(ImageFilter.GaussianBlur(9 * f_))).astype(float)
         H_, W_ = O.shape; Y_ = (p.box[3] - (np.arange(H_) + .5) / p.ky)[:, None]; X_ = (p.box[0] + (np.arange(W_) + .5) / p.kx)[None]; band = np.clip((O - 14) / 26, 0, 1) * np.clip((252 - B) / 8, 0, 1) * np.clip((-583 - Y_) / 22, 0, 1) * np.clip((150 - np.abs(X_ - 321)) / 18, 0, 1);      # higher up and round the side it would stand alone on the bare skin when seen from beside
-        L1 = Image.fromarray((band * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(2.2 * f_)); under = Image.fromarray((np.clip((B - 40) / 120, 0, 1) * 70).astype('uint8')); p.im.paste(Image.new('RGB', p.im.size, (240, 192, 168)), (0, 0), under); p.im.paste(Image.new('RGB', p.im.size, (233, 170, 140)), (0, 0), L1.point(lambda v: int(v * .5)))
+        L1 = Image.fromarray((band * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(2.2 * f_)); under = Image.fromarray((np.clip((B - 40) / 120, 0, 1) * 26).astype('uint8')); p.im.paste(Image.new('RGB', p.im.size, (240, 192, 168)), (0, 0), under); p.im.paste(Image.new('RGB', p.im.size, (233, 170, 140)), (0, 0), L1.point(lambda v: int(v * .10)))
     box0 = p.box; p.box = (box0[0], box0[1], box0[2] + 7, box0[3] + 7)      # the eyes, a little lower than in the first sheet
     for s in (1, -1):
         m = (lambda P: P) if s > 0 else MI; e = lambda P, **k: N(m(P))
@@ -32,9 +32,9 @@ def face(lid=False, cast=()):
         p.disc(cx, -cy, 4.0, 8.8, (66, 40, 28), blur=.7); p.disc(cx, -cy, 2.6, 7.0, (104, 76, 58), blur=.8, alpha=.7)
         p.poly([(cx + a, -b) for a, b in ((-23.5, 624), (-21, 629.4), (-15, 629.6), (-10.4, 625), (-9.6, 619.8), (-13, 617.6), (-19, 619.4))], (248, 247, 252), smooth=6, blur=.5); p.disc(cx - 6.4, -627.4, 1.7, .9, (252, 236, 206), blur=.3)
         # lash
-        L = [(362.5, 634), (366.5, 626.5), (372, 619), (383.6, 607.7), (395, 601.5), (407, 598.4), (418.6, 597.8), (430, 600), (440, 604.6), (449.7, 612), (457, 619.6), (467, 625), (479, 627.5), (468, 631.5), (461, 638), (454, 647), (444, 657), (449.5, 646), (451, 636), (449.5, 627), (444, 620.4), (436, 616), (428, 613.2), (418, 611.6), (406, 611.2), (394, 613.4), (383, 619.2), (374, 626), (368, 631)]
+        L = [(362.5, 634), (366.5, 626.5), (372, 619), (383.6, 607.7), (395, 601.5), (407, 598.4), (418.6, 597.8), (430, 600), (440, 604.6), (449.7, 612), (457, 619.6), (464, 624), (470, 627.5), (463, 630.5), (457.5, 636), (452.5, 645), (445.5, 654), (449.5, 646), (451, 636), (449.5, 627), (444, 620.4), (436, 616), (428, 613.2), (418, 611.6), (406, 611.2), (394, 613.4), (383, 619.2), (374, 626), (368, 631)]
         p.poly(e(L), (32, 16, 16), smooth=5)
-        p.poly(e([(452, 618), (461, 621.5), (470, 625), (461, 629), (456, 637), (451, 646), (452.8, 637), (453, 628)]), (82, 34, 28), smooth=4, blur=1.2)
+        p.poly(e([(452, 618), (456, 620), (459, 624), (456, 628), (453.6, 634), (451, 641), (452.4, 635), (453, 628)]), (58, 26, 24), smooth=4, blur=1.2)
         for a, w in (([(408, 600), (413, 597.5), (417, 593)], 2.6), ([(421, 600), (429, 598), (436, 593)], 3.4), ([(434, 604), (443, 603), (451, 600.5)], 3.6), ([(446, 611.5), (455, 612.5), (464, 611)], 3.4), ([(379, 613), (370, 620), (363.5, 628)], 2.4)): p.pen(e(a), [w, w * .55, .25], (32, 16, 16))
         for a in ([(424, 670), (426.5, 668.6)], [(443, 658.6), (445, 656.6)]): p.pen(e(a), [1.3, .6], (92, 58, 54), smooth=0, alpha=.9)
         p.pen(e([(388, 667.6), (396, 669.6), (405, 670.2), (418, 669.4)]), [.4, 1.3, 1.3, .3], (74, 46, 40))
@@ -155,13 +155,14 @@ def hairmap(locks, src, teal=False):
             sf = np.linspace(0, 1, 30 * n + 1); i_ = np.clip(np.searchsorted(s_, sf) - 1, 0, len(s_) - 2); u = (sf - np.array(s_)[i_]) / (np.array(s_)[i_ + 1] - np.array(s_)[i_]); up = i_ % 2 == 1; q = np.where(up, u ** 1.7, 1 - (1 - (1 - u) ** 1.7)); zf = np.where(up, np.array(z_)[i_] + (np.array(z_)[i_ + 1] - np.array(z_)[i_]) * u ** 1.7, np.array(z_)[i_ + 1] + (np.array(z_)[i_] - np.array(z_)[i_ + 1]) * (1 - u) ** 1.7); zf = np.maximum(zf, np.interp(sf, S, z[-1]) + .0); g.poly([*zip(at(sf, zf), zf)] + [*hem[::-1]], c, alpha=al, mask=m, blur=.003)
         g_ = 'F' if fr else k['kind'][0]
         if teal:
-            for h_ in (-.35, -.6, -.8): g.poly([(K.A0, h_), (K.A1, h_), (K.A1, 3), (K.A0, 3)], DK, mask=m, blur=.10, alpha=.45)      # deep under the hair, clearer at the points
+            if k['name'] == 'T2': g.poly(out, (26, 104, 122), mask=m); g.poly([(272, -1), (279, .2), (281, 1), (296, 1), (296, -1)], (17, 70, 94), mask=m, blur=.02)      # beside her cheek it catches the light
+            for h_ in (-.35, -.6, -.8) if k['name'] != 'T2' else (): g.poly([(K.A0, h_), (K.A1, h_), (K.A1, 3), (K.A0, 3)], DK, mask=m, blur=.10, alpha=.45)      # deep under the hair, clearer at the points
             nn_ = n if k['name'] == 'T0' else n * 3
             for j_ in range(nn_): s_ = (j_ + .5 + .3 * r.uniform(-1, 1)) / nn_; zh = float(np.interp(s_, S, z[-1])); q = np.linspace(zh + r.uniform(.55, 1.0), zh + r.uniform(.04, .22), 14); g.pen([*zip(at(np.full(14, s_), q), q)], r.uniform(.010, .026) * np.sin(np.pi * np.linspace(.03, .97, 14)), (12, 66, 90) if j_ % 3 else (24, 90, 114), smooth=0, alpha=.5, mask=m, blur=.003)
         else:      # broad light leaves and the shade between them, as listed in locks.py
             for d_ in (0, 360) if fr else (0,):
-                for P_ in K.SHADE[g_]: g.poly([(x_ + d_, z_) for x_, z_ in P_], (122, 128, 154), mask=m, blur=.006, alpha=.95 if not fr else .7)
-                for L_, w_ in K.STROKE[g_]: g.pen([(x_ + d_, z_) for x_, z_ in L_], w_ * .60 * np.array([.02, .35, .7, .95, 1, .95, .75, .4, .02]), (121, 126, 154), smooth=8, mask=m, blur=.007, alpha=(.55 if g_ == 'S' else .85) if not fr else .7)
+                for P_ in K.SHADE[g_]: g.poly([(x_ + d_, z_) for x_, z_ in P_], (128, 133, 155), mask=m, blur=.012, alpha=.86 if not fr else .7)
+                for L_, w_ in K.STROKE[g_]: g.pen([(x_ + d_, z_) for x_, z_ in L_], w_ * .60 * np.array([.02, .35, .7, .95, 1, .95, .75, .4, .02]), (118, 123, 148), smooth=8, mask=m, blur=.009, alpha=(.55 if g_ == 'S' else .85) if not fr else .7)
             if not fr:
                 for h_ in (.25, .05, -.15, -.35, -.6): g.poly([(K.A0, h_), (K.A1, h_), (K.A1, K.Z0), (K.A0, K.Z0)], (102, 107, 134), mask=m, blur=.09, alpha=.026)      # it deepens toward the points
         zz = np.linspace(z[0, 0], 1, 2)
@@ -169,6 +170,8 @@ def hairmap(locks, src, teal=False):
             s_ = (i + .5 + .3 * r.uniform(-1, 1)) / max(1, n // 2); zh = float(np.interp(s_, S, z[-1])); q = np.linspace(min(3.0, z[0, 0]) - r.uniform(.2, 1.2) * (1 if z[0, 0] > 2 else .2), zh + r.uniform(.05, .5), 18); g.pen([*zip(at(np.full(18, s_), q), q)], [.001, .006, .001], MID if not teal else DK, smooth=0, alpha=.06 if k['kind'] == 'B' else .10 if k['kind'] == 'S' else .30, mask=m)
         for s_, d_ in ((0., 1), (1., -1)):      # the edge: a soft shade over the crown, an ink line below
             zh = z[-1, 0 if s_ == 0 else -1]; c_ = 0 if s_ == 0 else -1; e, q = a[:, c_] + d_ * .28, z[:, c_]; w = np.interp(q, [zh, .9, 1.6, 2.3, 2.8, 3.1, 3.4], [.7, .7, .8, 1.7, 1.4, .4, 0]) * (.28 if fr or teal else .7 if k['kind'] == 'S' else 1) * r.uniform(.6, 1.25); (fr or teal) and g.poly([*zip(e, q)] + [*zip((e + d_ * w)[::-1], q[::-1])], MID if fr or teal else (138, 141, 160), alpha=.7, mask=m, blur=.012)
+            if k['kind'] in 'BS':      # beside every seam the hair falls away into a dark groove that opens towards the points
+                for wd_, al_ in ((2.6, .42), (1.2, .5)): f_ = np.interp(q, [zh, zh + .25, zh + .9, zh + 1.7, zh + 2.4], [.15, 1, .8, .35, 0]); g.poly([*zip(e, q)] + [*zip((e + d_ * wd_ * f_)[::-1], q[::-1])], (92, 97, 124), alpha=al_, mask=m, blur=.010)
             if k['kind'] in 'BS':      # a seam shows as a line near the points; higher up only the main ones do
                 top_ = 2.1 if 'ink' not in k else max(k['ink'][int(s_)], zh + .02); g.pen([*zip(e, q)], np.interp(q[::-1], [zh, zh + .3, top_ - .4, top_], [.0012, .0042, .0036, .0016])[::-1] * (q < top_ + .02), LN, smooth=0, mask=m, alpha=.9); continue
             g.pen([*zip(e, q)], np.interp(q[::-1], [zh, zh + .25, max(1.0, zh + .8), 1.5, 2.3, 2.75, 3.0], [.0010, .0030, .0022, .002, .002, .0008, .0001])[::-1] * (q < k.get('ink', (9, 9))[int(s_)] + .02), LN, smooth=0, mask=m)

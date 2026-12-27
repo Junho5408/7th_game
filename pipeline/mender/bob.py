@@ -8,7 +8,7 @@ def front(z):
     return np.interp(z, [-1.5, -1.1, -.5, 0, .45, .8, 1.0, 1.48, 1.77, 2.06, 2.35, 2.6, 3.0, 3.5], [116, 116.5, 116.5, 116, 114, 110.5, 108, 101, 89, 81, 72, 57, 46, 44])
 _R = np.zeros((201, 161))
 for i_, z_ in enumerate(_zg):
-    w_, d_, c_ = float(_bw(z_)), float(_bd(z_)), float(_bc(z_)); q_ = np.linspace(0, np.pi / 2, 200); x_ = w_ * np.sin(q_) ** (2 / 2.25); y_ = c_ + (d_ - c_) * np.cos(q_) ** (2 / 2.25); yf = np.linspace(c_, c_ - 1.6, 80)[1:]; x_ = np.r_[x_, w_ - .16 * (c_ - yf) ** 2]; y_ = np.r_[y_, yf]; a_ = np.degrees(np.arctan2(x_, YC - y_)); o_ = np.argsort(a_); _R[i_] = np.interp(_ag, a_[o_], np.hypot(x_, y_ - YC)[o_])
+    w_, d_, c_ = float(_bw(z_)), float(_bd(z_)), float(_bc(z_)); q_ = np.linspace(0, np.pi / 2, 200); e_ = 2 / (2.25 - .42 * sm(1.4, -.2, z_)); x_ = w_ * np.sin(q_) ** e_; y_ = c_ + (d_ - c_) * np.cos(q_) ** e_; yf = np.linspace(c_, c_ - 1.6, 80)[1:]; x_ = np.r_[x_, w_ - .16 * (c_ - yf) ** 2]; y_ = np.r_[y_, yf]; a_ = np.degrees(np.arctan2(x_, YC - y_)); o_ = np.argsort(a_); _R[i_] = np.interp(_ag, a_[o_], np.hypot(x_, y_ - YC)[o_])
 _h = hair(_ag[None], _zg[:, None]); _h = np.hypot(_h[..., 0], _h[..., 1] - YC); _k = sm(-3, 26 - 19 * sm(2.9, 2.2, _zg)[:, None], _ag[None] - front(_zg)[:, None]); _k = _k + (1 - _k) * sm(2.0, .55, _zg)[:, None]; _R = (_h + .02) * (1 - _k) + _R * _k
 _R = _R + (.05 * sm(2.6, 1.5, _zg) * sm(-.7, .3, _zg))[:, None] * np.exp(-((_ag - 116) / 26.) ** 2)[None]
 for _ in range(2): _R[1:-1] = (_R[:-2] + 2 * _R[1:-1] + _R[2:]) / 4; _R[:, 1:-1] = (_R[:, :-2] + 2 * _R[:, 1:-1] + _R[:, 2:]) / 4

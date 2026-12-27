@@ -145,20 +145,20 @@ def hairmap(locks, src, teal=False):
         g_ = 'F' if fr else k['kind'][0]
         if teal:
             for h_ in (-.35, -.6, -.8): g.poly([(K.A0, h_), (K.A1, h_), (K.A1, 3), (K.A0, 3)], DK, mask=m, blur=.10, alpha=.45)      # deep under the hair, clearer at the points
-            for j_ in range(n * 3): s_ = (j_ + .5 + .3 * r.uniform(-1, 1)) / (n * 3); zh = float(np.interp(s_, S, z[-1])); q = np.linspace(zh + r.uniform(.55, 1.0), zh + r.uniform(.04, .22), 14); g.pen([*zip(at(np.full(14, s_), q), q)], r.uniform(.010, .026) * np.sin(np.pi * np.linspace(.03, .97, 14)), (12, 66, 90) if j_ % 3 else (40, 134, 156), smooth=0, alpha=.7, mask=m, blur=.003)
+            for j_ in range(n * 3): s_ = (j_ + .5 + .3 * r.uniform(-1, 1)) / (n * 3); zh = float(np.interp(s_, S, z[-1])); q = np.linspace(zh + r.uniform(.55, 1.0), zh + r.uniform(.04, .22), 14); g.pen([*zip(at(np.full(14, s_), q), q)], r.uniform(.010, .026) * np.sin(np.pi * np.linspace(.03, .97, 14)), (12, 66, 90) if j_ % 3 else (24, 90, 114), smooth=0, alpha=.5, mask=m, blur=.003)
         else:      # broad light leaves and the shade between them, as listed in locks.py
             for d_ in (0, 360) if fr else (0,):
                 for P_ in K.SHADE[g_]: g.poly([(x_ + d_, z_) for x_, z_ in P_], (122, 128, 154), mask=m, blur=.006, alpha=.95 if not fr else .7)
                 for L_, w_ in K.STROKE[g_]: g.pen([(x_ + d_, z_) for x_, z_ in L_], w_ * .60 * np.array([.02, .35, .7, .95, 1, .95, .75, .4, .02]), (121, 126, 154), smooth=8, mask=m, blur=.007, alpha=.85 if not fr else .7)
             if not fr:
-                for h_ in (.25, .05, -.15, -.35, -.6): g.poly([(K.A0, h_), (K.A1, h_), (K.A1, K.Z0), (K.A0, K.Z0)], (102, 107, 134), mask=m, blur=.09, alpha=.10)      # it deepens toward the points
+                for h_ in (.25, .05, -.15, -.35, -.6): g.poly([(K.A0, h_), (K.A1, h_), (K.A1, K.Z0), (K.A0, K.Z0)], (102, 107, 134), mask=m, blur=.09, alpha=.045)      # it deepens toward the points
         zz = np.linspace(z[0, 0], 1, 2)
         for i in range(max(1, n // 2) if teal else 0):      # fine hair lines
             s_ = (i + .5 + .3 * r.uniform(-1, 1)) / max(1, n // 2); zh = float(np.interp(s_, S, z[-1])); q = np.linspace(min(3.0, z[0, 0]) - r.uniform(.2, 1.2) * (1 if z[0, 0] > 2 else .2), zh + r.uniform(.05, .5), 18); g.pen([*zip(at(np.full(18, s_), q), q)], [.001, .006, .001], MID if not teal else DK, smooth=0, alpha=.06 if k['kind'] == 'B' else .10 if k['kind'] == 'S' else .30, mask=m)
         for s_, d_ in ((0., 1), (1., -1)):      # the edge: a soft shade over the crown, an ink line below
             zh = z[-1, 0 if s_ == 0 else -1]; c_ = 0 if s_ == 0 else -1; e, q = a[:, c_] + d_ * .28, z[:, c_]; w = np.interp(q, [zh, .9, 1.6, 2.3, 2.8, 3.1, 3.4], [.7, .7, .8, 1.7, 1.4, .4, 0]) * (.28 if fr or teal else .7 if k['kind'] == 'S' else 1) * r.uniform(.6, 1.25); (fr or teal) and g.poly([*zip(e, q)] + [*zip((e + d_ * w)[::-1], q[::-1])], MID if fr or teal else (138, 141, 160), alpha=.7, mask=m, blur=.012)
             if k['kind'] in 'BS':      # a seam shows as a line near the points; higher up only the main ones do
-                top_ = 2.1 if 'ink' not in k else max(k['ink'][int(s_)], zh + .02); g.pen([*zip(e, q)], np.interp(q[::-1], [zh, zh + .3, top_ - .4, top_], [.0012, .0038, .0030, .0001])[::-1] * (q < top_ + .02), LN, smooth=0, mask=m, alpha=.9); continue
+                top_ = 2.1 if 'ink' not in k else max(k['ink'][int(s_)], zh + .02); g.pen([*zip(e, q)], np.interp(q[::-1], [zh, zh + .3, top_ - .4, top_], [.0012, .0042, .0036, .0016])[::-1] * (q < top_ + .02), LN, smooth=0, mask=m, alpha=.9); continue
             g.pen([*zip(e, q)], np.interp(q[::-1], [zh, zh + .25, max(1.0, zh + .8), 1.5, 2.3, 2.75, 3.0], [.0010, .0030, .0022, .002, .002, .0008, .0001])[::-1] * (q < k.get('ink', (9, 9))[int(s_)] + .02), LN, smooth=0, mask=m)
         k.get('leaf') or g.pen(hem, .005 if k['kind'] == 'B' else .008, (104, 110, 138) if k['kind'] == 'B' else LN, smooth=0, mask=m); p.im.paste(g.im, (x0, y0))
     if not teal:      # two strands cross over her brow

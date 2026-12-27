@@ -44,13 +44,13 @@ q = np.linspace(-1, 1, 25)
 def mshape(w, z0, up, dn, off, n=8):      # up: how the upper edge is bent, dn: depth of the lower edge
     return np.vstack([np.c_[q * w, skin(q * w, z0 + up * q * q - dn * k * np.sqrt(np.maximum(0, 1 - q * q)) ** .8) - off, z0 + up * q * q - dn * k * np.sqrt(np.maximum(0, 1 - q * q)) ** .8] for k in np.linspace(0, 1, n)])
 rest = mshape(.05, -.70, 0, .0, -.05); zM = -.64
-C.add('MouthHole', rest, grid(25, 8), 'MouthIn', HEAD, None, None, 0, nor=prox(rest), morph=dict(laugh=mshape(.375, zM + .01, .035, .40, .012), oh=mshape(.14, zM + .06, -.06, .26, .012), grin=mshape(.37, zM - .02, .09, .20, .012)))
+C.add('MouthHole', rest, grid(25, 8), 'MouthIn', HEAD, None, None, 0, nor=prox(rest), morph=dict(laugh=mshape(.375, zM + .01, .035, .40, .012), oh=mshape(.20, zM + .06, -.06, .26, .012), grin=mshape(.37, zM - .02, .09, .20, .012)))
 def tongue(w, z0, dn, off): return np.vstack([np.c_[q * w, skin(q * w, z0 + dn * k * (1 - q * q)) - off, z0 + dn * k * (1 - q * q)] for k in np.linspace(-1, 1, 5)])
-C.add('Tongue', tongue(.04, -.72, .0, -.06), grid(25, 5), 'Tongue', HEAD, None, None, 0, nor=prox(tongue(.04, -.72, .0, -.06)), morph=dict(laugh=tongue(.235, zM - .275, .085, .018), oh=tongue(.085, zM - .13, .05, .018)))
+C.add('Tongue', tongue(.04, -.72, .0, -.06), grid(25, 5), 'Tongue', HEAD, None, None, 0, nor=prox(tongue(.04, -.72, .0, -.06)), morph=dict(laugh=tongue(.235, zM - .275, .085, .018), oh=tongue(.13, zM - .13, .05, .018)))
 tr = mshape(.05, -.70, 0, .0, -.06, 8); C.add('Teeth', tr, grid(25, 8), 'Teeth', HEAD, None, None, 0, nor=prox(tr), morph=dict(laugh=mshape(.335, zM + .008, .025, .075, .020, 8), grin=mshape(.355, zM - .022, .088, .185, .034, 8)))
 tl = lambda w, z0, up, dn, off: np.vstack([np.c_[q * w, skin(q * w, z) - off, z] for d_ in (.006, -.006) for z in [z0 + up * q * q - dn * np.sqrt(np.maximum(0, 1 - q * q)) ** .8 + d_ * (1 - q ** 4)]]); C.mat('ToothL', (186, 176, 186), (170, 160, 172), cast=0, thr=-1); C.add('ToothL', tl(.05, -.70, 0, 0, -.06), grid(25, 2), 'ToothL', HEAD, None, None, 0, nor=prox(tl(.05, -.70, 0, 0, -.06)), morph=dict(grin=tl(.345, zM - .022, .088, .098, .040)), fix=False)
 ln = lambda w, z0, up, dn, off, th: np.vstack([np.c_[a * w, skin(a * w, z) - off, z] for th_ in (1, -1) for a, z in [(np.r_[q, q[::-1]], np.r_[z0 + up * q * q, z0 + up * q * q - dn * np.sqrt(np.maximum(0, 1 - q * q)) ** .8] + th_ * th * np.r_[np.ones(25), -np.ones(25)])]])
-C.add('MouthLine', ln(.05, -.70, 0, 0, -.06, .002), grid(50, 2), 'Lash', HEAD, None, None, 0, morph=dict(laugh=ln(.375, zM + .01, .035, .40, .022, .010), oh=ln(.14, zM + .06, -.06, .26, .022, .009), grin=ln(.37, zM - .02, .09, .20, .022, .009)))
+C.add('MouthLine', ln(.05, -.70, 0, 0, -.06, .002), grid(50, 2), 'Lash', HEAD, None, None, 0, morph=dict(laugh=ln(.375, zM + .01, .035, .40, .022, .010), oh=ln(.20, zM + .06, -.06, .26, .022, .009), grin=ln(.37, zM - .02, .09, .20, .022, .009)))
 # under the jaw, neck
 kk = [j for j in range(nv) if zz[j] < .25][::-1]; F_ = FACE_P.reshape(-1, 3); E0 = F_[[j * nu for j in kk] + list(range(1, nu - 1)) + [j * nu + nu - 1 for j in kk[::-1]]]; J = []
 for t in np.linspace(0, 1, 9): a = E0 * (1 - t) + np.c_[E0[:, 0] * .30, np.maximum(E0[:, 1], -.25) * .2 + .05, np.full(len(E0), -1.05)] * t; a[:, 2] += .12 * np.sin(t * np.pi); J.append(a)

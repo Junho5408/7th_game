@@ -110,7 +110,7 @@ def bobw(amt=1.):
 tealw = lambda P: mixw({'head': np.ones(len(P))}, bobw(.9)(P), .08 + .92 * sm(.9, 1.9, np.asarray(P)[:, 1]))      # the under-hair keeps still beside the ear
 def cheekw(s, amt=.85):
     return lambda P: mixw({'head': np.ones(len(P))}, W.chain(f'cheek_{"L" if s > 0 else "R"}')(P), sm(.70, -.25, np.asarray(P)[:, 2]) * amt)
-C.mat('Lock', shade=(240, 242, 248), thr=-.10, soft=.05, tex=tf, cast=0); C.mat('LockB', shade=(228, 232, 241), thr=-.05, soft=.05, tex=tk_, cast=.25); C.mat('LockT', shade=(170, 188, 206), thr=0, soft=.05, tex=ti, cast=0)
+C.mat('Lock', shade=(240, 242, 248), thr=-.10, soft=.05, tex=tf, cast=0); C.mat('LockB', shade=(226, 228, 236), thr=-.05, soft=.05, tex=tk_, cast=.25); C.mat('LockT', shade=(170, 188, 206), thr=0, soft=.05, tex=ti, cast=0)
 for i, k in enumerate(FL): lockmesh(f'Fringe{i}', k['L'], k['R'], 'Lock', off=.012 * (i % 3) + (.0 if i < 8 else .06), th=.05 if i < 8 else .06, tex=bf, tuck=.05, w8=cheekw(1 if i % 2 == 0 else -1) if i < 8 else HEAD, nu=11 if i in (0, 1, 13) else 9, nv=42)
 # the bob's front edge turns in behind the ear: a broad lock seen from the front
 for s in (-1, 1):
@@ -120,7 +120,7 @@ eardip = lambda a, z: sm(134, 112, np.minimum(a % 360, 360 - a % 360)) * sm(-.75
 for i, k in enumerate([]): lockmesh(f'Teal{i}', k['L'], k['R'], 'LockT', line=None, off=(lambda a, z, o=[-.16, -.16][i]: o - .30 * np.exp(-((z + .35) / .5) ** 2) * (o < -.4) - (1.18 + o) * eardip(a, z)), w8=tealw, th=.10, tex=bi, tuck=.05)
 C.mat('TealS', tex=cached('sheet', 128, 512, (0, 1, 0, 1), (24, 92, 116), [('poly', [(-.1, .45 + .08 * i_), (1.1, .45 + .08 * i_), (1.1, 1.2), (-.1, 1.2)], c_, .05, .6) for i_, c_ in enumerate(((30, 108, 130), (38, 124, 146), (48, 140, 158)))] + [('pen', [(u_ + .02, .15), (u_ + d_, .55), (u_, .92)], [.002, .030, .002], (16, 72, 96), .75, .004) for u_, d_ in ((.17, -.02), (.31, .03), (.67, -.02), (.81, .03))], key='TealS')[1], shade=(176, 196, 208), thr=-.35, cast=.3)
 for s in (-1, 1):      # the long points beside the neck
-    for i, (L_, w_, d_) in enumerate((([(1.66, .20, .62), (1.84, .20, .05), (1.86, .20, -.45), (1.68, .18, -1.00), (1.20, .12, -1.50)], [.004, .16, .29, .30, .20, .004], .08),)):
+    for i, (L_, w_, d_) in enumerate(()):
         q_ = spline(np.array(L_), 24) + V(0, .78 + .12 * (i == 0), 0); C.tube(f'TealPt{i}{s}', q_ * V(s, 1, 1), np.interp(np.linspace(0, 1, 24), np.linspace(0, 1, len(w_)), w_), d_ * np.interp(np.linspace(0, 1, 24), [0, .45, .7, 1], [.02, 1, 1, .05]), 'TealS', bobw(.35), 12, side=V(s * .94, -.30, .15), line='hair', lw=.012); wq_ = np.interp(np.linspace(0, 1, 24), np.linspace(0, 1, len(w_)), w_); sd_ = nrm(V(s * .94, -.30, .15)); Tq = nrm(np.gradient(q_ * V(s, 1, 1), axis=0)); sd_ = nrm(sd_ - Tq * (Tq @ sd_)[:, None]); nq_ = np.cross(sd_, Tq); 0 and [C.tube(f'TealSt{i}{s}{j_}{g_ > 0}', (q_ * V(s, 1, 1) + sd_ * (wq_ * a_)[:, None] + nq_ * g_ * d_ * math.sqrt(1 - a_ * a_))[5:21], np.interp(np.linspace(0, 1, 16), [0, .5, 1], [.002, .013, .002]), .007, 'TealD', bobw(.35), 5) for j_, a_ in enumerate((.35, -.30)) for g_ in (-1, 1)]
 # one closed cap underneath, so that no gap opens between the locks
 ph, zc = np.meshgrid(np.linspace(-180, 180, 73), np.r_[3.499, 3.47, 3.40, 3.28, np.linspace(3.1, .55, 26)]); g_ = hair(ph, zc, -.12 * sm(3.499, 3.28, zc)); keep = [[min(abs(ph[j, i]), abs(ph[j, i + 1])) > 125 or zc[j + 1, i] > (1.95 if abs(ph[j, i]) < 52 else 1.35) for i in range(72)] for j in range(29)]; C.add('CapIn', g_.reshape(-1, 3), grid(73, 30, keep=keep), 'HairIn', HEAD, None, None, 0, centre=V(0, .3, 1))
@@ -135,7 +135,7 @@ for s in (-1, 1):
     for i, (a0, a1, at, zt) in enumerate(_tl):
         k_ = np.linspace(0, 1, 16); z_ = _tv(a1) + (.55 - .25 * (i % 2)) * k_; a_ = a1 - 2.5 * k_ ** 1.5; C.tube(f'TealVl{i}{s}', _te(a_, z_, .006) * V(s, 1, 1), np.interp(k_, [0, .3, 1], [.020, .016, .002]), .008, 'TealInk', tealw, 5) if 1 < i < 5 else None
         z_ = np.linspace(zt + .10, zt + .75, 16); a_ = at + (a0 * .4 + a1 * .6 - at) * k_; 0 and C.tube(f'TealMd{i}{s}', _te(a_, z_, .006) * V(s, 1, 1), np.interp(k_, [0, .4, 1], [.002, .013, .002]), .007, 'TealInk', tealw, 5)
-for i, (a0, at, zt, w0, up) in enumerate(((110, 110.5, -1.22, .19, .055), (118, 119, -1.16, .20, .035), (126, 126, -1.27, .20, .055), (135, 134, -1.18, .20, .035), (144, 142, -1.24, .20, .05))):      # below the ear: broad locks side by side, each with one clean point
+for i, (a0, at, zt, w0, up) in enumerate(((110, 110.5, -1.10, .21, .055), (118, 119, -1.06, .22, .035), (126, 126, -1.14, .22, .055), (135, 134, -1.10, .20, .035), (144, 142, -1.16, .20, .05))):      # below the ear: broad locks side by side, each with one clean point
     q = np.linspace(0, 1, 32); z0_ = (-.40, -.30, -.15, -.05, -.05)[i]; z = z0_ + (zt - z0_) * q; P = _te(a0 + (at - a0) * q, z, up - .05 * sm(.3, 0, q)); w_ = w0 * mono(q, [0, .3, .6, .85, 1], [.55, 1, .86, .40, .01]) * (1.25 if i == 0 else 1); T9 = nrm(np.gradient(P, axis=0)); o9 = nrm((P - V(0, YC, 0)) * V(1, 1, 0)); s9 = nrm(np.cross(T9, o9))
     for s in (1, -1): M = V(s, 1, 1); C.tube(f'TealLk{i}{s}', P * M, w_, w_ * .22 + .002, 'TealC2', tealw, 10, side=s9 * M, line='hair', lw=np.repeat(.014 * sm(.15, .45, q), 11))
 C.mat('TealE', (30, 99, 123), (25, 88, 112), cast=0); ph, zc = np.meshgrid(np.linspace(74, 118, 23), np.linspace(1.75, .10, 14)); zc = 1.75 + (1.75 - zc) / 1.65 * (np.interp(ph, [74, 92, 99, 104, 110, 118], [.10, .05, -.62, -.28, -.80, -.45]) - 1.75); Qf = hair(ph, zc, -.26); Qf[..., 0] = np.minimum(Qf[..., 0], 1.50 + .55 * sm(1.0, 1.7, zc)); Qf = Qf.reshape(-1, 3)
@@ -221,7 +221,7 @@ for p_ in C.parts:
         if p_['name'] in ('Back0', 'Back1') and len(c_) > 60: continue
         near = np.where(np.linalg.norm(X - c_[len(c_) // 2], axis=1) < 6)[0]; D = X[near][:, None] - c_[None]; k_ = np.argmin(np.sum(D * D, -1), 1); d_ = D[np.arange(len(near)), k_]; h_ = np.sum(d_ * o_[k_], 1); r_ = np.linalg.norm(d_ - o_[k_] * h_[:, None], axis=1); up = np.clip(h_ + .03, 0, None) * (h_ < .8) * sm(w_ + (.12 if len(c_) == 1 and w_ < .6 and p_['name'].startswith('Back') else .20), w_ + .03, r_); X[near] -= o_[k_] * up[:, None]
 boblocks('LockB', bk_, bobw())
-for s in (-1, 1):      # between the edge of the bob and the hair below it lies more hair: nothing is hollow, not from above either
+for s in ():      # between the edge of the bob and the hair below it lies more hair: nothing is hollow, not from above either
     zw = np.linspace(1.25, -.75, 22); aw = front(zw); kw = (sm(-.80, .75, zw) * sm(1.27, .80, zw))[:, None]; W0 = bob(aw + 1.6, zw, -.085 - .04 * sm(.35, .85, zw)); W_ = np.stack([W0, W0 + (bob(aw + 5, zw, -.16) * .55 + hair(aw + 5, zw, -.10) * .45 - W0) * kw, W0 + (hair(aw + 14, zw, -.24) - W0) * kw], 1); W_ = W_.reshape(-1, 3) * V(s, 1, 1); T_w = tris(grid(3, 22)); C.add(f'BobWall{s}', np.vstack([W_, W_]), np.vstack([T_w, T_w[:, ::-1] + len(W_)]), 'HairWall', bobw(), None, None, 0, fix=False); W3 = W_.reshape(22, 3, 3); [C.tube(f'WallLn{s}{i_}', (W3[2:-1, j_] * (1 - f_) + W3[2:-1, j_ + 1] * f_) + V(0, -.012, 0), [.002, .016, .019, .002], .007, 'HairLn', bobw(), 5) for i_, (j_, f_) in enumerate(()) ]
 for s in ():      # a brass disc closes the strap at each end
     k_ = 0 if (np.degrees(np.arctan2(Pc[0, 0], YC - Pc[0, 1])) % 360 < 180) == (s > 0) else len(Pc) - 1; e_ = Pc[k_] + T[k_] * (.13 if k_ == 0 else -.13); gear(f'StrapBDisc{s}', lay([e_], .200)[0], nrm(nrm(O[k_] * V(1, 1, 0)) + V(0, -.12, .30)), .30, th=.03); lathe(f'StrapBDback{s}', lay([e_], .200)[0], nrm(nrm(O[k_] * V(1, 1, 0)) + V(0, -.12, .30)), [(-.18, .27), (-.01, .288), (.0, .27), (.002, 0)], 'BrassDark', 32, 'brown', .012)
@@ -239,7 +239,7 @@ for s in (-1, 1):      # under the rim of the disc the strap goes in below it
     for j_ in range(90):
         if X[j_, :, 0].mean() * s > 0: d_ = X[j_] - c_; h_ = d_ @ n_; r_ = np.linalg.norm(d_.mean(0) - n_ * h_.mean()); X[j_] -= n_ * (np.maximum(h_ - .05, 0) * sm(.50, .34, r_))[:, None]
     for p2 in C.parts:
-        if p2['name'].startswith(('Back', 'Bob')): d_ = p2['P'] - c_; h_ = d_ @ n_; r_ = np.linalg.norm(d_ - np.outer(h_, n_), axis=1); p2['P'] = p2['P'] - np.outer(np.maximum(h_ + .25, 0) * (h_ < .8) * sm(.80, .48, r_), n_)
+        if p2['name'].startswith(('Back', 'Bob')): d_ = p2['P'] - c_; h_ = d_ @ n_; r_ = np.linalg.norm(d_ - np.outer(h_, n_), axis=1); p2['P'] = p2['P'] - np.outer(np.maximum(h_ + .25, 0) * (h_ < .8) * sm(.56, .40, r_), n_)
 p_['P'] = X.reshape(-1, 3)
 
 # the gold cups a little larger; a rolled leather rim that follows the hair really lying below them

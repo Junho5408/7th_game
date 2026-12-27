@@ -45,7 +45,7 @@ def ear():
     p.pen(N([(1530, 712), (1526, 704), (1532, 694), (1538, 686), (1534, 676), (1530, 670)]), [.6, 1.3, 1.3, 1.1, .8, .3], (130, 78, 66)); p.pen(N([(1540, 652), (1550, 640), (1564, 640), (1573, 654), (1575, 672), (1568, 690)]), [.3, .9, 1.0, 1.0, .8, .2], (172, 108, 92))
     return p
 # ---------------------------------------------------------------- hair: drawn on the unrolled head (degrees across, length down the back of the head upwards)
-HA, HL, HD, HI = (178, 185, 200), (234, 238, 245), (141, 152, 179), (92, 102, 128)
+HA, HL, HD, HI = (177, 182, 196), (234, 237, 243), (138, 145, 170), (88, 95, 120)
 TA, TL, TD, TI = (27, 112, 134), (44, 140, 160), (16, 78, 102), (14, 48, 66)
 def tress(p, L, R, seed, teal=False, band=(1.70, 1.92), lines=3, edge=1., tipz=.9, marks=(), amp=1.):
     """One lock between its two edges (phi, z): cool towards the tip, a few hair lines, a broken band of light."""
@@ -82,8 +82,8 @@ def hairpic(locks, back=False):
     if back:      # dark wedges that open from the partings towards the tips, and short ones under the strap
         for n_, k in enumerate(locks):
             for E_, d_ in ((k['L'], 1), (k['R'], -1)):
-                E_ = np.array(E_, float); z_ = np.linspace(1.0 - .5 * ((n_ + d_) % 3) / 2, E_[-1, 1] + .10, 24); a_ = np.interp(-z_, -E_[:, 1], E_[:, 0]); w_ = (3.6 + 1.4 * (n_ % 2)) * np.linspace(0, 1, 24) ** 1.3 * np.interp(np.linspace(0, 1, 24), [0, .75, 1], [1, 1, .1])
-                p.poly([(a, float(arc(z))) for a, z in zip(a_, z_)] + [(a + d_ * w, float(arc(z))) for a, z, w in zip(a_[::-1], z_[::-1], w_[::-1])], (138, 150, 179), blur=.004, alpha=.8)
+                E_ = np.array(E_, float); z_ = np.linspace(1.0 - .5 * ((n_ + d_) % 3) / 2, E_[-1, 1] + .10, 24); a_ = np.interp(-z_, -E_[:, 1], E_[:, 0]); w_ = (6.2 + 2.6 * (n_ % 2)) * np.linspace(0, 1, 24) ** 1.3 * np.interp(np.linspace(0, 1, 24), [0, .75, 1], [1, 1, .1])
+                p.poly([(a, float(arc(z))) for a, z in zip(a_, z_)] + [(a + d_ * w, float(arc(z))) for a, z, w in zip(a_[::-1], z_[::-1], w_[::-1])], (126, 133, 163), blur=.004, alpha=.9)
                 z_ = np.linspace(1.62, .75 - .3 * (n_ % 2), 12); a_ = np.interp(-z_, -E_[:, 1], E_[:, 0]); w_ = 2.6 * np.linspace(1, 0, 12)
                 p.poly([(a, float(arc(z))) for a, z in zip(a_, z_)] + [(a + d_ * w, float(arc(z))) for a, z, w in zip(a_[::-1], z_[::-1], w_[::-1])], (149, 160, 187), blur=.004, alpha=.7)
     if back: p.poly([(4, float(arc(-1.8))), (356, float(arc(-1.8))), (356, float(arc(-.1))), (4, float(arc(-.1)))], (126, 139, 170), blur=.42, alpha=.55); p.poly([(4, float(arc(-1.8))), (356, float(arc(-1.8))), (356, float(arc(-.75))), (4, float(arc(-.75)))], (118, 131, 163), blur=.25, alpha=.34)
@@ -101,10 +101,10 @@ def brass():
     for a, w, c in ((.03, .05, (92, 62, 28)), (.14, .035, (236, 198, 112)), (.20, .06, (98, 66, 30)), (.33, .03, (238, 202, 116)), (.39, .02, (226, 178, 86)), (.47, .07, (88, 58, 28)), (.60, .035, (238, 200, 114)), (.67, .05, (100, 68, 32)), (.79, .03, (236, 196, 110)), (.85, .015, (220, 172, 80)), (.93, .05, (90, 60, 28))): p.poly([(a - w, 0), (a + w, 0), (a + w, 1), (a - w, 1)], c, blur=.028)
     return p
 def strap():
-    p = Paint(1024, 96, (0, 10, 0, 1), (84, 61, 48), 2); r = np.random.default_rng(5)
-    for i in range(26): x = r.uniform(0, 10); p.poly([(x, .05), (x + r.uniform(.2, .8), .05), (x + r.uniform(.2, .8), .95), (x, .95)], (74, 51, 41) if i % 2 else (96, 69, 54), blur=.10, alpha=.5)
-    p.poly([(0, .15), (10, .15), (10, 0), (0, 0)], (66, 44, 36)); p.poly([(0, .85), (10, .85), (10, 1), (0, 1)], (72, 48, 38)); p.pen([(0, .17), (10, .17)], .03, (134, 98, 74), smooth=0, alpha=.8)
-    for x in np.arange(0, 10, .16): p.pen([(x, .25), (x + .09, .25)], .035, (150, 114, 86), smooth=0, alpha=.7); p.pen([(x, .77), (x + .09, .77)], .035, (150, 114, 86), smooth=0, alpha=.7)
+    p = Paint(1024, 96, (0, 10, 0, 1), (72, 51, 41), 2); r = np.random.default_rng(5)
+    for i in range(26): x = r.uniform(0, 10); p.poly([(x, .05), (x + r.uniform(.2, .8), .05), (x + r.uniform(.2, .8), .95), (x, .95)], (63, 43, 35) if i % 2 else (82, 59, 47), blur=.10, alpha=.5)
+    p.poly([(0, .15), (10, .15), (10, 0), (0, 0)], (66, 44, 36)); p.poly([(0, .85), (10, .85), (10, 1), (0, 1)], (72, 48, 38)); p.pen([(0, .17), (10, .17)], .03, (112, 82, 63), smooth=0, alpha=.7)
+    for x in np.arange(0, 10, .16): p.pen([(x, .25), (x + .09, .25)], .030, (128, 95, 72), smooth=0, alpha=.5); p.pen([(x, .77), (x + .09, .77)], .030, (128, 95, 72), smooth=0, alpha=.5)
     return p
 def gear():
     p = Paint(192, 192, (-1, 1, -1, 1), (170, 124, 56), 3); p.disc(0, 0, .93, .93, (112, 74, 30)); p.disc(0, 0, .86, .86, (190, 144, 68)); t = np.linspace(0, 2 * np.pi, 8 * 12 + 1)[:-1]; c = np.arange(len(t)) % 12

@@ -16,7 +16,7 @@ for z in zz:
 P = np.array(P); FACE_P = P.reshape(nv, nu, 3); prox = lambda q: np.asarray(q) - V(0, .35, 0)
 def uvbox(b, x, y): return np.c_[(np.asarray(x) - b[0]) / (b[1] - b[0]), (np.asarray(y) - b[2]) / (b[3] - b[2])]
 C.add('FaceIn', (P - V(0, .3, .4)) * V(.88, .80, .88) + V(0, .52, .4), grid(nu, nv), 'JawUnder', HEAD, None, None, 0, fix=False); C.parts[-1]['T'] = np.vstack([C.parts[-1]['T'], C.parts[-1]['T'][:, ::-1]]) if 0 else C.parts[-1]['T']
-C.add('Face', P, grid(nu, nv), 'Face', HEAD, uvbox(fb, P[:, 0], P[:, 2]), 'skin', .018 * (1 - np.exp(-((np.abs(P[:, 0]) - .62) / .50) ** 8) * sm(-.92, -.80, P[:, 2]) * sm(1.4, 1.2, P[:, 2]) * (.88 + .12 * sm(-.45, -.25, P[:, 2]))), nor=prox(P), centre=V(0, .5, 0))
+C.add('Face', P, grid(nu, nv), 'Face', HEAD, uvbox(fb, P[:, 0], P[:, 2]), 'skin', .018 * (1 - np.exp(-((np.abs(P[:, 0]) - .62 - .26 * sm(-.62, -.45, P[:, 2]) * sm(.18, .02, P[:, 2])) / .50) ** 8) * sm(-.92, -.80, P[:, 2]) * sm(1.4, 1.2, P[:, 2]) * (.88 + .12 * sm(-.45, -.25, P[:, 2]))), nor=prox(P), centre=V(0, .5, 0))
 def skin(x, z):
     x, z = np.broadcast_arrays(np.asarray(x, float), np.asarray(z, float)); o = []
     for a, b in zip(x.ravel(), z.ravel()):
@@ -59,7 +59,7 @@ for t in np.linspace(0, 1, 9): a = E0 * (1 - t) + np.c_[E0[:, 0] * .30, np.maxim
 C.add('Jaw', np.vstack(J), grid(len(E0), 9), 'JawUnder', HEAD, None, None, 0, centre=V(0, .2, 0))
 jl = [j for j in range(nv) if zz[j] < -.80][::-1]; JL = np.vstack([FACE_P[jl, 0], FACE_P[jl[::-1], -1]]) * V(1.0, 1, 1) + V(0, .05, -.012); jq = np.linspace(-1, 1, len(JL)); C.tube('JawInk', JL, np.interp(np.abs(jq), [0, .10, .22, .42, .6, 1], [.018, .018, .014, .006, .0008, .0004]), np.interp(np.abs(jq), [0, .16, .42, .6, 1], [.022, .017, .007, .0008, .0004]), 'JawLine', HEAD, 6)      # the ink under the chin is thick in the middle
 neckw = W.ladder(V(0, 0, 1), ['chest', ((-2.6, -2.1), 'neck'), ((-1.75, -1.15), 'head')])
-_nk = [(.42, 1.1), (.46, .74), (.54, .56), (.63, .47), (.87, .47), (.96, .60), (1.04, .76), (1.08, 1.1)]; _np = A.sheet(512, 512, (0, 1, 0, 1), (222, 158, 130), [('poly', [(x_ + d_, y_) for x_, y_ in _nk], (224, 161, 134), .004, 1.) for d_ in (-1, 0)] + [('poly', [(-.1, -.1), (1.1, -.1), (1.1, .52), (-.1, .52)], (204, 142, 116), .01, 1.), ('poly', [(-.1, .60), (1.1, .60), (1.1, 1.1), (-.1, 1.1)], (176, 124, 108), .05, .85), ('poly', [(.64, 1.1), (.675, .68), (.715, .60), (.75, .56), (.785, .60), (.825, .68), (.86, 1.1)], (62, 36, 38), .012, 1.)]); C.mat('NeckT', shade=(250, 226, 214), thr=-.82, cast=0, tex=_np.done())
+_nk = [(.42, 1.1), (.46, .74), (.54, .56), (.63, .47), (.87, .47), (.96, .60), (1.04, .76), (1.08, 1.1)]; _np = A.sheet(512, 512, (0, 1, 0, 1), (222, 158, 130), [('poly', [(x_ + d_, y_) for x_, y_ in _nk], (224, 161, 134), .004, 1.) for d_ in (-1, 0)] + [('poly', [(-.1, -.1), (1.1, -.1), (1.1, .52), (-.1, .52)], (204, 142, 116), .01, 1.), ('poly', [(-.1, .60), (1.1, .60), (1.1, 1.1), (-.1, 1.1)], (176, 124, 108), .05, .85), ('poly', [(.64, 1.1), (.675, .68), (.715, .60), (.75, .56), (.785, .60), (.825, .68), (.86, 1.1)], (44, 24, 28), .006, 1.)]); C.mat('NeckT', shade=(250, 226, 214), thr=-.82, cast=0, tex=_np.done())
 C.tube('NeckSkin', [(0, .36, -2.7), (0, .20, -2.1), (0, .0, -1.5), (0, .02, -.9), (0, .20, -.3)], [.50, .48, .51, .55, .6], [.50, .49, .53, .60, .6], 'NeckT', neckw, 28, line='skin', lw=.014)
 # ears: a thin shell standing off the head, drawn in the side view
 eo = spline([(1531, 640), (1545, 626), (1563, 624), (1578, 638), (1586, 666), (1581, 694), (1561, 717), (1541, 731), (1524, 729), (1516, 712), (1517, 680), (1522, 656), (1531, 640)], 64)[:-1]; ey, ez = hy(1546 + (eo[:, 0] - 1540) * 1.12), hz(eo[:, 1]) + .13; ec = np.array([ey.mean(), ez.mean()])
@@ -89,7 +89,7 @@ def cheekw(s, amt=.85):
 C.mat('Lock', shade=(232, 235, 244), thr=-.10, soft=.05, tex=tf, cast=0); C.mat('LockT', shade=(200, 212, 224), thr=-.10, soft=.05, tex=tt_, cast=0)
 for k in locks.LOCKS:
     if k['kind'] == 'F': addlock(dict(k, name='Fringe' + k['name']), 'Lock', cheekw(1) if k['name'] == 'F2' else cheekw(-1) if k['name'] == 'F3' else HEAD, bf, lw=.018)
-C.mat('TealFr', (28, 106, 128), (16, 70, 94), thr=.02, cast=0); neckteal('TealFr', bobw(.35), bt_)
+C.mat('TealFr', (22, 92, 114), (16, 70, 94), thr=.02, cast=0); neckteal('TealFr', bobw(.35), bt_)
 for k in locks.TEAL: addlock(dict(k, name='Teal' + k['name']), 'LockT', bobw(.9), bt_, lw=.005 if k['name'] == 'T0' else .012)
 C.mat('HairTop', (172, 177, 190), (158, 164, 182), thr=-.6, cast=0)
 # one closed cap underneath, so that no gap opens between the locks

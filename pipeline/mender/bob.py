@@ -32,7 +32,7 @@ def addlock(k, mat, w8, box, line='lock', lw=.018):
     nh = len(hem) * 2; f2 = np.cross(Q[T[-nh:, 1]] - Q[T[-nh:, 0]], Q[T[-nh:, 2]] - Q[T[-nh:, 0]]); T[-nh:] = T[-nh:] if f2[:, 2].sum() <= 0 else T[-nh:, ::-1]
     ua = a.copy(); ua[:, 0] += .28; ua[:, -1] -= .28; U = np.concatenate([ua, ua[:, ::-1]], 1).ravel(); Z = np.concatenate([z, z[:, ::-1]], 1).ravel(); uv = np.c_[(U - box[0]) / (box[1] - box[0]), (Z - box[2]) / (box[3] - box[2])]
     col = T % (2 * n); cutf = ((col >= n).any(1) & (col < n).any(1)); cutf[-nh:] = True; ix, inv = np.unique(T[cutf], return_inverse=True); T = T.copy(); T[cutf] = inv.reshape(-1, 3) + len(Q); Q = np.vstack([Q, Q[ix]]); Z = np.r_[Z, Z[ix]]; uv = np.vstack([uv, np.tile([3. / (box[1] - box[0]), .07 / (box[3] - box[2])], (len(ix), 1))])      # the cut sides are plain: a drawn edge would show there as dashes
-    return C.add(k['name'], Q, T, mat, w8, uv, line, lw * sm(3.1, 1.6, Z) * (sm(1.1, .5, Z) if k['name'] == 'BackS3' else 1) * (.45 if k['name'] in ('BackS1b', 'BackS1c') else 1 if kind != 'B' else .10 * sm(1.2, .2, Z)) * (1 - ((1.0 if kind == 'B' else .5) * sm(-.15, -.65, Z) if kind in 'BS' else 0)), fix=False)
+    return C.add(k['name'], Q, T, mat, w8, uv, line, lw * sm(3.1, 1.6, Z) * (1 - .6 * np.concatenate([w, w[:, ::-1]], 1).ravel()[np.r_[np.arange(w.size * 2), ix]] ** 5 * (kind == 'F')) * (sm(1.1, .5, Z) if k['name'] == 'BackS3' else 1) * (.45 if k['name'] in ('BackS1b', 'BackS1c') else 1 if kind != 'B' else .10 * sm(1.2, .2, Z)) * (1 - ((1.0 if kind == 'B' else .5) * sm(-.15, -.65, Z) if kind in 'BS' else 0)), fix=False)
 def neckteal(mat, w8, box):
     """The long teal points beside the neck."""
     C.mat('TealDp', (21, 86, 110), (17, 70, 94), thr=-.42, cast=0)

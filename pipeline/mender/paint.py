@@ -11,7 +11,7 @@ def face(lid=False, cast=()):
     if cast:      # and each lock its own clear warm shade beside it: a band along its edge, not all that lies behind it
         U = Image.new('L', p.im.size, 0); D_ = ImageDraw.Draw(U); [D_.polygon(p.p(Q_), fill=255) for Q_ in cast]; f_ = p.im.size[0] / 3072; B = np.asarray(U.filter(ImageFilter.GaussianBlur(24 * f_))).astype(float); O = np.asarray(U.filter(ImageFilter.GaussianBlur(9 * f_))).astype(float)
         H_, W_ = O.shape; Y_ = (p.box[3] - (np.arange(H_) + .5) / p.ky)[:, None]; X_ = (p.box[0] + (np.arange(W_) + .5) / p.kx)[None]; band = np.clip((O - 14) / 26, 0, 1) * np.clip((-583 - Y_) / 22, 0, 1) * np.clip((150 - np.abs(X_ - 321)) / 18, 0, 1);      # higher up and round the side it would stand alone on the bare skin when seen from beside
-        L1 = Image.fromarray((band * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(2.2 * f_)); under = Image.fromarray((np.clip((B - 40) / 120, 0, 1) * 26).astype('uint8')); p.im.paste(Image.new('RGB', p.im.size, (240, 192, 168)), (0, 0), under); p.im.paste(Image.new('RGB', p.im.size, (233, 170, 140)), (0, 0), L1.point(lambda v: int(v * .36)))
+        L1 = Image.fromarray((band * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(2.2 * f_)); under = Image.fromarray((np.clip((B - 40) / 120, 0, 1) * 26).astype('uint8')); p.im.paste(Image.new('RGB', p.im.size, (240, 192, 168)), (0, 0), under); p.im.paste(Image.new('RGB', p.im.size, (233, 170, 140)), (0, 0), L1.point(lambda v: int(v * .22)))
     box0 = p.box; p.box = (box0[0], box0[1], box0[2] + 7, box0[3] + 7)      # the eyes, a little lower than in the first sheet
     for s in (1, -1):
         m = (lambda P: P) if s > 0 else MI; e = lambda P, **k: N(m(P))
@@ -50,7 +50,7 @@ def ear():
     p = Paint(256, 384, (1505, 1598, -740, -612), SKIN, 3)
     p.poly(N([(1544.9, 665.8), (1553.8, 648.9), (1567.1, 640.4), (1578.2, 644.9), (1582.0, 658.8), (1580.0, 676.3), (1571.6, 693.7), (1559.3, 703.1), (1553.8, 686.2)]), (246, 199, 173), smooth=6, blur=1.0)
     p.poly(N([(1544.4, 665.1), (1553.8, 648.9), (1567.1, 640.4), (1576.4, 644.9), (1573.8, 653.9), (1564.9, 661.3), (1560.4, 671.3), (1553.8, 668.8)]), (228, 166, 138), smooth=6, blur=1.6)
-    p.poly(N([(1544.4, 666.3), (1554.2, 671.8), (1556.4, 683.7), (1552.0, 698.7), (1544.9, 709.1), (1534.9, 708.1), (1525.3, 712.1), (1531.1, 699.6), (1539.6, 688.2), (1537.3, 679.2), (1540.9, 672.8)]), (206, 142, 114), smooth=5, blur=.6)
+    p.poly(N([(1544.4, 666.3), (1554.2, 671.8), (1556.4, 683.7), (1552.0, 698.7), (1544.9, 709.1), (1534.9, 708.1), (1525.3, 712.1), (1531.1, 699.6), (1539.6, 688.2), (1537.3, 679.2), (1540.9, 672.8)]), (222, 163, 136), smooth=5, blur=.6)
     p.pen(N([(1544.4, 665.3), (1553.8, 648.9), (1567.1, 639.9), (1578.2, 643.9), (1582.0, 660.1), (1574.9, 688.2), (1560.4, 703.6)]), [.3, 1.0, 1.2, 1.1, 1.0, .7, .1], (150, 88, 70)); p.pen(N([(1537.3, 678.7), (1539.8, 688.2), (1531.6, 699.6), (1525.1, 712.1)]), [.4, 1.1, 1.1, .8], (96, 50, 42)); p.pen(N([(1525.1, 712.1), (1532.7, 709.1), (1543.8, 709.1)]), [.8, .8, .1], (96, 50, 42)); p.pen(N([(1544.4, 666.8), (1554.7, 672.3), (1556.7, 685.0), (1552.4, 698.7)]), [.2, 1.0, 1.1, .2], (128, 72, 58))
     return p
 # ---------------------------------------------------------------- hair: drawn on the unrolled head (degrees across, length down the back of the head upwards)
@@ -141,7 +141,7 @@ def dial():
 def hairmap(locks, src, teal=False):
     """One picture for all the locks: each is laid over the ones before it, light above, dark wedges climbing from its points."""
     import locks as K
-    p = Paint(4096, 2048, (K.A0, K.A1, K.Z0, K.Z1), TA if teal else (160, 164, 178), 2); r = np.random.default_rng(5)
+    p = Paint(4096, 2048, (K.A0, K.A1, K.Z0, K.Z1), TA if teal else (170, 173, 188), 2); r = np.random.default_rng(5)
     LT, MID, DK, LN = ((25, 79, 103), (19, 69, 93), (13, 55, 78), (10, 42, 62)) if teal else ((170, 173, 188), (138, 142, 163), (112, 116, 137), (56, 58, 84))
     if not teal: p.poly([(60, K.Z0), (296, K.Z0), (296, .1), (60, .1)], (116, 121, 144)); p.poly([(279, 0), (300, 0), (300, 1.7), (279, 1.7)], (116, 121, 144), blur=.03); p.poly([(K.A0, K.Z0), (60, K.Z0), (60, .8), (K.A0, .8)], (138, 143, 164)); p.poly([(296, K.Z0), (K.A1, K.Z0), (K.A1, .8), (296, .8)], (138, 143, 164))      # what shows between two points is in shade
     for k in locks:

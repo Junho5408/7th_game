@@ -7,7 +7,7 @@ def face(lid=False, cast=()):
     p = Paint(1536, 1536, (145, 497, -852.4, -500.4), SKIN, 2)
     pass
     if lid: return p
-    p.poly([(140, -500), (500, -500), (500, -584), (440, -580), (400, -592), (360, -612), (321, -634), (282, -612), (242, -592), (200, -580), (140, -584)], (238, 192, 172), blur=9, alpha=.16)      # the fringe throws a soft shade on the brow
+    p.poly([(140, -500), (500, -500), (500, -588), (440, -590), (400, -604), (360, -622), (321, -632), (282, -622), (242, -604), (200, -590), (140, -588)], (238, 192, 172), blur=9, alpha=.16)
     if cast:      # and each lock its own clear warm shade beside it: a band along its edge, not all that lies behind it
         U = Image.new('L', p.im.size, 0); D_ = ImageDraw.Draw(U); [D_.polygon(p.p(Q_), fill=255) for Q_ in cast]; f_ = p.im.size[0] / 3072; B = np.asarray(U.filter(ImageFilter.GaussianBlur(24 * f_))).astype(float); O = np.asarray(U.filter(ImageFilter.GaussianBlur(9 * f_))).astype(float)
         H_, W_ = O.shape; Y_ = (p.box[3] - (np.arange(H_) + .5) / p.ky)[:, None]; X_ = (p.box[0] + (np.arange(W_) + .5) / p.kx)[None]; band = np.clip((O - 14) / 26, 0, 1) * np.clip((-583 - Y_) / 22, 0, 1) * np.clip((150 - np.abs(X_ - 321)) / 18, 0, 1);      # higher up and round the side it would stand alone on the bare skin when seen from beside
@@ -54,7 +54,7 @@ def ear():
     p.pen(N([(1544.4, 665.3), (1553.8, 648.9), (1567.1, 639.9), (1578.2, 643.9), (1582.0, 660.1), (1574.9, 688.2), (1560.4, 703.6)]), [.3, 1.0, 1.2, 1.1, 1.0, .7, .1], (150, 88, 70)); p.pen(N([(1537.3, 678.7), (1539.8, 688.2), (1531.6, 699.6), (1525.1, 712.1)]), [.2, .7, .7, .4], (140, 82, 66)); p.pen(N([(1525.1, 712.1), (1532.7, 709.1), (1543.8, 709.1)]), [.5, .5, .1], (140, 82, 66)); p.pen(N([(1544.4, 666.8), (1554.7, 672.3), (1556.7, 685.0), (1552.4, 698.7)]), [.2, 1.0, 1.1, .2], (128, 72, 58))
     return p
 # ---------------------------------------------------------------- hair: drawn on the unrolled head (degrees across, length down the back of the head upwards)
-HA, HL, HD, HI = (173, 177, 189), (234, 237, 243), (138, 145, 170), (88, 95, 120)
+HA, HL, HD, HI = (179, 180, 191), (234, 237, 243), (138, 145, 170), (88, 95, 120)
 TA, TL, TD, TI = (27, 112, 134), (44, 140, 160), (16, 78, 102), (14, 48, 66)
 def tress(p, L, R, seed, teal=False, band=(1.70, 1.92), lines=3, edge=1., tipz=.9, marks=(), amp=1.):
     """One lock between its two edges (phi, z): cool towards the tip, a few hair lines, a broken band of light."""

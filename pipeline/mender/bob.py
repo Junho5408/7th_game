@@ -1,7 +1,7 @@
 # the bob: one smooth bell from the crown to the tips, parted into overlapping locks (run inside build.py by head.py)
 _zg = np.linspace(-1.5, 3.499, 201); _ag = np.linspace(20, 180, 161)
 _bw = lambda z: mono(z, [-1.5, -1.25, -1.0, -.75, -.5, -.25, 0, .3, .7, 1.1, 1.5, 1.9, 2.3, 2.6, 2.9, 3.1, 3.25, 3.38, 3.46, 3.5], [2.30, 2.42, 2.50, 2.55, 2.58, 2.58, 2.54, 2.48, 2.39, 2.28, 2.13, 2.01, 1.90, 1.80, 1.60, 1.35, 1.07, .70, .37, .12])      # half its width
-_bd = lambda z: mono(z, [-1.5, -1.25, -1.0, -.8, -.6, -.35, -.1, .3, .85, 1.4, 1.9, 2.37, 2.84, 3.1, 3.25, 3.38, 3.46, 3.5], [2.20, 2.42, 2.64, 2.80, 2.93, 3.03, 3.08, 3.11, 3.06, 2.95, 2.83, 2.62, 2.22, 1.82, 1.48, 1.07, .71, .42])      # how far back it reaches
+_bd = lambda z: mono(z, [-1.5, -1.25, -1.0, -.8, -.6, -.35, -.1, .3, .85, 1.4, 1.9, 2.37, 2.84, 3.1, 3.25, 3.38, 3.46, 3.5], [2.20, 2.42, 2.64, 2.80, 2.93, 3.03, 3.08, 3.12, 3.12, 3.07, 3.00, 2.86, 2.57, 2.22, 1.86, 1.36, .88, .48])      # how far back it reaches
 _bc = lambda z: np.interp(z, [-1.5, 1.2, 2.2, 3.1, 3.5], [1.02, .98, .66, .30, .30])      # where it is widest
 def front(z):
     """The front edge: under the strap down to the ear disc, then behind the ear."""
@@ -18,7 +18,7 @@ def bob(a, z, off=0.):
 def _mir(L): return L + [((360 - t, zt), (360 - n0, z0), 0) for (t, zt), (n0, z0), _ in L[::-1]]
 TIP = [(125, -1.24), (138, -1.22), (150, -1.08), (163, -1.14), (180, -1.18), (197, -1.05), (210, -1.17), (221.5, -1.18), (235, -1.26)]
 NOT = [(116, -.62), (129, -.44), (141.5, -.12), (153, .06), (166, -.02), (194.5, .04), (207.5, -.06), (218.5, -.20), (231, -.42), (244, -.62)]
-SID = dict(tip=[(.12, -1.02), (.36, -1.22), (.66, -1.05), (.88, -1.18)], cut=[(0., -.55), (.23, -.70), (.53, -.50), (.79, -.62), (1., -.55)])      # the lock beside the ear, across its width: it turns in behind the ear
+SID = dict(tip=[(.12, -1.02), (.36, -1.22), (.66, -1.05), (.88, -1.18)], cut=[(0., -.50), (.23, -.42), (.53, -.28), (.79, -.40), (1., -.50)])      # the lock beside the ear, across its width: it turns in behind the ear
 sfr = lambda z: np.interp(z, [-1.4, -1.0, -.4, .1, .6, .95, 1.3, 1.77, 2.06, 2.35, 2.6, 3.0, 3.5], [100, 98, 96, 97, 103, 107, 105, 92, 84, 76, 66, 58, 56])
 sbk = lambda z: np.interp(z, [-1.4, -.8, 0, .8, 1.3, 1.9, 2.5, 3.0, 3.5], [121, 122.5, 123.5, 123, 122, 120, 118, 117, 117])
 def comb(tip, cut, n=8):
@@ -38,7 +38,7 @@ for m in (0, 1):
     for k, (t, zt) in enumerate(SID['tip']):
         E_ = [[(80 + 60 * c, z) for z in np.linspace(3.488, z1, 14)] + [(80 + 60 * t, zt)] for c, z1 in SID['cut'][k:k + 2]]; E_ = [[(a - _sh, z) for a, z in e] for e in E_]; E_ = E_ if not m else [[(360 - a, z) for a, z in e] for e in E_[::-1]]
         BL.append(dict(L=E_[0], R=E_[1], seed=71 + k + 9 * m, lines=1, band=(2.20 + .06 * k, 2.42 + .07 * k), amp=1.2, num=(20 + k, m)))
-gather = lambda c, z: c + (180 - c) * .15 * sm(.7, -1.1, z)
+gather = lambda c, z: c + (180 - c) * .24 * sm(.7, -1.15, z)
 sang = lambda c, z: np.where(c < .25, sfr(z) + 10 * (1 - c / .25) * sm(1.8, .3, z), sfr(z) + (sbk(z) - sfr(z)) * (c - .25) / .75)
 def shell(name, X, Z, S, ang, off, mat, w8, tex=None, m=0, nt=46, line='hair', lw=.024, shift=0, thick=.05, uvc=None):
     x0, x1, y0, y1 = tex or (0, 360, 0, 1); n = len(X); t = np.linspace(0, 1, nt); t = .5 * t + .5 * (1 - (1 - t) ** 2); z = 3.488 + (Z[None] - 3.488) * t[:, None]; a = ang(X[None], z); o = off(X[None], z, S[None], t[:, None])
@@ -50,7 +50,7 @@ def shell(name, X, Z, S, ang, off, mat, w8, tex=None, m=0, nt=46, line='hair', l
     nh = len(hem) * 2; f2 = np.cross(Q[T[-nh:, 1]] - Q[T[-nh:, 0]], Q[T[-nh:, 2]] - Q[T[-nh:, 0]]); T[-nh:] = T[-nh:] if f2[:, 2].sum() <= 0 else T[-nh:, ::-1]
     return C.add(name, Q, T, mat, w8, np.c_[(A_ - x0) / (x1 - x0), (arc(H) - y0) / (y1 - y0)], line, lw * (.35 + .65 * sm(3.49, 3.36, H)), fix=False)
 def boblocks(mat, tex, w8):
-    C.mat('TealFr', (28, 96, 118), (22, 80, 102), thr=-.6, cast=0)
+    C.mat('TealFr', (19, 76, 100), (15, 62, 84), thr=-.6, cast=0)
     # the bell round the back; every lock swells a little, more towards its point
     X, Z, S, K = comb(TIP, NOT); up = np.array([.0, .03, .0, .025, .045, .02, .0, .03, .0])[K]
     shell('BackA', X, Z, S, gather, lambda c, z, s, t: (.13 * sm(26, 54, np.abs(c - 180)) - .07) * sm(-.45, -1.25, z) + (.012 + .075 * sm(1.4, -.5, z)) * np.sqrt(1 - .96 * s * s) + up[None] * sm(.6, -.4, z), mat, w8, tex)
@@ -61,6 +61,9 @@ def boblocks(mat, tex, w8):
     X, Z, S, K = comb(SID['tip'], SID['cut'], 9)
     for m in (0, 1):
         shell(f'BackS{m}', X, Z, S, sang, lambda c, z, s, t: .02 + .10 * sm(2.9, 2.1, z) + (.05 * sm(2.9, 1.9, z) + .04 * sm(.6, -.5, z)) * np.sqrt(np.clip(1 - (2 * c - 1) ** 4, 0, 1)) - .80 * np.clip(1 - c / .27, 0, 1) ** 1.4 * sm(2.0, .1, z) - .06 * sm(.9, .0, z) - .16 * sm(-.25, -1.25, z) ** 1.3 + .055 * sm(.9, -.5, z) * np.sqrt(1 - .96 * s * s), mat, w8, tex, m, shift=_sh, lw=.024, thick=.09, uvc=lambda c: 80 + 60 * c)
+    # over the partings lie narrower locks, each with a swing of its own: they come out of the bell and gather at the nape
+    for i, (t, w, z0, zt, up_) in enumerate(((147, 8., -.10, -1.30, .06), (171, 9., -.05, -1.36, .075), (202, 8.5, -.10, -1.32, .065))):
+        X, Z, S, K = comb([(t + (180 - t) * .10, zt)], [(t - w, z0), (t + w, z0)], 9); shell(f'BackO{i}', X, Z, S, gather, lambda c, z, s, t, up_=up_: (.13 * sm(26, 54, np.abs(c - 180)) - .07) * sm(-.45, -1.25, z) + (.012 + .075 * sm(1.4, -.5, z)) * np.sqrt(1 - .96 * s * s) - .10 + (.10 + up_) * sm(.55, -.25, z), mat, w8, tex, nt=40, lw=.022)
     C.mat('HairSm', (98, 104, 134), (88, 95, 124), cast=0)
     # the dark parting between two locks: thin at the crown, widest where they separate
     for i, (a_, z0) in enumerate(NOT[1:-1]):
@@ -69,8 +72,8 @@ def boblocks(mat, tex, w8):
         for j, (f, a0, a1) in enumerate(((-.35, .9, .30), (.30, .55, .16))):
             q = np.linspace(0, 1, 26); n_ = NOT[i] if f < 0 else NOT[i + 1]; c_ = t + (n_[0] - t) * abs(f); z = a0 + (zt + a1 - a0) * q; s_ = abs(f); C.tube(f'BobSt{i}{j}', bob(gather(c_ + (t - c_) * q ** 3, z), z, (.012 + .075 * sm(1.4, -.5, z)) * math.sqrt(1 - s_ * s_) + (.13 * sm(26, 54, np.abs(c_ - 180)) - .07) * sm(-.45, -1.25, z) + [.0, .03, .0, .025, .045, .02, .0, .03, .0][i] * sm(.6, -.4, z) + .004), .017 * np.interp(q, [0, .6, 1], [.05, 1, .1]), .006, 'HairLn', w8, 5)
     # beside the neck: a long teal lock that sweeps in to the jaw, a short one behind it, and thin silver strands whose points curl in
-    for i, (L_, w0, fl, mt) in enumerate((([(1.96, .80, .35), (2.04, .74, -.25), (1.90, .64, -.75), (1.58, .54, -1.14), (1.20, .46, -1.42)], .22, .30, 'TealFr'), ([(1.70, .84, .1), (1.72, .80, -.45), (1.52, .72, -.90), (1.22, .66, -1.16)], .20, .30, 'TealFr'), ([(2.30, .86, .55), (2.46, .80, -.15), (2.54, .74, -.66), (2.44, .68, -1.02), (2.16, .60, -1.28)], .24, .42, 'HairS'))):
-        P = np.asarray(even(spline(np.array(L_), 60), 44)); q = np.linspace(0, 1, 44); w_ = w0 * mono(q, [0, .15, .45, .70, .88, 1], [.05, .5, 1, .92, .46, .01]); T_ = nrm(np.gradient(P, axis=0)); sd = V(1, .20, 0) - T_ * (T_ @ V(1, .20, 0))[:, None]; sd = nrm(sd); n_ = np.cross(sd, T_); n_ = n_ * np.sign(-n_[:, 1:2])
+    for i, (L_, w0, fl, mt) in enumerate((([(1.96, .80, .35), (2.04, .74, -.25), (1.90, .64, -.75), (1.66, .54, -1.18), (1.30, .44, -1.62)], .24, .30, 'TealFr'), ([(1.70, .84, .1), (1.72, .80, -.45), (1.52, .72, -.90), (1.22, .66, -1.16)], .13, .30, 'TealFr'), ([(2.30, .86, .55), (2.46, .80, -.15), (2.54, .74, -.66), (2.44, .68, -1.02), (2.16, .60, -1.34)], .17, .42, 'HairS'), ([(2.36, 1.0, .5), (2.54, .96, -.15), (2.62, .90, -.62), (2.62, .84, -.94), (2.78, .78, -1.20)], .15, .42, 'HairS'), ([(2.14, .76, .3), (2.28, .70, -.25), (2.30, .62, -.74), (2.12, .54, -1.10), (1.84, .46, -1.30)], .12, .42, 'HairS'))):
+        P = np.asarray(even(spline(np.array(L_), 60), 44)); q = np.linspace(0, 1, 44); w_ = w0 * mono(q, [0, .15, .45, .70, .88, 1], [.05, .6, 1, .74, .34, .01]); T_ = nrm(np.gradient(P, axis=0)); sd = V(1, .20, 0) - T_ * (T_ @ V(1, .20, 0))[:, None]; sd = nrm(sd); n_ = np.cross(sd, T_); n_ = n_ * np.sign(-n_[:, 1:2])
         for s_ in (1, -1):
             M = V(s_, 1, 1); C.tube(f'BobFr{i}{s_}', P * M, w_, w_ * fl, mt, w8, 12, side=sd * M, line='hair', lw=np.repeat(.020 * sm(0, .3, q), 13))
             if i < 2: C.tube(f'BobFs{i}{s_}', ((P + sd * (w_ * .15)[:, None] + n_ * (w_ * fl + .003)[:, None]) * M)[8:38], .015 * np.interp(np.linspace(0, 1, 30), [0, .6, 1], [.1, 1, .1]), .006, 'TealInk', w8, 5)

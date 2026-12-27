@@ -11,7 +11,7 @@ def face(lid=False, cast=()):
     if cast:      # and each lock its own clear warm shade beside it: a band along its edge, not all that lies behind it
         U = Image.new('L', p.im.size, 0); D_ = ImageDraw.Draw(U); [D_.polygon(p.p(Q_), fill=255) for Q_ in cast]; f_ = p.im.size[0] / 3072; B = np.asarray(U.filter(ImageFilter.GaussianBlur(24 * f_))).astype(float); O = np.asarray(U.filter(ImageFilter.GaussianBlur(9 * f_))).astype(float)
         H_, W_ = O.shape; Y_ = (p.box[3] - (np.arange(H_) + .5) / p.ky)[:, None]; X_ = (p.box[0] + (np.arange(W_) + .5) / p.kx)[None]; band = np.clip((O - 14) / 26, 0, 1) * np.clip((252 - B) / 8, 0, 1) * np.clip((-583 - Y_) / 22, 0, 1) * np.clip((150 - np.abs(X_ - 321)) / 18, 0, 1);      # higher up and round the side it would stand alone on the bare skin when seen from beside
-        L1 = Image.fromarray((band * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(2.2 * f_)); under = Image.fromarray((np.clip((B - 40) / 120, 0, 1) * 26).astype('uint8')); p.im.paste(Image.new('RGB', p.im.size, (240, 192, 168)), (0, 0), under); p.im.paste(Image.new('RGB', p.im.size, (233, 170, 140)), (0, 0), L1.point(lambda v: int(v * .06)))
+        L1 = Image.fromarray((band * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(2.2 * f_)); under = Image.fromarray((np.clip((B - 40) / 120, 0, 1) * 26).astype('uint8')); p.im.paste(Image.new('RGB', p.im.size, (240, 192, 168)), (0, 0), under); p.im.paste(Image.new('RGB', p.im.size, (233, 170, 140)), (0, 0), L1.point(lambda v: int(v * .10)))
     box0 = p.box; p.box = (box0[0], box0[1], box0[2] + 7, box0[3] + 7)      # the eyes, a little lower than in the first sheet
     for s in (1, -1):
         m = (lambda P: P) if s > 0 else MI; e = lambda P, **k: N(m(P))
@@ -36,7 +36,7 @@ def face(lid=False, cast=()):
         p.poly(e(L), (32, 16, 16), smooth=5)
         p.poly(e([(452, 618), (456, 620), (459, 624), (456, 628), (453.6, 634), (451, 641), (452.4, 635), (453, 628)]), (58, 26, 24), smooth=4, blur=1.2)
         for a, w in (([(408, 600), (413, 597.5), (417, 593)], 2.6), ([(421, 600), (429, 598), (436, 593)], 3.4), ([(434, 604), (443, 603), (451, 600.5)], 3.6), ([(446, 611.5), (455, 612.5), (464, 611)], 3.4), ([(379, 613), (370, 620), (363.5, 628)], 2.4)): p.pen(e(a), [w, w * .55, .25], (32, 16, 16))
-        for a in ([(424, 670), (426.5, 668.6)], [(443, 658.6), (445, 656.6)]): p.pen(e(a), [1.3, .6], (92, 58, 54), smooth=0, alpha=.9)
+        for a in ([(424, 670), (426.5, 668.6)], [(443, 658.6), (445, 656.6)]): p.pen(e(a), [.9, .4], (110, 72, 64), smooth=0, alpha=.9)
         p.pen(e([(388, 667.6), (396, 669.6), (405, 670.2), (418, 669.4)]), [.4, 1.3, 1.3, .3], (74, 46, 40))
         p.pen(e([(366.5, 609), (372, 602.5), (380, 597.4), (395, 592.8), (411, 592), (428, 595.6)]), [.3, 1.1, 1.3, 1.1, .8, .2], (96, 56, 50))
         p.poly(e([(369.5, 586.5), (373, 581.5), (379, 578), (386, 578.4), (393, 581.4), (400, 586), (390, 584.4), (380, 584.6)]), (196, 150, 134), smooth=6, blur=.8, alpha=.85)

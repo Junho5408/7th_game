@@ -69,6 +69,15 @@ def _pt(k, z0=.35, a=.42):
     l0, r0 = I(L[:-1]), I(R[:-1]); f = lambda E, e0: [q if q[1] >= z0 or i == len(E) - 1 else (lambda u: (q[0] + a * .8 * math.sin(math.pi * min(1, u) ** 1.1 / 2) * ((e0 + (tx - e0) * u ** 1.5) - q[0]), *q[1:]))((z0 - q[1]) / (z0 - tz)) for i, q in enumerate(E)]
     return dict(k, L=f(L, l0), R=f(R, r0))
 BLADES = [_pt(k) for k in BLADES]
+def _split(k):
+    """Two slender blades beside the point of a broad one: its end looks cut in two or three."""
+    if k['kind'] not in 'BS' or k['name'] in ('B6',): return [k]
+    tx, tz = k['L'][-1]; I = lambda E, z: float(np.interp(-z, [-q[1] for q in E], [q[0] for q in E])); zt = .55; l, r = I(k['L'][:-1], zt), I(k['R'][:-1], zt); o = []
+    for s_, (f0, f1, dz) in (('l', (-.04, .56, .16)), ('r', (.44, 1.04, .22))):
+        a0, a1 = l + (r - l) * f0, l + (r - l) * f1; c = tx + (.5 * (a0 + a1) - .5 * (l + r)) * .92; zb = tz + dz; w = (a1 - a0) / 2; path = [(zt - (zt - zb) * u, (a0 + a1) / 2 + (c - (a0 + a1) / 2) * u ** 1.2, w * (1 - u ** 2.6)) for u in np.linspace(0, .94, 9)]
+        o.append(blade(k['name'] + s_, [(m - h, z) for z, m, h in path], [(m + h, z) for z, m, h in path], (c, zb), k['lay'] - (.012 if k['kind'] == 'B' else .035), ink=k['ink'], kind=k['kind'], sub=True))
+    return o + [k]
+BLADES = [q for k in BLADES for q in _split(k)]
 LOCKS = OVER + BLADES + [
  # beside the face
  fr('F2b', [(34.0, 3.36), (42.0, 2.3), (47.7, 1.6), (52.1, 1.0), (53.0, .72), (52.6, .56), (52.4, .46)], [(52.0, 3.38), (59.0, 2.4), (67.0, 1.7), (67.6, 1.15), (66.6, .70), (64.4, .42), (61.0, .26)], (57.0, .06), .045, ink=(.12, .9)),
@@ -124,7 +133,8 @@ def edge(E, n=200):
 def lock_grid(k, nt=44, n0=8):
     """Angle, height, place across (0..1), and how far the hem is tucked in, for every point of the lock."""
     if k.get('leaf'):
-        P, Q = edge(k['L'], 400), edge(k['R'], 400); zt = min(P[0, 1], Q[0, 1], 3.488); zb = k['L'][-1][1]; S = np.linspace(0, 1, 13); t = np.linspace(0, 1, nt); t = np.interp(1 - (1 - t) ** 1.7, [0, .045, .12, .26, 1], [0, .006, .035, .13, 1]) if zt > 2 else 1 - (1 - t) ** 1.7; z = np.tile((zt + (zb - zt) * t)[:, None], (1, 13)); at = lambda E: np.interp(-z[:, :1], -E[:, 1], E[:, 0]); aP, aQ = at(P), at(Q); wd = aQ - aP; dz_ = z[:, :1] - zb; k9 = float(np.interp(-(zb + .11), -z[:, 0], wd[:, 0])); hw = np.where(dz_ < .11, np.sign(k9) * np.minimum(np.abs(wd), abs(k9) * dz_ / .11), wd) / 2; md_ = (aP + aQ) / 2; q9 = np.clip((.55 - z[:, :1]) / max(.2, .55 - zb), 0, 1); hw = hw * (1 + (k['kind'] == 'B') * .42 * np.sin(np.pi * q9) ** .8); m9 = float(np.interp(-.55, -z[:, 0], md_[:, 0])); md_ = md_ + (k['kind'] == 'B') * .45 * (m9 + (k['L'][-1][0] - m9) * q9 ** 1.3 - md_) * (q9 > 0); a = md_ - hw + 2 * hw * S; a[-1] += (S - .5) * .02
+        P, Q = edge(k['L'], 400), edge(k['R'], 400); zt = min(P[0, 1], Q[0, 1], 3.488); zb = k['L'][-1][1]; S = np.linspace(0, 1, 13); t = np.linspace(0, 1, nt); t = np.interp(1 - (1 - t) ** 1.7, [0, .045, .12, .26, 1], [0, .006, .035, .13, 1]) if zt > 2 else 1 - (1 - t) ** 1.7; z = np.tile((zt + (zb - zt) * t)[:, None], (1, 13)); at = lambda E: np.interp(-z[:, :1], -E[:, 1], E[:, 0]); aP, aQ = at(P), at(Q); wd = aQ - aP; dz_ = z[:, :1] - zb; k9 = float(np.interp(-(zb + .11), -z[:, 0], wd[:, 0])); hw = np.where(dz_ < .11, np.sign(k9) * np.minimum(np.abs(wd), abs(k9) * dz_ / .11), wd) / 2; md_ = (aP + aQ) / 2; z9 = min(.95 if k['kind'] == 'B' else .8, float(z[0, 0]) - .05); q9 = np.clip((z9 - z[:, :1]) / max(.2, z9 - zb), 0, 1); on = k['kind'] in 'BS' and not k.get('sub'); w9 = float(np.interp(-z9, -z[:, 0], hw[:, 0])); m9 = float(np.interp(-z9, -z[:, 0], md_[:, 0])); m8 = float(np.interp(-(z9 + .25), -z[:, 0], md_[:, 0])); sl = (m9 - m8) / .25; H9 = z9 - zb; tx = k['L'][-1][0]; hw = np.where(on & (q9 > 0), w9 * (1.06 + .22 * np.sin(np.pi * np.clip(q9 * 1.15, 0, 1))) * (1 - q9 ** (2.9 if k['kind'] == 'B' else 2.3)), hw); md_ = np.where(on & (q9 > 0), m9 + sl * H9 * q9 * (1 - q9) ** 2 + (tx - m9) * q9 ** 1.25, md_);      # straight blades, widest high up, one even taper into the point
+        a = md_ - hw + 2 * hw * S; a[-1] += (S - .5) * .02
         return a, z, S, np.zeros(13), np.clip((zb + k['run'] - z) / k['run'], 0, 1)
     H = [(*h_, None)[:3] for h_ in (deep(k['hem'], *((1.62, .15) if k['kind'] == 'B' else (1.32, .10))) if k['kind'] in 'BS' else k['hem'])]; X_ = [0] + [i for i in range(1, len(H) - 1) if (H[i][1] - H[i - 1][1]) * (H[i + 1][1] - H[i][1]) < 0] + [len(H) - 1]; n = n0 if len(X_) < 8 else 6; ca_ = np.mean([h_[0] for h_ in H]); bw_ = k['bow'] if k['bow'] is not None else (-5. if ca_ < 176 else 5. if ca_ > 188 else 0.) * (k['kind'] == 'B'); Ah, Zh, Th = [], [], []      # points and cuts; what lies between them bends the edge
     for j in range(len(X_) - 1):

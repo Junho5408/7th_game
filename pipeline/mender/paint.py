@@ -45,7 +45,7 @@ def ear():
     p.pen(N([(1530, 712), (1526, 704), (1532, 694), (1538, 686), (1534, 676), (1530, 670)]), [.6, 1.3, 1.3, 1.1, .8, .3], (130, 78, 66)); p.pen(N([(1540, 652), (1550, 640), (1564, 640), (1573, 654), (1575, 672), (1568, 690)]), [.3, .9, 1.0, 1.0, .8, .2], (172, 108, 92))
     return p
 # ---------------------------------------------------------------- hair: drawn on the unrolled head (degrees across, length down the back of the head upwards)
-HA, HL, HD, HI = (177, 182, 196), (234, 237, 243), (138, 145, 170), (88, 95, 120)
+HA, HL, HD, HI = (173, 177, 189), (234, 237, 243), (138, 145, 170), (88, 95, 120)
 TA, TL, TD, TI = (27, 112, 134), (44, 140, 160), (16, 78, 102), (14, 48, 66)
 def tress(p, L, R, seed, teal=False, band=(1.70, 1.92), lines=3, edge=1., tipz=.9, marks=(), amp=1.):
     """One lock between its two edges (phi, z): cool towards the tip, a few hair lines, a broken band of light."""
@@ -62,18 +62,18 @@ def tress(p, L, R, seed, teal=False, band=(1.70, 1.92), lines=3, edge=1., tipz=.
         if i % 2 == 0: p.pen(at(min(1, s + .10))[int(60 * .3):58], [.004, .030, .055, .01] if not wide_ else [.002, .02, .07, .17, .01], d, smooth=0, alpha=.55 if not wide_ else .75, mask=m, blur=.012 if not wide_ else .016)
     for q, k in marks: q = spline([(u, float(arc(z))) for u, z in q], 40); p.pen(q, [.002, .012 * k, .015 * k, .003], ink, smooth=0, mask=m); p.pen(q + [1.0, .02], [.004, .05 * k, .07 * k, .01], d, smooth=0, alpha=.45, mask=m, blur=.02)
     if band is not None:       # the light on the hair: a few groups of long tapering streaks
-        z0, z1 = band; mid = (z0 + z1) / 2; full = np.interp(mid, B[::-1, 1], np.abs(b[:, 0] - a[:, 0])[::-1]); groups = 1 if full < 24 else 2 if full < 44 else 3
+        z0, z1 = band; mid = (z0 + z1) / 2; full = np.interp(mid, B[::-1, 1], np.abs(b[:, 0] - a[:, 0])[::-1]); groups = 1 if full < 24 or band[0] > 2.2 else 2 if full < 44 else 3
         for g_ in range(groups):
-            sc = (g_ + .5 + .18 * (r.random() - .5)) / groups; wd = min(.42, .40 / groups) * r.uniform(.8, 1.1); nn = max(3, int(full * wd * 2 / 2.1)); 
+            sc = (g_ + .5 + .18 * (r.random() - .5)) / groups; wd = min(.42, .40 / groups) * r.uniform(.8, 1.1); wd = .36 if band[0] > 2.2 else wd
             if groups > 1 and r.random() < (.12 if wide_ else .26): continue
-            n_ = max(5, int(full * wd * 2 / 1.5)) | 1; v = np.linspace(-1, 1, n_); P_ = []; Q_ = []; sl = .05 * np.sin(seed * 1.7 + g_ * 2.1)
+            n_ = 5 if wide_ else max(5, int(full * wd * 2 / 1.5)) | 1; v = np.linspace(-1, 1, n_); P_ = []; Q_ = []; sl = .05 * np.sin(seed * 1.7 + g_ * 2.1)
             for i, o in enumerate(v):      # one patch of light with ragged edges: short teeth above, long ones below
                 e_ = (1 - .75 * abs(o) ** 2.2) * amp; j = r.uniform(.6, 1.25); P_.append((o, (.13 * j if i % 2 else .035) * e_ + sl * o)); Q_.append((o + r.uniform(-.3, .3) / n_, -(.045 if i % 2 else .20 * j) * e_ + sl * o))
-            up = r.uniform(-.09, .09) if wide_ else r.uniform(-.17, .17); F_ = lambda L: [(q_[0], q_[1] + up) for q_ in F0(L)]; F0 = lambda L: [(np.interp(arc(mid) + h_, at(np.clip(sc + o_ * wd * 1.15, .05, .95))[::-1, 1], at(np.clip(sc + o_ * wd * 1.15, .05, .95))[::-1, 0]), arc(mid) + h_) for o_, h_ in L]; p.poly(F_(P_) + F_(Q_)[::-1], c1, alpha=.20, mask=m, blur=.035); p.poly(F_(P_) + F_(Q_)[::-1], c1, alpha=.72 if not teal else .4, mask=m, blur=.004)
+            up = r.uniform(-.09, .09) if wide_ else r.uniform(-.17, .17); F_ = lambda L: [(q_[0], q_[1] + up) for q_ in F0(L)]; F0 = lambda L: [(np.interp(arc(mid) + h_, at(np.clip(sc + o_ * wd * 1.15, .05, .95))[::-1, 1], at(np.clip(sc + o_ * wd * 1.15, .05, .95))[::-1, 0]), arc(mid) + h_) for o_, h_ in L]; p.poly(F_(P_) + F_(Q_)[::-1], c1, alpha=.20, mask=m, blur=.035); p.poly(F_(P_) + F_(Q_)[::-1], c1, alpha=(.58 if wide_ else .72) if not teal else .4, mask=m, blur=.004)
             for o in r.uniform(-.95, .95, 2): p.pen(F_([(o, .10), (o, -.12), (o, -.34 * amp)]), [.002, .016, .002], c1, smooth=0, alpha=.55, mask=m, blur=.004)
     for e in (a, b):
         if band is None or band[0] < 2.2: p.pen(e, [.004, .012 * edge, .013 * edge, .010 * edge], ink, smooth=0)
-        else: p.pen(e[:40], [.004, .005, .002], d, smooth=0, alpha=.40); p.pen(e[41:], [.001, .004, .014, .017], ink, smooth=0)      # the back: smooth over the crown, parted below the strap
+        else: p.pen(e[:44], [.003, .011, .008, .004], d, smooth=0, alpha=.85); p.pen(e[41:], [.001, .004, .014, .017], ink, smooth=0)      # the back: smooth over the crown, parted below the strap
     whole.im.paste(p.im, (int(x0), int(y0)))
 def hairpic(locks, back=False):
     """locks: the list built in head.py, in drawing order."""
@@ -81,6 +81,7 @@ def hairpic(locks, back=False):
     for k in locks: tress(p, **k)
     if back:      # dark wedges that open from the partings towards the tips, and short ones under the strap
         for n_, k in enumerate(locks):
+            if k.get('seed', 0) >= 71: continue
             for E_, d_ in ((k['L'], 1), (k['R'], -1)):
                 E_ = np.array(E_, float); z_ = np.linspace(1.0 - .5 * ((n_ + d_) % 3) / 2, E_[-1, 1] + .10, 24); a_ = np.interp(-z_, -E_[:, 1], E_[:, 0]); w_ = (6.2 + 2.6 * (n_ % 2)) * np.linspace(0, 1, 24) ** 1.3 * np.interp(np.linspace(0, 1, 24), [0, .75, 1], [1, 1, .1])
                 p.poly([(a, float(arc(z))) for a, z in zip(a_, z_)] + [(a + d_ * w, float(arc(z))) for a, z, w in zip(a_[::-1], z_[::-1], w_[::-1])], (126, 133, 163), blur=.004, alpha=.9)
@@ -93,12 +94,12 @@ def teal(locks):
     for k in locks: tress(p, teal=True, **k)
     return p
 def lens():
-    p = Paint(256, 256, (-1, 1, -1, 1), (20, 74, 84), 3); p.disc(0, -.62, .95, .66, (52, 136, 140), blur=.34); p.poly([(-1, 1), (1, 1), (1, .30), (.3, .46), (-.3, .44), (-1, .16)], (14, 50, 60), blur=.10, alpha=.9)
+    p = Paint(256, 256, (-1, 1, -1, 1), (20, 74, 84), 3); p.disc(-.25, -.5, .8, .6, (44, 118, 124), blur=.34); p.disc(.55, .55, .6, .6, (12, 46, 56), blur=.3, alpha=.8); p.poly([(-1, 1), (1, 1), (1, .30), (.3, .46), (-.3, .44), (-1, .16)], (14, 50, 60), blur=.10, alpha=.9)
     p.poly([(.30, -1), (1, -.45), (1, .55), (.62, .30)], (14, 54, 64), blur=.05, alpha=.75); p.poly([(-.80, -.22), (.30, .70), (.40, .64), (-.73, -.33)], (186, 236, 232), blur=.010, alpha=.85); p.poly([(-.70, -.42), (.46, .57), (.50, .53), (-.67, -.47)], (178, 232, 228), blur=.010, alpha=.7); p.poly([(-.55, -.58), (.66, .42), (.72, .34), (-.46, -.66)], (110, 190, 190), blur=.02, alpha=.18); return p
 def brass():
     """Turned brass: broad dark and bright bands round the barrel."""
     p = Paint(1024, 128, (0, 1, 0, 1), (148, 108, 54), 2); r = np.random.default_rng(3)
-    for a, w, c in ((.03, .05, (92, 62, 28)), (.14, .035, (236, 198, 112)), (.20, .06, (98, 66, 30)), (.33, .03, (238, 202, 116)), (.39, .02, (226, 178, 86)), (.47, .07, (88, 58, 28)), (.60, .035, (238, 200, 114)), (.67, .05, (100, 68, 32)), (.79, .03, (236, 196, 110)), (.85, .015, (220, 172, 80)), (.93, .05, (90, 60, 28))): p.poly([(a - w, 0), (a + w, 0), (a + w, 1), (a - w, 1)], c, blur=.028)
+    for a, w, c in ((.03, .05, (92, 62, 28)), (.14, .035, (236, 198, 112)), (.20, .06, (98, 66, 30)), (.33, .03, (238, 202, 116)), (.39, .02, (226, 178, 86)), (.47, .07, (88, 58, 28)), (.60, .035, (238, 200, 114)), (.67, .05, (100, 68, 32)), (.79, .03, (236, 196, 110)), (.85, .015, (220, 172, 80)), (.93, .05, (90, 60, 28))): p.poly([(a - w, 0), (a + w, 0), (a + w, 1), (a - w, 1)], c, blur=.045, alpha=.68)
     return p
 def strap():
     p = Paint(1024, 96, (0, 10, 0, 1), (72, 51, 41), 2); r = np.random.default_rng(5)

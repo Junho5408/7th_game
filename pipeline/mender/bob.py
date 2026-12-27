@@ -1,6 +1,6 @@
 # the bob: one smooth bell from the crown to the tips (run inside build.py by head.py); its locks are listed in locks.py
 _zg = np.linspace(-1.5, 3.499, 201); _ag = np.linspace(20, 180, 161)
-_bw = lambda z: mono(z, [-1.5, -1.25, -1.0, -.75, -.5, -.25, 0, .3, .7, 1.1, 1.5, 1.9, 2.3, 2.6, 2.9, 3.1, 3.25, 3.38, 3.46, 3.5], [1.80, 2.01, 2.18, 2.30, 2.37, 2.40, 2.39, 2.34, 2.22, 2.05, 1.89, 1.83, 1.80, 1.76, 1.61, 1.40, 1.13, .76, .39, .12])      # half its width
+_bw = lambda z: mono(z, [-1.5, -1.25, -1.0, -.75, -.5, -.25, 0, .3, .7, 1.1, 1.5, 1.9, 2.3, 2.6, 2.9, 3.1, 3.25, 3.38, 3.46, 3.5], [1.80, 2.01, 2.18, 2.30, 2.37, 2.40, 2.39, 2.34, 2.22, 2.05, 1.88, 1.80, 1.75, 1.67, 1.49, 1.29, 1.06, .74, .40, .12])      # half its width
 _bd = lambda z: mono(z, [-1.5, -1.25, -1.0, -.8, -.6, -.35, -.1, .3, .85, 1.4, 1.9, 2.37, 2.84, 3.1, 3.25, 3.38, 3.46, 3.5], [1.34, 1.64, 1.94, 2.14, 2.30, 2.43, 2.51, 2.56, 2.57, 2.53, 2.45, 2.32, 2.05, 1.80, 1.54, 1.18, .78, .42])      # how far back it reaches
 _bc = lambda z: np.interp(z, [-1.5, 1.2, 2.2, 3.1, 3.5], [1.02, .98, .66, .30, .30])      # where it is widest
 def front(z):
@@ -45,8 +45,9 @@ def addlock(k, mat, w8, box, line='lock', lw=.018):
         R_ = R_ - (.40 * sm(100, 74, m_) * sm(2.4, .8, z) if a.mean() < 180 else 0); R_ = R_ - .36 * sm(88, 62, m_) * sm(1.9, .5, z) * (1 - .35 * sm(-.2, -1., z)); R_ = R_ - .22 * sm(74, 58, m_) * sm(1.7, .4, z); R_ = R_ + (r_ + .10 - R_) * sm(70, 50, m_); R_ = R_ + (np.minimum(r_, R_) + .07 - R_) * sm(114, 126, m_) * sm(1.0, .3, z)
         o = R_ - r_ + .70 * k['lay'] - .02 + .025 * mid * sm(2.6, 1.2, z) - (.15 * sm(.35, .85, S)[None] * sm(-.35, .15, z) if k['name'] == 'S3' else 0); Th = Th * 0
     if kind in 'FS': o = o * sm(3.40, 2.85, z) - .035 * sm(3.05, 3.34, z)      # at the crown they grow out of one skin: no steps against the sky
-    if kind == 'B': m_ = np.abs((a + 180) % 360 - 180); o = o - .26 * sm(-.25, -.95, z) * sm(102, 114, m_) * sm(150, 132, m_)      # the corners behind tuck in
+    if kind == 'B': m_ = np.abs((a + 180) % 360 - 180); o = o - .26 * sm(-.25, -.95, z) * sm(102, 114, m_) * sm(150, 132, m_) - .20 * sm(-.05, -.80, z) * sm(112, 126, m_) * sm(158, 142, m_)      # the corners behind tuck in
     if kind == 'T': m_ = a % 360; o = o - .30 * sm(1.3, .3, z) * sm(118, 140, m_) * sm(270, 250, m_)      # nor does the under-hair come through where the locks close in
+    if kind in 'ST' and k['name'] != 'TealT0': m_ = a % 360; o = o - .14 * sm(.1, -.7, z) * sm(228, 238, m_) * sm(268, 254, m_)
     if kind == 'T': o = o - .60 * sm(.6, 1.1, z) * sm(272, 286, m_)      # nor beside the strap in front
     if kind == 'T' and k['name'] != 'TealT0': o = o - .26 * sm(.0, -.8, z)      # the under-hair stays inside the locks over it
     if k['name'] == 'TealT0': o = o - .30 * sm(-.30, -1.0, z)      # and closes in to the neck

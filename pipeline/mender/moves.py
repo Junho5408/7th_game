@@ -1,7 +1,9 @@
 """Motions of the star-clock mender after the eight figures of the pose sheet. The spear is keyed, the hands follow it."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from kit import *; from motion import Animator, mirror, euler, rot
+from kit import *; from motion import Animator, mirror, euler, rot, quat
 s_ = lambda x: math.sin(2 * math.pi * x); c_ = lambda x: math.cos(2 * math.pi * x)
+V4 = np.array([0, 0, 0, 1.])
+def unquat(q): x, y, z, w = q; return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
 class Spearman(Animator):
     """Adds to a pose:  gp = where the right fist holds the shaft, gd = where the point looks, gn = where the flat of the blade looks, in the space of the standing body (gw = 0: it stays put while she moves under it, `move` included when gm = 1)
     or in the rest coordinates of the chest (gw = 1: it moves with her).   gr = place of the right fist on the shaft (0 the ring, 5 the socket of the head, -9 the ribs at the foot)   gl = the left fist, counted from the right one
@@ -34,7 +36,7 @@ class Spearman(Animator):
             sh = sh * .8 * sm(.5, 1, k)
             if np.linalg.norm(sh) < .02: break
             gp = gp + sh; q['armR'] = q['armR'] + sh; q['armL'] = q['armL'] + sh * k; r, t = super().solve(q)
-        for S in 'LR': r['thumbc_' + S] = np.eye(3)
+        for S in 'LR': r['thumbc_' + S] = np.eye(3); q_ = np.array(quat(r['upperarm_' + S]), float); q_ = q_ * (1 if q_[3] >= 0 else -1) + V4; r['cap_' + S] = unquat(q_ / np.linalg.norm(q_))
         if p['thop'][0] > 1:      # the thumb closes over the fingers
             for S, g in (('L', 1), ('R', -1)): Hd = nrm(h['finger1a_' + S] * .5 + h['finger4a_' + S] * .5 - h['hand_' + S]); Ac = s.across * V(g, 1, 1); Ha = nrm(Ac - Hd * (Ac @ Hd)); Hn = s.row[S]; r['thumba_' + S] = rot(nrm(np.cross(Hd, -Hn)), .72 * float(p['thop'][0])) @ r['thumba_' + S]; ax = nrm(np.cross(Hd, -Ha)); u_ = min(1., float(p['thop'][0]) / 60); r['thumbb_' + S] = rot(ax, 88 * u_) @ r['thumbb_' + S]; r['thumbc_' + S] = rot(ax, 34 * u_)
         def fist(S):
@@ -85,7 +87,7 @@ def make(C):
     free = [(.36, 9.6, 4.2, 70), (.46, 9.9, 7.0, 90), (.56, 7.6, 8.2, 92), (.66, 3.2, 7.8, 78), (.74, -.6, 6.4, 54), (.82, -4.2, 4.4, 28), (.91, -6.9, 2.0, 2)]
     dash = [(.42, 11.0, 3.0, 62), (.50, 11.7, 5.4, 84), (.58, 9.6, 6.6, 94), (.66, 5.6, 6.8, 84), (.74, .4, 5.8, 60), (.83, -5.2, 4.0, 28), (.92, -8.6, 1.8, 4)]
     def run(ph, L=0.):
-        k = c_(ph + .05) - .10 * c_(2 * ph + .1); b = c_(2 * ph + .2); return dict(move=V(.16 * s_(ph), 0, -1.5 - 1.5 * L + (.60 - .1 * L) * b), hips=V(20 + 9 * L, -3 * s_(ph), -11 * k), spine=V(11 + 6 * L, 2 * s_(ph), 5 * k), chest=V(9 + 6 * L, 2.5 * s_(ph), 17.5 * k - 6), neck=V(-13 - 6 * L, 0, 1 - 5 * k), head=V(-18 - 9 * L, 2.4 * c_(ph + .12), 5 - 3 * k), shL=V(-2, -6 * k), shR=V(4, -16 + 3 * k),
+        k = c_(ph + .05) - .10 * c_(2 * ph + .1); b = c_(2 * ph + .2); return dict(move=V(.16 * s_(ph), 0, -1.5 - 1.5 * L + (.60 - .1 * L) * b), hips=V(24 + 13 * L, -3 * s_(ph), -11 * k), spine=V(11 + 6 * L, 2 * s_(ph), 5 * k), chest=V(10 + 8 * L, 2.5 * s_(ph), 17.5 * k - 6), neck=V(-15 - 9 * L, 0, 1 - 5 * k), head=V(-20 - 11 * L, 2.4 * c_(ph + .12), 5 - 3 * k), shL=V(-2, -6 * k), shR=V(4, -16 + 3 * k),
             armL=V(4.4 + 1.0 * k, -2.0 + (3.7 + .6 * L) * k, -6.6 - 3.0 * k), elbL=V(.4, .9, -.3 + .3 * k), hdL=V(-.05, -.75 + .7 * k, -.1 - .5 * k), hnL=V(1, 0, .2), curlL=V(66, 40, 0),
             gw=0, gm=.8, gr=-5.2 + 1.0 * L, gl=-4., lw=0, tR=-1, gp=V(-5.7 - .25 * k, 3.4 - .4 * L - 1.0 * k, -8.8 + 1.4 * L - (.55 - .25 * L) * c_(2 * ph + .05) + (.3 - .2 * L) * k), gd=V(.13 - .03 * k, .86 + .05 * L, -.44 + .06 * L - (.10 - .06 * L) * c_(2 * ph - .08)), gn=V(-1, -.1, .1), elbR=V(-.5, .7, .3), hdR=V(.10, -.35, -.92), toeout=3)
     A.clip('Run', .62, A.gait(.62, 86, .28, 0, .55, run, heel=2.2, roll=1.4, way=free), True, props=dict(speed=86))
@@ -122,11 +124,11 @@ def make(C):
     SP_ = ('gp', 'gd', 'gn', 'gr', 'gw', 'elbR', 'hdR', 'shR', 'curlR', 'thop'); hs_ = np.linspace(.34, 1.36, 240); hd_ = np.array([nrm(halt(q)['gd']) for q in hs_]); ha_ = np.r_[0, np.cumsum(np.arccos(np.clip(np.sum(hd_[1:] * hd_[:-1], 1), -1, 1)))]; ha_ /= ha_[-1]
     def swing(t):      # the spear comes round in one rise and one fall of speed
         o = halt(t)
-        if t > .34: u = min(1., (t - .34) / .90); q = halt(float(np.interp(.35 * u * (2 - u) + .65 * u * u * (3 - 2 * u), ha_, hs_))); o.update({k: q[k] for k in SP_ if k in q}); b_ = max(0., t - 1.20) / .16; o['gd'] = nrm(o['gd'] + V(0, 0, .09 * math.sin(math.pi * b_)) * (b_ < 1))      # it lands on her shoulder and springs once
+        if t > .34: u = min(1., (t - .34) / .90); q = halt(float(np.interp(.35 * u * (2 - u) + .65 * u * u * (3 - 2 * u), ha_, hs_))); o.update({k: q[k] for k in SP_ if k in q}); b_ = max(0., t - 1.20) / .16; o['gd'] = nrm(o['gd'] + V(0, 0, .13 * math.sin(math.pi * b_)) * (b_ < 1))      # it lands on her shoulder and springs once
         return o
-    def stop(T, v=108, t0=.24, r=2.15, low=1.):
+    def stop(T, v=108, t0=.24, r=1.72, low=1.):
         t = T if T < t0 else t0 + (T - t0) * r; o = swing(t); o['move'] = o['move'] * V(1, 1, low); a = gone(T, v); o['footR'] = V(-1.9, -.9 - a - 1.8 * (1 - sm(.7, 1.2, t)), G + .0); o['footR'][1] = -.9 - a; u = sm(.52, 1.0, t); b = 8.4 - a * sm(0, .1, T); o['footL'] = V(2.6 + (1.55 - 2.6) * u, b + (.6 - b) * u, G + 1.7 * (1 - u) + 1.5 * (1 - sm(0, .09, t)) + .9 * math.sin(math.pi * u)); return o
-    A.clip('Stop', .77, stop); A.clip('Halt', .72, lambda T: stop(T, 86, .12, 2.1, .72))
+    A.clip('Stop', .90, stop); A.clip('Halt', .84, lambda T: stop(T, 86, .12, 1.74, .72))
     # ---------------------------------------------------------------- the spear: a wide sweep, a lunge, a spin overhead that comes down
     wide = dict(footL=(2.8, -9.8, G), fpL=(0, 6), footR=(-2.6, 9.4, G), fpR=(0, -74), knL=(.3, -1, 0), knR=(-1, -.35, 0))
     swp = stepping(K([(0, dict(bt, gp=(-3.6, -4.8, -5.0), gd=(.66, -.74, .10))), (.08, dict(bt, move=(.3, .7, -2.0), hips=(4, 0, -16), spine=(4, 0, 3), chest=(4, 0, 9), neck=(0, 0, 2), head=(-2, 0, 4), gp=(-2.4, -7.6, -7.6), gd=(.74, -.42, .52), gn=(.5, .1, .8), gr=-6.3, hdR=(.7, -.6, -.2), elbR=(-.8, .4, .7), hdL=(-.4, -.7, 0), elbL=(.8, .3, -.6))), (.17, dict(bt, move=(.5, .9, -2.0), hips=(4, 0, 12), spine=(4, 0, 12), chest=(4, 0, 26), neck=(0, 0, -14), head=(-2, 0, -26), gp=(-.7, -5.0, -7.9), gd=(.88, .02, .48), gn=(-.6, .1, .7), gr=-6.5, gl=4.6, hdR=(.75, -.6, -.2), elbR=(-1, .3, .0), hdL=(.1, -.8, .3), elbL=(.8, .4, -.5), footL=(2.4, -4.6, G), fpL=(0, 24))),
@@ -161,7 +163,7 @@ def make(C):
         o = turned(o, 360 * sm(.18, .82, t)); w = sm(T0, T0 + .16, t) * sm(T1, T1 - .10, t); o['gd'] = nrm(o['gd'] + V(0, 0, .27 * o['gd'][1] * w)); k = sm(T0, T0 + .05, t) * sm(T1 + .01, T1 - .04, t); o.pop('Cg', 0); R_ = rot((0, 0, 1), 360 * sm(.18, .82, t)); ax_ = V(1.6, -4.0, 0); go = (ax_ - R_ @ ax_) * sm(.14, .20, t); o['gp'] = o['gp'] + go * .4
         for q_ in ('move', 'footL', 'footR'): o[q_] = o[q_] + go      # she turns on her left foot, the right one draws the circle: a pair of compasses
         c = R_ @ V(0, .8, 0) + V(0, 0, 4.9) + .4 * o['move']; o['gp'] = o['gp'] * (1 - k) + (c - o['gd'] * 1.8) * k; return o      # the wheel dips in front, so that the point goes through what stands there
-    A.fps = 60; A.clip('Whirl', 1.65, stepping(spin, ('L', .01, .14, 2.0), ('R', .08, .20, 2.6)), marks=dict(hit=.92, trail=[.27, .96]))
+    A.fps = 60; A.clip('Whirl', 1.65, stepping(spin, ('L', .01, .14, 2.0), ('R', .08, .20, 2.6)), marks=dict(hit=.92, trail=[.27, 1.04]))
     A.fps = 30
     # skill: she leaps, hangs for a beat with the spear over her head, and drives it down
     lift = dict(move=(0, .2, -.2), hips=(-4, 0, 0), spine=(-6, 0, 0), chest=(-8, 0, 0), neck=(4, 0, 0), head=(6, 0, 0), gw=0, gm=0, lw=1, tR=-1, tL=-1, gr=-5.0, gl=2.6, gp=(-3.3, -4.4, .4), gd=(0, .02, -1), gn=(0, -1, 0), elbR=(-1, 0, -.5), elbL=(.5, -.2, -1), hdR=(.75, -.6, .1), hdL=(-.75, -.6, .1), shR=(16, 10), shL=(8, 10), footL=(1.8, -1.0, G), fpL=(0, 10), footR=(-1.9, 1.4, G), fpR=(0, -14), curlL=(106, 84, 0), curlR=(98, 72, 0))
@@ -182,7 +184,7 @@ def make(C):
         (2.88, dict(gp=(-2.86, -.19, -8.66), gd=(.239, -.76, -.604), elbR=(-.86, .49, -.15), gr=-4.42)), (2.96, dict(gp=(-3.24, .87, -8.7), gd=(.242, -.901, -.359), elbR=(-.79, .62, -.02), gr=-5.01)), (3.04, dict(gp=(-3.48, 1.42, -8.46), gd=(.2, -.967, -.16), elbR=(-.83, .54, .13), gr=-5.43)), (3.12, {k_: bt[k_] for k_ in ('gp', 'gd', 'elbR', 'gr')})])
     def skill(t):
         o = skl(t)
-        if t > 2.54: q = pull(min(t, 3.12)); o.update({k_: q[k_] for k_ in ('gp', 'gd', 'elbR', 'gr')}); o['gp'] = o['gp'] + V(-1.9, 0, .3) * sm(2.68, 2.84, t) * sm(3.14, 2.98, t); o['curlR'] = V(104, 74, 0)
+        if t > 2.54: q = pull(min(t, 3.12)); o.update({k_: q[k_] for k_ in ('gp', 'gd', 'elbR', 'gr')}); o['gp'] = o['gp'] + V(-2.7, -.3, .1) * sm(2.66, 2.82, t) * sm(3.14, 2.98, t); o['curlR'] = V(104, 74, 0)
         return o
     A.clip('Skill', 3.16, stepping(skill, ('R', 1.46, 1.78, 1.4), ('L', 1.58, 1.76, .6), ('L', 2.04, 2.25, 1.5), ('L', 2.68, 2.92, .9)), marks=dict(hit=.97, up=.36, close=[.40, .86]))
     A.fps = 30

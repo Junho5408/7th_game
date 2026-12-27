@@ -22,7 +22,7 @@ def prof(u, L): L = np.array(L, float); return [np.interp(u, L[:, 0], L[:, i]) f
 # ================================================================ skeleton
 S0, EL, WR = V(2.15, .50, -3.50), V(3.97, .90, -6.56), V(5.95, .92, -9.80); FD = 1.21 * nrm(V(2.30, -.06, -2.52)); HIPJ, KNEE, ANK, BALL = V(1.6, -.3, -10.4), V(2.25, .25, -17.9), V(2.80, .75, -25.4), V(2.88, -1.25, -27.0)
 for S, s in SG.items():
-    m = V(s, 1, 1); R.bone('clavicle_' + S, V(.4, .4, -2.5) * m, S0 * m, 'chest'); R.bone('upperarm_' + S, S0 * m, EL * m, 'clavicle_' + S); R.bone('forearm_' + S, EL * m, WR * m, 'upperarm_' + S); R.bone('hand_' + S, WR * m, (WR + FD * 1.2) * m, 'forearm_' + S)
+    m = V(s, 1, 1); R.bone('clavicle_' + S, V(.4, .4, -2.5) * m, S0 * m, 'chest'); R.bone('upperarm_' + S, S0 * m, EL * m, 'clavicle_' + S); R.bone('cap_' + S, S0 * m, (S0 * .6 + EL * .4) * m, 'clavicle_' + S); R.bone('forearm_' + S, EL * m, WR * m, 'upperarm_' + S); R.bone('hand_' + S, WR * m, (WR + FD * 1.2) * m, 'forearm_' + S)
     R.bone('thigh_' + S, HIPJ * m, KNEE * m, 'hips'); R.bone('shin_' + S, KNEE * m, ANK * m, 'thigh_' + S); R.bone('foot_' + S, ANK * m, BALL * m, 'shin_' + S); R.bone('toe_' + S, BALL * m, V(2.9, -2.6, -27.2) * m, 'foot_' + S)
 Ha = V(-.24, -.97, 0); Ha = 1.10 * nrm(Ha - nrm(FD) * (Ha @ nrm(FD))); Hn = 1.10 * nrm(np.cross(FD, Ha)); Hn *= np.sign(Hn[0]); FING = []
 for i, (o, ln) in enumerate(((.37, 1.46), (.12, 1.43), (-.125, 1.26), (-.37, .99))): p = WR + FD * (1.14 - .05 * abs(i - 1.2)) + Ha * o; FING.append((f'finger{i + 1}', [p, p + (FD + Ha * o * .16) * ln * 1.03 * .42 - Ha * o * .06 + Hn * (.02, -.02, -.07, -.12)[i], p + (FD + Ha * (.0, .0, .03, .07)[i]) * ln * 1.03 * (.76, .72, .70, .69)[i] - Hn * (.10, .24, .33, .42)[i], p + (FD + Ha * (-.05, -.01, .05, .13)[i]) * ln * 1.03 * (1.04, .93, .88, .84)[i] - Hn * (.26, .54, .70, .82)[i]], [.146, .134, .108, .062]))
@@ -34,7 +34,8 @@ trunk = W.ladder(V(0, 0, 1), ['hips', ((-8.3, -6.8), 'spine'), ((-6.4, -5.2), 'c
 def armw(S, soft=.8):
     m = V(SG[S], 1, 1); d1, d2 = nrm(EL - S0), nrm(WR - EL)
     def f(P):
-        Q = np.asarray(P) * m; a = (Q - S0) @ d1; b = (Q - EL) @ nrm(d1 + d2); h = (Q - WR) @ d2; ou = np.clip((Q - S0) @ nrm(V(.86, 0, .51)), 0, 1); k1, k2, k3, k0 = sm(0, 1, (a + .2 - .45 * ou) / (1.4 + .9 * ou)), sm(-soft, soft, b), sm(-.25, .35, h), sm(-1.0, .2, a); o = np.ones(len(Q)); w = {'chest': o * (1 - k0), 'clavicle_' + S: k0 * (1 - k1), 'upperarm_' + S: k0 * k1}; w = mixw(w, {'forearm_' + S: o}, k2); return mixw(w, {'hand_' + S: o}, k3)
+        Q = np.asarray(P) * m; a = (Q - S0) @ d1; b = (Q - EL) @ nrm(d1 + d2); h = (Q - WR) @ d2; ou = np.clip((Q - S0) @ nrm(V(.86, 0, .51)), 0, 1); k1, k2, k3, k0 = np.clip((a + .35 - .30 * ou) / (1.9 + .6 * ou), 0, 1), sm(-soft, soft, b), sm(-.25, .35, h), sm(-1.0, .2, a); o = np.ones(len(Q)); w = {'chest': o * (1 - k0), 'clavicle_' + S: k0 * sm(.5, 0, k1), 'cap_' + S: k0 * (1 - sm(.5, 0, k1) - sm(.5, 1, k1)), 'upperarm_' + S: k0 * sm(.5, 1, k1)}      # half-way between the shoulder and the arm the cloth follows a bone that turns half as far
+        w = mixw(w, {'forearm_' + S: o}, k2); return mixw(w, {'hand_' + S: o}, k3)
     return f
 def legw(S):
     m = V(SG[S], 1, 1)
@@ -43,7 +44,7 @@ def legw(S):
 def shoulderw(P):
     """The jacket near the shoulder gives way to the arm a little."""
     P = np.asarray(P); w = trunk(P)
-    for S in SG: k = sm(1.35, 2.15, P[:, 0] * SG[S]) * sm(-4.6, -3.0, P[:, 2]) * .8; w = mixw(w, {'clavicle_' + S: np.ones(len(P))}, k); w = mixw(w, {'upperarm_' + S: np.ones(len(P))}, .30 * sm(2.05, 2.60, P[:, 0] * SG[S]) * sm(-4.3, -3.2, P[:, 2]))      # the cap of the shoulder goes with the arm
+    for S in SG: k = sm(1.35, 2.15, P[:, 0] * SG[S]) * sm(-4.6, -3.0, P[:, 2]) * .8; w = mixw(w, {'clavicle_' + S: np.ones(len(P))}, k); w = mixw(w, {'cap_' + S: np.ones(len(P))}, .50 * sm(2.05, 2.60, P[:, 0] * SG[S]) * sm(-4.3, -3.2, P[:, 2]))      # the cap of the shoulder goes with the arm
     return w
 # ================================================================ torso
 TT = table([(-1.62, .74, -.42, 1.02), (-1.85, 1.02, -.44, 1.00), (-2.05, 1.30, -.56, 1.12), (-2.25, 1.82, -.72, 1.28), (-2.40, 2.32, -.86, 1.38), (-2.8, 2.48, -1.09, 1.54), (-3.3, 2.26, -1.43, 1.70), (-3.8, 2.20, -1.82, 1.80), (-4.3, 2.18, -2.32, 1.83), (-4.8, 2.15, -2.44, 1.78), (-5.4, 2.00, -2.42, 1.72), (-6.0, 1.81, -2.33, 1.63), (-6.6, 1.71, -2.27, 1.52), (-7.3, 1.64, -2.20, 1.42)])

@@ -180,7 +180,7 @@ for s in (-1, 1):
 Bp = bp([(1935, 527), (2000, 494), (2075, 476), (2155, 472), (2235, 476), (2310, 494), (2375, 527)]); PE = sp([(1568, 545)])[0]; Pc, T, O, B = band('StrapBack', [(180 + 81 * u_, Bp[3][1] - .95 * (Bp[3][1] - PE[1]) * abs(u_ * 81 / (180 - PE[0])) ** 1.8) for u_ in np.linspace(-1.09, .95, 25)], .262, 'Strap', off=.050, n=90, dip=(.0, .0)); buckle('StrapBuckle', Pc[48], T[48], O[48], B[48], .245, .285, .055, mat='GoldB', fit=.110); C.mat('BkHi', (238, 204, 130), (238, 204, 130), cast=0); C.mat('BkLo', (100, 68, 32), (100, 68, 32), cast=0); [C.tube(f'StrapBkL{i9}', list(lay([Pc[48] + T[48] * x9 + B[48] * y9 for x9, y9 in even(np.array(L9, float), 24)], .163)), r9, .010, m9, HEAD, 5, side=O[48]) for i9, (L9, r9, m9) in enumerate((([(-.235, -.20), (-.235, .19), (-.19, .275), (.17, .275)], .013, 'BkHi'), ([(.262, -.20), (.262, .19)], .010, 'BkLo'), ([(-.18, -.302), (.19, -.302)], .010, 'BkLo'), ([(.222, .10), (.222, -.14)], .009, 'BkHi')))]; p_ = C.parts[[q_['name'] for q_ in C.parts].index('StrapBack')]; X = p_['P']; ao = np.degrees(np.arctan2(X[:, 0], YC - X[:, 1])) % 360; ao = np.minimum(ao, 360 - ao); X[:, :2] += nrm(X[:, :2] - np.array([0, YC])) * (.0 * ao)[:, None]; C.tube('StrapBPin', [lay([Pc[48] + T[48] * d_], .175)[0] for d_ in (-.27, -.18, -.10, -.02)], .034, .034, 'Gold', HEAD, 8, side=V(0, 0, 1), line='brown', lw=.007)
 kp = 58; 0 and C.tube('StrapKeep', [lay([Pc[kp] + B[kp] * d_], o_)[0] for d_, o_ in ((-.25, .09), (-.235, .175), (0, .185), (.235, .175), (.25, .09))], .075, .026, 'Leather', HEAD, 10, side=T[kp], p=4, line='brown', lw=.014)
 for k_ in (36, 32, 28): C.ball(f'StrapHole{k_}', lay([Pc[k_]], .055)[0], .032, 'GogD', HEAD, 10, 6)
-c_ = V(0, -1.12, 2.98); C.tube('GogBridge', [(x_, y_ - GF, z_ + GU) for x_, y_, z_ in ((-.42, -1.16, 3.00), (-.18, -1.36, 3.09), (0, -1.40, 3.11), (.18, -1.36, 3.09), (.42, -1.16, 3.00))], [.15, .165, .165, .165, .15], [.045, .045, .045, .045, .045], 'Leather', HEAD, 16, side=V(0, .72, .7), p=4.5, line='dark', lw=.014)
+c_ = V(0, -1.12, 2.98); C.tube('GogBridge', [(x_, y_ - GF, z_ + GU) for x_, y_, z_ in ((-.42, -1.16, 3.00), (-.18, -1.29, 3.04), (0, -1.31, 3.05), (.18, -1.29, 3.04), (.42, -1.16, 3.00))], [.15, .165, .165, .165, .15], [.045, .045, .045, .045, .045], 'Leather', HEAD, 16, side=V(0, .72, .7), p=4.5, line='dark', lw=.014)
 
 for x_, k_ in (): C.tube(f'BridgeCr{x_}', [V(x_ + .02 * h_, -1.42 - GF + .12 * abs(x_) ** 1.2, 2.97 + GU) + V(0, .72, .70) * h_ * .17 * k_ + V(0, -.70, .72) * .047 for h_ in np.linspace(-.8, .7, 8)], [.003, .014, .003], .006, 'GogD', HEAD, 5)
 
@@ -350,7 +350,7 @@ for p_ in C.parts:
 for p_ in C.parts:
     a_, z_, r_ = pol(p_['P'])
     if p_['name'].startswith('BackB1'): u_ = sm(.55, 1.05, z_) * sm(142, 122, a_); Q_ = np.array(p_['P']); f_ = 1 - .085 * u_; Q_[:, 0] *= f_; Q_[:, 1] = YC + (Q_[:, 1] - YC) * f_; Q_[:, 2] += .20 * u_; p_['P'] = Q_      # the first lock behind the ear begins under the band
-    if p_['name'] == 'NeckSkin': b_ = np.abs(np.degrees(np.arctan2(p_['P'][:, 0], .5 - p_['P'][:, 1]))); p_['lw'] = p_['lw'] * (1 - sm(18, 28, b_) * sm(72, 62, b_))      # no ink where the neck meets the jaw behind it
+    if p_['name'] == 'NeckSkin': b_ = np.abs(np.degrees(np.arctan2(p_['P'][:, 0], .5 - p_['P'][:, 1]))); p_['lw'] = p_['lw'] * (1 - sm(18, 28, b_) * sm(174, 162, b_))      # no ink where the neck meets the jaw behind it
 bd_ = [p_ for p_ in C.parts if p_['name'].startswith('Badge')]; bc_ = np.vstack([p_['P'] for p_ in bd_]).mean(0)      # the gear pin hangs free below the strap
 for p_ in bd_: p_['P'] = bc_ + (p_['P'] - bc_) * .91 + V(-.015, -.02, -.075)
 # right under the goggles the ends of the locks are covered by one smooth lock
@@ -396,11 +396,25 @@ C.parts[:] = [p_ for p_ in C.parts if not p_['name'].startswith(('GogSeam', 'Str
 for p_ in C.parts:      # the hair dips in behind her left side lock, where the band comes out; the lock before the ear reaches nearer to the eye
     n_ = p_['name']
     if n_.startswith(('Back', 'StrapBack', 'SideShL', 'Hair', 'Crown', 'CapIn', 'Comb', 'Teal', 'TempleFil')):
-        Q_ = np.array(p_['P'], float); a_, z_, r_ = pol(Q_); r_ = r_ - .33 * sm(85, 103, a_) * sm(136, 112, a_) * sm(.2, .9, z_) * sm(2.7, 2.1, z_) - .10 * n_.startswith('TempleFil') * sm(94, 101, a_); an_ = np.radians(a_); Q_[:, 0] = r_ * np.sin(an_); Q_[:, 1] = YC - r_ * np.cos(an_); p_['P'] = Q_
+        Q_ = np.array(p_['P'], float); a_, z_, r_ = pol(Q_); r_ = r_ - .29 * sm(85, 103, a_) * sm(158, 106, a_) * sm(.2, .9, z_) * sm(2.7, 2.1, z_) - .10 * n_.startswith('TempleFil') * sm(94, 101, a_); an_ = np.radians(a_); Q_[:, 0] = r_ * np.sin(an_); Q_[:, 1] = YC - r_ * np.cos(an_); p_['P'] = Q_
     if n_.startswith(('Fringe', 'Shade')):
         Q_ = np.array(p_['P'], float); a_, z_, r_ = pol(Q_); an_ = np.radians(a_ - 5 * sm(1.7, .8, z_) * sm(36, 52, a_) * (a_ < 120)); Q_[:, 0] = r_ * np.sin(an_); Q_[:, 1] = YC - r_ * np.cos(an_); p_['P'] = Q_
 C.parts[:] = [p_ for p_ in C.parts if not p_['name'].startswith('Comb')]
-for n_, s_, y_, za_, zb_ in (('SideBkL', 1, .42, .35, 1.75), ('SideBkR', -1, .42, .35, 1.65)):      # no daylight between the side locks and the hair behind them
-    zg_, xg_ = np.meshgrid(np.linspace(za_, zb_, 8), np.linspace(1.35, 2.16, 5), indexing='ij'); P_ = np.stack([s_ * xg_, y_ + .0 * xg_, zg_], -1).reshape(-1, 3); T_ = np.array(grid(5, 8)); T_ = np.vstack([T_[:, [0, 1, 2]], T_[:, [0, 2, 3]]]); C.add(n_, P_, np.vstack([T_, np.array(T_)[:, ::-1]]), 'UndGog', HEAD, None, None, 0, nor=np.tile(V(0, -1, .1), (40, 1)), fix=False)
+for n_, s_, y_, za_, zb_ in (('SideBkL', 1, .60, .75, 1.60), ('SideBkR', -1, .55, .55, 1.60)):      # no daylight between the side locks and the hair behind them
+    zg_, xg_ = np.meshgrid(np.linspace(za_, zb_, 8), np.linspace(1.96, 2.14, 5), indexing='ij'); P_ = np.stack([s_ * xg_, y_ + .0 * xg_, zg_], -1).reshape(-1, 3); T_ = np.array(grid(5, 8)); T_ = np.vstack([T_[:, [0, 1, 2]], T_[:, [0, 2, 3]]]); C.add(n_, P_, np.vstack([T_, np.array(T_)[:, ::-1]]), 'UndGog', HEAD, None, None, 0, nor=np.tile(V(0, -1, .1), (40, 1)), fix=False)
 for p_ in C.parts:      # the cheek lock on her right reaches in under the fringe, so no bare corner shows between them
     if p_['name'].startswith('BackS3'): Q_ = np.array(p_['P'], float); a_, z_, r_ = pol(Q_); lo_ = np.array([np.percentile(a_[np.abs(z_ - q_) < .12], 5) for q_ in z_]); hi_ = np.array([np.percentile(a_[np.abs(z_ - q_) < .12], 95) for q_ in z_]); an_ = np.radians(a_ + 8.0 * np.clip((a_ - lo_) / np.maximum(hi_ - lo_, 1), 0, 1) * sm(-.9, -.25, z_) * sm(1.6, .9, z_)); Q_[:, 0] = r_ * np.sin(an_); Q_[:, 1] = YC - r_ * np.cos(an_); p_['P'] = Q_
+for s_ in ('L', 'R', '1', '-1'):      # the eyepieces tip a little more forward
+    Gz_ = [p_ for p_ in C.parts if p_['name'] in [f'{n_}{s_}' for n_ in ('GogPad', 'GogCup', 'GogBand', 'GogRim', 'Lens', 'GogSkirt')]]
+    if Gz_: c_ = np.vstack([p_['P'] for p_ in Gz_ if p_['name'].startswith('GogCup')]).mean(0); t_ = np.radians(5); print('goggles tipped', s_, len(Gz_))
+    for p_ in Gz_:
+        for k_, o_ in (('P', c_), ('N', 0 * c_)):
+            if p_.get(k_) is not None: Q_ = np.array(p_[k_], float) - o_; p_[k_] = np.c_[Q_[:, 0], Q_[:, 1] * math.cos(t_) - Q_[:, 2] * math.sin(t_), Q_[:, 1] * math.sin(t_) + Q_[:, 2] * math.cos(t_)] + o_
+p_ = next(p_ for p_ in C.parts if p_['name'] == 'StrapBack'); X_ = np.array(p_['P'], float).reshape(90, 6, 3); a_, z_, r_ = pol(X_.reshape(-1, 3)); a_, z_, r_ = [q_.reshape(90, 6) for q_ in (a_, z_, r_)]      # the band runs in one even bow to its end under the side lock
+rs_ = np.stack([np.polyval(np.polyfit((a_[:, j_] - 180) / 90, r_[:, j_], 6), (a_[:, j_] - 180) / 90) for j_ in range(6)], 1); w_ = sm(165, 140, a_); r_ = r_ * (1 - w_) + (rs_ + .012) * w_; an_ = np.radians(a_); p_['P'] = np.stack([r_ * np.sin(an_), YC - r_ * np.cos(an_), z_], -1).reshape(-1, 3)
+import copy
+for p_ in [q_ for q_ in C.parts if q_['name'].startswith('GogPad')]:      # leather behind the brass: no light between the two
+    f_ = copy.deepcopy(p_); f_['name'] = 'GogFill' + p_['name'][6:]; f_['P'] = p_['P'].mean(0) + (p_['P'] - p_['P'].mean(0)) * .88; f_['lw'] = 0 * f_['lw'] if f_.get('lw') is not None else None; C.parts.append(f_)
+for p_ in C.parts:
+    if p_['name'].startswith('Lens') and p_['P'][:, 0].mean() > 0: k_ = 'T2' if 'T2' in p_ else 'uv'; print('lens keys', list(p_)); u_ = np.array(p_['uv'], float) - .5; t_ = np.radians(48); p_['uv'] = np.c_[u_[:, 0] * math.cos(t_) - u_[:, 1] * math.sin(t_), u_[:, 0] * math.sin(t_) + u_[:, 1] * math.cos(t_)] + .5
+    if p_['name'].startswith('BackU'): Q_ = np.array(p_['P'], float); a_, z_, r_ = pol(Q_); an_ = np.radians(a_ + 14 * sm(106, 78, a_) * (a_ > 40)); Q_[:, 0] = r_ * np.sin(an_); Q_[:, 1] = YC - r_ * np.cos(an_); p_['P'] = Q_      # nothing flat over the ear: the under-hair ends behind the side lock

@@ -290,4 +290,15 @@ for p_ in C.parts:
     P_ = p_['P'] = np.array(p_['P'], float); f_ = np.interp(P_[:, 2], [-.1, .3, .6, 1., 1.3, 1.6, 1.9, 2.2, 2.5, 2.8, 3.0, 3.6], [0, -.012, -.027, -.040, -.034, -.012, .005, .040, .046, .060, .066, .055]); P_[:, 0] *= 1 + f_ * np.where(P_[:, 2] > 1.75, 1, sm(1.2, 2.0, np.abs(P_[:, 0])))
 
 for p_ in C.parts:      # the front end of the back strap stays under the side lock
-    if p_['name'] == 'StrapBack': X_ = p_['P'] = np.array(p_['P'], float); a_ = np.degrees(np.arctan2(X_[:, 0], YC - X_[:, 1])) % 360; X_[:, :2] = V(0, YC)[:2] + (X_[:, :2] - V(0, YC)[:2]) * (1 - .34 * sm(102.2, 100.4, a_))[:, None]
+    if p_['name'] == 'StrapBack':      # ... and ends there in one clean slanted cut
+        X_ = p_['P'] = np.array(p_['P'], float).reshape(90, 6, 3); a_ = np.degrees(np.arctan2(X_[..., 0], YC - X_[..., 1])) % 360; r_ = np.hypot(X_[..., 0], X_[..., 1] - YC)
+        for j_ in range(6):
+            o_ = np.argsort(a_[:, j_]); z_ = X_[:, j_, 2]; zc_ = np.interp(107, a_[o_].mean(1), X_[o_, :, 2].mean(1)); cut = 103.6 - 7 * (z_ - zc_); m_ = a_[:, j_] < cut; al = np.where(m_, cut, a_[:, j_]); rr = np.interp(al, a_[o_, j_], r_[o_, j_]); zz = np.interp(al, a_[o_, j_], z_[o_]); al = np.radians(al); X_[:, j_] = np.c_[rr * np.sin(al), YC - rr * np.cos(al), zz]
+        p_['P'] = X_.reshape(-1, 3)
+# the strap on her left, laid anew in one flat piece: cup, two slim bars, the tab with its rivet and the pointed end under it
+C.parts[:] = [p_ for p_ in C.parts if p_['name'] not in ('Strap1', 'StrapBk1', 'StrapBkB10', 'StrapBkB11', 'StrapBkP1', 'StrapFill1', 'StrapNeck', 'StrapTab', 'StrapTail', 'StrapRiv')]
+L9 = spline(np.array([(1.30, -1.06, 2.70), (1.60, -.81, 2.40), (1.86, -.52, 2.08), (2.00, -.29, 1.84)]), 41); T9 = nrm(np.gradient(L9, axis=0)); N9 = np.array([(math.sin(math.radians(q_)), -math.cos(math.radians(q_)), .30) for q_ in np.linspace(66, 84, 41)]); N9 = nrm(N9 - T9 * np.sum(N9 * T9, 1)[:, None]); B9 = np.cross(N9, T9); at9 = lambda k_, y_, o_: L9[k_] + B9[k_] * y_ + N9[k_] * o_
+C.tube('Strap1', [at9(k_, 0, .0) for k_ in range(0, 27, 2)], .165, .040, 'Leather', HEAD, 12, side=B9[14], p=5, line='dark', lw=.012)
+kb9 = 14; [C.tube(f'StrapBkB1{i_}', [at9(kb9, y_, .050 - .05 * (y_ / .26) ** 4) + T9[kb9] * x_ for y_ in np.linspace(-.255, .255, 11)], .038, .036, 'Gold', HEAD, 12, side=N9[kb9], line='brown', lw=.011) for i_, x_ in enumerate((-.150, .150))]; [C.tube(f'StrapBkR1{i_}', [at9(kb9, y_, .0) + T9[kb9] * x_ for x_ in np.linspace(-.15, .15, 7)], .026, .026, 'Gold', HEAD, 10, side=N9[kb9], line='brown', lw=.010) for i_, y_ in enumerate((-.232, .232))]
+C.tube('StrapTail', [at9(38, .02, -.02 - .10 * q_) + (T9[38] * .6 + V(0, .10, -.8)) * .28 * q_ for q_ in np.linspace(0, 1, 9)], .105 * np.array([1, 1, .98, .92, .82, .66, .46, .24, .02]), .014, 'GogD', HEAD, 8, side=B9[38], line='dark', lw=.010)
+C.tube('StrapTab', [at9(k_, 0, .030) for k_ in (24, 27, 30, 33, 36, 39, 40)], .195, .046, 'Leather', HEAD, 12, side=B9[33], p=6, line='dark', lw=.013); C.ball('StrapRiv', at9(36, 0, .078), .046, 'Gold', HEAD, 12, 8, line='brown', lw=.009)

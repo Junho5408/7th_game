@@ -56,7 +56,7 @@ class Animator:
             ang = s.near(S, ang); G2 = G2 @ rot(r2, ang * .55); o['forearm_' + S] = G1.T @ G2; o['hand_' + S] = G2.T @ G3                    # half of the wrist's twist is taken by the forearm
             c, th, sp = p['curl' + S]; Hn = getattr(s, 'row', {}).get(S, Hn); ax = np.cross(Hd, -Hn); ax = nrm(ax)
             for i, n in enumerate(('finger1', 'finger2', 'finger3', 'finger4')):
-                q = c * (1 + .10 * i); o[f'{n}a_{S}'] = rot(Hn, g * sp * (1.5 - i) * -1) @ rot(ax, q * .8); o[f'{n}b_{S}'] = rot(ax, q); o[f'{n}c_{S}'] = rot(ax, q * .7)
+                q = c * (1 + .10 * i); o[f'{n}a_{S}'] = rot(Hn, g * sp * (1.5 - i) * -1) @ rot(ax, q * .8); o[f'{n}b_{S}'] = rot(ax, q * p.get('mid' + S, 1.)); o[f'{n}c_{S}'] = rot(ax, q * .7)
             o['thumba_' + S] = rot(nrm(np.cross(nrm(s.R.tail['thumba_' + S] - hd['thumba_' + S]), Hd)), th); o['thumbb_' + S] = rot(ax, th * .8)
             h = H @ (HJ - hd['hips']) + hd['hips'] + p['move']; l1, l2 = np.linalg.norm(KN - HJ), np.linalg.norm(AN - KN); k, d1, d2 = twobone(h, p['foot' + S], l1, l2, p['kn' + S]); r1, r2 = nrm(KN - HJ), nrm(AN - KN); f = -folds(h, p['foot' + S], d1, p['kn' + S]); ax = np.cross(d1, f)
             G1 = frame(d1, f) @ frame(r1, f0).T; G2 = frame(d2, np.cross(ax, d2)) @ frame(r2, f0).T; o['thigh_' + S] = H.T @ G1; o['shin_' + S] = G1.T @ G2; pi, yw = p['fp' + S]; G3 = rot((0, 0, 1), yw) @ rot((1, 0, 0), pi); o['foot_' + S] = G2.T @ G3; o['toe_' + S] = rot((1, 0, 0), -max(0, pi) * .8)

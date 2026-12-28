@@ -186,7 +186,7 @@ def hairmap(locks, src, teal=False):
     p.poly([(K.A0, K.Z0), (K.A0 + 8, K.Z0), (K.A0 + 8, K.Z0 + .16), (K.A0, K.Z0 + .16)], DK if teal else (84, 88, 112)); not teal and p.poly([(K.A0 + 4, K.Z0), (K.A0 + 8, K.Z0), (K.A0 + 8, K.Z0 + .16), (K.A0 + 4, K.Z0 + .16)], LT, blur=.02)      # a plain patch for the cut sides of the locks: dark at the points, plain hair at the crown
     if not teal:
         b_ = [(113, 1.05), (125, 1.2), (140, 1.4), (155, 1.53), (170, 1.6), (190, 1.6), (210, 1.5), (225, 1.35), (240, 1.17), (249, 1.07)]; p.poly([(a, z + .1) for a, z in b_] + [(a, z - .045) for a, z in b_[::-1]], (126, 133, 163), blur=.022, alpha=.6)      # under the strap
-        for E in ([(6, 2.6), (12, 2.36), (24, 2.20), (38, 2.18), (52, 2.12), (60, 1.95), (67, 1.66)], [(341, 2.36), (330, 2.18), (318, 2.16), (308, 2.02), (297, 1.62), (292, 1.45)]): p.poly(E + [(x_, z_ + .42) for x_, z_ in E[::-1]], (126, 133, 160), blur=.05, alpha=.6)      # under the goggles and their straps
+        for E in ([(6, 2.6), (12, 2.50), (24, 2.52), (38, 2.52), (49, 2.40), (56, 2.10), (61, 1.95), (67, 1.66)], [(341, 2.50), (330, 2.52), (318, 2.50), (310, 2.10), (297, 1.62), (292, 1.45)]): p.poly(E + [(x_, z_ + .42) for x_, z_ in E[::-1]], (126, 133, 160), blur=.05, alpha=.6)      # under the goggles and their straps
         for L_, al_ in ((K.LIGHT, .62), (K.LIGHTF, .92)):      # the lights: hollow shapes drawn out into points
             for Q_ in L_:
                 c_ = np.mean(Q_, 0); Q_ = [tuple(np.array(u_) * (1 - t_) + np.array(v_) * t_ + (c_ - (np.array(u_) + v_) / 2) * .12 * 4 * t_ * (1 - t_)) for u_, v_ in zip(Q_, Q_[1:] + Q_[:1]) for t_ in np.linspace(0, .9, 8)]      # hollow sides

@@ -357,9 +357,9 @@ for p_ in bd_: p_['P'] = bc_ + (p_['P'] - bc_) * .91 + V(-.015, -.02, -.075)
 def cover(name, a0, a1, z0, z1, up=.012):
     fl_ = [p_ for p_ in C.parts if p_['name'].startswith(('Fringe', 'Shade'))]; Q_ = np.vstack([p_['P'] for p_ in fl_]); a_, z_, r_ = pol(Q_); a_ = (a_ + 180) % 360 - 180; Ag, Zg = np.linspace(a0, a1, 24), np.linspace(z0, z1, 14); Rg = np.array([[np.max(r_[(np.abs(a_ - a) < 3.) & (np.abs(z_ - z) < .10)], initial=0) for z in Zg] for a in Ag]); w_ = (Rg > 0) * 1.; Rg = gsm(Rg * w_, 1.6) / np.maximum(gsm(w_, 1.6), 1e-6)
     ua, uz = np.meshgrid(np.linspace(-1, 1, 24), np.linspace(-1, 1, 14), indexing='ij'); Rg = Rg + up - .10 * np.maximum(sm(.70, 1, np.abs(ua)), sm(.45, 1, -uz)); th_ = np.radians(Ag)[:, None]; P_ = np.stack([Rg * np.sin(th_), YC - Rg * np.cos(th_), np.broadcast_to(Zg, Rg.shape)], -1).reshape(-1, 3); I_ = np.arange(24 * 14).reshape(24, 14); T_ = np.concatenate([np.stack([I_[:-1, :-1], I_[1:, :-1], I_[1:, 1:]], -1).reshape(-1, 3), np.stack([I_[:-1, :-1], I_[1:, 1:], I_[:-1, 1:]], -1).reshape(-1, 3)]); C.add(name, P_, T_, 'UndGog', HEAD, None, None, 0, nor=nrm((P_ - V(0, YC, 0)) * V(1, 1, .3)), fix=False)
-C.mat('HairLk', (78, 85, 118), (66, 73, 106), cast=0); C.mat('UndGog', (163, 168, 184), (157, 162, 180), thr=-.95, cast=0)
+C.mat('HairLk', (78, 85, 118), (66, 73, 106), cast=0); C.mat('UndGog', (165, 170, 185), (163, 168, 184), thr=-.95, cast=0)
 cover('UnderGogL', 14, 50, 2.14, 2.72); cover('UnderGogR', -50, -16, 2.12, 2.72)
-for i_, (a_l, zl_, d_) in enumerate(((18.2, 2.10, -1.5), (34.6, 2.12, -4), (-18.9, 2.10, 1.5), (-23.3, 2.09, 2), (-34.0, 2.12, 4))):      # the strands run on up under the goggles
+for i_, (a_l, zl_, d_) in enumerate(((17.6, 2.15, -1.5), (34.0, 2.15, -4), (-18.7, 2.15, 1.5), (-22.6, 2.15, 2), (-33.4, 2.15, 4))):      # the strands run on up under the goggles
     zz_ = np.linspace(2.70, zl_, 22); aa_ = a_l + d_ * np.linspace(1, 0, 22) ** 1.4; Qf = np.hstack([np.array(pol(p_['P'])) for p_ in C.parts if p_['name'].startswith(('Fringe', 'UnderGog'))]) if i_ == 0 else Qf
     rf_ = gsm(np.array([np.max(Qf[2][(np.abs((Qf[0] - a + 180) % 360 - 180) < 1.6) & (np.abs(Qf[1] - z) < .06)], initial=0) for a, z in zip(aa_, zz_)]), 1.); th_ = np.radians(aa_); C.tube(f'StrandUp{i_}', np.stack([rf_ * np.sin(th_), YC - rf_ * np.cos(th_), zz_], -1), np.linspace(.004, .012, 22), .010, 'HairLk', HEAD, 6)
 # the side lock's edge lies over the front end of the back band
@@ -383,3 +383,9 @@ for s_ in (1, -1):      # the two eyepieces hang a little less: turned level abo
         if p_['name'].startswith(('GogCup', 'GogBand', 'GogSeam')): q_ = np.clip(f_ - h_, 0, None) * .30
         elif p_['name'].startswith(('GogPad', 'GogSkirt')): q_ = d_ * sm(h_.min(), h_.max(), h_)
         p_['P'] = p_['P'] + q_[:, None] * n_
+C.parts[:] = [p_ for p_ in C.parts if p_['name'] not in ('Comb5', 'Comb6')]      # these two only came through the lock in front as loose dashes
+def shell(name, a0, a1, z0, z1, names, up=.014):      # one smooth broad lock laid over the split ones beside the crown, with an outline only at its middle
+    Q_ = np.vstack([p_['P'] for p_ in C.parts if p_['name'].startswith(names)]); a_, z_, r_ = pol(Q_); Ag, Zg = np.linspace(a0, a1, 30), np.linspace(z0, z1, 34); Rg = np.array([[np.max(r_[(np.abs(a_ - a) < 2.5) & (np.abs(z_ - z) < .07)], initial=0) for z in Zg] for a in Ag]); w_ = (Rg > 0) * 1.; Rg = gsm(gsm(Rg * w_, 3.).T, 3.).T / np.maximum(gsm(gsm(w_, 3.).T, 3.).T, 1e-6)
+    ua, uz = np.meshgrid(np.linspace(-1, 1, 30), np.linspace(-1, 1, 34), indexing='ij'); e_ = np.maximum(sm(.60, 1, np.abs(ua)), sm(.60, 1, np.abs(uz))); Rg = Rg + up - .11 * e_; th_ = np.radians(Ag)[:, None]; P_ = np.stack([Rg * np.sin(th_), YC - Rg * np.cos(th_), np.broadcast_to(Zg, Rg.shape)], -1).reshape(-1, 3); I_ = np.arange(30 * 34).reshape(30, 34); T_ = np.concatenate([np.stack([I_[:-1, :-1], I_[1:, :-1], I_[1:, 1:]], -1).reshape(-1, 3), np.stack([I_[:-1, :-1], I_[1:, 1:], I_[:-1, 1:]], -1).reshape(-1, 3)])
+    C.add(name, P_, T_, 'Lock', HEAD, np.c_[(np.repeat(Ag, 34) - bf[0]) / (bf[1] - bf[0]), (np.tile(Zg, 30) - bf[2]) / (bf[3] - bf[2])], 'lock', .022 * (1 - e_).ravel(), nor=nrm((P_ - V(0, YC, 0)) * V(1, 1, .3)), fix=False)
+shell('SideShL', 82, 108, 1.45, 2.95, ('BackS1', 'HairHull')); shell('SideShR', 254, 279, 1.45, 2.95, ('BackS2', 'HairHull'))

@@ -104,7 +104,7 @@ C.mat('Lock', shade=(232, 235, 244), thr=-.10, soft=.05, tex=tf, cast=0); C.mat(
 C.mat('HairFill', (170, 174, 187), (166, 170, 184), thr=-.6, cast=0); C.mat('Temple', (128, 135, 160), (128, 135, 160), thr=-.95, cast=0)
 for s_ in (1, -1):      # the hair combed back over her ear: a few fine strands
     for i_, z0_ in enumerate((1.55, 1.36, 1.18, 1.01, .86) if s_ > 0 else ()):
-        q_ = np.linspace(0, 1, 26); W_ = surf(67.5 + 10.5 * q_, z0_ - .34 * q_ ** 1.25, -.062).reshape(-1, 3); C.tube(f'Comb{i_}', W_, (.030, .022, .034, .024, .028)[i_] * np.sin(np.pi * np.clip(q_, .02, .98)) ** .7, .010, 'Temple', HEAD, 6, side=nrm(np.cross(np.gradient(W_, axis=0), W_ * V(1, 1, 0) - V(0, YC, 0))))
+        q_ = np.linspace(0, 1, 26); W_ = surf(67.5 + 10.5 * q_, z0_ - .34 * q_ ** 1.25, -.145).reshape(-1, 3); C.tube(f'Comb{i_}', W_, (.030, .022, .034, .024, .028)[i_] * np.sin(np.pi * np.clip(q_, .02, .98)) ** .7, .010, 'Temple', HEAD, 6, side=nrm(np.cross(np.gradient(W_, axis=0), W_ * V(1, 1, 0) - V(0, YC, 0))))
 # stray strands that hang outside the bob, and a fine line down the ridge of her nose: a fin that only shows from the side
 for i_, (a0, a1, z0, z1, o0, o1, w_) in enumerate(()):
     q_ = np.linspace(0, 1, 34); z_ = z0 + (z1 - z0) * q_; W_ = np.array([surf(x_, y_, o_).ravel() for x_, y_, o_ in zip(a0 + (a1 - a0) * q_ ** 2, z_, o0 + (o1 - o0) * np.sin(np.pi * .62 * q_) - .10 * q_ ** 5)])
@@ -201,7 +201,7 @@ exec(open(HERE + '/curtain.py').read()); curtain(bobw(), Pc)
 C.mat('Flick', (160, 165, 181), (128, 134, 158), thr=-.3, cast=0)
 for i_, (a_, z0_, z1_, o_, t_, w_) in enumerate(()): flick(f'Flick{i_}', a_, z0_, z1_, o_, t_, w_, 'Flick', bobw())
 # the loose end of the strap on her left lies on top of every lock it crosses
-Pc, T, O, B = STR1; Hv = np.vstack([q_['P'] for q_ in C.parts if q_['name'].startswith(('Back', 'Fringe'))]); kt = np.arange(17, 34); ht = []
+Pc, T, O, B = STR1; Hv = np.vstack([q_['P'] for q_ in C.parts if q_['name'].startswith(('Back', 'Fringe'))]); kt = np.arange(17, 32); ht = []
 for k_ in kt: d_ = Hv - Pc[k_]; m_ = (np.abs(d_ @ T[k_]) < .10) & (np.abs(d_ @ B[k_]) < .25) & (np.abs(d_ @ O[k_]) < .6); ht.append((d_[m_] @ O[k_]).max() if m_.any() else 0.)
 ht = np.maximum(np.array(ht), .05); ht = np.array([ht[max(0, i_ - 5):i_ + 6].max() for i_ in range(len(ht))]); ht = np.convolve(np.pad(ht, 4, 'edge'), np.ones(9) / 9, 'valid'); TP = Pc[kt] + O[kt] * (ht + .02 + .03 * np.linspace(0, 1, len(ht)))[:, None]; bt = nrm(B[kt].mean(0))
 te_ = nrm(TP[-1] - TP[-4]) + V(0, 0, -.35); C.tube('StrapTail', [TP[-1] - O[kt[-1]] * (.02 + .55 * max(0, d_)) + te_ * d_ for d_ in np.linspace(-.06, .15, 9)], .115 * np.linspace(1, 0, 9) ** .6, .012, 'GogD', HEAD, 8, side=bt, line='dark', lw=.010); C.tube('StrapTab', TP[5::2], .185, .055, 'Leather', HEAD, 10, side=bt, p=5, line='dark', lw=.014); 0 and C.tube('StrapTabS', [TP[-3] + O[kt[-3]] * .035 + bt * d_ for d_ in np.linspace(-.15, .15, 5)], .010, .008, 'StitchP', HEAD, 5); C.ball('StrapRiv', TP[12] + O[kt[12]] * .034, .052, 'Gold', HEAD, 12, 8, line='brown', lw=.009); 0 and C.tube('StrapKp2', [TP[2] + O[kt[2]] * h_ + bt * d_ for d_, h_ in ((-.225, -.02), (-.21, .04), (0, .05), (.21, .04), (.225, -.02))], .036, .034, 'Gold', HEAD, 8, line='brown', lw=.010)
@@ -221,7 +221,7 @@ for p_ in C.parts:      # what rides on the bob is measured from it
 
 # the back strap lies on the hair that is really there, all the way down to the ear discs; lines and tips gather towards the nape
 def polar(X): return np.degrees(np.arctan2(X[:, 0], YC - X[:, 1])) % 360, X[:, 2], np.hypot(X[:, 0], X[:, 1] - YC)
-p_ = C.parts[[q_['name'] for q_ in C.parts].index('StrapBack')]; X = p_['P'].reshape(90, 6, 3); a_ = np.degrees(np.arctan2(X[..., 0], YC - X[..., 1])) % 360; X[..., :2] -= nrm(X[..., :2] - np.array([0, YC])) * (.34 * sm(95 + 12 * (a_ < 180), 89 + 10 * (a_ < 180), np.minimum(a_, 360 - a_) - 7 * (a_ > 180)))[..., None]      # its ends go in under the side locks
+p_ = C.parts[[q_['name'] for q_ in C.parts].index('StrapBack')]; X = p_['P'].reshape(90, 6, 3); a_ = np.degrees(np.arctan2(X[..., 0], YC - X[..., 1])) % 360; X[..., :2] -= nrm(X[..., :2] - np.array([0, YC])) * (.34 * sm(95 + 7 * (a_ < 180), 89 + 6 * (a_ < 180), np.minimum(a_, 360 - a_) - 7 * (a_ > 180)))[..., None]      # its ends go in under the side locks
 for s in (-1,):      # under the rim of the disc the strap goes in below it
     q_ = sp([PADP])[0]; c_ = hair(q_[0] * s, q_[1], -.10); n_ = nrm(hair(q_[0] * s, 1.2, .3) - hair(q_[0] * s, 1.2) + V(0, -.075, 0))
     for j_ in range(90):
@@ -259,6 +259,12 @@ for p_ in C.parts:      # the sockets lie a little deeper towards the temples: i
 for p_ in C.parts:      # the tips of the fringe lie on the cheeks, never in them
     if not p_['name'].startswith(('Fringe', 'Shade')): continue
     P_ = p_['P']; k_ = np.where((P_[:, 2] < .45) & (P_[:, 2] > -.9) & (P_[:, 1] < 0) & (np.abs(P_[:, 0]) < 1.42))[0]
-    if len(k_): f_ = skin(P_[k_, 0], P_[k_, 2]) - (.045 if p_['name'][0] == 'F' else .012); d_ = P_[k_, 1] - f_; side_ = np.abs(P_[k_, 0]) > .8; P_[k_, 1] = np.where((d_ > 0) & ~side_, f_ + .12 * np.minimum(d_, .2), P_[k_, 1])
-    if len(k_) and (side_ & (d_ > 0)).any():      # on the side of the cheek they are lifted outwards, not forwards: pushed forwards they would stick out like whiskers in profile
-        q_ = k_[side_ & (d_ > 0)]; u_ = nrm((P_[q_] - V(0, YC, 0)) * V(1, 1, 0)); t_ = np.linspace(0, .5, 51); X_ = P_[q_][:, None] + u_[:, None] * t_[None, :, None]; ok_ = (np.abs(X_[..., 0]) > 1.45) | (X_[..., 1] < skin(np.clip(X_[..., 0], -1.45, 1.45).ravel(), X_[..., 2].ravel()).reshape(X_.shape[:2]) - (.045 if p_['name'][0] == 'F' else .012)); P_[q_] = X_[np.arange(len(q_)), np.where(ok_.any(1), ok_.argmax(1), 0)]
+    if not len(k_): continue
+    g_ = .045 if p_['name'][0] == 'F' else .012; f_ = skin(P_[k_, 0], P_[k_, 2]) - g_; d_ = P_[k_, 1] - f_
+    if p_['name'][0] == 'F' and np.abs(P_[P_[:, 2].argmin(), 0]) > .8:      # beside the cheek the whole end of the lock swings outwards as one piece: moved point by point it would fold
+        m_ = P_[:, 2] < .62; q_ = k_[d_ > 0]; zb_ = P_[:, 2].min()
+        if not len(q_): continue
+        u_ = nrm((P_[q_] - V(0, YC, 0)) * V(1, 1, 0)); t_ = np.linspace(0, .6, 61); X_ = P_[q_][:, None] + u_[:, None] * t_[None, :, None]; ok_ = (np.abs(X_[..., 0]) > 1.45) | (X_[..., 1] < skin(np.clip(X_[..., 0], -1.45, 1.45).ravel(), X_[..., 2].ravel()).reshape(X_.shape[:2]) - g_); n_ = t_[np.where(ok_.any(1), ok_.argmax(1), 0)]
+        zg_ = np.linspace(.62, zb_, 30); need = np.array([max([0., *n_[np.abs(P_[q_, 2] - z_) < .06]]) for z_ in zg_]); hull_ = np.max(need / np.maximum(1e-3, (.62 - zg_) / (.62 - zb_)) * ((.62 - zg_) > .12)); lift = np.minimum(hull_, .45) * ((.62 - zg_) / (.62 - zb_)); print('swing', p_['name'], lift.max().round(3)); U_ = nrm((P_[m_].mean(0) - V(0, YC, 0)) * V(1, 1, 0)); P_[m_] += U_ * np.interp(-P_[m_, 2], -zg_, lift)[:, None]
+        yf_ = np.array([min([9., *P_[np.abs(P_[:, 2] - z_) < .05, 1]]) for z_ in zg_]); yf_ = np.where(yf_ > 8, np.nan, yf_); g9_ = np.isfinite(yf_); yf_ = np.interp(np.arange(30), np.arange(30)[g9_], yf_[g9_]); fw_ = np.maximum.accumulate(yf_ - np.minimum.accumulate(yf_)); fw_ = np.convolve(np.pad(fw_, 3, 'edge'), np.ones(7) / 7, 'valid'); print('forward', p_['name'], fw_.max().round(3)); P_[m_, 1] -= np.interp(-P_[m_, 2], -zg_, fw_) * 1.05      # its front edge falls straight, as seen from the side, and does not follow the cheek back
+    else: P_[k_, 1] = np.where(d_ > 0, f_ + .12 * np.minimum(d_, .2), P_[k_, 1])

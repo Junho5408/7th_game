@@ -37,7 +37,11 @@ export function makePalette(pal, lines) {
 }
 
 // Drawn faces cheat in the turned views: the far eye and cheek come forward to meet the outline. Only the side turned away moves, so front and profile keep their shape. (Rest pose: x to her left, -y forwards, z up.)
-const FAR_PARS = /* glsl */`uniform float uFar;`;
+const FAR_PARS = /* glsl */`uniform float uFar;
+#ifndef NEAR_EYE
+#define NEAR_EYE step(.6, abs(_mat.y - 2.5))
+#endif
+`;
 const FAR = /* glsl */`
 #ifdef USE_SKINNING
   if (uFar > 0.) {
@@ -46,7 +50,7 @@ const FAR = /* glsl */`
       mat4 B = modelMatrix * bindMatrixInverse * (boneMatX * skinWeight.x + boneMatY * skinWeight.y + boneMatZ * skinWeight.z + boneMatW * skinWeight.w) * bindMatrix;
       vec3 v = cameraPosition - (B * vec4(0., -.2, .3, 1.)).xyz; v = v * mat3(B); float yaw = -sign(position.x) * atan(v.x, -v.y);
       transformed.y -= uFar * m * smoothstep(.15, .60, yaw) * (1. - smoothstep(1.35, 1.6, yaw)) * .235 * (ax < .55 ? (ax - .25) * (ax - .25) / .6 : ax - .40);
-      transformed.y += uFar * m * smoothstep(.95, 1.45, -yaw) * .34 * max(0., ax - .56);      // and beside the nose the near eye opens a little towards the viewer
+      transformed.y += uFar * m * NEAR_EYE * smoothstep(.95, 1.45, -yaw) * .34 * max(0., ax - .56);      // and beside the nose the near eye opens a little towards the viewer; the hair before it stays
     }
   }
 #endif`;
@@ -388,7 +392,7 @@ void main(){
 }`;
 
 // the warm shade a fringe throws on the face: a copy of each lock just behind it, drawn only where the face shows (stencil), once per pixel, so it hugs the hair from every side
-const hairShade = () => new THREE.ShaderMaterial({ name: 'HairShade', uniforms: { uFar: shared.uFar }, vertexShader: DEPTH_VERT.replace('void main', FAR_PARS + '\nvoid main').replace('#include <morphtarget_vertex>', '#include <morphtarget_vertex>' + FAR), fragmentShader: 'void main(){ gl_FragColor = vec4(.945, .80, .735, 1.); }', side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.IncrementStencilOp });
+const hairShade = () => new THREE.ShaderMaterial({ name: 'HairShade', uniforms: { uFar: shared.uFar }, vertexShader: DEPTH_VERT.replace('void main', '#define NEAR_EYE 0.\n' + FAR_PARS + '\nvoid main').replace('#include <morphtarget_vertex>', '#include <morphtarget_vertex>' + FAR), fragmentShader: 'void main(){ gl_FragColor = vec4(.945, .80, .735, 1.); }', side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.IncrementStencilOp });
 export function surfaceMaterial(name, map, lady = false) {
   if (name === 'HairShade') return hairShade();
   return new THREE.ShaderMaterial({ name, stencilWrite: true, stencilRef: /^Face_?$/.test(name) ? 1 : 0, stencilZPass: THREE.ReplaceStencilOp, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: name === 'Scarf' ? THREE.FrontSide : THREE.DoubleSide, transparent: name === 'Scarf', defines: { ...(lady ? { LADY: 1 } : {}), ...(/^Petal(Tip|Blue|Vein|Plain|Black|Navy)$/.test(name) ? { PETAL: 1 } : {}), ...(name === 'Scarf' ? { SHEER: 1 } : {}), ...(name === 'BowPlate' ? { PLATE: 1 } : {}), ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(/^Hair/.test(name) ? { NORIM: 1 } : {}), ...(/^Fringe/.test(name) ? { TRESS: 1 } : {}), ...(/^(Hair_|HairF|HairSide|HairBack|PlaitT)$/.test(name) ? { COIF: 1 } : {}), ...(name === 'HairSide' ? { SIDEHAIR: 1 } : {}), ...(map ? { TEX: 1 } : {}), ...(name === 'Face' ? { FACE: 1 } : {}), ...(name === 'Face_' ? { BLUSH: 1 } : {}), ...(name === 'Lid_' ? { LID: 1 } : {}),  ...(/^(FrontInk|NoseHi|NoseBr)$/.test(name) ? { FRONTINK: 1 } : {}), ...(name === 'Under' ? { SHADE: 1 } : {}), ...(/^(Solid|Tail)$/.test(name) ? { BLADE: 1, BLADE_A: '15.2' } : {}) } });

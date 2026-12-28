@@ -45,7 +45,7 @@ def face(lid=False, cast=()):
     # mouth
     p.box = (box0[0], box0[1], box0[2] + 8, box0[3] + 8)
     p.pen(N([(286.5, 749.8), (294, 752.0), (305, 753.4), (321, 753.9), (337, 753.4), (348, 752.0), (355.5, 749.8)]), [.45, .55, .42, .35, .42, .55, .45], (150, 98, 86), alpha=.85); p.pen(N([(284.5, 748.0), (289, 750.6), (306, 753.3)]), [.95, .6, .1], (74, 44, 42)); p.pen(N([(357.5, 748.0), (353, 750.6), (336, 753.3)]), [.95, .6, .1], (74, 44, 42))
-    p.disc(321, -771, 9, 3.4, (248, 200, 184), blur=2.6, alpha=.45); p.box = box0
+    p.disc(321, -770, 11, 3.2, (236, 180, 162), blur=2.4, alpha=.42); [p.disc(321 + s9 * 138, -700, 34, 62, (234, 180, 154), blur=15, alpha=.42) for s9 in (-1, 1)]; p.box = box0
     return p
 def ear():
     p = Paint(256, 384, (1505, 1598, -740, -612), SKIN, 3)
@@ -149,7 +149,7 @@ def hairmap(locks, src, teal=False):
         a, z, S, _, _ = K.lock_grid(k); fr = k['kind'] == 'F'; hem = np.c_[a[-1], z[-1]]; out = np.vstack([np.c_[a[:, 0], z[:, 0]], hem, np.c_[a[::-1, -1], z[::-1, -1]]])
         xs = p.p(out); X, Y = np.array(xs).T; x0, x1, y0, y1 = max(0, int(X.min()) - 40), min(p.im.size[0], int(X.max()) + 40), max(0, int(Y.min()) - 40), min(p.im.size[1], int(Y.max()) + 40); g = Paint(1, 1, (0, 1, 0, 1), ss=1); g.kx, g.ky = p.kx, p.ky; g.box = (p.box[0] + x0 / p.kx, 0, 0, p.box[3] - y0 / p.ky); g.im = p.im.crop((x0, y0, x1, y1))
         M = Image.new('L', g.im.size, 0); ImageDraw.Draw(M).polygon(g.p(out), fill=255); m = np.asarray(M); at = lambda s, z_: np.array([np.interp(-zz, -np.array([np.interp(s_, S, row) for row in z]), [np.interp(s_, S, row) for row in a]) for s_, zz in zip(np.atleast_1d(s), np.atleast_1d(z_))])
-        g.poly(out, k.get('tone', LT if teal or k['name'][0] != 'B' else (163, 168, 182))); n = k['teeth'] or 3; hi, lo = k['dark']; dk = (124, 131, 156) if fr else DK
+        g.poly(out, LT if teal or k['name'][0] != 'B' else (163, 168, 182)); 'tone' in k and g.poly([(40, 1.05), (92, 1.05), (92, -.4), (40, -.4)], k['tone'], mask=m, blur=.10, alpha=.85); n = k['teeth'] or 3; hi, lo = k['dark']; dk = (124, 131, 156) if fr else DK
         def wedge(hi, lo, c, al, jit, ph=0.):      # the dark climbs in wedges, the light comes down between them
             s_, z_ = [0.], [hi + jit * r.uniform(-.5, 1)]
             for i in range(n): c0 = (i + .5 + .22 * r.uniform(-1, 1)) / n; s_ += [c0]; z_ += [lo + jit * .6 * r.uniform(-1, .8)]; s_ += [(i + 1) / n + (.12 * r.uniform(-1, 1) / n if i < n - 1 else 0)]; z_ += [hi + jit * r.uniform(-1, 1)]
@@ -165,6 +165,7 @@ def hairmap(locks, src, teal=False):
                 for P_ in K.SHADE[g_]: g.poly([(x_ + d_, z_) for x_, z_ in P_], (121, 126, 153), mask=m, blur=.008, alpha=.66 if not fr else .70)
                 for L_, w_ in K.STROKE[g_]: g.pen([(x_ + d_, z_) for x_, z_ in L_], w_ * .46 * np.array([.02, .55, .9, 1, .85, .62, .40, .20, .02]), (107, 112, 142), smooth=8, mask=m, blur=.009, alpha=(.55 if g_ == 'S' else .85) if not fr else .7)
             if not fr:
+                for a_, b_ in ((74, 101), (258, 290)): g.poly([(a_, 2.52), (b_, 2.52), (b_, 1.2), (a_, 1.2)], (169, 174, 187), mask=m, blur=.10, alpha=1.)      # the drawing of the crown fades out where the side locks begin
                 for h_ in (.25, .05, -.15, -.35, -.6): g.poly([(K.A0, h_), (K.A1, h_), (K.A1, K.Z0), (K.A0, K.Z0)], (102, 107, 134), mask=m, blur=.09, alpha=.012)      # it deepens toward the points
         zz = np.linspace(z[0, 0], 1, 2)
         for i in range(max(1, n // 2) if teal and k['name'] != 'T0' else 0):      # fine hair lines
@@ -176,7 +177,7 @@ def hairmap(locks, src, teal=False):
             if k['kind'] in 'BS':      # a seam shows as a line near the points; higher up only the main ones do
                 top_ = 2.1 if 'ink' not in k else max(k['ink'][int(s_)], zh + .02); g.pen([*zip(e, q)], np.interp(q[::-1], [zh, zh + .3, top_ - .4, top_], [.0022, .0082, .0074, .0030])[::-1] * (q < top_ + .02), LN, smooth=0, mask=m, alpha=.95); continue
             g.pen([*zip(e, q)], np.interp(q[::-1], [zh, zh + .25, max(1.0, zh + .8), 1.5, 2.3, 2.75, 3.0], [.0012, .0038, .0034, .0036, .0036, .0016, .0002])[::-1] * (q < k.get('ink', (9, 9))[int(s_)] + .02) * np.interp(q, [zh + .02, zh + .10], [0, 1]), LN, smooth=0, mask=m)
-        k.get('leaf') or g.pen(hem, .005 if k['kind'] == 'B' else .008, (104, 110, 138) if k['kind'] == 'B' else LN, smooth=0, mask=m); p.im.paste(g.im, (x0, y0))
+        k.get('leaf') or g.pen(hem, .005 if k['kind'] == 'B' else .008, (104, 110, 138) if k['kind'] == 'B' else LN, smooth=0, mask=m); zt9 = float(z[0].max()); f9 = Image.fromarray(np.repeat(np.clip((zt9 - (g.box[3] - np.arange(g.im.size[1]) / g.ky)) / .45, 0, 1)[:, None] * 255, g.im.size[0], 1).astype('uint8')) if k['kind'] == 'S' and zt9 < 3 else None; p.im.paste(g.im, (x0, y0), f9)
     if not teal:      # long partings run from the crown to the strap
         for a_, zt_, zb_, d_ in ((57, 3.05, 1.75, 2), (70, 3.3, 1.35, 3), (83, 3.2, 1.75, 2.5), (99, 3.35, 1.55, 3), (113, 3.2, 1.9, 2), (127, 3.35, 1.8, 2), (148, 3.3, 1.9, 1.5), (166, 3.3, 1.95, 1), (194, 3.3, 1.95, -1), (212, 3.3, 1.9, -1.5), (233, 3.35, 1.8, -2), (248, 3.2, 1.6, -2.5), (262, 3.35, 1.3, -3), (277, 3.2, 1.8, -2.5), (290, 3.3, 1.4, -3), (302, 3.05, 1.8, -2)):
             q = np.linspace(0, 1, 20); L_ = [(a_ + d_ * u_ ** 1.6 * -.8, zt_ + (zb_ - zt_) * u_) for u_ in q]; p.pen(L_, .034 * np.sin(np.pi * np.clip(q * .9 + .04, 0, 1)) ** .8, (140, 146, 168), smooth=0, alpha=.55, blur=.010); p.pen(L_, .0065 * np.sin(np.pi * np.clip(q * .95 + .02, 0, 1)) ** .6, (104, 110, 138), smooth=0, alpha=.75)

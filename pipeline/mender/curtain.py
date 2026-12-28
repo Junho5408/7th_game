@@ -80,8 +80,8 @@ def curtain(w8, Pc):
                     up = z1 > z0; e = u ** (1 + bend) if up else 1 - (1 - u) ** (1 + bend); o.append(q(s0 + (s1 - s0) * (1 - (1 - u) ** 1.5 if up else u ** 1.5), z0 + (z1 - z0) * u + d * (1 - u if not up else u)))
             return o + [q(1.16, P[-1][1] + d), q(1.16, lo - .4)]
         ops.append(('poly', curve(.16), MD_, .008, .55)); ops.append(('poly', curve(0.), DK_, .006, .85))
-        for s, z1, z0, w_ in [*dr.get('st', ()), *([((.62, .35, .5)[i % 3], 2.75, 1.0, .065)] if n_[0] == 'S' else ())]:
-            u = np.linspace(0, 1, 12); c = s + .04 * np.sin(3 * u); W_ = w_ * np.sin(np.pi * u ** .8) ** .8 * .5; z_ = z1 + (z0 - z1) * u; ops.append(('poly', [q(a, b) for a, b in zip(c - W_, z_)] + [q(a, b) for a, b in zip((c + W_)[::-1], z_[::-1])], MD_, .012, .8))
+        for s, z1, z0, w_ in [*[(s_ + ds_, z1_ - dz_, z0_ - .22 - dz_, w9_ * f_) for s_, z1_, z0_, w9_ in dr.get('st', ()) for ds_, dz_, f_ in ((0, 0, .55), (.075, .28, .30))], *([((.62, .35, .5)[i % 3], 2.75, 1.0, .065)] if n_[0] == 'S' else ())]:
+            u = np.linspace(0, 1, 12); c = s + .04 * np.sin(3 * u); W_ = w_ * np.sin(np.pi * u ** .8) ** .8 * .5; z_ = z1 + (z0 - z1) * u; ops.append(('poly', [q(a, b) for a, b in zip(c - W_, z_)] + [q(a, b) for a, b in zip((c + W_)[::-1], z_[::-1])], MD_ if n_[0] == 'S' else tuple(int(.6 * a_ + .4 * b_) for a_, b_ in zip(MD_, DK_)), .005, .85))
         if n_[0] == 'B': ops.append(('poly', [q(-.16, 2.2), q(1.16, 2.2), q(1.16, sz_(R_[0][0]) - .33), q(-.16, sz_(L[0][0]) - .33)], MD_, .045, .75))
         for s0, s1 in ((-.16, .035), (.965, 1.16)): zt_ = 1.9 if az is None or (n_ == 'S3' and s0 < 0) or (n_ == 'S1d' and s0 > 0) or (n_ == 'S2d' and s0 < 0) else .85; ops.append(('poly', [q(s0, zt_), q(s1, zt_ - .5 * (s1 < .5)), q(s1, lo - .3), q(s0, lo - .3)] if s1 < .5 else [q(s0, zt_ - .5), q(s1, zt_), q(s1, lo - .3), q(s0, lo - .3)], (96, 102, 132), .006, .8))
         if 'sh' in dr: s0, s1 = ((-.16, .30) if dr['sh'] == 'L' else (.70, 1.16)); e_ = s1 if dr['sh'] == 'L' else s0; f_ = s0 if dr['sh'] == 'L' else s1; ops.append(('poly', [q(f_, 1.0), q(e_, .1), q(e_, -.35), q(f_, -.9)], DK_, .02, .75))

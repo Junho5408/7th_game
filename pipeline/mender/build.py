@@ -26,7 +26,7 @@ if '--spear' in sys.argv: C.parts = [p for p in C.parts if p['name'] in ('Face',
 elif '--nospear' not in sys.argv: spear.build(C, GRIP, np.stack([np.cross(SPY, SPZ), SPY, SPZ], 1))
 SW = dict(coat=dict(w=12, rel=.95, air=.34, keep=.55, hang=0), charm=dict(w=10, rel=.8, air=.10, keep=.2, hang=.9), lock=dict(w=12, rel=.70, air=.20, keep=.30, hang=0))
 for c in R.chains.values(): c['sway'] = SW[c['kind']]
-C.extras['warm'] = 0; C.extras['caps'] = [['thigh_L', 1.35, 1.0], ['thigh_R', 1.35, 1.0], ['shin_L', 1.0, .8], ['shin_R', 1.0, .8], ['hips', 1.9, 1.9]]
+C.extras['warm'] = 0; C.extras['far'] = 1; C.extras['caps'] = [['thigh_L', 1.35, 1.0], ['thigh_R', 1.35, 1.0], ['shin_L', 1.0, .8], ['shin_R', 1.0, .8], ['hips', 1.9, 1.9]]
 if __name__ == '__main__':
     if os.path.exists(HERE + '/moves.py') and '--still' not in sys.argv: import moves; moves.make(C)
     C.glb(OUT + ('/spear.glb' if '--spear' in sys.argv else '/mender.glb'))

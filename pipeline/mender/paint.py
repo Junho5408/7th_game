@@ -163,7 +163,7 @@ def hairmap(locks, src, teal=False):
         else:      # broad light leaves and the shade between them, as listed in locks.py
             for d_ in (0, 360) if fr else (0,):
                 for P_ in K.SHADE[g_]: g.poly([(x_ + d_, z_) for x_, z_ in P_], (121, 126, 153), mask=m, blur=.008, alpha=.66 if not fr else .70)
-                for L_, w_ in K.STROKE[g_]: g.pen([(x_ + d_, z_) for x_, z_ in L_], w_ * .46 * np.array([.02, .55, .9, 1, .85, .62, .40, .20, .02]), (107, 112, 142), smooth=8, mask=m, blur=.009, alpha=(.55 if g_ == 'S' else .85) if not fr else .7)
+                for L_, w_ in K.STROKE[g_]: g.pen([(x_ + d_, z_) for x_, z_ in L_], w_ * .30 * np.array([.02, .55, .9, 1, .85, .62, .40, .20, .02]), (96, 102, 134), smooth=8, mask=m, blur=.005, alpha=(.55 if g_ == 'S' else .85) if not fr else .7)
             if not fr:
                 for a_, b_ in ((74, 101), (258, 290)): g.poly([(a_, 2.52), (b_, 2.52), (b_, 1.2), (a_, 1.2)], (169, 174, 187), mask=m, blur=.10, alpha=1.)      # the drawing of the crown fades out where the side locks begin
                 for h_ in (.25, .05, -.15, -.35, -.6): g.poly([(K.A0, h_), (K.A1, h_), (K.A1, K.Z0), (K.A0, K.Z0)], (102, 107, 134), mask=m, blur=.09, alpha=.012)      # it deepens toward the points

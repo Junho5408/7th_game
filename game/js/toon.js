@@ -12,7 +12,7 @@ const opening = () => { // white where the eye is open; the picture spans x .15.
   x.bezierCurveTo(290, 320, 325, 270, 372, 237); x.bezierCurveTo(430, 195, 510, 167, 600, 167); x.bezierCurveTo(690, 167, 760, 185, 808, 210); x.bezierCurveTo(870, 245, 915, 300, 944, 352); x.bezierCurveTo(940, 400, 930, 445, 918, 480); x.bezierCurveTo(870, 522, 830, 538, 775, 540); x.lineTo(398, 546); x.bezierCurveTo(360, 545, 340, 535, 330, 525); x.bezierCurveTo(300, 480, 275, 440, 257, 387); x.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t; };
 export const shared = {
-  uCheek: { value: 0 }, uWink: { value: 0 }, uSquint: { value: 0 }, uGrin: { value: 0 }, uSulk: { value: 0 }, uAsh: { value: 0 }, uLips: { value: new THREE.Vector3() }, uGaze: { value: new THREE.Vector4(0, 0, 1, 0) }, uEye: { value: opening() }, uPress: { value: new THREE.Vector4(426, 393, 31, 38) }, uPressed: { value: new THREE.Vector3() }, uHush: { value: 0 }, uMute: { value: 0 }, uWarm: { value: 0 },
+  uCheek: { value: 0 }, uWink: { value: 0 }, uSquint: { value: 0 }, uGrin: { value: 0 }, uSulk: { value: 0 }, uAsh: { value: 0 }, uLips: { value: new THREE.Vector3() }, uGaze: { value: new THREE.Vector4(0, 0, 1, 0) }, uEye: { value: opening() }, uPress: { value: new THREE.Vector4(426, 393, 31, 38) }, uPressed: { value: new THREE.Vector3() }, uHush: { value: 0 }, uMute: { value: 0 }, uWarm: { value: 0 }, uFar: { value: 0 },
   uLight: { value: LIGHT }, uFill: { value: FILL }, uFaceLight: { value: L0 },
   uPal: { value: null }, uLines: { value: [] },
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowRange: { value: 1 }, uShadowTexel: { value: 1 / 2048 }, uShadowBias: { value: .02 },
@@ -36,11 +36,25 @@ export function makePalette(pal, lines) {
   shared.uPal.value = t; shared.uLines.value = Array.from({ length: 8 }, (_, i) => new THREE.Vector3(...(lines[i] || lines[0])));
 }
 
+// Drawn faces cheat in the turned views: the far eye and cheek come forward to meet the outline. Only the side turned away moves, so front and profile keep their shape. (Rest pose: x to her left, -y forwards, z up.)
+const FAR_PARS = /* glsl */`uniform float uFar;`;
+const FAR = /* glsl */`
+#ifdef USE_SKINNING
+  if (uFar > 0.) {
+    float ax = abs(position.x), m = smoothstep(-.42, -.06, position.z) * (1. - smoothstep(.5, 1., position.z)) * (1. - smoothstep(1.22, 1.47, ax)) * step(.25, ax) * smoothstep(.1, .5, -position.y) * step(-position.y, 3.);
+    if (m > 0.) {
+      mat4 B = modelMatrix * bindMatrixInverse * (boneMatX * skinWeight.x + boneMatY * skinWeight.y + boneMatZ * skinWeight.z + boneMatW * skinWeight.w) * bindMatrix;
+      vec3 v = cameraPosition - (B * vec4(0., -.2, .3, 1.)).xyz; v = v * mat3(B); float yaw = -sign(position.x) * atan(v.x, -v.y);
+      transformed.y -= uFar * m * smoothstep(.15, .60, yaw) * (1. - smoothstep(1.35, 1.6, yaw)) * .235 * (ax < .55 ? (ax - .25) * (ax - .25) / .6 : ax - .40);
+      transformed.y += uFar * m * smoothstep(.95, 1.45, -yaw) * .34 * max(0., ax - .56);      // and beside the nose the near eye opens a little towards the viewer
+    }
+  }
+#endif`;
 const VERT = /* glsl */`
 #include <common>
 #include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>
-attribute vec4 _mat;
+attribute vec4 _mat; ${FAR_PARS}
 varying vec3 vN, vRaw, vRest, vW; varying vec2 vUv2; flat varying int vMat;
 void main(){
   vUv2 = uv; vMat = int(_mat.x + .5); vRest = position;
@@ -51,6 +65,7 @@ void main(){
   #include <skinnormal_vertex>
   #include <begin_vertex>
   #include <morphtarget_vertex>
+  ${FAR}
   #include <skinning_vertex>
   vN = mat3(modelMatrix) * objectNormal;
   vec4 w = modelMatrix * vec4(transformed, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w;
@@ -337,7 +352,7 @@ const LINE_VERT = /* glsl */`
 #include <common>
 #include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>
-attribute vec4 _mat; attribute vec4 _ol; uniform float uLineMin, uFlash, uAura; uniform vec3 uLines[8], uFlashColor, uFarLine; varying vec3 vC; varying float vFront;
+attribute vec4 _mat; attribute vec4 _ol; ${FAR_PARS} uniform float uLineMin, uFlash, uAura; uniform vec3 uLines[8], uFlashColor, uFarLine; varying vec3 vC; varying float vFront;
 void main(){
   vec3 objectNormal = _ol.xyz; vC = uLines[int(_mat.y + .5)];
   #include <morphnormal_vertex>
@@ -345,6 +360,7 @@ void main(){
   #include <skinnormal_vertex>
   #include <begin_vertex>
   #include <morphtarget_vertex>
+  ${FAR}
   #include <skinning_vertex>
   vec4 w = modelMatrix * vec4(transformed, 1.); float wd = _ol.w * .06, far = distance(w.xyz, cameraPosition) * uLineMin;
   vec3 d = normalize(mat3(modelMatrix) * objectNormal); vFront = dot(d, normalize(cameraPosition - w.xyz));
@@ -372,7 +388,7 @@ void main(){
 }`;
 
 // the warm shade a fringe throws on the face: a copy of each lock just behind it, drawn only where the face shows (stencil), once per pixel, so it hugs the hair from every side
-const hairShade = () => new THREE.ShaderMaterial({ name: 'HairShade', vertexShader: DEPTH_VERT, fragmentShader: 'void main(){ gl_FragColor = vec4(.945, .80, .735, 1.); }', side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.IncrementStencilOp });
+const hairShade = () => new THREE.ShaderMaterial({ name: 'HairShade', uniforms: { uFar: shared.uFar }, vertexShader: DEPTH_VERT.replace('void main', FAR_PARS + '\nvoid main').replace('#include <morphtarget_vertex>', '#include <morphtarget_vertex>' + FAR), fragmentShader: 'void main(){ gl_FragColor = vec4(.945, .80, .735, 1.); }', side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.IncrementStencilOp });
 export function surfaceMaterial(name, map, lady = false) {
   if (name === 'HairShade') return hairShade();
   return new THREE.ShaderMaterial({ name, stencilWrite: true, stencilRef: /^Face_?$/.test(name) ? 1 : 0, stencilZPass: THREE.ReplaceStencilOp, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: name === 'Scarf' ? THREE.FrontSide : THREE.DoubleSide, transparent: name === 'Scarf', defines: { ...(lady ? { LADY: 1 } : {}), ...(/^Petal(Tip|Blue|Vein|Plain|Black|Navy)$/.test(name) ? { PETAL: 1 } : {}), ...(name === 'Scarf' ? { SHEER: 1 } : {}), ...(name === 'BowPlate' ? { PLATE: 1 } : {}), ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(/^Hair/.test(name) ? { NORIM: 1 } : {}), ...(/^Fringe/.test(name) ? { TRESS: 1 } : {}), ...(/^(Hair_|HairF|HairSide|HairBack|PlaitT)$/.test(name) ? { COIF: 1 } : {}), ...(name === 'HairSide' ? { SIDEHAIR: 1 } : {}), ...(map ? { TEX: 1 } : {}), ...(name === 'Face' ? { FACE: 1 } : {}), ...(name === 'Face_' ? { BLUSH: 1 } : {}), ...(name === 'Lid_' ? { LID: 1 } : {}),  ...(/^(FrontInk|NoseHi|NoseBr)$/.test(name) ? { FRONTINK: 1 } : {}), ...(name === 'Under' ? { SHADE: 1 } : {}), ...(/^(Solid|Tail)$/.test(name) ? { BLADE: 1, BLADE_A: '15.2' } : {}) } });

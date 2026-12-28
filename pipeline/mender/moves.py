@@ -162,7 +162,7 @@ def make(C):
         return o
     def stop(T, v=108, t0=.24, r=1.72, low=1.):
         t = T if T < t0 else t0 + (T - t0) * r; o = swing(t); o['gr'] = -5.6 + 7.4 * sm(.62, 1.30, t) if t > .55 else o['gr']; o['gp'] = o['gp'] + V(-.9, -2.6, -.9 if v < 100 else -2.8) * (sm(.84, 1.02, t) * sm(1.34, 1.14, t)); o['gd'] = nrm(o['gd'] + V(.34, 0, 0) * (sm(.80, .95, t) * sm(1.30, 1.14, t)) + V(.40, 0, 0) * (sm(.88, .98, t) * sm(1.14, 1.04, t))); o['move'] = o['move'] * V(1, 1, low); o['elbR'] = o['elbR'] + V(0, .4, -1.2) * (sm(.08, .2, T) * sm(.46, .34, T)); a = gone(T, v); o['footR'] = V(-1.9, -.9 - a - 1.8 * (1 - sm(.7, 1.2, t)), G + .0); o['footR'][1] = -.9 - a; u = sm(.52, 1.0, t); b = 8.4 - a * sm(0, .1, T); o['footL'] = V(2.6 + (1.55 - 2.6) * u, b + (.6 - b) * u, G + 1.7 * (1 - u) + 1.5 * (1 - sm(0, .09, t)) + .9 * math.sin(math.pi * u)); return o
-    A.clip('Stop', .90, easywrist(A, stop, .10, .90, n=48)); A.clip('Halt', .84, easywrist(A, lambda T: stop(T, 86, .12, 1.74, .72), .06, .84, n=46))
+    A.clip('Stop', .90, easywrist(A, stop, .10, .90, n=48, soft=4.)); A.clip('Halt', .84, easywrist(A, lambda T: stop(T, 86, .12, 1.74, .72), .06, .84, n=46, soft=4.))
     # ---------------------------------------------------------------- the spear: a wide sweep, a lunge, a spin overhead that comes down
     wide = dict(footL=(2.8, -9.8, G), fpL=(0, 6), footR=(-2.6, 9.4, G), fpR=(0, -74), knL=(.3, -1, 0), knR=(-1, -.35, 0))
     swp = stepping(K([(0, dict(bt, gp=(-3.6, -4.8, -7.0), gd=(.60, -.79, .04))), (.08, dict(bt, move=(.3, .7, -2.0), hips=(4, 0, -16), spine=(4, 0, 3), chest=(4, 0, 9), neck=(0, 0, 2), head=(-2, 0, 4), gp=(-2.4, -7.6, -9.4), gd=(.82, -.56, -.12), gn=(.5, .1, .8), gr=-6.3, hdR=(.7, -.6, -.2), elbR=(-.8, .4, .7), hdL=(-.4, -.7, 0), elbL=(.8, .3, -.6))), (.17, dict(bt, move=(.5, .9, -2.0), hips=(4, 0, 12), spine=(4, 0, 12), chest=(4, 0, 26), neck=(0, 0, -14), head=(-2, 0, -26), gp=(-.7, -5.0, -8.6), gd=(.98, -.02, .06), gn=(-.6, .1, .7), gr=-6.5, gl=4.6, hdR=(.75, -.6, -.2), elbR=(-1, .3, .0), hdL=(.1, -.8, .3), elbL=(.8, .4, -.5), footL=(2.4, -4.6, G), fpL=(0, 24))),
@@ -206,9 +206,9 @@ def make(C):
     Tm = [.759, .778, .797, .815, .834, .853, .871, .890, .909, .927, .946]; even = lambda t: float(np.interp(np.interp(t, Tm, [0, 16, 33, 51, 70, 91, 114, 138, 162, 178, 184]), [0, 15, 31, 47, 64, 83, 103, 132, 172, 180, 184], Tm)) if Tm[0] < t < Tm[-1] else t      # measured in the game, where the bend of her back adds to it
     chop = lambda t: (lambda t: spin(float(np.interp(np.interp((t - q0) / (q1 - q0), Uq, Vq), Sq, tq)) if q0 < t < q1 else t))(even(float(np.interp(np.interp(t, [.834, .853, .871, .890, .909, .927, .946], [82, 104, 128, 153, 177, 191, 199]), [82, 103, 125, 147, 158, 178, 193], [.834, .853, .871, .890, .909, .927, .946])) if .834 < t < .946 else t))
     chop_ = chop; chop = lambda t: (lambda o: dict(o, gd=nrm(o['gd'] + V(0, 0, .13) * (sm(.54, .60, t) * sm(.76, .69, t)))))(chop_(t))      # the wheel stays clear of her brow
-    gt_ = [.775, .80, .825, .85, .87, .90]; gp_ = np.array([(-2.2, -3.4, 10.4), (-2.9, -4.4, 10.9), (-3.7, -5.0, 11.6), (-4.9, -5.8, 11.6), (-5.8, -7.0, 10.0), (-5.0, -7.8, 4.6)])
+    gt_ = [.775, .80, .825, .85, .87, .90]; gp_ = np.array([(-2.5, -3.7, 14.2), (-3.3, -4.2, 14.6), (-4.4, -4.5, 14.4), (-5.6, -5.4, 13.0), (-6.4, -7.0, 9.8), (-5.0, -7.8, 4.6)])
     def fall(t):      # the fists come down in one arc before her face, never through it
-        o = chop1(t); k = sm(.772, .797, t) * sm(.912, .888, t)
+        o = chop1(t); k = sm(.752, .785, t) * sm(.912, .888, t)
         if k > 0: f_ = {k_: np.atleast_1d(np.asarray(v, float)) for k_, v in {**A.base, **o}.items()}; _, c_ = A.trunk(f_); G_ = c_ + np.array([np.interp(t, gt_, gp_[:, i]) for i in range(3)]) - f_['move'] * float(f_['gm'][0]); o['gp'] = o['gp'] * (1 - k) + G_ * k
         return o
     chop1 = chop; chop = lambda t: (lambda o: dict(o, gd=nrm(o['gd'] + V(.17, 0, 0) * sm(.81, .87, t) * sm(1.50, 1.20, t))))(fall(t))      # the crescent at the butt swings clear of her sleeve

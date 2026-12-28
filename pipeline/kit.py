@@ -151,6 +151,7 @@ class Character:
         return s.add(name, P0, T_, mat, w, k.pop('uv', uv), fix=False, **k)
     def ball(s, name, c, r, mat, w, n=14, m=9, M=None, **k):
         r = np.broadcast_to(r, (3,)); a = np.linspace(0, 2 * np.pi, n + 1); b = np.linspace(0, np.pi, m); P = np.array([(math.cos(q) * math.sin(e), math.sin(q) * math.sin(e), math.cos(e)) for e in b for q in a]) * r
+        k.setdefault('nor', nrm(P / r ** 2) if M is None else nrm(P / r ** 2) @ np.asarray(M).T)      # a ball is lit as a ball, at its poles too
         if M is not None: P = P @ np.asarray(M).T
         return s.add(name, P + c, grid(n + 1, m), mat, w, np.c_[np.tile(a / 2 / np.pi, m), np.repeat(b / np.pi, n + 1)], **k)
     def slab(s, name, outline, M, o, d, mat, w, **k):

@@ -252,7 +252,7 @@ def hits(o, d, tr):
 for s in (-1, 1):
     n = nrm(V(.31 if s > 0 else -.24, -.52, .82)); o = V(s * .875, -1.215 - GF, 3.12 + GU) - nrm(V(s * .41, -.52, .75)) * .17; ga_ = nrm(np.cross(V(0, 0, 1), n)); gb_ = np.cross(n, ga_)
     for p_ in C.parts:
-        if p_['name'] in [f'{q_}{s}' for q_ in ('GogPad', 'GogStitch', 'GogCup', 'GogBand', 'GogSeam', 'Lens')]: d_ = p_['P'] - o; h_ = (d_ @ n)[:, None] * n; p_['P'] = o + h_ + (d_ - h_) * (.985 if p_['name'].startswith(('GogPad', 'GogSt')) else 1.09) + n * (0 if p_['name'].startswith(('GogPad', 'GogSt')) else .10)
+        if p_['name'] in [f'{q_}{s}' for q_ in ('GogPad', 'GogStitch', 'GogCup', 'GogBand', 'GogSeam', 'Lens')]: d_ = p_['P'] - o; h_ = (d_ @ n)[:, None] * n; p_['P'] = o + h_ + (d_ - h_) * (.94 if p_['name'].startswith(('GogPad', 'GogSt')) else 1.09) + n * (0 if p_['name'].startswith(('GogPad', 'GogSt')) else .10)
     TR = []
     for p_ in C.parts:
         if p_['name'].startswith(('Fringe', 'Back', 'CapIn')): q_ = p_['P'][p_['T']]; k_ = np.linalg.norm(q_.mean(1) - o, axis=1) < 2; TR.append(q_[k_])
@@ -370,4 +370,11 @@ rt_ = np.array([np.max(Qb_[2][(np.abs(Qb_[0] - a) < 5) & (np.abs(Qb_[1] - z) < .
 for p_ in C.parts:
     if p_['name'].startswith('BackB1'): Q_ = np.array(p_['P'], float); a_, z_, r_ = pol(Q_); f_ = 1 - .27 * sm(128, 117, a_) * sm(1.0, .55, z_) / np.maximum(r_, 1); Q_[:, 0] *= f_; Q_[:, 1] = YC + (Q_[:, 1] - YC) * f_; p_['P'] = Q_
 at3 = lambda a, r: np.stack([r * np.sin(np.radians(a)), YC - r * np.cos(np.radians(a)), zt_], -1); A_, B_ = at3(at_ + .3, rt_ - .20), at3(at_ + 2.0, rt_ - .40); w_ = np.interp(zt_, [-1.0, -.7, -.3, .1, .55], [.02, .8, .85, .5, .02])
-C.tube('TealSlit', (A_ + B_) / 2, np.linalg.norm(B_ - A_, axis=1) / 2 * w_, .012, 'TealDp', HEAD, 8, side=nrm(B_ - A_), line='hair', lw=.006)
+0 and C.tube('TealSlit', (A_ + B_) / 2, np.linalg.norm(B_ - A_, axis=1) / 2 * w_, .012, 'TealDp', HEAD, 8, side=nrm(B_ - A_), line='hair', lw=.006)
+# broad tapering strokes of shade between the strands of her side locks, laid out as she is seen from that side: (y, z)
+C.mat('HairSd', (133, 142, 175), (118, 127, 162), cast=0)
+for sd_, SL__ in ((1, (([(.72, 1.52), (.84, 1.22), (.95, .92), (1.06, .52), (1.08, .02)], .040), ([(.34, 1.30), (.50, .85), (.66, .40), (.70, -.10), (.62, -.50)], .040), ([(.18, 1.58), (.24, 1.15), (.34, .72), (.46, .30), (.44, -.12)], .030), ([(.06, .52), (.15, .15), (.17, -.12), (.10, -.42)], .034), ([(.54, 1.75), (.66, 1.50), (.74, 1.30)], .022))),
+                  (-1, (([(.40, 1.30), (.61, .66), (.73, .15), (.78, -.49)], .042), ([(.07, .91), (.23, .37), (.27, -.13), (.18, -.64)], .034), ([(.66, 1.05), (.90, .50), (1.02, -.10), (.96, -.60)], .038), ([(.24, 1.62), (.36, 1.20), (.44, .90)], .024)))):
+    Qs_ = np.vstack([np.asarray(p_['P'], float) for p_ in C.parts if p_['name'].startswith('Back')]) * V(sd_, 1, 1); Qs_ = Qs_[Qs_[:, 0] > .8]
+    for i_, (L_, w_) in enumerate(SL__):
+        q_ = even(spline(np.array([(0, a_, b_) for a_, b_ in L_]), 40), 34); xs_ = np.array([max([v_[0] for v_ in Qs_[(np.abs(Qs_[:, 1] - b_) < .09) & (np.abs(Qs_[:, 2] - c_) < .07)]] or [np.nan]) for _, b_, c_ in q_]); ok_ = ~np.isnan(xs_); q_[:, 0] = gsm(np.interp(np.arange(34), np.flatnonzero(ok_), xs_[ok_]), 1.5) + .004; C.tube(f'LockSd{sd_ > 0}{i_}', q_ * V(sd_, 1, 1), np.maximum(w_ * np.interp(np.linspace(0, 1, 34), [0, .35, .7, 1], [.02, .7, 1, .02]), .001), .010, 'HairSd', HEAD, 8, side=np.tile(V(-.25 * sd_, 1, 0), (34, 1)))

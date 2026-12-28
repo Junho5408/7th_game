@@ -66,7 +66,7 @@ def addlock(k, mat, w8, box, line='lock', lw=.027):
     if k['name'] == 'TealT2':      # the teal strand hangs between the two, close to the head
         m_ = np.abs((a + 180) % 360 - 180); b_ = surf(a, z, 0., 0); r_ = np.hypot(b_[..., 0], b_[..., 1] - YC); Rt = np.interp(z, [-1.4, -1.1, -.8, -.45, -.1, .3, .95], [1.48, 1.51, 1.53, 1.57, 1.60, 1.54, 1.30]); o = Rt - r_ + .03 * mid; Th = Th * 0
     if k['name'].endswith('F0b'): o = o - .17 * sm(68, 80, a) * sm(1.6, 1.1, z)      # behind the side lock the combed strands go under it
-    if k['name'].endswith('F2e'): o = o - .17 * sm(77, 84, a) * sm(1.45, 1.1, z)      # the combed lock before her ear goes in under the side lock
+    if k['name'].endswith('F2e'): o = o - .30 * sm(74, 81, a) * sm(1.55, 1.2, z)      # the combed lock before her ear goes in under the side lock
     if kind == 'S': Th = Th * .30      # the side locks open towards their ends
     if k['name'] == 'TealT0': Th = Th * .12      # one smooth sheet: its teeth never stand edge-on like needles
     o = o - Th[None] * sm(0, 1, w) ** 1.6; th = (.045 if kind != 'T' else .03) * np.clip(w * 0 + (1 - np.linspace(0, 1, nt)[:, None]) * 7, .08, 1)

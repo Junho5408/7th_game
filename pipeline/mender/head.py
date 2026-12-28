@@ -308,7 +308,7 @@ C.tube('StrapTab', [at9(k_, 0, .030) for k_ in (24, 27, 30, 33, 36, 39, 40)], .1
 # the inner cap leaves the place free where the teal lock shows beside the fringe
 for p_ in C.parts:
     if p_['name'] == 'CapIn': c9 = p_['P'][np.asarray(p_['T'])].mean(1); a9 = np.degrees(np.arctan2(c9[:, 0], YC - c9[:, 1])) % 360; p_['T'] = np.asarray(p_['T'])[~((a9 > 262) & (a9 < 325) & (c9[:, 2] < .95))]
-C.mat('TempleF', (158, 165, 184), (158, 165, 184), thr=-.95, cast=0); C.tube('TempleFill', spline([(-1.93, .46, 1.80), (-1.955, .46, 1.40), (-1.99, .46, 1.05), (-2.02, .46, .70)], 14), .13, .012, 'TempleF', HEAD, 8, side=V(1, 0, 0))      # hair behind the slit at her right temple: the strap behind does not show through
+C.mat('TempleF', (163, 169, 186), (163, 169, 186), thr=-.95, cast=0); C.tube('TempleFill', spline([(-1.915, .46, 1.58), (-1.965, .46, 1.36), (-2.02, .46, 1.05), (-2.04, .46, .70)], 14), [.02, .11, .13, .12], .012, 'TempleF', HEAD, 8, side=V(1, 0, 0))      # hair behind the slit at her right temple: the strap behind does not show through
 # each cup looks a little outward
 for s_ in (-1, 1):
     c9 = V(s_ * .70, -1.02, 0); f9 = math.radians(9) * s_; M9 = np.array([[math.cos(f9), -math.sin(f9), 0], [math.sin(f9), math.cos(f9), 0], [0, 0, 1]])
@@ -317,7 +317,17 @@ for s_ in (-1, 1):
             p_['P'] = (np.array(p_['P'], float) - c9) @ M9.T + c9
             if isinstance(p_.get('N'), np.ndarray): p_['N'] = p_['N'] @ M9.T
 # seen from half behind, the outline goes round from the crown into the locks in one curve, with no corner at the strap
-Z9, F9 = [1.2, 1.4, 1.6, 1.8, 2.0, 2.2, 2.4, 2.6, 2.85, 3.1], [1, .990, .978, .964, .950, .946, .955, .978, .995, 1]
+Z9, F9 = [1.2, 1.4, 1.6, 1.8, 2.0, 2.2, 2.4, 2.6, 2.85, 3.1], [1, 1, .996, .986, .973, .966, .968, .982, .996, 1]
 for p_ in C.parts:
     if p_['name'].startswith(('Back', 'Hair', 'CapIn', 'Comb', 'Teal', 'Shade', 'StrapB', 'StrapH', 'FringeF3c', 'FringeF2e')) and not p_['name'].startswith('StrapBkB') and p_['name'] not in ('StrapBk-1', 'StrapBkP-1', 'StrapBkR10', 'StrapBkR11'):
         Q_ = np.array(p_['P'], float); m_ = np.abs((np.degrees(np.arctan2(Q_[:, 0], YC - Q_[:, 1])) + 180) % 360 - 180); f_ = 1 - (1 - mono(Q_[:, 2], Z9, F9)) * sm(66, 100, m_); f_ = np.where((Q_[:, 2] > 1.2) & (Q_[:, 2] < 3.1), f_, 1); Q_[:, 0] *= f_; Q_[:, 1] = YC + (Q_[:, 1] - YC) * f_; p_['P'] = Q_
+# from the front the head stays round down to the temples: hair, straps and badge at the sides stand further out
+for p_ in C.parts:
+    if p_['name'].startswith(('Face', 'Ear', 'Teal', 'Gog', 'StrapBack')) or p_['P'][:, 2].max() < .6: continue
+    Q_ = np.array(p_['P'], float); m_ = np.abs((np.degrees(np.arctan2(Q_[:, 0], YC - Q_[:, 1])) + 180) % 360 - 180); d_ = mono(Q_[:, 2], [.1, .5, .9, 1.35, 1.7, 2.1, 2.45, 2.8], [0, .12, .5, 1, 1, .62, .25, 0]) * ((Q_[:, 2] > .1) & (Q_[:, 2] < 2.8)) * sm(38, 64, m_) * (1 - .92 * sm(86, 118, m_)); Q_[:, 0] += np.where(Q_[:, 0] > 0, .17, -.10) * d_; p_['P'] = Q_
+for p_ in C.parts:
+    if p_['name'] == 'StrapBack': Q_ = p_['P']; a_ = np.degrees(np.arctan2(Q_[:, 0], YC - Q_[:, 1])) % 360; Q_[:, 0] -= .10 * sm(109, 101, a_)      # its end stays under the lock when seen from the front
+# her right temple: the ink between the locks thins out upwards, so that seen at a slant they read as broad locks, not as a bundle of lines
+for p_ in C.parts:
+    if p_['name'].startswith(('FringeF3a', 'FringeF3c', 'FringeF5', 'FringeF6', 'BackS2', 'BackS3')): Q_ = p_['P']; a_ = np.degrees(np.arctan2(Q_[:, 0], YC - Q_[:, 1])) % 360; p_['lw'] = p_['lw'] * (1 - (1 - .30 - .70 * sm(.95, .05, Q_[:, 2])) * sm(272, 284, a_) * sm(338, 326, a_))
+C.tube('TempleFilL', spline([(1.80, .75, 2.36), (1.93, .75, 2.02), (2.03, .75, 1.60), (2.08, .75, 1.15), (2.10, .75, .85)], 14), [.03, .10, .11, .11, .08], .012, 'TempleF', HEAD, 6, side=V(1, 0, 0))      # no daylight between the crown and her left side lock

@@ -106,6 +106,9 @@ float sideways() { return viewRest().x; }
 float profile() { return smoothstep(.72, .88, abs(sideways())); }
 void main(){
   vec4 p0 = P(0), p4 = P(4), p5 = P(5); int type = int(p0.a + .5);
+  #ifdef FRONTINK
+  if (1. - vUv2.y > smoothstep(.84, .96, dot(normalize(vN), normalize(cameraPosition - vW)))) discard; // the broad ink under the jaw is only for the front
+  #endif
   vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.), geo = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(geo, cameraPosition - vW) < 0.) geo = -geo;
 #ifdef LADY
   if (abs(vRest.x) < .0004 && vRest.y < -1.4 && vRest.z < -.1 && vRest.z > -.68 && abs(dot(n, normalize(cameraPosition - vW))) < .41 + abs(vRest.z + .375) * 1.6) discard; if (vUv2.x > 30. && abs(vRest.x) > .12 && dot(normalize(vN), normalize(cameraPosition - vW)) > .42) discard; // the ink beside the nose grows from the tip as the head turns
@@ -227,7 +230,7 @@ void main(){
     float e = 1. - abs(dot(n, normalize(cameraPosition - vW))); vec3 q = vW * .9 + vec3(0., -uClock * 5., 0.); float sp = sin(q.x * 2.1 + sin(q.y * 1.3) * 2.) * sin(q.y * 1.9 + sin(q.z * 1.7) * 2.) * sin(q.z * 2.3 + q.x);
     c = mix(c, vec3(1., .03, .17), uAura * smoothstep(.42, .92, e) * .85); c = mix(c, vec3(1.5, .60, .10), uAura * smoothstep(.22, .50, sp) * smoothstep(.45, .75, e)); }
   if (uRim > 0. && p5.y < .5) { float e = 1. - abs(dot(n, normalize(cameraPosition - vW))); c += vec3(.15, .13, .36) * uRim * (p5.z < -1.5 ? .15 : 1.) * (vRest.z < -9. && vRest.y > .3 ? uRimTail : 1.) * smoothstep(-.45, .0, n.y) * smoothstep(.58, .78, e) * smoothstep(.25, -.35, key); }
-  if (p5.z < -.5 && p5.z > -1.5) { float e = 1. - abs(dot(normalize(vN), normalize(cameraPosition - vW))); c = mix(c, lin(236., 240., 250.), .62 * smoothstep(.66, .84, e) * smoothstep(-.15, .35, vN.y)); }      // a thin bright edge round her crown
+  if (p5.z < -.5 && p5.z > -1.5) { float e = 1. - abs(dot(normalize(vN), normalize(cameraPosition - vW))); c = mix(c, lin(236., 240., 250.), .62 * smoothstep(.66, .84, e) * smoothstep(-.15, .35, vN.y) * smoothstep(1.5, 2.5, vRest.z)); }      // a thin bright edge round her crown
   if (uGaze.w > 0. && (vMat == 13 || vMat == 32) && vRest.y < -.5 && abs(vRest.x) > .3 && c.g < c.r * .42 && c.b > c.g * 1.25) c *= mix(vec3(1.), vec3(.66, .54, .62), uGaze.w * smoothstep(.0, .12, c.b - c.g));
   if (uHush > 0.) { // the close shot on air: flushed skin, a beret of one deep wine red, quieter reds in the braid
     if (vMat == 13 || vMat == 32) { float pale = smoothstep(1., .25, length(vec2(vRest.x - .05, vRest.z + .78) / vec2(.62, .62))) * step(vRest.y, -.2) * step(-1.6, vRest.z); c *= mix(vec3(1.), mix(vec3(.965, .755, .885), vec3(.985, .885, .955), pale), uHush);
@@ -368,10 +371,13 @@ void main(){
   gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed, 1.);
 }`;
 
+// the warm shade a fringe throws on the face: a copy of each lock just behind it, drawn only where the face shows (stencil), once per pixel, so it hugs the hair from every side
+const hairShade = () => new THREE.ShaderMaterial({ name: 'HairShade', vertexShader: DEPTH_VERT, fragmentShader: 'void main(){ gl_FragColor = vec4(.945, .80, .735, 1.); }', side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.IncrementStencilOp });
 export function surfaceMaterial(name, map, lady = false) {
-  return new THREE.ShaderMaterial({ name, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: name === 'Scarf' ? THREE.FrontSide : THREE.DoubleSide, transparent: name === 'Scarf', defines: { ...(lady ? { LADY: 1 } : {}), ...(/^Petal(Tip|Blue|Vein|Plain|Black|Navy)$/.test(name) ? { PETAL: 1 } : {}), ...(name === 'Scarf' ? { SHEER: 1 } : {}), ...(name === 'BowPlate' ? { PLATE: 1 } : {}), ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(/^Hair/.test(name) ? { NORIM: 1 } : {}), ...(/^Fringe/.test(name) ? { TRESS: 1 } : {}), ...(/^(Hair_|HairF|HairSide|HairBack|PlaitT)$/.test(name) ? { COIF: 1 } : {}), ...(name === 'HairSide' ? { SIDEHAIR: 1 } : {}), ...(map ? { TEX: 1 } : {}), ...(name === 'Face' ? { FACE: 1 } : {}), ...(name === 'Face_' ? { BLUSH: 1 } : {}), ...(name === 'Lid_' ? { LID: 1 } : {}),  ...(name === 'Under' ? { SHADE: 1 } : {}), ...(/^(Solid|Tail)$/.test(name) ? { BLADE: 1, BLADE_A: '15.2' } : {}) } });
+  if (name === 'HairShade') return hairShade();
+  return new THREE.ShaderMaterial({ name, stencilWrite: true, stencilRef: /^Face_?$/.test(name) ? 1 : 0, stencilZPass: THREE.ReplaceStencilOp, uniforms: { ...shared, uMap: { value: map || null } }, vertexShader: VERT, fragmentShader: FRAG, side: name === 'Scarf' ? THREE.FrontSide : THREE.DoubleSide, transparent: name === 'Scarf', defines: { ...(lady ? { LADY: 1 } : {}), ...(/^Petal(Tip|Blue|Vein|Plain|Black|Navy)$/.test(name) ? { PETAL: 1 } : {}), ...(name === 'Scarf' ? { SHEER: 1 } : {}), ...(name === 'BowPlate' ? { PLATE: 1 } : {}), ...(name === 'Hair' ? { HAIR: 1 } : {}), ...(/^Hair/.test(name) ? { NORIM: 1 } : {}), ...(/^Fringe/.test(name) ? { TRESS: 1 } : {}), ...(/^(Hair_|HairF|HairSide|HairBack|PlaitT)$/.test(name) ? { COIF: 1 } : {}), ...(name === 'HairSide' ? { SIDEHAIR: 1 } : {}), ...(map ? { TEX: 1 } : {}), ...(name === 'Face' ? { FACE: 1 } : {}), ...(name === 'Face_' ? { BLUSH: 1 } : {}), ...(name === 'Lid_' ? { LID: 1 } : {}),  ...(/^(FrontInk|NoseHi|NoseBr)$/.test(name) ? { FRONTINK: 1 } : {}), ...(name === 'Under' ? { SHADE: 1 } : {}), ...(/^(Solid|Tail)$/.test(name) ? { BLADE: 1, BLADE_A: '15.2' } : {}) } });
 }
-export const lineMaterial = () => new THREE.ShaderMaterial({ uniforms: shared, vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
+export const lineMaterial = () => new THREE.ShaderMaterial({ uniforms: shared, vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, side: THREE.BackSide, stencilWrite: true, stencilRef: 0, stencilZPass: THREE.ReplaceStencilOp, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
 const depthMaterial = () => new THREE.ShaderMaterial({ vertexShader: DEPTH_VERT, fragmentShader: 'void main(){ gl_FragColor = vec4(1.); }', side: THREE.DoubleSide });
 
 // depth of the character as seen from the light; shared by the contact shadows on her and by the shadow on the floor

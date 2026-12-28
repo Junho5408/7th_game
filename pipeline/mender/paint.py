@@ -142,8 +142,8 @@ def dial():
 def hairmap(locks, src, teal=False):
     """One picture for all the locks: each is laid over the ones before it, light above, dark wedges climbing from its points."""
     import locks as K
-    p = Paint(4096, 2048, (K.A0, K.A1, K.Z0, K.Z1), TA if teal else (169, 174, 187), 2); r = np.random.default_rng(5)
-    LT, MID, DK, LN = ((25, 79, 103), (19, 69, 93), (13, 55, 78), (10, 42, 62)) if teal else ((169, 174, 187), (134, 140, 162), (108, 114, 137), (52, 54, 82))
+    p = Paint(4096, 2048, (K.A0, K.A1, K.Z0, K.Z1), TA if teal else (165, 170, 185), 2); r = np.random.default_rng(5)
+    LT, MID, DK, LN = ((25, 79, 103), (19, 69, 93), (13, 55, 78), (10, 42, 62)) if teal else ((165, 170, 185), (134, 140, 162), (108, 114, 137), (52, 54, 82))
     if not teal: p.poly([(60, K.Z0), (296, K.Z0), (296, .1), (60, .1)], (116, 121, 144)); p.poly([(279, 0), (300, 0), (300, 1.7), (279, 1.7)], (116, 121, 144), blur=.03); p.poly([(K.A0, K.Z0), (60, K.Z0), (60, .8), (K.A0, .8)], (138, 143, 164)); p.poly([(296, K.Z0), (K.A1, K.Z0), (K.A1, .8), (296, .8)], (138, 143, 164))      # what shows between two points is in shade
     for k in locks:
         a, z, S, _, _ = K.lock_grid(k); fr = k['kind'] == 'F'; hem = np.c_[a[-1], z[-1]]; out = np.vstack([np.c_[a[:, 0], z[:, 0]], hem, np.c_[a[::-1, -1], z[::-1, -1]]])
@@ -165,7 +165,7 @@ def hairmap(locks, src, teal=False):
                 for P_ in K.SHADE[g_]: g.poly([(x_ + d_, z_) for x_, z_ in P_], (121, 126, 153), mask=m, blur=.008, alpha=.66 if not fr else .70)
                 for L_, w_ in K.STROKE[g_]: g.pen([(x_ + d_, z_) for x_, z_ in L_], w_ * .30 * np.array([.02, .55, .9, 1, .85, .62, .40, .20, .02]), (96, 102, 134), smooth=8, mask=m, blur=.005, alpha=(.55 if g_ == 'S' else .85) if not fr else .7)
             if not fr:
-                for a_, b_ in ((74, 101), (258, 290)): g.poly([(a_, 2.52), (b_, 2.52), (b_, 1.2), (a_, 1.2)], (169, 174, 187), mask=m, blur=.10, alpha=1.)      # the drawing of the crown fades out where the side locks begin
+                for a_, b_ in ((74, 101), (258, 290)): g.poly([(a_, 2.52), (b_, 2.52), (b_, 1.2), (a_, 1.2)], (165, 170, 185), mask=m, blur=.10, alpha=1.)      # the drawing of the crown fades out where the side locks begin
                 for h_ in (.25, .05, -.15, -.35, -.6): g.poly([(K.A0, h_), (K.A1, h_), (K.A1, K.Z0), (K.A0, K.Z0)], (102, 107, 134), mask=m, blur=.09, alpha=.012)      # it deepens toward the points
         zz = np.linspace(z[0, 0], 1, 2)
         for i in range(max(1, n // 2) if teal and k['name'] != 'T0' else 0):      # fine hair lines

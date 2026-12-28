@@ -34,7 +34,7 @@ def seen(az, L):
 def leafline(L, n, w=1.):
     L = np.array(L, float); d = np.r_[0, np.cumsum(np.hypot(np.diff(L[:, 0]) / 26, np.diff(L[:, 1])))]; d /= d[-1]; return PchipInterpolator(d, L[:, 0])(np.linspace(0, 1, n)), PchipInterpolator(d, L[:, 1])(np.linspace(0, 1, n))
 outw = lambda P, T, c: (lambda fn: T if np.sum(fn * (P[T].mean(1) - c[T[:, 0]])) >= 0 else T[:, ::-1])(np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]))
-LT_, MD_, DK_, HL_ = (165, 170, 185), (141, 148, 173), (110, 116, 141), (196, 201, 214)
+LT_, MD_, DK_, HL_ = (165, 170, 185), (132, 140, 168), (100, 107, 136), (196, 201, 214)
 # name, view (None: angles), left edge, right edge, tip, how far it lies out, and its drawing: the dark climbs between these light points (place across, height), dark strokes, the side that lies in shadow
 CURT = [
  ('B1', None, [(105, .98), (107.5, .65), (109.5, .1), (111, -.40), (112, -.72)], [(121, 1.12), (124, .7), (125, .2), (123.5, -.25), (119.5, -.72)], (113.8, -1.10), .055, dict(raw=1, pts=[(0.0, 0.35), (0.22, -0.28), (0.42, 0.62), (0.68, -0.5), (1.0, 0.7)], st=[])),

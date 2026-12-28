@@ -371,10 +371,14 @@ for p_ in C.parts:
     if p_['name'].startswith('BackB1'): Q_ = np.array(p_['P'], float); a_, z_, r_ = pol(Q_); f_ = 1 - .27 * sm(128, 117, a_) * sm(1.0, .55, z_) / np.maximum(r_, 1); Q_[:, 0] *= f_; Q_[:, 1] = YC + (Q_[:, 1] - YC) * f_; p_['P'] = Q_
 at3 = lambda a, r: np.stack([r * np.sin(np.radians(a)), YC - r * np.cos(np.radians(a)), zt_], -1); A_, B_ = at3(at_ + .3, rt_ - .20), at3(at_ + 2.0, rt_ - .40); w_ = np.interp(zt_, [-1.0, -.7, -.3, .1, .55], [.02, .8, .85, .5, .02])
 0 and C.tube('TealSlit', (A_ + B_) / 2, np.linalg.norm(B_ - A_, axis=1) / 2 * w_, .012, 'TealDp', HEAD, 8, side=nrm(B_ - A_), line='hair', lw=.006)
-# broad tapering strokes of shade between the strands of her side locks, laid out as she is seen from that side: (y, z)
-C.mat('HairSd', (133, 142, 175), (118, 127, 162), cast=0)
-for sd_, SL__ in ((1, (([(.72, 1.52), (.84, 1.22), (.95, .92), (1.06, .52), (1.08, .02)], .040), ([(.34, 1.30), (.50, .85), (.66, .40), (.70, -.10), (.62, -.50)], .040), ([(.18, 1.58), (.24, 1.15), (.34, .72), (.46, .30), (.44, -.12)], .030), ([(.06, .52), (.15, .15), (.17, -.12), (.10, -.42)], .034), ([(.54, 1.75), (.66, 1.50), (.74, 1.30)], .022))),
-                  (-1, (([(.40, 1.30), (.61, .66), (.73, .15), (.78, -.49)], .042), ([(.07, .91), (.23, .37), (.27, -.13), (.18, -.64)], .034), ([(.66, 1.05), (.90, .50), (1.02, -.10), (.96, -.60)], .038), ([(.24, 1.62), (.36, 1.20), (.44, .90)], .024)))):
-    Qs_ = np.vstack([np.asarray(p_['P'], float) for p_ in C.parts if p_['name'].startswith('Back')]) * V(sd_, 1, 1); Qs_ = Qs_[Qs_[:, 0] > .8]
-    for i_, (L_, w_) in enumerate(SL__):
-        q_ = even(spline(np.array([(0, a_, b_) for a_, b_ in L_]), 40), 34); xs_ = np.array([max([v_[0] for v_ in Qs_[(np.abs(Qs_[:, 1] - b_) < .09) & (np.abs(Qs_[:, 2] - c_) < .07)]] or [np.nan]) for _, b_, c_ in q_]); ok_ = ~np.isnan(xs_); q_[:, 0] = gsm(np.interp(np.arange(34), np.flatnonzero(ok_), xs_[ok_]), 1.5) + .004; C.tube(f'LockSd{sd_ > 0}{i_}', q_ * V(sd_, 1, 1), np.maximum(w_ * np.interp(np.linspace(0, 1, 34), [0, .35, .7, 1], [.02, .7, 1, .02]), .001), .010, 'HairSd', HEAD, 8, side=np.tile(V(-.25 * sd_, 1, 0), (34, 1)))
+for s_ in (1, -1):      # the two eyepieces hang a little less: turned level about the line of sight
+    Gz_ = [p_ for p_ in C.parts if any(p_['name'].startswith(f'{n_}{s_}') for n_ in ('GogPad', 'GogCup', 'GogSkirt', 'GogBand', 'GogSeam', 'GogRim', 'GogRing', 'GogEdge', 'Lens', 'LensHi', 'GogIn'))]; c_ = np.vstack([p_['P'] for p_ in Gz_]).mean(0); a_ = np.radians(-7.5 * s_); R_ = np.array([[math.cos(a_), 0, math.sin(a_)], [0, 1, 0], [-math.sin(a_), 0, math.cos(a_)]])
+    for p_ in Gz_:
+        p_['P'] = (np.asarray(p_['P'], float) - c_) @ R_.T + c_
+        if p_.get('nor') is not None: p_['nor'] = np.asarray(p_['nor'], float) @ R_.T
+    ln_ = next(p_ for p_ in Gz_ if p_['name'] == f'Lens{s_}'); Tl_ = np.asarray(ln_['T']); fn_ = np.cross(ln_['P'][Tl_[:, 1]] - ln_['P'][Tl_[:, 0]], ln_['P'][Tl_[:, 2]] - ln_['P'][Tl_[:, 0]]).sum(0); n_ = nrm(fn_); n_ = n_ * np.sign(n_ @ (c_ - V(0, YC, 1.2))); hc_ = np.concatenate([(p_['P'] - c_) @ n_ for p_ in Gz_ if p_['name'] == f'GogCup{s_}']); f_, b_ = hc_.max(), hc_.min(); d_ = .30 * (f_ - b_)      # a shorter barrel in a deeper leather seat
+    for p_ in Gz_:
+        h_ = (p_['P'] - c_) @ n_; q_ = h_ * 0
+        if p_['name'].startswith(('GogCup', 'GogBand', 'GogSeam')): q_ = np.clip(f_ - h_, 0, None) * .30
+        elif p_['name'].startswith(('GogPad', 'GogSkirt')): q_ = d_ * sm(h_.min(), h_.max(), h_)
+        p_['P'] = p_['P'] + q_[:, None] * n_

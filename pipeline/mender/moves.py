@@ -207,12 +207,16 @@ def make(C):
     Tm = [.759, .778, .797, .815, .834, .853, .871, .890, .909, .927, .946]; even = lambda t: float(np.interp(np.interp(t, Tm, [0, 16, 33, 51, 70, 91, 114, 138, 162, 178, 184]), [0, 15, 31, 47, 64, 83, 103, 132, 172, 180, 184], Tm)) if Tm[0] < t < Tm[-1] else t      # measured in the game, where the bend of her back adds to it
     chop = lambda t: (lambda t: spin(float(np.interp(np.interp((t - q0) / (q1 - q0), Uq, Vq), Sq, tq)) if q0 < t < q1 else t))(even(float(np.interp(np.interp(t, [.834, .853, .871, .890, .909, .927, .946], [82, 104, 128, 153, 177, 191, 199]), [82, 103, 125, 147, 158, 178, 193], [.834, .853, .871, .890, .909, .927, .946])) if .834 < t < .946 else t))
     chop_ = chop; chop = lambda t: (lambda o: dict(o, gd=nrm(o['gd'] + V(0, 0, .13) * (sm(.54, .60, t) * sm(.76, .69, t)))))(chop_(t))      # the wheel stays clear of her brow
-    gt_ = [.775, .80, .825, .85, .87, .90]; gp_ = np.array([(-1.5, -2.8, 10.4), (-1.5, -3.2, 10.8), (-1.6, -3.8, 10.8), (-2.0, -5.0, 9.8), (-2.6, -6.4, 6.9), (-3.8, -7.4, 2.8)])
+    gt_ = [.775, .80, .825, .85, .87, .90]; gp_ = np.array([(-1.5, -2.8, 10.4), (-1.5, -3.2, 10.8), (-1.6, -3.8, 11.4), (-2.0, -5.0, 10.7), (-2.6, -6.4, 7.7), (-3.8, -7.4, 2.8)])
     def fall(t):      # the fists come down in one arc before her face, never through it
         o = chop1(t); k = sm(.752, .785, t) * sm(.912, .888, t)
         if k > 0: f_ = {k_: np.atleast_1d(np.asarray(v, float)) for k_, v in {**A.base, **o}.items()}; _, c_ = A.trunk(f_); G_ = c_ + np.array([np.interp(t, gt_, gp_[:, i]) for i in range(3)]) - f_['move'] * float(f_['gm'][0]); o['gp'] = o['gp'] * (1 - k) + G_ * k; o['elbL'] = nrm(np.asarray(f_['elbL'], float)) * (1 - k) + V(.94, .34, .05) * k      # the elbow opens to the side: her eyes stay free
         return o
     chop1 = chop; chop = lambda t: (lambda o: dict(o, gp=np.asarray(o['gp'], float) + V(0, -1.6, -.3) * sm(.77, .82, t) * sm(.90, .865, t), gd=nrm(o['gd'] + V(.17, 0, 0) * sm(.81, .87, t) * sm(1.50, 1.20, t))))(fall(t))      # the crescent at the butt swings clear of her sleeve
+    chop2 = chop
+    def chop(t):      # the blow has landed: her chest sinks a little after it, her head a moment later
+        o = chop2(t); a_ = sm(.98, 1.12, t) * sm(1.44, 1.20, t); b_ = sm(1.03, 1.18, t) * sm(1.50, 1.26, t)
+        o['chest'] = np.asarray(o['chest'], float) + V(3.2, 0, 0) * a_; o['head'] = np.asarray(o['head'], float) + V(3.0, 0, 0) * b_ - V(2., 0, 0) * a_; return o
     A.fps = 120; A.clip('Whirl', 1.65, stepping(chop, ('L', .01, .14, 2.0), ('R', .08, .20, 2.6)), marks=dict(hit=.92, trail=[.27, 1.04]))
     A.fps = 30
     # skill: she leaps, hangs for a beat with the spear over her head, and drives it down

@@ -295,17 +295,29 @@ for p_ in C.parts:      # the front end of the back strap stays under the side l
     if p_['name'] == 'StrapBack':      # ... and ends there in one clean slanted cut
         X_ = p_['P'] = np.array(p_['P'], float).reshape(90, 6, 3); a_ = np.degrees(np.arctan2(X_[..., 0], YC - X_[..., 1])) % 360; r_ = np.hypot(X_[..., 0], X_[..., 1] - YC)
         for j_ in range(6):
-            o_ = np.argsort(a_[:, j_]); z_ = X_[:, j_, 2]; zc_ = np.interp(107, a_[o_].mean(1), X_[o_, :, 2].mean(1)); cut = 103.6 - 7 * (z_ - zc_); m_ = a_[:, j_] < cut; al = np.where(m_, cut, a_[:, j_]); rr = np.interp(al, a_[o_, j_], r_[o_, j_]); zz = np.interp(al, a_[o_, j_], z_[o_]); al = np.radians(al); X_[:, j_] = np.c_[rr * np.sin(al), YC - rr * np.cos(al), zz]
+            o_ = np.argsort(a_[:, j_]); z_ = X_[:, j_, 2]; zc_ = np.interp(107, a_[o_].mean(1), X_[o_, :, 2].mean(1)); cut = 103.6 - 7 * (z_ - zc_); m_ = a_[:, j_] < cut; al = np.where(m_, cut, a_[:, j_]); rr = np.interp(al, a_[o_, j_], r_[o_, j_]); zz = np.interp(al, a_[o_, j_], z_[o_]); c_ = np.polyfit((a_[:, j_] - 180) / 90, z_, 7); print('strap edge', j_, np.abs(np.polyval(c_, (a_[:, j_] - 180) / 90) - z_).max().round(3)); zz = np.polyval(c_, (al - 180) / 90); al = np.radians(al); X_[:, j_] = np.c_[rr * np.sin(al), YC - rr * np.cos(al), zz]
         p_['P'] = X_.reshape(-1, 3)
 # the strap on her left, laid anew in one flat piece: cup, two slim bars, the tab with its rivet and the pointed end under it
 C.parts[:] = [p_ for p_ in C.parts if p_['name'] not in ('Strap1', 'StrapBk1', 'StrapBkB10', 'StrapBkB11', 'StrapBkP1', 'StrapFill1', 'StrapNeck', 'StrapTab', 'StrapTail', 'StrapRiv')]
-L9 = spline(np.array([(1.30, -1.06, 2.70), (1.60, -.81, 2.40), (1.86, -.52, 2.08), (2.00, -.29, 1.84)]), 41); T9 = nrm(np.gradient(L9, axis=0)); N9 = np.array([(math.sin(math.radians(q_)), -math.cos(math.radians(q_)), .30) for q_ in np.linspace(66, 84, 41)]); N9 = nrm(N9 - T9 * np.sum(N9 * T9, 1)[:, None]); B9 = np.cross(N9, T9); at9 = lambda k_, y_, o_: L9[k_] + B9[k_] * y_ + N9[k_] * o_
+za9 = [(43.7, 2.70, .13), (52., 2.42, .11), (59., 2.13, .10), (65., 1.84, .09)]; L9 = spline(np.array([surf(a_, z_, o_) for a_, z_, o_ in za9]), 41); print('strap', L9[[0, 13, 27, 40]].round(2).tolist()); T9 = nrm(np.gradient(L9, axis=0)); N9 = np.array([(math.sin(math.radians(q_)), -math.cos(math.radians(q_)), .30) for q_ in np.linspace(56, 74, 41)]); N9 = nrm(N9 - T9 * np.sum(N9 * T9, 1)[:, None]); B9 = np.cross(N9, T9); at9 = lambda k_, y_, o_: L9[k_] + B9[k_] * y_ + N9[k_] * o_
 C.tube('Strap1', [at9(k_, 0, .0) for k_ in range(0, 27, 2)], .185, .044, 'Leather', HEAD, 12, side=B9[14], p=5, line='dark', lw=.012)
 kb9 = 14; [C.tube(f'StrapBkB1{i_}', [at9(kb9, y_, .050 - .05 * (y_ / .26) ** 4) + T9[kb9] * x_ for y_ in np.linspace(-.255, .255, 11)], .042, .040, 'Gold', HEAD, 12, side=N9[kb9], line='brown', lw=.011) for i_, x_ in enumerate((-.150, .150))]; [C.tube(f'StrapBkR1{i_}', [at9(kb9, y_, .0) + T9[kb9] * x_ for x_ in np.linspace(-.15, .15, 7)], .032, .032, 'Gold', HEAD, 10, side=N9[kb9], line='brown', lw=.010) for i_, y_ in enumerate((-.225, .225))]; [C.tube(f'StrapShn{i_}', [at9(k_, .07, h_) for k_ in np.linspace(a_, b_, 7).astype(int)], [.003, .020, .034, .036, .034, .020, .003], .004, 'LeaHi', HEAD, 8, side=B9[14]) for i_, (a_, b_, h_) in enumerate(((1, 25, .046), (26, 37, .078)))]; [C.tube(f'StrapSt{i_}', [at9(k_, y_, .074) for k_ in np.linspace(a_, b_, 4).astype(int)], .009, .006, 'LeaHi', HEAD, 5) for i_, (a_, b_, y_) in enumerate([(25, 39, -.155), (25, 39, .155)])]; C.tube('StrapFold', [at9(38, y_, .072) for y_ in np.linspace(-.18, .18, 5)], .014, .008, 'GogD', HEAD, 6, side=T9[38])
-0 and C.tube('StrapTail', [at9(38, .02, -.02 - .10 * q_) + (T9[38] * .8 + V(0, .10, -.6)) * .20 * q_ for q_ in np.linspace(0, 1, 9)], .105 * np.array([1, 1, .98, .92, .82, .66, .46, .24, .02]), .014, 'GogD', HEAD, 8, side=B9[38], line='dark', lw=.010)
+C.tube('StrapTail', [surf(64.5 + 4 * q_, 1.92 - .42 * q_, .06 - .17 * q_ ** 2) for q_ in np.linspace(0, 1, 9)], .150 * np.array([1, 1, 1, .97, .92, .86, .78, .66, .5]), .014, 'GogD', HEAD, 8, side=B9[38], line='dark', lw=.010)
 C.tube('StrapTab', [at9(k_, 0, .030) for k_ in (24, 27, 30, 33, 36, 39, 40)], .195, .046, 'Leather', HEAD, 12, side=B9[33], p=6, line='dark', lw=.013); C.ball('StrapRiv', at9(36, 0, .078), .046, 'GoldN', HEAD, 12, 8, line='brown', lw=.009)
 
 # the inner cap leaves the place free where the teal lock shows beside the fringe
 for p_ in C.parts:
     if p_['name'] == 'CapIn': c9 = p_['P'][np.asarray(p_['T'])].mean(1); a9 = np.degrees(np.arctan2(c9[:, 0], YC - c9[:, 1])) % 360; p_['T'] = np.asarray(p_['T'])[~((a9 > 262) & (a9 < 325) & (c9[:, 2] < .95))]
-C.tube('TempleFill', spline([(-1.93, .46, 1.80), (-1.955, .46, 1.40), (-1.99, .46, 1.05), (-2.02, .46, .70)], 14), .085, .012, 'CurlS', HEAD, 8, side=V(1, 0, 0))      # hair behind the slit at her right temple: the strap behind does not show through
+C.mat('TempleF', (158, 165, 184), (158, 165, 184), thr=-.95, cast=0); C.tube('TempleFill', spline([(-1.93, .46, 1.80), (-1.955, .46, 1.40), (-1.99, .46, 1.05), (-2.02, .46, .70)], 14), .13, .012, 'TempleF', HEAD, 8, side=V(1, 0, 0))      # hair behind the slit at her right temple: the strap behind does not show through
+# each cup looks a little outward
+for s_ in (-1, 1):
+    c9 = V(s_ * .70, -1.02, 0); f9 = math.radians(9) * s_; M9 = np.array([[math.cos(f9), -math.sin(f9), 0], [math.sin(f9), math.cos(f9), 0], [0, 0, 1]])
+    for p_ in C.parts:
+        if p_['name'].startswith(('Gog', 'Lens')) and p_['name'].endswith('-1' if s_ < 0 else '1') and not (s_ > 0 and p_['name'].endswith('-1')):
+            p_['P'] = (np.array(p_['P'], float) - c9) @ M9.T + c9
+            if isinstance(p_.get('N'), np.ndarray): p_['N'] = p_['N'] @ M9.T
+# seen from half behind, the outline goes round from the crown into the locks in one curve, with no corner at the strap
+Z9, F9 = [1.2, 1.4, 1.6, 1.8, 2.0, 2.2, 2.4, 2.6, 2.85, 3.1], [1, .990, .978, .964, .950, .946, .955, .978, .995, 1]
+for p_ in C.parts:
+    if p_['name'].startswith(('Back', 'Hair', 'CapIn', 'Comb', 'Teal', 'Shade', 'StrapB', 'StrapH', 'FringeF3c', 'FringeF2e')) and not p_['name'].startswith('StrapBkB') and p_['name'] not in ('StrapBk-1', 'StrapBkP-1', 'StrapBkR10', 'StrapBkR11'):
+        Q_ = np.array(p_['P'], float); m_ = np.abs((np.degrees(np.arctan2(Q_[:, 0], YC - Q_[:, 1])) + 180) % 360 - 180); f_ = 1 - (1 - mono(Q_[:, 2], Z9, F9)) * sm(66, 100, m_); f_ = np.where((Q_[:, 2] > 1.2) & (Q_[:, 2] < 3.1), f_, 1); Q_[:, 0] *= f_; Q_[:, 1] = YC + (Q_[:, 1] - YC) * f_; p_['P'] = Q_

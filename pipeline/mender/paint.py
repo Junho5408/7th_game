@@ -124,7 +124,7 @@ def starbtn():
     """A coat button: a raised rim, a dark ring, a five-pointed star folded along its rays."""
     p = Paint(192, 192, (-1, 1, -1, 1), (136, 96, 46), 3); p.disc(0, 0, .95, .95, (104, 68, 28)); p.disc(0, 0, .88, .88, (150, 108, 52)); p.disc(0, 0, .74, .74, (54, 35, 20)); q_ = lambda a_, r_: (r_ * math.sin(a_), r_ * math.cos(a_))
     for i_ in range(5):
-        a_ = 2 * np.pi * i_ / 5; p.poly([(0, 0), q_(a_, .72), q_(a_ - np.pi / 5, .33)], (206, 160, 86)); p.poly([(0, 0), q_(a_, .72), q_(a_ + np.pi / 5, .33)], (140, 98, 46))
+        a_ = 2 * np.pi * i_ / 5; p.poly([(0, 0), q_(a_, .72), q_(a_ - np.pi / 5, .24)], (206, 160, 86)); p.poly([(0, 0), q_(a_, .72), q_(a_ + np.pi / 5, .24)], (140, 98, 46))
     p.pen([q_(t_, .81) for t_ in np.linspace(-1.35, -.25, 9)], [.0, .045, .0], (240, 206, 132)); return p
 def sheet(w, h, box, bg, ops):
     """A picture made of the strokes body.py works out: ('poly', points, colour, blur, alpha) | ('pen', points, widths, colour, alpha) | ('disc', x, y, a, b, colour, blur, alpha)."""

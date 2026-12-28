@@ -3,7 +3,7 @@ from scipy.interpolate import LinearNDInterpolator
 _bx = lambda px: (px - 458) / 49.5; _bz = lambda py: -1.36 - (py - 306) / 49.5; _by = lambda px: (px - 1177) / 49.5
 c1 = lambda L: [(_bx(290 + X / 2.917), _bz(280 + Y / 2.917)) for X, Y in L]      # chest
 c2 = lambda L: [(_bx(280 + X / 2.625), _bz(590 + Y / 2.625)) for X, Y in L]      # hips
-NV, NVD, NVL = (39, 42, 61), (18, 20, 34), (64, 74, 108); GD = (143, 102, 52); LE, LED, LEL = (66, 44, 31), (50, 34, 25), (134, 97, 69); GLV, GLD = (86, 59, 45), (54, 37, 28); LB, LBD, LBL = (72, 50, 37), (38, 26, 20), (138, 100, 73)
+NV, NVD, NVL = (39, 42, 61), (18, 20, 34), (64, 74, 108); GD = (143, 102, 52); LE, LED, LEL = (66, 44, 31), (50, 34, 25), (134, 97, 69); GLV, GLD = (77, 52, 40), (48, 33, 25); LB, LBD, LBL = (72, 50, 37), (38, 26, 20), (138, 100, 73)
 def tex(n, w, h, box, bg, ops, **k): b, t = cached('sheet', w, h, box, bg, ops, key=n); C.mat(n, tex=t, **k); return b
 def wedge(a, b, w, col, alpha=.85):
     """A drawn fold: broad at a, running out to a point at b, with hard edges."""
@@ -25,8 +25,8 @@ for S, s in SG.items():
     m = V(s, 1, 1); R.bone('clavicle_' + S, V(.4, .4, -2.5) * m, S0 * m, 'chest'); R.bone('upperarm_' + S, S0 * m, EL * m, 'clavicle_' + S); R.bone('cap_' + S, S0 * m, (S0 * .6 + EL * .4) * m, 'clavicle_' + S); R.bone('forearm_' + S, EL * m, WR * m, 'upperarm_' + S); R.bone('hand_' + S, WR * m, (WR + FD * 1.2) * m, 'forearm_' + S)
     R.bone('pouch_' + S, V(2.50, -1.20, -8.20) * m, V(2.9, -1.35, -10.3) * m, 'hips'); R.bone('thigh_' + S, HIPJ * m, KNEE * m, 'hips'); R.bone('shin_' + S, KNEE * m, ANK * m, 'thigh_' + S); R.bone('foot_' + S, ANK * m, BALL * m, 'shin_' + S); R.bone('toe_' + S, BALL * m, V(2.9, -2.6, -27.2) * m, 'foot_' + S)
 Ha = V(.19, -.98, 0); Ha = 1.10 * nrm(Ha - nrm(FD) * (Ha @ nrm(FD))); Hn = 1.10 * nrm(np.cross(FD, Ha)); Hn *= np.sign(Hn[0]); FING = []
-for i, (o, ln) in enumerate(((.37, 1.46), (.12, 1.43), (-.125, 1.26), (-.37, .99))): p = WR + FD * (1.14 - .05 * abs(i - 1.2)) + Ha * o; FING.append((f'finger{i + 1}', [p, p + (FD + Ha * o * .17) * ln * 1.03 * .42 - Ha * o * .06 + Hn * (.02, -.02, -.07, -.12)[i], p + (FD + Ha * ((.0, .0, .03, .07)[i] + o * .26)) * ln * 1.03 * (.76, .72, .70, .69)[i] - Hn * (.10, .24, .33, .42)[i], p + (FD + Ha * ((-.05, -.01, .05, .13)[i] + o * .30)) * ln * 1.03 * (1.04, .93, .88, .84)[i] - Hn * (.26, .54, .70, .82)[i]], [.146, .134, .108, .062]))
-tb = WR + FD * .30 + Ha * .24; FING.append(('thumb', [tb, tb + FD * .47 + Ha * .36 - Hn * .16, tb + FD * .91 + Ha * .64 - Hn * .32, tb + FD * 1.32 + Ha * .80 - Hn * .46], [.182, .174, .150, .10]))
+for i, (o, ln) in enumerate(((.37, 1.46), (.12, 1.43), (-.125, 1.26), (-.37, .99))): p = WR + FD * (1.14 - .05 * abs(i - 1.2)) + Ha * o; FING.append((f'finger{i + 1}', [p, p + (FD + Ha * o * .07) * ln * 1.03 * .42 - Ha * o * .06 + Hn * (.02, -.02, -.07, -.12)[i], p + (FD + Ha * ((.0, .0, .03, .07)[i] + o * .09)) * ln * 1.03 * (.76, .72, .70, .69)[i] - Hn * (.10, .20, .27, .33)[i], p + (FD + Ha * ((-.05, -.01, .05, .13)[i] + o * .08)) * ln * 1.03 * (1.04, .93, .88, .84)[i] - Hn * (.26, .45, .56, .64)[i]], [.146, .134, .108, .062]))
+tb = WR + FD * .30 + Ha * .24; FING.append(('thumb', [tb, tb + FD * .46 + Ha * .32 - Hn * .32, tb + FD * .88 + Ha * .54 - Hn * .66, tb + FD * 1.24 + Ha * .66 - Hn * .97], [.182, .174, .150, .10]))
 for S, s in SG.items():
     m = V(s, 1, 1)
     for n, P, r in FING: P = [q * m for q in P]; R.bone(f'{n}a_{S}', P[0], P[1], 'hand_' + S); R.bone(f'{n}b_{S}', P[1], P[2], f'{n}a_{S}'); R.bone(f'{n}c_{S}', P[2], P[3], f'{n}b_{S}')
@@ -215,7 +215,7 @@ for S, s in SG.items():
 # ---------------------------------------------------------------- gloves
 ops = [('pen', [(0, .215), (1, .215)], .014, LED, .95), ('pen', [(0, .190), (1, .190)], .006, LEL, .7), ('pen', [(.62, 0), (.60, .4), (.61, .72)], .006, LED, .9), ('poly', [(.44, .0), (.60, .0), (.60, .72), (.50, .72), (.47, .4)], LED, .004, .55), ('poly', [(0, .74), (.2, .71), (.5, .735), (.8, .70), (1, .74), (1, .80), (.8, .775), (.5, .80), (.2, .775), (0, .80)], LED, .003, .9)] + [wedge(*q_, LED, .85) for q_ in (((.10, .70), (.24, .50), .05), ((.36, .70), (.27, .54), .05), ((.80, .68), (.90, .50), .05), ((.70, .70), (.76, .56), .04), ((.02, .86), (.22, .92), .04), ((.62, .85), (.84, .92), .04))]
 ops = [('poly', [(.30, -.1), (.34, .5), (.31, 1.1), (.60, 1.1), (.62, .5), (.64, -.1)], GLD, .05, .40), ('poly', [(-.1, .62), (.5, .66), (1.1, .62), (1.1, .73), (-.1, .73)], GLD, .04, .35)] + ops; bG = tex('Gaunt', 512, 512, (0, 1, 0, 1), GLV, ops, shade=(170, 158, 164), thr=-.45, cast=0); C.mat('GloveL_', GLV, GLD, thr=-.25, cast=0, spec=((132, 102, 80), .975)); C.mat('StitchL', (140, 104, 76), (112, 82, 60), cast=0); C.mat('GlvSeam', (44, 30, 24), (38, 26, 21), cast=0)
-GHI = (152, 116, 90); tex('PalmT', 512, 512, (0, 1, 0, 1), GLV, [('poly', [(.56, -.1), (.545, .3), (.555, .7), (.54, 1.1), (.965, 1.1), (.955, .6), (.97, -.1)], GLD, .06, .30), ('pen', [(.60, .06), (.66, .34), (.74, .56), (.86, .64)], [.002, .012, .012, .002], (44, 30, 24), .9), ('pen', [(.90, .12), (.84, .30), (.78, .42)], [.002, .016, .002], GLD, .8, .006), ('pen', [(.62, .72), (.74, .76), (.88, .72)], [.002, .016, .002], GLD, .7, .006), ('poly', [(-.1, -.1), (1.1, -.1), (1.1, .07), (.75, .11), (.5, .08), (.25, .12), (0, .08), (-.1, .10)], GLD, .02, .65)] + [('pen', [(x_, 1.02), (x_ + d_, .84), (x_ + 2 * d_, .68)], [.030, .018, .002], GLD, .75, .006) for x_, d_ in ((.17, .004), (.25, .0), (.33, -.004))] + [('pen', [(x_, .96), (x_, .82), (.25 + (x_ - .25) * .8, .60)], [.006, .022, .003], GHI, .42, .005) for x_ in (.13, .21, .29, .37)] + [('poly', [(.02, .2), (.07, .2), (.08, .8), (.03, .8)], GLD, .02, .45), ('poly', [(.43, .2), (.48, .2), (.47, .8), (.42, .8)], GLD, .02, .45)] + [wedge((.04, .16), (.16, .30), .05, GLD, .6), wedge((.46, .16), (.36, .32), .05, GLD, .6)], shade=(176, 164, 168), thr=-.55, cast=0)
+GHI = (132, 98, 75); tex('PalmT', 512, 512, (0, 1, 0, 1), GLV, [('poly', [(.56, -.1), (.545, .3), (.555, .7), (.54, 1.1), (.965, 1.1), (.955, .6), (.97, -.1)], GLD, .06, .30), ('pen', [(.60, .06), (.66, .34), (.74, .56), (.86, .64)], [.002, .012, .012, .002], (44, 30, 24), .9), ('pen', [(.90, .12), (.84, .30), (.78, .42)], [.002, .016, .002], GLD, .8, .006), ('pen', [(.62, .72), (.74, .76), (.88, .72)], [.002, .016, .002], GLD, .7, .006), ('poly', [(-.1, -.1), (1.1, -.1), (1.1, .07), (.75, .11), (.5, .08), (.25, .12), (0, .08), (-.1, .10)], GLD, .02, .65)] + [('pen', [(x_, 1.02), (x_ + d_, .84), (x_ + 2 * d_, .68)], [.030, .018, .002], GLD, .75, .006) for x_, d_ in ((.17, .004), (.25, .0), (.33, -.004))] + [('pen', [(x_, .96), (x_, .82), (.25 + (x_ - .25) * .8, .60)], [.006, .022, .003], GHI, .42, .005) for x_ in (.13, .21, .29, .37)] + [('poly', [(.02, .2), (.07, .2), (.08, .8), (.03, .8)], GLD, .02, .45), ('poly', [(.43, .2), (.48, .2), (.47, .8), (.42, .8)], GLD, .02, .45)] + [wedge((.04, .16), (.16, .30), .05, GLD, .6), wedge((.46, .16), (.36, .32), .05, GLD, .6)], shade=(176, 164, 168), thr=-.55, cast=0)
 for n_, e_ in (('GloveT', 0), ('GloveI', 1)): tex(n_, 256, 256, (0, 1, 0, 1), GLV, [('poly', [(.575, -.1), (.555, .3), (.57, .7), (.55, 1.1), (.955, 1.1), (.945, .6), (.96, -.1)], GLD, .035, .50)] + ([('poly', [(x_ - .10, -.1), (x_ - .09, 1.1), (x_ + .10, 1.1), (x_ + .09, -.1)], GLD, .012, .55) for x_ in (0, 1)] if e_ else [('pen', [(.10, .12), (.12, .5), (.13, .85)], [.002, .012, .002], (112, 84, 62), .55, .01)]) + [('pen', [(.02, y_), (.25, y_ + .02), (.48, y_)], [.002, .006, .002], GLD, .22, .008) for y_ in (.36, .66)] * e_ + [('pen', [(.25, .10), (.25, .5), (.25, .92)], [.004, .022, .004], (118, 88, 66), .5, .008)], shade=(176, 164, 168), thr=-.55, cast=0)
 def gtube(n, *a, **k):      # leather with a dark palm side
     p = C.tube(n, *a, **k); u = p['uv']; sd = S; q = p['P']; back = (q - WR * V(SG[S], 1, 1)) @ (Hn * V(SG[S], 1, 1)); b1, b2 = [back[np.abs(u[:, 0] - x_) < .04].mean() for x_ in (.25, .75)]; p['uv'] = u if b1 > b2 else np.c_[(1 - u[:, 0]) if True else 0, u[:, 1]]; return p
@@ -234,7 +234,7 @@ def fingf(P):      # distance to each finger; the last joint ends round, a littl
     return o
 def palmf(P):
     a, b, n = np.moveaxis(P, -1, 0); L = np.array([(-.40, .37, .37, 0), (-.05, .375, .365, 0), (.20, .42, .375, -.02), (.50, .50, .370, -.05), (.90, .565, .340, -.07), (1.22, .58, .280, -.05), (1.45, .555, .215, -.02)]); hw_, ht, n0 = [np.interp(a, L[:, 0], L[:, i]) for i in (1, 2, 3)]; q = ((np.abs(b) / hw_) ** 2.4 + (np.abs(n - n0) / ht) ** 2.4) ** (1 / 2.4); d = (q - 1) * np.minimum(hw_, ht); d = smin(np.full(d.shape, 9.), d, .01); return -smin(-d, -(a - 1.42), .10)
-TH_ = np.array([(.04, .10, -.10), (.34, .22, -.22), (.66, .36, -.28), (.98, .48, -.32)])
+TH_ = np.array([(.04, .10, -.10), (.34, .21, -.26), (.66, .34, -.42), (.98, .45, -.58)])
 def handf(P, parts=False):
     fs = fingf(P); d = smin(palmf(P), beads(P, spline(TH_, 16), np.interp(np.linspace(0, 1, 16), [0, .35, .7, 1], [.17, .27, .25, .18])), .20); d = smin(d, beads(P, spline(np.array([(.35, -.30, -.12), (.70, -.40, -.14), (1.05, -.42, -.10)]), 10), np.full(10, .17)), .16); pal = d; o = smin(d, fs['thumb'], .16)
     if parts: return pal, fs
@@ -269,7 +269,7 @@ def hops():      # what is drawn on the leather: the shade between the fingers, 
         if pal: o += [('pen', q(L), [.001, .004, .001], (58, 40, 31), .7, .002) for L in ([(.06, .30), (.14, .60), (.30, .90), (.50, 1.08)], [(-.36, .72), (-.10, .80), (.18, .96), (.44, 1.22)], [(-.40, 1.02), (-.18, 1.05), (.06, 1.18), (.20, 1.34)], [(-.32, .06), (0, .12), (.32, .05)], [(-.30, .22), (-.05, .27), (.22, .21)])] + [wedge(q([A_])[0], q([B_])[0], .05, GLD, .5) for A_, B_ in (((.42, .16), (.16, .62)), ((-.44, .50), (-.16, .66)), ((.52, 1.24), (.22, .98)), ((-.46, .92), (-.16, 1.04)))]
         else: o += [wedge(q([A_])[0], q([B_])[0], .03, GLD, .55) for A_, B_ in (((.48, .10), (.24, .28)), ((-.46, .06), (-.30, .26)), ((.56, .62), (.44, .92)))]
     return o
-tex('GloveT', 1024, 1024, (0, 1, 0, 1), GLV, hops(), shade=(168, 152, 152), thr=-.22, soft=.05, cast=0)
+tex('GloveT', 1024, 1024, (0, 1, 0, 1), GLV, hops(), shade=(176, 162, 160), thr=-.62, soft=.05, cast=0)
 def handskin(S, hw):
     P, Q, N = _SK; pal, fs = handf(P, True); fc = N[Q].mean(1)[:, 2] < -.12; V_, T_, U, W_ = [], [], [], []; n0 = 0; W3 = lambda P: WR + P @ np.stack([fa_, ea_, en_]); m = V(SG[S], 1, 1)
     for sd in (0, 1): q = Q[fc == bool(sd)]; ix = np.unique(q); re_ = -np.ones(len(P), int); re_[ix] = np.arange(len(ix)); u, v = HU_(P[ix, 1], P[ix, 0], sd); V_.append(ix); U.append(np.c_[u, v]); T_.append(re_[q] + n0); n0 += len(ix)
@@ -448,14 +448,16 @@ for p in C.parts[NB0_:]:
     if p['name'].startswith('Short'): p['P'][:, 0] += np.clip(p['P'][:, 0] / 3.4, -1, 1) * .11 * sm(-10.2, -14.6, p['P'][:, 2])      # the hems stand out as wide as on the turntable
     if p['name'].startswith(('Short', 'Waist', 'Loop')) and p['name'] not in ('WaistBtn', 'ShortBtn'): p['P'][:, 2] += (.16 + .02 * sm(-.3, .8, p['P'][:, 1])) * sm(-8.0, -7.45, p['P'][:, 2])      # the waistband reaches up under the hem
 # from the shoulder into the sleeve: one crisp corner, then one slope without a step. The outline of jacket and sleeve together is measured level by level and drawn onto the line of the turntable
-z9 = np.arange(-4.24, -2.30, .04); m9 = np.zeros(len(z9))
-for p in C.parts[NB0_:]:
-    if not p['name'].startswith(('Jacket', 'Sleeve')) or p['name'] == 'JacketIn': continue
-    q9 = p['P'][np.asarray(p['T'])]; q9 = np.concatenate([q9[:, [0, 1]], q9[:, [1, 2]], q9[:, [2, 0]]]); q9 = q9[np.abs(q9[..., 0]).max(1) > 2.2]
-    for i9, l9 in enumerate(z9): h9 = (q9[:, 0, 2] - l9) * (q9[:, 1, 2] - l9) < 0; w9 = q9[h9]; m9[i9] = max(m9[i9], np.abs(w9[:, 0, 0] + (w9[:, 1, 0] - w9[:, 0, 0]) * (l9 - w9[:, 0, 2]) / (w9[:, 1, 2] - w9[:, 0, 2])).max() if h9.any() else 0)
-t9 = np.interp(z9, [-4.24, -3.88, -3.4, -3.0, -2.76, -2.60, -2.47], [3.44, 3.28, 3.09, 2.94, 2.85, 2.79, 2.70]); k9 = sm(-4.2, -3.7, z9) * sm(-2.36, -2.48, z9); f9 = 1 + k9 * ((t9 - 2.2) / np.maximum(m9 - 2.2, .1) - 1)
-for p in C.parts[NB0_:]:
-    if p['name'].startswith(('Jacket', 'Sleeve', 'ArmSeam', 'EdgeTop')): q9 = p['P']; a9 = np.abs(q9[:, 0]); q9[:, 0] = np.where(a9 > 2.2, np.sign(q9[:, 0]) * (2.2 + (a9 - 2.2) * np.interp(q9[:, 2], z9, f9, 1, 1)), q9[:, 0])
+def outl():
+    z9 = np.arange(-4.24, -2.30, .04); m9 = np.zeros(len(z9))
+    for p in C.parts[NB0_:]:
+        if not p['name'].startswith(('Jacket', 'Sleeve')) or p['name'] == 'JacketIn': continue
+        q9 = p['P'][np.asarray(p['T'])]; q9 = np.concatenate([q9[:, [0, 1]], q9[:, [1, 2]], q9[:, [2, 0]]]); q9 = q9[np.abs(q9[..., 0]).max(1) > 2.2]
+        for i9, l9 in enumerate(z9): h9 = (q9[:, 0, 2] - l9) * (q9[:, 1, 2] - l9) < 0; w9 = q9[h9]; m9[i9] = max(m9[i9], np.abs(w9[:, 0, 0] + (w9[:, 1, 0] - w9[:, 0, 0]) * (l9 - w9[:, 0, 2]) / (w9[:, 1, 2] - w9[:, 0, 2])).max() if h9.any() else 0)
+    t9 = np.interp(z9, [-4.24, -3.88, -3.4, -3.0, -2.76, -2.60, -2.47], [3.47, 3.35, 3.20, 3.06, 2.97, 2.91, 2.84]); k9 = sm(-4.2, -3.7, z9) * sm(-2.36, -2.48, z9); f9 = 1 + k9 * ((t9 - 2.2) / np.maximum(m9 - 2.2, .1) - 1)
+    for p in C.parts[NB0_:]:
+        if p['name'].startswith(('Jacket', 'Sleeve', 'ArmSeam', 'EdgeTop')): q9 = p['P']; a9 = np.abs(q9[:, 0]); q9[:, 0] = np.where(a9 > 2.2, np.sign(q9[:, 0]) * (2.2 + (a9 - 2.2) * np.interp(q9[:, 2], z9, f9, 1, 1)), q9[:, 0])
+outl()
 kn9 = next(p for p in C.parts if p['name'] == 'BroochDial')['P'].mean(0)
 for p in C.parts:      # the brooch as large as on the turntable
     if p['name'].startswith('Brooch'): p['P'] = kn9 + (p['P'] - kn9) * 1.12 + V(0, 0, -.10)
@@ -472,6 +474,7 @@ for s in (1, -1):
                 for i7, l7 in enumerate(z7): k7 = (q7[:, 0, 2] - l7) * (q7[:, 1, 2] - l7) < 0; h7[i7] = max(h7[i7], (g7[k7, 0] + (g7[k7, 1] - g7[k7, 0]) * (l7 - q7[k7, 0, 2]) / (q7[k7, 1, 2] - q7[k7, 0, 2])).max()) if k7.any() else h7[i7]
             u7 = np.max([[np.interp(l7, [z7[i7], z7[j7]], [h7[i7], h7[j7]]) if z7[i7] <= l7 <= z7[j7] else -9. for l7 in z7] for i7 in range(0, len(z7), 2) for j7 in range(i7 + 1, len(z7), 2)], 0); add7 = np.convolve(np.pad(np.clip(u7 - h7, 0, .16), 1, 'edge'), [.25, .5, .25], 'valid')
             for p in [p for p, _ in E7] + FO7: q7 = p['P']; g7 = q7 @ d7; w7 = sm(.30, .03, np.interp(q7[:, 2], z7, h7) - g7) * sm(1.9, 2.3, s * q7[:, 0]); p['P'] = q7 + d7 * (np.interp(q7[:, 2], z7, add7, 0, 0) * w7)[:, None]
+outl()      # and once more, over the filled notches
 # the seam of the armhole lies on the finished cloth, in one round line, and moves with the cloth it lies on
 def seamw(P):
     P_ = np.concatenate([p['P'] for p in SH7]); d = [np.sum((P_ - q) ** 2, 1) for q in P]; j = np.array([np.argsort(d_)[:4] for d_ in d]); w = np.array([1 / (d_[j_] + 1e-4) for d_, j_ in zip(d, j)]); w /= w.sum(1, keepdims=True); names = {b for p in SH7 for b in p['W']}
@@ -484,7 +487,7 @@ for S, s in SG.items():
         for j9 in range(len(t9)):
             a9_, b9_, c9_ = Q9[:, 0] - o9[j9], Q9[:, 1] - Q9[:, 0], Q9[:, 2] - Q9[:, 0]; n9 = np.cross(b9_, c9_); de = n9 @ d9[j9]; de = np.where(np.abs(de) < 1e-9, 1e-9, de); r_9 = np.sum(a9_ * n9, 1) / de; h9 = d9[j9] * r_9[:, None] - a9_; bb, cc, bc, hb, hc = np.sum(b9_ * b9_, 1), np.sum(c9_ * c9_, 1), np.sum(b9_ * c9_, 1), np.sum(h9 * b9_, 1), np.sum(h9 * c9_, 1); D9 = bb * cc - bc * bc + 1e-12; u9, v9 = (cc * hb - bc * hc) / D9, (bb * hc - bc * hb) / D9; ok9 = (u9 >= 0) & (v9 >= 0) & (u9 + v9 <= 1) & (r_9 > .2) & (r_9 < 1.7); r9[j9] = max(r9[j9], r_9[ok9].max() if ok9.any() else 0)
     r9 = np.where(r9 > .3, np.maximum(r9, np.array([np.median(r9[max(0, i_ - 4):i_ + 5]) for i_ in range(len(r9))])), r9); r9 = np.where(r9 > .3, np.maximum(r9, np.array([(r9[max(0, i_ - 2)] + r9[min(len(r9) - 1, i_ + 2)]) / 2 for i_ in range(len(r9))])), r9)
-    k9_ = r9 > .3; P9 = (o9 + d9 * (r9 + .034)[:, None])[k9_]; [P9.__setitem__(slice(1, -1), (P9[:-2] + 2 * P9[1:-1] + P9[2:]) / 4) for _ in range(3)]; C.tube('ArmSeam' + S, P9, .017 * np.sin(np.pi * np.linspace(.03, .97, len(P9))) ** .4, .012, 'ArmHole', seamw, 6)
+    k9_ = r9 > .3; P9 = (o9 + d9 * (r9 + .046)[:, None])[k9_]; [P9.__setitem__(slice(1, -1), (P9[:-2] + 2 * P9[1:-1] + P9[2:]) / 4) for _ in range(3)]; C.tube('ArmSeam' + S, P9, .017 * np.sin(np.pi * np.linspace(.03, .97, len(P9))) ** .4, .012, 'ArmHole', seamw, 6)
 # the gold line of the yoke runs on to the armhole, on the cloth that is there
 for S, s in SG.items():
     q9 = next(p for p in C.parts if p['name'] == 'YokeEnd' + S); m9 = np.abs(q9['P'][:, 0]); a9 = q9['P'][m9 < m9.min() + .02].mean(0); x9 = np.linspace(abs(a9[0]), 2.40, 30); z9 = a9[2] - .235 * (x9 - x9[0]) / (2.40 - x9[0]); y9 = np.full(30, -9.)

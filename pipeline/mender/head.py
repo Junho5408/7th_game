@@ -290,4 +290,4 @@ for p_ in C.parts:
     P_ = p_['P'] = np.array(p_['P'], float); f_ = np.interp(P_[:, 2], [-.1, .3, .6, 1., 1.3, 1.6, 1.9, 2.2, 2.5, 2.8, 3.0, 3.6], [0, -.012, -.027, -.040, -.034, -.012, .005, .040, .046, .060, .066, .055]); P_[:, 0] *= 1 + f_ * np.where(P_[:, 2] > 1.75, 1, sm(1.2, 2.0, np.abs(P_[:, 0])))
 
 for p_ in C.parts:      # the front end of the back strap stays under the side lock
-    if p_['name'] == 'StrapBack': X_ = p_['P'] = np.array(p_['P'], float); a_ = np.degrees(np.arctan2(X_[:, 0], YC - X_[:, 1])) % 360; X_[:, :2] = V(0, YC)[:2] + (X_[:, :2] - V(0, YC)[:2]) * (1 - .22 * sm(104, 100, a_))[:, None]
+    if p_['name'] == 'StrapBack': X_ = p_['P'] = np.array(p_['P'], float); a_ = np.degrees(np.arctan2(X_[:, 0], YC - X_[:, 1])) % 360; X_[:, :2] = V(0, YC)[:2] + (X_[:, :2] - V(0, YC)[:2]) * (1 - .34 * sm(102.2, 100.4, a_))[:, None]

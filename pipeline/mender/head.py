@@ -433,3 +433,8 @@ for i_, (L_, w_) in enumerate((([(.52, 1.50), (.66, 1.22), (.86, 1.00), (1.10, .
 for p_ in C.parts:
     if p_['name'].startswith('BackU'): Q_ = np.array(p_['P'], float); a_, z_, r_ = pol(Q_); r_ = r_ - .16 * sm(1.75, 2.0, z_) * sm(140, 118, a_); an_ = np.radians(a_); Q_[:, 0] = r_ * np.sin(an_); Q_[:, 1] = YC - r_ * np.cos(an_); p_['P'] = Q_      # the under-hair stays under the crown at the back of her left side
     if p_['name'].startswith(('Back', 'Teal', 'Curl')): Q_ = np.array(p_['P'], float); a_, z_, r_ = pol(Q_); r_ = r_ - .17 * sm(205, 225, a_) * sm(268, 250, a_) * sm(.9, .1, z_); an_ = np.radians(a_); Q_[:, 0] = r_ * np.sin(an_); Q_[:, 1] = YC - r_ * np.cos(an_); p_['P'] = Q_      # no wider than the turntable from behind
+for p_ in C.parts:      # seen from the front the teal shows from the height of the eyes, between the face and the side locks
+    n_ = p_['name']; Q_ = np.array(p_['P'], float)
+    if n_.startswith(('FringeF3c', 'ShadeF3c')): a_, z_, r_ = pol(Q_); print(n_, a_.min().round(), a_.max().round()); an_ = np.radians(a_ + .26 * np.maximum(318 - a_, 0) * sm(1.5, .3, z_)); Q_[:, 0] = r_ * np.sin(an_); Q_[:, 1] = YC - r_ * np.cos(an_); p_['P'] = Q_
+    elif n_ in ('BackS1a', 'BackS1b'): Q_[:, 0] += .10 * sm(.45, -.05, Q_[:, 1]) * sm(1.2, .5, Q_[:, 2]); p_['P'] = Q_
+    elif n_ == 'TealNk1': Q_[:, 2] += .45 * sm(-.5, .35, Q_[:, 2]); Q_[:, 0] += .10 * sm(-.3, .4, Q_[:, 2]); p_['P'] = Q_

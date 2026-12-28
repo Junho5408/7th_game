@@ -63,7 +63,7 @@ def on(L, off=.0, n=None, **k):      # front-view points laid on the torso
 pj = lambda L: [(float(tof(x, z)[0]), z) for x, z in c1(L)]
 mirr = lambda L: [(-a, b) for a, b in L]
 # the blouse
-SH, SHD, SHI = (217, 202, 188), (174, 157, 144), (146, 129, 120); PX = lambda L: [(x, z) for x, z in c1(L)]
+SH, SHD, SHI = (209, 194, 180), (174, 157, 144), (146, 129, 120); PX = lambda L: [(x, z) for x, z in c1(L)]
 SHM, SHL = (178, 162, 149), (156, 140, 128)      # the shirt: long soft creases drawn from the seams, read off the turntable
 sy = lambda y: -1.9 - (y + 102) / 181.4; sx = lambda x: (x - 222) / 181.
 ops = [('poly', [(s_ * .60, -1.5), (s_ * 1.7, -1.5), (s_ * 1.7, -7.9), (s_ * .66, -7.9), (s_ * .74, -6.2), (s_ * .60, -5.2)], SHM, .10, .45) for s_ in (-1, 1)] + [('poly', [(-1.7, -4.95), (0, -4.85), (1.7, -4.95), (1.7, -5.40), (.5, -5.36), (0, -5.48), (-.5, -5.36), (-1.7, -5.40)], SHM, .10, .42)]

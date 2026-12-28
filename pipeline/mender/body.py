@@ -3,7 +3,7 @@ from scipy.interpolate import LinearNDInterpolator
 _bx = lambda px: (px - 458) / 49.5; _bz = lambda py: -1.36 - (py - 306) / 49.5; _by = lambda px: (px - 1177) / 49.5
 c1 = lambda L: [(_bx(290 + X / 2.917), _bz(280 + Y / 2.917)) for X, Y in L]      # chest
 c2 = lambda L: [(_bx(280 + X / 2.625), _bz(590 + Y / 2.625)) for X, Y in L]      # hips
-NV, NVD, NVL = (39, 42, 61), (18, 20, 34), (64, 74, 108); GD = (143, 102, 52); LE, LED, LEL = (77, 53, 37), (55, 37, 27), (142, 104, 74); GLV, GLD = (91, 63, 46), (56, 38, 28); LB, LBD, LBL = (72, 50, 37), (38, 26, 20), (138, 100, 73)
+NV, NVD, NVL = (39, 42, 61), (18, 20, 34), (64, 74, 108); GD = (143, 102, 52); LE, LED, LEL = (77, 53, 37), (55, 37, 27), (142, 104, 74); GLV, GLD = (83, 57, 43), (52, 35, 26); LB, LBD, LBL = (72, 50, 37), (38, 26, 20), (138, 100, 73)
 def tex(n, w, h, box, bg, ops, wrap=0, **k):
     b, t = cached('sheet', w, h, box, bg, ops, key=n)
     if wrap:      # the two ends of the sheet meet in one tone
@@ -467,7 +467,7 @@ def outl():
 outl()
 kn9 = next(p for p in C.parts if p['name'] == 'BroochDial')['P'].mean(0)
 for p in C.parts:      # the brooch as large as on the turntable
-    if p['name'].startswith('Brooch'): p['P'] = kn9 + (p['P'] - kn9) * 1.12 + V(0, 0, -.10)
+    if p['name'].startswith('Brooch'): p['P'] = kn9 + (p['P'] - kn9) * 1.03 + V(0, 0, -.10)
 # the notches between the shoulder's cap and the sleeve are filled from every side: the outline over them is one straight slope
 z7 = np.arange(-3.72, -2.44, .04); SH7 = [p for p in C.parts[NB0_:] if p['name'].startswith(('Jacket', 'Sleeve')) and p['name'] != 'JacketIn']; FO7 = [p for p in C.parts[NB0_:] if p['name'].startswith(('ArmSeam', 'YokeEnd'))]
 for s in (1, -1):
@@ -525,7 +525,7 @@ ops = [('poly', [(.43, .30), (.58, .30), (.58, 1), (.44, 1)], LED, .05, .18), ('
 for a, b, w in (((.02, .50), (.17, .44), .026), ((.33, .47), (.52, .52), .028), ((.34, .41), (.50, .44), .024), ((.34, .56), (.46, .61), .020), ((.01, .41), (.16, .385), .024), ((.02, .58), (.15, .55), .018), ((.03, .46), (.13, .47), .014), ((.36, .37), (.48, .38), .018), ((.60, .56), (.75, .455), .030), ((.90, .56), (.75, .455), .030), ((.58, .475), (.73, .435), .026), ((.92, .475), (.77, .435), .026), ((.62, .40), (.75, .415), .022), ((.88, .40), (.75, .415), .022), ((.66, .52), (.72, .49), .014), ((.84, .52), (.78, .49), .014), ((.10, .545), (.37, .500), .026), ((.13, .455), (.42, .490), .028), ((.08, .415), (.36, .430), .024), ((.14, .605), (.35, .575), .024)): pass
 for a, b, w in (((.02, .585), (.27, .505), .040), ((.49, .545), (.22, .455), .040), ((.01, .475), (.24, .405), .036), ((.48, .425), (.26, .375), .034), ((.47, .635), (.33, .595), .024), ((.60, .505), (.85, .465), .030), ((.93, .565), (.69, .535), .026), ((.62, .415), (.83, .392), .022), ((.90, .445), (.78, .430), .016)): p_ = wedge(a, b, w * 1.6, (38, 23, 17), .95); ops += [wedge((a[0], a[1] + w * .70), (b[0], b[1] + w * .50), w * .7, (124, 86, 60), .70)[:3] + (.005, .75), (*p_[:3], .013, .55), wedge(a, b, w * .75, (34, 20, 15), .95)[:3] + (.0045, .62)]
 ops += [('pen', L, w_, (46, 31, 24), .9) for L, w_ in (([(-.05, .855), (.5, .845), (1.05, .855)], .008), ([(.44, 1), (.44, .75)], .004))] + [('pen', L, w_, LEL, .7) for L, w_ in (([(-.05, .975), (1.05, .975)], .006),)]
-ops += [('pen', L, [.001, .012, .010, .012, .001], LED, .5, .009) for L in ([(.03, .56), (.13, .50), (.17, .455), (.12, .415), (.03, .40)], [(.47, .52), (.37, .475), (.30, .43), (.34, .385), (.45, .36)], [(.61, .485), (.72, .468), (.86, .440)], [(.90, .410), (.80, .405), (.66, .372)])]
+ops += [('pen', L, [.001, .012, .010, .012, .001], LED, .9, .004) for L in ([(.03, .56), (.13, .50), (.17, .455), (.12, .415), (.03, .40)], [(.47, .52), (.37, .475), (.30, .43), (.34, .385), (.45, .36)], [(.61, .485), (.72, .468), (.86, .440)], [(.90, .410), (.80, .405), (.66, .372)])]
 ops += [] and [('pen', [(c_ + d_ * .23, .545), (c_ + d_ * .12, .47), (c_ + d_ * .02, .43)], [.003, .018, .003], LED, .75, .004) for c_ in (.75,) for d_ in (-1, 1)] + [('pen', [(c_ + d_ * .20, .40), (c_ + d_ * .10, .425), (c_, .42)], [.003, .014, .003], LED, .75, .004) for c_ in (.75,) for d_ in (-1, 1)] + [('pen', [(c_ + d_ * .20, .575), (c_ + d_ * .11, .50), (c_ + d_ * .03, .462)], [.002, .012, .002], LBL, .8, .006) for c_ in (.75,) for d_ in (-1, 1)] + [('pen', [(.75, .33), (.752, .26), (.75, .18)], [.002, .02, .002], LBL, .0, .006)]
 ops += [('poly', [(x9 - .035, y9), (x9 + .03, y9 + .01), (x9 + .04, y9 - h9), (x9 - .02, y9 - h9)], LEL, .035, a9) for x9, y9, h9, a9 in ((.10, .82, .22, .45), (.40, .82, .22, .45), (.64, .82, .20, .35), (.86, .82, .20, .35), (.12, .36, .12, .40), (.38, .36, .12, .40), (.95, .42, .14, .35))]
 ops = [(o[0], [(x + d, y) for x, y in o[1]], *o[2:]) for o in ops for d in (-1, 0, 1)]
@@ -631,10 +631,25 @@ for p in C.parts[NB0_:]:
     if P_[:, 2].max() < -20: w_ = sm(-1.0, -2.1, P_[:, 1]) * (P_[:, 2] > -27.05); P_[:, 2] = P_[:, 2] - (P_[:, 2] + 27.05) * .16 * w_; p['P'] = P_
 # the shorts flare a little more towards the hem
 for p in C.parts[NB0_:]:
-    if p['name'].startswith('Short'): P_ = np.asarray(p['P'], float); P_[:, 0] *= 1 + .05 * sm(-11.0, -14.6, P_[:, 2]); p['P'] = P_
+    if p['name'].startswith('Short'): P_ = np.asarray(p['P'], float); P_[:, 0] *= 1 + .05 * sm(-11.0, -14.6, P_[:, 2]) * sm(.9, -.6, P_[:, 1]); p['P'] = P_
 # under the coat the shirt keeps well inside, nothing of it shows through when an arm goes up
 for p in C.parts[NB0_:]:
     if p['name'] == 'Blouse': P_ = np.asarray(p['P'], float); w_ = sm(1.0, 1.5, np.abs(P_[:, 0])) * sm(-6.4, -5.6, P_[:, 2]); P_[:, 0] *= 1 - .16 * w_; P_[:, 1] = .15 + (P_[:, 1] - .15) * (1 - .12 * w_); p['P'] = P_
 # the pouches stand out a little further from the hips
 for p in C.parts[NB0_:]:
     if p['name'].startswith('Pouch'): P_ = np.asarray(p['P'], float); x_ = np.abs(P_[:, 0]); P_[:, 0] += np.sign(P_[:, 0]) * .20 * sm(2.3, 3.4, x_); p['P'] = P_
+def turn9(ps, deg, at=None, by=0):      # a group turned about the upright axis through its middle, mirrored on her right
+    for sd_ in (1, -1):
+        G_ = [p for p in ps if np.asarray(p['P'])[:, 0].mean() * sd_ > 0]
+        if not G_: continue
+        c_ = np.vstack([p['P'] for p in G_]); c_ = (c_.min(0) + c_.max(0)) / 2; a_ = np.radians(deg) * sd_; R_ = np.array([[math.cos(a_), -math.sin(a_), 0], [math.sin(a_), math.cos(a_), 0], [0, 0, 1]])
+        for p in G_:
+            p['P'] = (np.asarray(p['P'], float) - c_) @ R_.T + c_ + V(by * sd_, 0, 0)
+            if p.get('nor') is not None: p['nor'] = np.asarray(p['nor'], float) @ R_.T
+turn9([p for p in C.parts[NB0_:] if p['name'][:-1] in ('Gauge', 'Dial', 'GaugeBack', 'GaugeCup') or p['name'].startswith('DialH')], 13)      # the watch faces a little further out
+turn9([p for p in C.parts[NB0_:] if p['name'].startswith('Pouch') and p['name'][-2] == 'B' and p['name'][-1] in 'LR'], -17, by=.10)      # the pouches behind face outwards
+for p in C.parts[NB0_:]:
+    P_ = np.asarray(p['P'], float)
+    if p['name'].startswith('LapelPipe'):      # the gold ends run out into the edge of the coat
+        lo_ = P_[:, 2] < -4.55; c_ = np.array([P_[np.abs(P_[:, 2] - z_) < .05].mean(0) for z_ in P_[lo_, 2]]); k_ = sm(-5.10, -4.62, P_[lo_, 2])[:, None]; P_[lo_] = c_ + (P_[lo_] - c_) * (.06 + .94 * k_) + V(0, .05, 0) * (1 - k_); p['P'] = P_
+    if p['name'][:-1] in ('Heel', 'HeelRim', 'HeelLay', 'HeelUn', 'HeelFr'): sd_ = np.sign(P_[:, 0].mean()); P_[:, 0] = sd_ * 2.42 + (P_[:, 0] - sd_ * 2.42) * .91; P_[:, 1] = 2.0 + (P_[:, 1] - 2.0) * .86; p['P'] = P_      # a smaller heel block

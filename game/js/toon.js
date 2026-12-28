@@ -248,7 +248,7 @@ void main(){
   if (uAura > 0.) { // charged with the skill: a hot pink edge with gold sparks running along it
     float e = 1. - abs(dot(n, normalize(cameraPosition - vW))); vec3 q = vW * .9 + vec3(0., -uClock * 5., 0.); float sp = sin(q.x * 2.1 + sin(q.y * 1.3) * 2.) * sin(q.y * 1.9 + sin(q.z * 1.7) * 2.) * sin(q.z * 2.3 + q.x);
     c = mix(c, vec3(1., .03, .17), uAura * smoothstep(.42, .92, e) * .85); c = mix(c, vec3(1.5, .60, .10), uAura * smoothstep(.22, .50, sp) * smoothstep(.45, .75, e)); }
-  if (uRim > 0. && p5.y < .5) { float e = 1. - abs(dot(n, normalize(cameraPosition - vW))); c += vec3(.15, .13, .36) * uRim * (p5.z < -1.5 ? .15 : 1.) * (vRest.z < -9. && vRest.y > .3 ? uRimTail : 1.) * smoothstep(-.45, .0, n.y) * (uRimSide > 0. && abs(vRest.x) < 3.4 && vRest.z < -3.2 && vRest.z > -9. ? .62 * smoothstep(.72, .90, e) : smoothstep(.58, .78, e)) * smoothstep(.25, -.35, key); }      // under a raised arm the coat side keeps a thin rim
+  if (uRim > 0. && p5.y < .5) { float e = 1. - abs(dot(n, normalize(cameraPosition - vW))); c += vec3(.15, .13, .36) * uRim * (p5.z < -1.5 ? .15 : 1.) * (vRest.z < -9. && vRest.y > .3 ? uRimTail : 1.) * smoothstep(-.45, .0, n.y) * (uRimSide > 0. && abs(vRest.x) < 3.4 && vRest.z < -3.2 && vRest.z > -9. ? .24 * smoothstep(.78, .95, e) : smoothstep(.58, .78, e)) * smoothstep(.25, -.35, key); }      // under a raised arm the coat side keeps a thin rim
   if (p5.z < -.5 && p5.z > -1.5) { float e = 1. - abs(dot(normalize(vN), normalize(cameraPosition - vW))); c = mix(c, lin(236., 240., 250.), .62 * smoothstep(.66, .84, e) * smoothstep(-.15, .35, vN.y) * smoothstep(1.5, 2.5, vRest.z)); }      // a thin bright edge round her crown
   if (uGaze.w > 0. && (vMat == 13 || vMat == 32) && vRest.y < -.5 && abs(vRest.x) > .3 && c.g < c.r * .42 && c.b > c.g * 1.25) c *= mix(vec3(1.), vec3(.66, .54, .62), uGaze.w * smoothstep(.0, .12, c.b - c.g));
   if (uHush > 0.) { // the close shot on air: flushed skin, a beret of one deep wine red, quieter reds in the braid
@@ -307,7 +307,7 @@ void main(){
 #ifdef BLADE
   if (uTip > 0. && vRest.z < -13.) { float q = smoothstep(BLADE_A, BLADE_A + .3, vRest.y), g = smoothstep(.10, .45, c.r), z = smoothstep(BLADE_A, 19.5, vRest.y); c = mix(c, mix(mix(vec3(.030, .055, .24), vec3(.08, .42, 1.05), z * z * z), vec3(.80, .92, 1.2), g), q * uTip); }      // lit from inside by the blue fire
 #endif
-  if (uDim > 0.) { float e = 1. - abs(dot(normalize(n), normalize(cameraPosition - vW))); c = c * mix(vec3(1.), vec3(.15, .155, .24), uDim) + uDimRim * uDim * smoothstep(.62, .95, e) * .55 * (1. - uBurn * step(vRest.y, -.7) * step(abs(vRest.x), 1.35) * step(-.9, vRest.z) * step(vRest.z, 2.5))
+  if (uDim > 0.) { float e = 1. - abs(dot(normalize(n), normalize(cameraPosition - vW))); c = c * mix(vec3(1.), vec3(.15, .155, .24), uDim) + uDimRim * uDim * (uRimSide > 0. && abs(vRest.x) < 3.4 && vRest.z < -3.2 && vRest.z > -9. ? .4 * smoothstep(.82, .98, e) : smoothstep(.62, .95, e)) * .55 * (1. - uBurn * step(vRest.y, -.7) * step(abs(vRest.x), 1.35) * step(-.9, vRest.z) * step(vRest.z, 2.5))
 #ifdef NORIM
     * .22
 #endif

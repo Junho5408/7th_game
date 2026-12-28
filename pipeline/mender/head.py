@@ -354,3 +354,17 @@ for p_ in C.parts:
     if p_['name'] == 'NeckSkin': b_ = np.abs(np.degrees(np.arctan2(p_['P'][:, 0], .5 - p_['P'][:, 1]))); p_['lw'] = p_['lw'] * (1 - sm(18, 28, b_) * sm(72, 62, b_))      # no ink where the neck meets the jaw behind it
 bd_ = [p_ for p_ in C.parts if p_['name'].startswith('Badge')]; bc_ = np.vstack([p_['P'] for p_ in bd_]).mean(0)      # the gear pin hangs free below the strap
 for p_ in bd_: p_['P'] = bc_ + (p_['P'] - bc_) * .91 + V(-.015, -.02, -.075)
+# right under the goggles the ends of the locks are covered by one smooth lock
+def cover(name, a0, a1, z0, z1, up=.012):
+    fl_ = [p_ for p_ in C.parts if p_['name'].startswith(('Fringe', 'Shade'))]; Q_ = np.vstack([p_['P'] for p_ in fl_]); a_, z_, r_ = pol(Q_); a_ = (a_ + 180) % 360 - 180; Ag, Zg = np.linspace(a0, a1, 24), np.linspace(z0, z1, 14); Rg = np.array([[np.max(r_[(np.abs(a_ - a) < 3.) & (np.abs(z_ - z) < .10)], initial=0) for z in Zg] for a in Ag]); w_ = (Rg > 0) * 1.; Rg = gsm(Rg * w_, 1.6) / np.maximum(gsm(w_, 1.6), 1e-6)
+    ua, uz = np.meshgrid(np.linspace(-1, 1, 24), np.linspace(-1, 1, 14), indexing='ij'); Rg = Rg + up - .10 * np.maximum(sm(.70, 1, np.abs(ua)), sm(.45, 1, -uz)); th_ = np.radians(Ag)[:, None]; P_ = np.stack([Rg * np.sin(th_), YC - Rg * np.cos(th_), np.broadcast_to(Zg, Rg.shape)], -1).reshape(-1, 3); I_ = np.arange(24 * 14).reshape(24, 14); T_ = np.concatenate([np.stack([I_[:-1, :-1], I_[1:, :-1], I_[1:, 1:]], -1).reshape(-1, 3), np.stack([I_[:-1, :-1], I_[1:, 1:], I_[:-1, 1:]], -1).reshape(-1, 3)]); C.add(name, P_, T_, 'TempleF', HEAD, None, None, 0, nor=nrm((P_ - V(0, YC, 0)) * V(1, 1, .3)), fix=False)
+cover('UnderGogL', 14, 50, 2.14, 2.72); cover('UnderGogR', -50, -16, 2.12, 2.72)
+for p_ in C.parts:      # the side lock lies over the front end of the back band
+    if p_['name'].startswith('BackS1'): Q_ = np.array(p_['P'], float); a_, z_, r_ = pol(Q_); w_ = sm(92, 101, a_) * sm(2.15, 1.75, z_) * sm(-.7, 1.1, z_); an_ = np.radians(a_ + 6.5 * w_); r_ = np.maximum(r_, r_ * (1 - w_) + w_ * np.minimum(2.42, r_ + .10)); Q_[:, 0] = r_ * np.sin(an_); Q_[:, 1] = YC - r_ * np.cos(an_); p_['P'] = Q_
+# between her left side lock and the hair behind it the teal under-hair shows as one long strip, seen from behind her: the side lock stands proud, the hair behind dips
+zt_ = np.linspace(.98, -1.0, 30); at_ = np.interp(zt_, [-1.0, -.4, .3, .98], [108.5, 112.5, 115, 115.5]); Qb_ = np.hstack([np.array(pol(p_['P'])) for p_ in C.parts if p_['name'].startswith('BackS1')])
+rt_ = np.array([np.max(Qb_[2][(np.abs(Qb_[0] - a) < 5) & (np.abs(Qb_[1] - z) < .12)], initial=0) for a, z in zip(at_, zt_)]); ok_ = rt_ > 1; rt_ = gsm(np.interp(-zt_, -zt_[ok_], rt_[ok_]), 2.)
+for p_ in C.parts:
+    if p_['name'].startswith('BackB1'): Q_ = np.array(p_['P'], float); a_, z_, r_ = pol(Q_); f_ = 1 - .27 * sm(128, 117, a_) * sm(1.0, .55, z_) / np.maximum(r_, 1); Q_[:, 0] *= f_; Q_[:, 1] = YC + (Q_[:, 1] - YC) * f_; p_['P'] = Q_
+at3 = lambda a, r: np.stack([r * np.sin(np.radians(a)), YC - r * np.cos(np.radians(a)), zt_], -1); A_, B_ = at3(at_ + .3, rt_ - .02), at3(at_ + 2.2, rt_ - .30); w_ = np.interp(zt_, [-1.0, -.7, .2, .8, .98], [.02, .8, 1, .7, .04])
+C.tube('TealSlit', (A_ + B_) / 2, np.linalg.norm(B_ - A_, axis=1) / 2 * w_, .012, 'TealDp', HEAD, 8, side=nrm(B_ - A_), line='hair', lw=.006)

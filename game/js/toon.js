@@ -315,7 +315,7 @@ void main(){
     * .14
 #endif
     ; }      // she stands in the dark, a cold light behind her
-  if (uLit > 0.) { float e = 1. - abs(dot(normalize(n), normalize(cameraPosition - vW))); c += uLit * (c * .55 + vec3(.012, .020, .038) + vec3(.10, .27, .36) * smoothstep(.55, .95, e)); }      // while she fights her dark clothes stay clear of the dark stage
+  if (uLit > 0.) { float e = 1. - abs(dot(normalize(n), normalize(cameraPosition - vW))); c += uLit * (c * .55 + vec3(.012, .020, .038) + vec3(.16, .42, .55) * smoothstep(.50, .92, e)); }      // while she fights her dark clothes stay clear of the dark stage
   if (vRest.x > 3.4) c *= mix(vec3(1.), vec3(1.06, .88, .97), uBurn);
   if (vRest.x < -3.4) c = mix(c, vec3(dot(c, vec3(.33))) * vec3(.52, .36, .50) + vec3(.02, .008, .03), uBurn);      // the claws sink into the dark
 #ifdef TEX

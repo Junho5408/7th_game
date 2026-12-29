@@ -7,7 +7,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 kbd{font:inherit}
 #dmg{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #dmg i{position:absolute;font-weight:900;font-size:26px;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;animation:pop .8s cubic-bezier(.2,.9,.3,1) forwards}
-#dmg .big{font-size:34px}#dmg .crit{font-size:40px;color:#ffd24a}#dmg .crit.big{font-size:50px}
+#dmg .big{font-size:34px;animation-delay:.07s;animation-fill-mode:both}#dmg .crit{font-size:40px;color:#ffd24a}#dmg .crit.big{font-size:50px}
 @keyframes pop{0%{transform:translate(-50%,-20%) scale(1.9);opacity:0}14%{transform:translate(-50%,-50%) scale(1);opacity:1}65%{opacity:1}100%{transform:translate(-50%,-150%) scale(.9);opacity:0}}
 /* heads-up display: white drawings straight on the picture, a soft shadow in place of a panel */
 svg{display:block;fill:currentColor}.ln{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.cut{fill:var(--cut,#2b1c33);stroke:var(--cut,#2b1c33);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.thin{fill:none;stroke-width:1.7}

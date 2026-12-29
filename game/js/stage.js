@@ -78,7 +78,7 @@ export function makeFloor(blobs) {
       float la = (fract(ha / 6.2831853 * ${LAMPS}.) - .5) * 6.2831853 / ${LAMPS}. * ${RAIL}.; vec2 lp = vec2(la, (hit.y - ${LAMP_H}.) * .22) / rough; rf += vec3(1.5,.72,.30) * exp(-dot(lp, lp) * .035) * smoothstep(.24, .40, abs(ha)); float cu = smoothstep(.36, .22, abs(ha)) * smoothstep(170., 90., hit.y); rf = mix(rf, vec3(.26,.014,.034) * (.8 + .3 * sin(ha * 190.) * smoothstep(120., 0., h)), cu * smoothstep(.06, .20, abs(ha)));
       c = mix(c, rf, fres * gl);
       c += vec3(1.,.50,.18) * .05 * exp(-abs(r - 380.) * .02) * (.35 + .65 * exp(-pow((fract(a / 6.2831853 * ${LAMPS}.) - .5) * 5., 2.)));
-      float s = covered(w, 1., 400., 1.8); for (int i = 0; i < NB; i++) { vec2 o = w.xz - uBlob[i].xy - vec2(-.05, -.9) * uBlob[i].z * .35; s = max(s, uBlob[i].z > 0. ? smoothstep(1.18, .92, length(o * vec2(1., .72)) / uBlob[i].z) : 0.); }
+      float s = covered(w, .15, 400., 1.8); for (int i = 0; i < NB; i++) { vec2 o = w.xz - uBlob[i].xy - vec2(-.05, -.9) * uBlob[i].z * .35; s = max(s, uBlob[i].z > 0. ? smoothstep(1.18, .92, length(o * vec2(1., .72)) / uBlob[i].z) : 0.); }
       c *= 1. + .5 * exp(-r * r / 26000.); c = mix(c, c * vec3(.27,.24,.40), s);
       gl_FragColor = vec4(c, 1.); ${TAIL} }` });
   const f = new THREE.Mesh(new THREE.CircleGeometry(STAGE_R, 128), m); f.rotation.x = -Math.PI / 2; f.renderOrder = 1; return f;
@@ -99,7 +99,7 @@ const PLAIN = `vec3 plain(float y){ return mix(vec3(.150,.165,.215), vec3(.062,.
 function makePlain(blobs) {
   const vs = 'varying vec3 w; void main(){ vec4 p = modelMatrix * vec4(position, 1.); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }', g = new THREE.Group();
   const floor = new THREE.Mesh(new THREE.CircleGeometry(2400, 64), new THREE.ShaderMaterial({ uniforms: { ...shared, uBlob: { value: blobs } }, defines: { NB: blobs.length }, vertexShader: vs, fragmentShader: `varying vec3 w; uniform vec3 uBlob[NB]; ${SHADOW_GLSL} ${PLAIN} void main(){ float r = length(w.xz), d = distance(w, cameraPosition); vec3 c = vec3(.128,.142,.190); float fw = fwidth(r) + .01; c = mix(c, vec3(.27,.29,.37), smoothstep(.7 + fw, .7, abs(r - ${STAGE_R - 26}.)) * min(1., .9 / fw) * .7);
-    float s = covered(w, 1., 400., 1.8); for (int i = 0; i < NB; i++) { vec2 o = w.xz - uBlob[i].xy - vec2(-.05, -.9) * uBlob[i].z * .35; s = max(s, uBlob[i].z > 0. ? smoothstep(1.18, .92, length(o * vec2(1., .72)) / uBlob[i].z) : 0.); } c = mix(c, c * vec3(.42,.42,.50), s); c = mix(c, plain(0.), smoothstep(150., 900., d)); gl_FragColor = vec4(c, 1.); ${TAIL} }` })); floor.rotation.x = -Math.PI / 2; floor.renderOrder = 1;
+    float s = covered(w, .15, 400., 1.8); for (int i = 0; i < NB; i++) { vec2 o = w.xz - uBlob[i].xy - vec2(-.05, -.9) * uBlob[i].z * .35; s = max(s, uBlob[i].z > 0. ? smoothstep(1.18, .92, length(o * vec2(1., .72)) / uBlob[i].z) : 0.); } c = mix(c, c * vec3(.42,.42,.50), s); c = mix(c, plain(0.), smoothstep(150., 900., d)); gl_FragColor = vec4(c, 1.); ${TAIL} }` })); floor.rotation.x = -Math.PI / 2; floor.renderOrder = 1;
   const back = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * mat4(mat3(modelViewMatrix)) * vec4(position, 1.); gl_Position = p.xyww; }', fragmentShader: `varying vec3 d; ${PLAIN} void main(){ gl_FragColor = vec4(plain(normalize(d).y), 1.); ${TAIL} }` })); back.frustumCulled = false; back.renderOrder = 3; g.add(floor, back); g.visible = false; return g;
 }
 

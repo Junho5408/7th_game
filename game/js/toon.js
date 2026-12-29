@@ -16,7 +16,7 @@ export const shared = {
   uLight: { value: LIGHT }, uFill: { value: FILL }, uFaceLight: { value: L0 },
   uPal: { value: null }, uLines: { value: [] },
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowRange: { value: 1 }, uShadowTexel: { value: 1 / 2048 }, uShadowBias: { value: .02 },
-  uLineMin: { value: 0 }, uFarLine: { value: new THREE.Vector3(.58, .48, .56) }, uFistOpen: { value: 0 }, uFlash: { value: 0 }, uAura: { value: 0 }, uClock: { value: 0 }, uDim: { value: 0 }, uBurn: { value: 0 }, uTip: { value: 0 }, uDimRim: { value: new THREE.Color(.10, .32, 1.) }, uRim: { value: 0 }, uRimTail: { value: 1 }, uRimSide: { value: 0 }, uGraze: { value: .1 }, uFlashColor: { value: new THREE.Color(1, 0.05, 0.12) },
+  uLineMin: { value: 0 }, uFarLine: { value: new THREE.Vector3(.58, .48, .56) }, uFistOpen: { value: 0 }, uFlash: { value: 0 }, uAura: { value: 0 }, uClock: { value: 0 }, uDim: { value: 0 }, uLit: { value: 0 }, uBurn: { value: 0 }, uTip: { value: 0 }, uDimRim: { value: new THREE.Color(.10, .32, 1.) }, uRim: { value: 0 }, uRimTail: { value: 1 }, uRimSide: { value: 0 }, uGraze: { value: .1 }, uFlashColor: { value: new THREE.Color(1, 0.05, 0.12) },
 };
 
 // one row of eight texels per material
@@ -104,7 +104,7 @@ float n2(vec2 p){ return .5 * sn2(p) + .5; }
 const FRAG = /* glsl */`
 #include <common>
 precision highp int;
-uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform vec3 uLips; uniform vec4 uGaze, uPress; uniform vec3 uPressed; uniform sampler2D uEye; uniform float uRimSide, uFistOpen, uFlash, uTip, uCheek, uWink, uSquint, uGrin, uSulk, uHush, uMute, uAsh, uGraze, uRim, uRimTail, uAura, uClock, uDim, uBurn, uWarm; uniform vec3 uDimRim;
+uniform vec3 uLight, uFill, uFaceLight, uFlashColor; uniform sampler2D uPal, uMap; uniform vec3 uLips; uniform vec4 uGaze, uPress; uniform vec3 uPressed; uniform sampler2D uEye; uniform float uRimSide, uFistOpen, uFlash, uTip, uCheek, uWink, uSquint, uGrin, uSulk, uHush, uMute, uAsh, uGraze, uRim, uRimTail, uAura, uClock, uDim, uLit, uBurn, uWarm; uniform vec3 uDimRim;
 varying vec3 vN, vRaw, vRest, vW; varying vec2 vUv2; flat varying int vMat;
 ${SHADOW_GLSL}
 #ifdef HAIR
@@ -315,6 +315,7 @@ void main(){
     * .14
 #endif
     ; }      // she stands in the dark, a cold light behind her
+  if (uLit > 0.) { float e = 1. - abs(dot(normalize(n), normalize(cameraPosition - vW))); c += uLit * (c * .55 + vec3(.012, .020, .038) + vec3(.10, .27, .36) * smoothstep(.55, .95, e)); }      // while she fights her dark clothes stay clear of the dark stage
   if (vRest.x > 3.4) c *= mix(vec3(1.), vec3(1.06, .88, .97), uBurn);
   if (vRest.x < -3.4) c = mix(c, vec3(dot(c, vec3(.33))) * vec3(.52, .36, .50) + vec3(.02, .008, .03), uBurn);      // the claws sink into the dark
 #ifdef TEX

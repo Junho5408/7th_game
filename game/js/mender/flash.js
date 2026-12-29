@@ -12,7 +12,7 @@ const boltMat = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: 
 export class Flash {
   constructor(scene) {
     const q = new THREE.PlaneGeometry(2, 2), mk = (n, m, g) => Array.from({ length: n }, () => { const o = new THREE.Mesh(g || q, m()); o.visible = false; o.frustumCulled = false; o.renderOrder = 8; o.t = 9; o.life = 1; scene.add(o); return o; });
-    this.C = mk(12, crescent); this.R = mk(14, ray); this.N = 15; this.B = mk(40, boltMat).map(o => { const g = o.geometry = new THREE.BufferGeometry(), M = this.N; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(M * 6), 3)); const k = new Float32Array(M * 4), ix = []; for (let i = 0; i < M; i++) { k[i * 4] = -1; k[i * 4 + 2] = 1; k[i * 4 + 1] = k[i * 4 + 3] = i / (M - 1); if (i < M - 1) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); } g.setAttribute('k', new THREE.BufferAttribute(k, 2)); g.setIndex(ix); return o; });
+    this.C = mk(18, crescent); this.R = mk(28, ray); this.N = 15; this.B = mk(40, boltMat).map(o => { const g = o.geometry = new THREE.BufferGeometry(), M = this.N; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(M * 6), 3)); const k = new Float32Array(M * 4), ix = []; for (let i = 0; i < M; i++) { k[i * 4] = -1; k[i * 4 + 2] = 1; k[i * 4 + 1] = k[i * 4 + 3] = i / (M - 1); if (i < M - 1) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); } g.setAttribute('k', new THREE.BufferAttribute(k, 2)); g.setIndex(ix); return o; });
   }
   take(L) { return L.find(o => !o.visible) || L.reduce((a, b) => b.t / b.life > a.t / a.life ? b : a); }
   // at: middle of the circle, mid: where the belly of the arc looks, way: the direction in which the blade runs through its middle

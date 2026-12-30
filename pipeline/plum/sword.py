@@ -11,16 +11,21 @@ def tassel(C, at, w, name, p0, cw, n1=1.0, down=V(0, 0, -1), k=1.):
         C.ball(f'{name}H{j}', q(0, 0, z), .085 * k, 'Cord', cw, 8, 6, line='red', lw=.006)
     zs = np.linspace(2.42, 5.0, 11); r = np.interp(zs, [2.42, 2.55, 2.7, 3.6, 5.0], [.06, .10, .11, .19, .27]) * k; C.tube(name + 'T', [q(0, 0, z) for z in zs], r, r, 'Cord', cw, 14, line='red', lw=.010); C.tube(name + 'B', [q(0, 0, 2.62), q(0, 0, 2.72)], .125 * k, .125 * k, 'Cord', cw, 10, line='red', lw=.006)
     for i in range(7): a = 2 * math.pi * i / 7; C.tube(f'{name}L{i}', [p0 + down * z * k + (s0 * math.cos(a) + f0 * math.sin(a)) * np.interp(z, [2.7, 3.6, 4.95], [.112, .192, .272]) * k for z in (2.9, 3.7, 4.9)], .009, .009, 'RedD', cw, 4)
-def petal(C, at, name, c, d, ln, wd, w, lift=.10, thick=.07, tipb=0.):
-    """A silver petal in the plane of the blade: from c along d (x, s)."""
-    d = np.array(d) / np.hypot(*d); sd = np.array([-d[1], d[0]]); n, m = 13, 7; P = []
-    for sgn in (1, -1):
+def petal(C, at, name, c, d, ln, wd, w, lift=.10, thick=.07, tipb=0., lay=0.):
+    """A silver petal in the plane of the blade: from c along d (x, s); a dished face inside a raised rim, the same on the other side."""
+    d = np.array(d) / np.hypot(*d); sd = np.array([-d[1], d[0]]); n, m = 17, 11; us = np.array([-1, -.93, -.80, -.66, -.35, 0, .35, .66, .80, .93, 1])
+    for sgn, f in ((1, 'F'), (-1, 'B')):
+        P, T1, T2 = [], [], []
         for v in np.linspace(0, 1, n):
-            hw = wd * (math.sin(math.pi * v ** .8) ** .75 if 0 < v < 1 else 0) + .004
-            for u in np.linspace(-1, 1, m): p = np.array(c) + d * ln * v + sd * hw * u; P.append(at(p[0], sgn * (thick + lift * math.sin(math.pi * min(1, v * .75)) + .055 * abs(u) ** 2 - .05 * (1 - abs(u)) * (v > .1) - tipb * v ** 3) if abs(u) < .99 and 0 < v < 1 else sgn * (lift * math.sin(math.pi * min(1, v * .75)) * .8 - tipb * v ** 3), p[1]))
-    g = np.array(grid(m, n)); T = [tuple(q) for q in g] + [tuple(q[::-1] + m * n) for q in g]; C.add(name, np.array(P), T, 'Silver', w, None, 'dark', .010, centre=at(c[0] + d[0] * ln / 2, 0, c[1] + d[1] * ln / 2)); C.tube(name + 'V', [at(*(lambda p, v: (p[0], thick + lift * math.sin(math.pi * v * .75) - .03, p[1]))(np.array(c) + d * ln * v, v)) for v in (.25, .5, .8)], [.018, .014, .006], .012, 'SilverD', w, 5); C.tube(name + 'W', [at(*(lambda p, v: (p[0], -(thick + lift * math.sin(math.pi * v * .75) - .03), p[1]))(np.array(c) + d * ln * v, v)) for v in (.25, .5, .8)], [.018, .014, .006], .012, 'SilverD', w, 5)
+            hw = wd * (math.sin(math.pi * v ** .82) ** .70 if 0 < v < 1 else 0) + .004; h = thick + lay + lift * math.sin(math.pi * min(1, v * .72)) - tipb * v ** 3
+            for u in us:
+                e = max(abs(u), 1 - (1 - v) / .13 if v > .87 else 0); rim = .055 * float(sm(.62, .80, e)) * float(sm(1.02, .93, e)); p = np.array(c) + d * ln * v + sd * hw * u; P.append(at(p[0], sgn * (h + rim if abs(u) < .99 and v < .995 else h * .35), p[1]))
+        for j in range(n - 1):
+            for i in range(m - 1): q = j * m + i; t = (q, q + 1, q + m + 1, q + m); (T2 if 3 <= i <= 6 and 1 <= j < n - 3 else T1).append(t if sgn < 0 else t[::-1])
+        ce = at(c[0] + d[0] * ln / 2, 0, c[1] + d[1] * ln / 2); C.add(name + f, np.array(P), T1, 'Silver', w, None, 'dark', .010, centre=ce); C.add(name + f + 'D', np.array(P), T2, 'SilverM', w, None, centre=ce)
+        C.tube(name + 'V' + f, [at(*(lambda p, v: (p[0], sgn * (thick + lay + lift * math.sin(math.pi * v * .72) + .004), p[1]))(np.array(c) + d * ln * v, v)) for v in (.45, .6, .78)], [.014, .011, .004], .006, 'SilverD', w, 5)
 def mats(C, cached):
-    C.mat('Blade', shade=(206, 212, 228), thr=-.35, soft=.05, tex=cached('bladepic'), cast=0, q=94); C.mat('Lacquer', shade=(206, 200, 214), thr=-.1, soft=.05, tex=cached('scabpic'), cast=.1, q=94); C.mat('Wrap', shade=(204, 198, 212), thr=-.1, tex=cached('wrap'), cast=.1); C.mat('Chased', shade=(170, 170, 182), thr=-.05, soft=.05, tex=cached('chased'), cast=.1); C.mat('SilverD', (84, 85, 94), (70, 71, 80), cast=0)
+    C.mat('Blade', shade=(206, 212, 228), thr=-.35, soft=.05, tex=cached('bladepic'), cast=0, q=94); C.mat('Lacquer', shade=(206, 200, 214), thr=-.1, soft=.05, tex=cached('scabpic'), cast=.1, q=94); C.mat('Wrap', shade=(204, 198, 212), thr=-.1, tex=cached('wrap'), cast=.1); C.mat('Chased', shade=(170, 170, 182), thr=-.05, soft=.05, tex=cached('chased'), cast=.1); C.mat('SilverM', (138, 140, 150), (104, 105, 116), thr=.05, spec=((206, 208, 216), .86), cast=.1); C.mat('SilverD', (84, 85, 94), (70, 71, 80), cast=0)
 def build(C, O, B, w='sword', cw='sword', down=V(0, 0, -1)):
     at, X, Y, Z = frame(O, B); ln = dict(line='dark', lw=.012)
     # blade: a lens with a ridge, narrowing a little towards the point
@@ -33,10 +38,10 @@ def build(C, O, B, w='sword', cw='sword', down=V(0, 0, -1)):
     t = np.linspace(0, 2 * np.pi, 21); C.tube('PomRing', [at(.53 + .13 * math.cos(q), 0, -1.45 + .13 * math.sin(q)) for q in t], .032, .032, 'Silver', w, 7, caps=False, **ln); tassel(C, at, w, 'STas', at(.66, 0, -1.45), cw, down=down)
     # guard: two leaves bending to the blade, the open blossom on both faces
     for m in (-1, 1): L = spline(np.array([(0, 1.52), (.42, 1.44), (.78, 1.47), (.98, 1.68)]), 14); C.tube(f'Wing{m}', [at(m * x, 0, s) for x, s in L], np.interp(np.linspace(0, 1, 14), [0, .4, .75, 1], [.20, .24, .17, .015]), np.interp(np.linspace(0, 1, 14), [0, .4, .75, 1], [.20, .18, .13, .015]), 'Silver', w, 12, side=Z, p=2.6, **ln)
-    for i in range(6): a = math.radians(60 * i + 90); petal(C, at, f'Guard{i}', (.05 * math.cos(a), 1.585 + .05 * math.sin(a)), (math.cos(a), math.sin(a)), .70 if i % 3 == 0 else .72, .225, w, thick=.17)
+    for i in range(6): a = math.radians(60 * i + 90); petal(C, at, f'Guard{i}', (.05 * math.cos(a), 1.585 + .05 * math.sin(a)), (math.cos(a), math.sin(a)), .82 if i % 3 == 0 else .76, .285, w, thick=.19, lay=.05 * (i % 2), tipb=.06)
     for f in (1, -1):
-        C.ball(f'Heart{f}', at(0, f * .27, 1.585), .075, 'Silver', w, 10, 8, **ln)
-        for i in range(10): a = 2 * math.pi * i / 10; r = .42 if i % 2 else .30; e = at(r * math.cos(a), f * .30, 1.585 + r * math.sin(a)); C.tube(f'Sta{f}{i}', [at(0, f * .25, 1.585), e], .011, .011, 'Silver', w, 4); C.ball(f'StaB{f}{i}', e, .024, 'Silver', w, 6, 5)
+        C.ball(f'Heart{f}', at(0, f * .37, 1.585), .115, 'Silver', w, 10, 8, **ln)
+        for i in range(10): a = 2 * math.pi * i / 10; r = .46 if i % 2 else .30; e = at(r * math.cos(a), f * .43, 1.585 + r * math.sin(a)); C.tube(f'Sta{f}{i}', [at(0, f * .35, 1.585), e], .015, .015, 'Silver', w, 4); C.ball(f'StaB{f}{i}', e, .036, 'Silver', w, 6, 5)
     C.tube('Habaki', [at(0, 0, s) for s in (1.9, 2.15, 2.3)], [.40, .40, .385], [.11, .11, .10], 'Silver', w, 16, side=X, p=3, **ln)
 def sheath(C, O, B, w='scabbard', cw='scabbard', down=V(0, 0, -1)):
     """s = 0 is where the left hand holds it; the mouth lies at s = -1.6 and the point at 15."""

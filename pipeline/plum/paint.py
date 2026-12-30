@@ -59,7 +59,7 @@ def lockpic(seed=0, base=INK, hi=INKL, dark=INKD, bands=((.30, .05),), tint=None
     c = c * (1 - .25 * sm(.10, 0, v))[..., None]; return Image.fromarray(np.clip(c, 0, 255).astype('uint8'))
 def bunpic():
     """The bun, gathered at its foot: folds that run over the top. u round the gathering, v away from it."""
-    W, Hh = 1024, 512; u, v = np.meshgrid(np.linspace(0, 1, W), np.linspace(0, 1, Hh)); a = u * 2 * np.pi; q = (a * 1.5 + 4.2 * v) / np.pi; f = np.abs(q - np.round(q)) * 2; c = np.array(INK, float) * np.ones((Hh, W, 3)); f = 1 - np.abs(np.cos(q * np.pi)); c = c * (1 - .62 * sm(.90, 1, f))[..., None] * (1 - .20 * sm(.45, .9, f))[..., None]
+    W, Hh = 1024, 512; u, v = np.meshgrid(np.linspace(0, 1, W), np.linspace(0, 1, Hh)); a = u * 2 * np.pi; q = (a * 2.5 + 4.2 * v) / np.pi; f = np.abs(q - np.round(q)) * 2; c = np.array(INK, float) * np.ones((Hh, W, 3)); f = 1 - np.abs(np.cos(q * np.pi)); c = c * (1 - .62 * sm(.90, 1, f))[..., None] * (1 - .20 * sm(.45, .9, f))[..., None]
     n = np.interp(u * 8191, np.arange(8192), streaks(4, 8192, 90)); c = c * (1 - .28 * sm(.34, .26, n))[..., None]; m = np.interp(u * 8191, np.arange(8192), streaks(9, 8192, 50)); k = np.exp(-((v - .60 - .06 * (m - .5)) / (.05 * (.3 + m))) ** 4) * sm(.55, .25, f) * sm(.35, .55, m); c = c + (np.array(INKL, float) - c) * (k * .7)[..., None]; return Image.fromarray(np.clip(c, 0, 255).astype('uint8'))
 def filigree():
     """Chased silver: leaves and scrolls; u along the band (0..8), v across."""
@@ -103,8 +103,8 @@ def dress(seed=2):
                 lines.append((C, wi)); return C
             def bud(t, z, s): a = ar(t, z); p.disc(t, z, s / a, s * 1.1, (128, 12, 28)); p.disc(t, z + .1 * s, s * .82 / a, s * .86, RED); p.disc(t + .2 * s / a, z + .3 * s, s * .32 / a, s * .32, (220, 76, 88), blur=.02)
             for x, y, s in big[::2]: t, z = f([(x, y)])[0]; a = ar(t, z); q = s / k; p.disc(t - m * .9 * q / a, z - .5 * q, 1.4 * q / a, 1.2 * q, (240, 190, 194), blur=.20, alpha=.45)
-            T = bough(f(trunk), (.30, .27, .22, .18, .15, .12, .08, .05, .02), .10)
-            t0, z0 = T[0]; a = ar(t0, z0); p.pen([T[0], T[1], T[2]], [.24, .16, .02], (138, 136, 150), blur=.10, alpha=.6)      # the ink runs dry at the foot
+            T = bough(f(trunk), (.24, .21, .17, .14, .115, .09, .065, .04, .02), .08)
+            t0, z0 = T[0]; a = ar(t0, z0); p.pen([T[0], T[1], T[2]], [.30, .22, .02], (188, 186, 198), blur=.12, alpha=.85)      # the ink runs dry at the foot
             for L in twigs: bough(f(L), (.095, .065, .045, .015), .07)
             for C, wi in list(lines):      # short twigs with a few buds, to both sides
                 a = ar(C[len(C) // 2][0] % 360, -20.); g = r.choice([1, -1])
@@ -132,10 +132,10 @@ dress.uses = ('rng',)
 def robe(skin):
     """The upper robe, by angle and height: the fold lines of the crossing and the seams."""
     p = Paint(1536, 768, (-180, 180, -8.4, -1.6), (243, 241, 242)); D = (205, 199, 207); L_ = (176, 169, 178)
-    p.poly([(-30, -1), (-34, -1.9), (0, -2.75), (34, -1.9), (30, -1)], SKIN); p.poly([(-34, -1.0), (-34, -1.75), (0, -2.05), (34, -1.75), (34, -1.0)], (236, 204, 195), blur=.16)
+    p.poly([(-30, -1), (-34, -1.9), (0, -2.75), (34, -1.9), (30, -1)], SKIN); p.poly([(-40, -1.0), (-40, -1.86), (-12, -2.02), (0, -2.42), (12, -2.02), (40, -1.86), (40, -1.0)], (236, 204, 195), blur=.12)
     for m in (1, -1):
-        for a, b, c in (((60 * m, -3.2), (50 * m, -4.4), (56 * m, -5.6)), ((74 * m, -4.0), (58 * m, -5.2), (44 * m, -6.0)), ((100 * m, -4.4), (118 * m, -5.4), (112 * m, -6.2)), ((130 * m, -4.2), (140 * m, -5.4), (128 * m, -6.3))): p.pen([a, b, c], [.01, .11, .01], D, blur=.04, alpha=.7)
-        p.poly([(20 * m, -6.4), (28 * m, -5.2), (46 * m, -4.9), (60 * m, -6.4)], D, 3, blur=.16, alpha=.5)
+        for a, b, c in (((60 * m, -3.2), (50 * m, -4.4), (56 * m, -5.6)), ((74 * m, -4.0), (58 * m, -5.2), (44 * m, -6.0)), ((100 * m, -4.4), (118 * m, -5.4), (112 * m, -6.2)), ((130 * m, -4.2), (140 * m, -5.4), (128 * m, -6.3))): p.pen([a, b, c], [.01, .17, .01], D, blur=.06, alpha=.95)
+        p.poly([(20 * m, -6.4), (28 * m, -5.2), (46 * m, -4.9), (60 * m, -6.4)], D, 3, blur=.16, alpha=.75)
     for m in (1, -1):
         for L in ([(58 * m, -3.3), (47 * m, -4.6), (50 * m, -5.4)], [(86 * m, -4.0), (70 * m, -5.0), (52 * m, -5.9)], [(34 * m, -6.4), (30 * m, -5.7), (36 * m, -5.0)], [(16 * m, -6.3), (20 * m, -5.8), (18 * m, -5.3)], [(98 * m, -4.6), (110 * m, -5.4), (104 * m, -6.1)], [(150 * m, -6.3), (146 * m, -5.6), (152 * m, -4.8)]): p.pen(L, [.003, .020, .003], (164, 156, 168), alpha=.85)
     p.pen([(180, -2.6), (180, -6.2)], .014, L_, alpha=.7); p.pen([(-180, -2.6), (-180, -6.2)], .014, L_, alpha=.7); return p

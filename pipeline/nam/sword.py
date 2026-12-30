@@ -6,7 +6,7 @@ C.mat('Blade', shade=(196, 204, 228), thr=-.35, soft=.05, tex=cached('bladepic')
 HOME = '--home' in sys.argv; mr = V(-1, 1, 1); GR = (WR + V(.98, 0, -.42 * 1.1) * HK @ HF) * mr; bz = nrm(hb * mr); by = nrm(hn * mr); BR = np.stack([np.cross(by, bz), by, bz], 1)
 SD = nrm(V(.26, .32, -.92)); SX_ = nrm(V(.86, .50, 0) - SD * (V(.86, .50, 0) @ SD)); BS = np.stack([SX_, np.cross(SD, SX_), SD], 1); S0_ = V(3.0, -2.3, -8.4)      # the sheath on her left hip: its mouth, which way the point goes (clear of skirt, sash and arm)
 OUTH = 2.24      # the grip's middle is this far above the mouth when the sword is home
-R.bone('sword', GR, GR + BR[:, 2] * 2, 'hand_R'); R.bone('scabbard', S0_, S0_ + BS[:, 2] * 2, 'hips'); C.extras['sword'] = [GR.tolist(), BR.T.tolist()]; C.extras['scabbard'] = [S0_.tolist(), BS.T.tolist()]; C.extras['home'] = OUTH
+R.bone('sword', GR, GR + BR[:, 2] * 2, 'hand_R'); R.bone('edgeP', GR, GR + BR[:, 2], 'sword'); R.bone('edgeM', GR, GR + BR[:, 2], 'sword'); R.bone('scabbard', S0_, S0_ + BS[:, 2] * 2, 'hips'); C.extras['sword'] = [GR.tolist(), BR.T.tolist()]; C.extras['scabbard'] = [S0_.tolist(), BS.T.tolist()]; C.extras['home'] = OUTH
 SHOW = '--swordonly' in sys.argv      # the sword and its sheath by themselves, laid out as on the sheet
 if SHOW: GR, S0_, SD = V(-3.6, 0, 0), V(3.6, 0, 1.58), V(0, 0, -1); BR = BS = np.stack([V(1, 0, 0), V(0, -1, 0), V(0, 0, -1)], 1)
 O, Bm, wS = (S0_ - SD * OUTH, BS, 'scabbard') if HOME else (GR, BR, 'sword')
@@ -16,7 +16,8 @@ def band(name, prof, k, mat, w, at=None, X=None, n=28, p=2., **kw): at_, X_ = at
 # ---- blade: two bevels, a raised middle and a groove
 B_W = PB.BLW * (.72 if HOME else 1); ss = np.r_[2.0, 2.4, 2.75, np.linspace(3.2, 11.6, 10), 12.2, 12.8, 13.3, 13.9, 14.3, 14.7, 14.92, 15.0]; hw = np.interp(ss, [2, 13.9, 14.3, 14.7, 15], [B_W, B_W, .42, .195, .004]); th = np.interp(ss, [2, 13.3, 14.4, 15], [.135, .10, .075, .004]); gd = np.interp(ss, [2.4, 2.75, 11, 12.8], [0, .055, .045, 0])
 pr = [(1, 0, 0), (.245 / PB.BLW, 1, 0), (.10 / PB.BLW, 1, 0), (.075 / PB.BLW, 1, 1), (-.075 / PB.BLW, 1, 1), (-.10 / PB.BLW, 1, 0), (-.245 / PB.BLW, 1, 0), (-1, 0, 0)]; PB_ = []
-for f in (1, -1): Pf = np.array([at(h * a, f * (max(.006, t) * b - g * c if b else 0), s) for s, h, t, g in zip(ss, hw, th, gd) for a, b, c in pr]); uv = np.array([(f * h * a * PB.BLW / B_W, s) for s, h in zip(ss, hw) for a, b, c in pr]); C.add(f'Blade{f}', Pf, grid(8, len(ss)), 'Blade', wS, np.c_[(uv[:, 0] + .62) / 1.24, (uv[:, 1] - 2.0) / 13.1], 'dark', np.repeat(np.interp(ss, [2, 14, 15], [.014, .013, .004]), 8), centre=at(0, 0, 8))
+def edged(x, hw): e = np.repeat(hw / hw.max(), 8) * (np.abs(x) > .62 * np.repeat(hw, 8)); return {'sword': 1 - e, 'edgeP': e * (x > 0), 'edgeM': e * (x < 0)}      # the sheath is slimmer than the blade: at home both edges draw in
+for f in (1, -1): Pf = np.array([at(h * a, f * (max(.006, t) * b - g * c if b else 0), s) for s, h, t, g in zip(ss, hw, th, gd) for a, b, c in pr]); uv = np.array([(f * h * a * PB.BLW / B_W, s) for s, h in zip(ss, hw) for a, b, c in pr]); C.add(f'Blade{f}', Pf, grid(8, len(ss)), 'Blade', wS if HOME else edged(uv[:, 0], hw), np.c_[(uv[:, 0] + .62) / 1.24, (uv[:, 1] - 2.0) / 13.1], 'dark', np.repeat(np.interp(ss, [2, 14, 15], [.014, .013, .004]), 8), centre=at(0, 0, 8))
 # ---- grip and pommel
 band('Grip', [(s, .242 + .008 * (i % 2)) for i, s in enumerate(np.linspace(-1.22, 1.15, 29))], .84, 'Wrap', wS, n=20, line='navy')
 ps = lambda L: [(-1.75 + (s_ + 1.75) * .76, r_ * .90) for s_, r_ in L]

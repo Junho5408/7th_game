@@ -1,5 +1,5 @@
 """The Namgung swordswoman (an original character). Her face starts from the white-hat lady's; the changes were read off her own turntable, see shape.py."""
-import sys, os, hashlib, inspect, pickle; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(HERE)]
+import re, sys, os, hashlib, inspect, pickle; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(HERE)]
 from shape import *; import paint as A, wear as B, hand; PA, PB = A, B
 OUT = os.environ.get('OUT', HERE + '/out'); os.makedirs(OUT, exist_ok=True); _pre = open(A.__file__).read(); _pre = _pre[:_pre.index('def face(')]; _prw = open(B.__file__).read(); _prw = _prw[:_prw.index('def panel(')]
 def cached(n, *a, **k):

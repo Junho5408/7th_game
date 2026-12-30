@@ -63,3 +63,44 @@ def neck():
 def brow():
     """Along the brow (0 the inner end) and across it (1 the upper edge): it begins as a breath of colour and its lower edge stays soft."""
     p = Paint(512, 64, (0, 1, 0, 1), (84, 72, 86), ss=1); u = np.linspace(0, 1, p.im.size[0])[None, :, None]; v = np.linspace(1, 0, p.im.size[1])[:, None, None]; k = np.clip(sm(.26, .0, u) * .85 + .42 * sm(.45, .0, v) * sm(.75, .2, u), 0, .92); a = np.array(SKIN) * V(.96, .88, .88); p.im = Image.fromarray((np.array((84, 72, 86.)) * (1 - k) + a * k).astype('uint8')); return p
+# ---------------------------------------------------------------- hair
+INK, INKD, INKL = (42, 42, 67), (27, 27, 47), (94, 92, 152); BLUE, BLUE2 = (30, 92, 182), (52, 142, 226)
+def streaks(seed, n, k):
+    """Smooth 1-d noise on a circle, 0..1."""
+    r = np.random.default_rng(seed); x = np.linspace(0, 2 * np.pi, n, endpoint=False); v = sum(r.normal() / (1 + j / k) * np.cos(j * x + r.uniform(0, 6.28)) for j in range(1, int(k * 4))); return (v - v.min()) / (v.max() - v.min())
+def shine(c, u, v, v0, seed, m=(3, 8), dp=.05, th=.035, am=.8):
+    """A band of light across the hair that breaks up into points above and below."""
+    saw = lambda k, sd: np.abs(((u * k + .8 * np.interp(u * 511 % 511, np.arange(512), streaks(sd, 512, 3))) % 1) - .5) * 2; b = v0 + dp * (.6 * saw(m[0], seed) + .4 * saw(m[1], seed + 1) - .5); g = np.interp(u * 511 % 511, np.arange(512), streaks(seed + 2, 512, 12)); w = th * (.35 + 1.1 * g); k = sm(b - w, b - w * .35, v) * sm(b + w * 1.25, b + w * .2, v) * sm(.22, .36, g); return c + (np.array(INKL, float) - c) * (k * am)[..., None]
+def lockpic(seed=0, base=INK, light=(.30,), blue=None, lines=7, w=256, h=1024, edge=.22, root=.25, m=(2, 5), dp=.05, th=.03, vee=0., under=0.):
+    """One lock: u across, v from the root (0) to the tip (1). blue: (from, to) along v, where the navy turns to sky blue."""
+    u, v = np.meshgrid(np.linspace(0, 1, w), np.linspace(0, 1, h)); c = np.array(base, float) * np.ones((h, w, 3)); r = np.random.default_rng(seed); n = np.interp(u * 511, np.arange(512), streaks(seed + 3, 512, 9))
+    if blue: k = sm(blue[0], blue[1], v + .10 * (n - .5)); c = c + (np.array(BLUE, float) - c) * k[..., None]; k = sm(blue[1] - .08, blue[1] + .28, v + .14 * (n - .5)); c = c + (np.array(BLUE2, float) - c) * (k * .75)[..., None]
+    c = c * (1 - edge * sm(.72, 1, np.abs(u - .5) * 2))[..., None]
+    for q in r.uniform(.08, .92, lines): x = q + .04 * np.sin(v * 3 + r.uniform(0, 6)); a, b = r.uniform(-.2, .3), r.uniform(.6, 1.2); c = c * (1 - r.uniform(.16, .36) * np.exp(-((u - x) / r.uniform(.006, .018)) ** 2) * sm(a, a + .2, v) * sm(b, b - .2, v))[..., None]
+    for q in r.uniform(.1, .9, lines // 2): x = q + .04 * np.sin(v * 3 + r.uniform(0, 6)); c = c * (1 + .14 * np.exp(-((u - x) / .025) ** 2))[..., None]
+    if under: c = c * (1 - under * sm(.55, .22, u))[..., None]      # the part that lies under the lock in front
+    for i, v0 in enumerate(light): c = shine(c, u, v, v0 + vee * np.maximum(0, np.cos((u - .25) * 2 * np.pi)), seed + 11 * i, m, dp, th)
+    c = c * (1 - root * sm(.10, 0, v))[..., None]; return Image.fromarray(np.clip(c, 0, 255).astype('uint8'))
+def skullpic():
+    """The hair combed up to the crown, in (phi, share of the way from the top to the hairline): the lines meet under the silver band, one ring of light runs round it."""
+    W, Hh = 2048, 1024; phi, v = np.meshgrid(np.linspace(-180, 180, W), np.linspace(0, 1, Hh)); P = cap(phi, TOP + (EDGE(phi) - TOP) * v); a, r = comb(P); N = 16384; i = (a / 360 % 1) * N; look = lambda n, w=0.: np.interp((i + w * np.sin(np.radians(r * 4))) % N, np.arange(N), n)
+    c = np.array(INK, float) * np.ones(phi.shape + (3,)); f1, f2, f3 = streaks(1, N, 12), streaks(2, N, 110), streaks(3, N, 45); g = sm(6, 30, r); c = c * (1 - .22 * sm(.60, .35, look(f1)) * g)[..., None]; c = c * (1 - .24 * sm(.33, .27, look(f3, 30)) * g)[..., None]; c = c * (1 - .26 * sm(.34, .24, look(f2, -20)) * g)[..., None]; c = c * (1 + .16 * sm(.68, .8, look(f3, 15)) * g)[..., None]
+    b1, b2 = look(streaks(5, N, 14)), look(streaks(14, N, 70)); saw = np.abs((a / 360 * 90 + 1.1 * look(f3)) % 1 - .5) * 2; k = np.exp(-((r - 46 - 10 * (b1 - .5) - 3.5 * saw) / (4.6 * (.25 + b2))) ** 4) * sm(.40, .55, b1) * sm(.30, .45, b2); c = c + (np.array(INKL, float) - c) * (k * .85)[..., None]
+    c = c * (1 - .35 * sm(30, 12, r))[..., None]; c = c * (1 - .30 * sm(1.2, .3, P[..., 2]) * sm(.2, 1.2, P[..., 1]))[..., None]; n1, n2 = [np.interp((phi + 180) / 360 * 2047, np.arange(2048), streaks(q_, 2048, m_)) for q_, m_ in ((301, 260), (302, 90))]; t0 = .885 + .085 * np.exp(-(phi / 3.6) ** 2) + .05 * sm(8, 24, np.abs(phi)) + .045 * (n1 - .5) + .03 * (n2 - .5); k = sm(48, 34, np.abs(phi)) * sm(t0, t0 + .075, v); c = c + (np.array((150, 104, 108), float) - c) * sm(0, .5, k)[..., None]; c = c + (np.array((255, 226, 214), float) - c) * sm(.4, 1, k)[..., None]; k = np.exp(-(P[..., 0] / .014) ** 2) * (P[..., 1] < -.3); c = c + (np.array((112, 76, 90), float) - c) * (k * .75 * sm(.52, .66, v) * sm(.25, .6, np.interp(v * 511, np.arange(512), streaks(77, 512, 14))))[..., None]; return Image.fromarray(np.clip(c, 0, 255).astype('uint8'))
+# ---------------------------------------------------------------- the crown
+def scalepic():
+    p = Paint(128, 128, (0, 1, 0, 1), (176, 174, 178))
+    for y, q in ((1.0, 0), (.5, .5), (0, 0), (-.5, .5)):
+        for x in (-1, 0, 1): p.disc(x + q + .5, y + .22, .54, .54, (92, 90, 100)); p.disc(x + q + .5, y + .34, .43, .43, (180, 178, 182)); p.disc(x + q + .45, y + .14, .24, .16, (214, 213, 217), blur=.06)
+    return p
+def gempic(d=False):      # u: how light the face is
+    p = Paint(256, 32, (0, 1, 0, 1)); a, b, c = ((14, 40, 130), (36, 92, 205), (120, 180, 250)) if d else ((20, 120, 215), (60, 185, 248), (214, 246, 255)); A = np.array([a, b, c], float); p.field(lambda x, y, im: np.stack([np.interp(x, [.1, .55, .95], A[:, i]) for i in range(3)], -1)); return p
+def silkpic():
+    u, v = np.meshgrid(np.linspace(0, 1, 256), np.linspace(0, 1, 256)); c = np.stack([np.interp(v, [0, .35, .7, 1], q) for q in ((120, 62, 30, 24), (205, 150, 88, 62), (250, 236, 200, 160))], -1); n = np.interp(u * 511, np.arange(512), streaks(3, 512, 26)); c = c * (1 - .28 * sm(.45, .3, n) * sm(0, .15, v))[..., None]; return Image.fromarray(np.clip(c, 0, 255).astype('uint8'))
+def clothpic():
+    u, v = np.meshgrid(np.linspace(0, 1, 512), np.linspace(0, 1, 128)); c = np.array((30, 68, 150), float) * np.ones(u.shape + (3,)); n = np.interp((u + .02 * v) * 511 % 511, np.arange(512), streaks(8, 512, 22)); c = c * (1 - .16 * sm(.5, .2, n))[..., None] * (1 - .25 * sm(.2, 0, v))[..., None]; c = c + (np.array((64, 118, 200)) - c) * (.25 * sm(.65, .95, n))[..., None]; return Image.fromarray(np.clip(c, 0, 255).astype('uint8'))
+
+def tailpic():
+    """The tail, u round it (.25 = the back), v along it: one zigzag of light like a V near the top."""
+    im = np.asarray(lockpic(40, light=(), blue=(.42, .85), lines=26, w=1024, edge=0)).astype(float); h, w = im.shape[:2]; u, v = np.meshgrid(np.linspace(0, 1, w), np.linspace(0, 1, h)); d = (u - .25) * 2; e = np.abs(d); s = streaks(91, 1024, 40)[(u * 1023).astype(int)]; b = .205 - .16 * np.minimum(e, .5) ** .9; saw = lambda k, o: np.abs((d * k + o) % 1 - .5) * 2
+    lo = b + .012 + .036 * saw(9, .5) * (.5 + .5 * saw(23, .2)); hi = b - .006 - .022 * saw(13, .1) * (.4 + .6 * s); k = sm(hi - .012, hi + .012, v) * sm(lo + .004, lo - .010, v) * sm(.52, .40, e) * (.25 + .75 * sm(.34, .52, streaks(92, 1024, 60)[(u * 1023).astype(int)])) * (1 - .55 * (saw(31, .3) > .86)); im = im + (np.array(INKL, float) - im) * (k * .78)[..., None]; return Image.fromarray(np.clip(im, 0, 255).astype('uint8'))

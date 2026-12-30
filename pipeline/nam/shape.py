@@ -54,10 +54,17 @@ def face():
     return P
 # ---------------------------------------------------------------- the skull under the hair, round the axis x = 0, y = YC
 YC = .42
-CAP = table([(3.02, .02, .42, .55), (2.99, .40, .02, .95), (2.90, .72, -.35, 1.25), (2.72, 1.05, -.72, 1.55), (2.45, 1.35, -1.14, 1.80), (2.10, 1.56, -1.38, 2.00), (1.70, 1.68, -1.52, 2.12), (1.30, 1.72, -1.55, 2.16), (.90, 1.68, -1.45, 2.12), (.50, 1.58, -1.18, 2.02), (.10, 1.42, -1.02, 1.84), (-.30, 1.18, -.8, 1.56), (-.65, .95, -.6, 1.28), (-1.0, .78, -.4, 1.08)])
+TOP = 3.05; CAP = table([(3.05, .02, .42, .55), (3.02, .40, -.02, .98), (2.94, .80, -.46, 1.28), (2.80, 1.08, -.80, 1.52), (2.60, 1.30, -1.02, 1.74), (2.30, 1.49, -1.22, 1.96), (2.00, 1.61, -1.42, 2.10), (1.70, 1.68, -1.52, 2.18), (1.30, 1.72, -1.55, 2.23), (.90, 1.68, -1.45, 2.20), (.50, 1.58, -1.18, 2.08), (.10, 1.42, -1.02, 1.86), (-.30, 1.22, -.8, 1.58), (-.65, 1.06, -.6, 1.34), (-1.0, .90, -.4, 1.20)])
+KNOT = V(0, 1.38, 2.80); HUB = V(0, .30, 1.0); _ax = nrm(KNOT - HUB); _au = V(1, 0, 0); _av = np.cross(_ax, _au)
+def comb(P): d = nrm(np.asarray(P) - HUB); return np.degrees(np.arctan2(d @ _au, d @ _av)) % 360, np.degrees(np.arccos(np.clip(d @ _ax, -1, 1)))      # round the foot of the tail, and away from it
+def clear(P, off):      # nothing sinks into the skull
+    P = np.array(P, float); z = np.clip(P[..., 2], -1, TOP - .001); w, yf, yb = np.moveaxis(CAP(z.ravel()).reshape(z.shape + (3,)), -1, 0); fr = P[..., 1] < YC; L = np.where(fr, YC - yf, yb - YC) + off; p = np.where(fr, 1.9, 2.1); g = (np.abs(P[..., 0]) / (w + off)) ** p + (np.abs(P[..., 1] - YC) / L) ** p; k = np.where((g < 1) & (P[..., 2] < TOP), np.maximum(g, .05) ** (-1 / p), 1); P[..., 0] *= k; P[..., 1] = YC + (P[..., 1] - YC) * k; return P
 def sup(t, z, tab, p=2.2, off=0., cy=None):
     """A section by height: table z -> half width, front, back. t: degrees from the front towards her left."""
     t, z = np.broadcast_arrays(np.radians(np.asarray(t, float)), np.asarray(z, float)); w, yf, yb = np.moveaxis(tab(z.ravel()).reshape(z.shape + (3,)), -1, 0); s, c = np.sin(t), np.cos(t); m = (yf + yb) / 2 if cy is None else cy; e = 2 / p; L = np.where(c > 0, m - yf, yb - m) + off; return np.stack([(w + off) * np.sign(s) * np.abs(s) ** e, m - L * np.sign(c) * np.abs(c) ** e, z], -1)
 def cap(phi, z, off=0.): f = np.cos(np.radians(np.asarray(phi, float))); return np.where((f > 0)[..., None], sup(phi, z, CAP, 1.9, off, YC), sup(phi, z, CAP, 2.1, off, YC))
-_EA = spline(np.array([(a, b) for a, b in zip([0, 20, 40, 52, 60, 66, 72, 78, 90, 100, 108, 114, 122, 135, 150, 180], [1.66, 1.62, 1.42, 1.15, .82, .50, .25, .10, -.05, -.12, -.22, -.36, -.62, -.86, -.97, -1.0])], float), 300); EDGE = lambda phi: np.interp(np.abs((np.asarray(phi, float) + 180) % 360 - 180), _EA[:, 0], _EA[:, 1])
+_EA = spline(np.array([(a, b) for a, b in zip([0, 20, 40, 52, 60, 66, 72, 78, 90, 100, 108, 114, 122, 135, 150, 180], [1.66, 1.62, 1.42, 1.15, .82, .50, .25, .10, -.05, -.26, -.52, -.68, -.84, -.96, -1.02, -1.04])], float), 300); EDGE = lambda phi: np.interp(np.abs((np.asarray(phi, float) + 180) % 360 - 180), _EA[:, 0], _EA[:, 1])
 EARIN = lambda phi, z: -.30 * np.exp(-((np.abs(np.asarray(phi, float)) - 96) / 19) ** 4) * sm(.90, .58, z)      # the hair lies flat behind the ear
+
+def onto(P, off):      # laid on the skull, wherever it was
+    P = np.array(P, float); w, yf, yb = np.moveaxis(CAP(np.clip(P[..., 2], -1, TOP - .001).ravel()).reshape(P.shape), -1, 0); fr = P[..., 1] < YC; L = np.where(fr, YC - yf, yb - YC) + off; p = np.where(fr, 1.9, 2.1); k = ((np.abs(P[..., 0]) / (w + off)) ** p + (np.abs(P[..., 1] - YC) / L) ** p) ** (-1 / p); P[..., 0] *= k; P[..., 1] = YC + (P[..., 1] - YC) * k; return P

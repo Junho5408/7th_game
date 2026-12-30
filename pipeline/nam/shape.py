@@ -15,6 +15,8 @@ JAWZ = [(-1.25, -1.485), (-1.0, -1.470), (-.76, -1.405), (-.47, -1.30), (-.23, -
 NU = 141
 # half the width of the face from the front, by height (frames 211 to 214)
 WIDE = [(.45, 1.322), (.30, 1.328), (.10, 1.296), (0, 1.270), (-.10, 1.243), (-.25, 1.203), (-.40, 1.158), (-.53, 1.107), (-.67, 1.042), (-.80, .965), (-.94, .853), (-1.08, .708), (-1.22, .535), (-1.36, .335), (-1.50, .10)]
+FORE = [(.60, 0), (.72, .008), (.82, .030), (.92, .055), (1.02, .078), (1.20, .118), (1.40, .158), (1.60, .195), (1.95, .22)]      # how far the forehead comes forward in the middle, by height
+BROWSIDE = [(.38, 0), (.50, .055), (.62, .125), (.74, .152), (.80, .162), (1.00, .165), (1.20, .172), (1.40, .185), (1.60, .20), (1.95, .22)]      # and over the outer half of the brow
 def face():
     """Rows of points from the chin to the brow, each from her right to her left. Every row runs on past the lady's, back to the ear, and stops at the edge of the jaw."""
     from scipy.interpolate import CubicSpline; nz = np.array(NOSE); nw = np.array(NOSW); jz = np.array(JAWZ); c = LADY.shape[1] // 2; w = np.linspace(0, 1, NU // 2 + 1); w = .55 * w + .45 * w ** 1.6; O = []
@@ -43,10 +45,16 @@ def face():
     # the eye stands on a wall that is nearly upright, so that the iris keeps its shape when she turns
     from scipy.interpolate import LinearNDInterpolator; f = P[..., 1] < -.3; S = LinearNDInterpolator(P[f][:, [0, 2]], P[f][:, 1]); X, Z = P[..., 0], P[..., 2]; ax = np.abs(X); w = .8 * sm(-.24, -.02, Z) * sm(.58, .40, Z) * sm(.34, .50, ax) * sm(1.16, 1.0, ax); g = w > 0; P[g, 1] += w[g] * ((S(X[g], 0 * Z[g] + .18) + S(X[g], 0 * Z[g] + .34)) / 2 - .030 - P[g, 1])
     for _ in range(2): P[1:-1, :NU // 2 - 25] = (P[:-2, :NU // 2 - 25] + 2 * P[1:-1, :NU // 2 - 25] + P[2:, :NU // 2 - 25]) / 4; P[1:-1, NU // 2 + 26:] = (P[:-2, NU // 2 + 26:] + 2 * P[1:-1, NU // 2 + 26:] + P[2:, NU // 2 + 26:]) / 4
+    # the lady's forehead falls back early; this one stands upright to the hairline and turns the corner over the brow (read off the turntable, 33 to 90 degrees)
+    n = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)); n *= np.sign(-n[..., 1].mean()); phi = np.degrees(np.arctan2(np.abs(n[..., 0]), np.maximum(-n[..., 1], 1e-3)))
+    for _ in range(12): phi[1:-1] = (phi[:-2] + 2 * phi[1:-1] + phi[2:]) / 4; phi[:, 1:-1] = (phi[:, :-2] + 2 * phi[:, 1:-1] + phi[:, 2:]) / 4
+    z = P[..., 2]; f = lambda t: mono(z.ravel(), *map(list, zip(*t))).reshape(z.shape); k = sm(.02, .86, np.abs(P[..., 0])); d = (f(FORE) * (1 - k) + f(BROWSIDE) * k * (1 - .45 * sm(58, 88, phi))) * (.5 + .5 * sm(.2, -.4, P[..., 1])); r = np.radians(phi)
+    for _ in range(10): d[1:-1] = (d[:-2] + 2 * d[1:-1] + d[2:]) / 4
+    P[..., 0] += d * np.sin(r) * np.sign(P[..., 0]); P[..., 1] -= d * np.cos(r)
     return P
 # ---------------------------------------------------------------- the skull under the hair, round the axis x = 0, y = YC
 YC = .42
-CAP = table([(3.02, .02, .42, .55), (2.99, .40, .02, .95), (2.90, .72, -.35, 1.25), (2.72, 1.05, -.72, 1.55), (2.45, 1.35, -1.02, 1.80), (2.10, 1.56, -1.24, 2.00), (1.70, 1.68, -1.36, 2.12), (1.30, 1.72, -1.38, 2.16), (.90, 1.68, -1.30, 2.12), (.50, 1.58, -1.18, 2.02), (.10, 1.42, -1.02, 1.84), (-.30, 1.18, -.8, 1.56), (-.65, .95, -.6, 1.28), (-1.0, .78, -.4, 1.08)])
+CAP = table([(3.02, .02, .42, .55), (2.99, .40, .02, .95), (2.90, .72, -.35, 1.25), (2.72, 1.05, -.72, 1.55), (2.45, 1.35, -1.14, 1.80), (2.10, 1.56, -1.38, 2.00), (1.70, 1.68, -1.52, 2.12), (1.30, 1.72, -1.55, 2.16), (.90, 1.68, -1.45, 2.12), (.50, 1.58, -1.18, 2.02), (.10, 1.42, -1.02, 1.84), (-.30, 1.18, -.8, 1.56), (-.65, .95, -.6, 1.28), (-1.0, .78, -.4, 1.08)])
 def sup(t, z, tab, p=2.2, off=0., cy=None):
     """A section by height: table z -> half width, front, back. t: degrees from the front towards her left."""
     t, z = np.broadcast_arrays(np.radians(np.asarray(t, float)), np.asarray(z, float)); w, yf, yb = np.moveaxis(tab(z.ravel()).reshape(z.shape + (3,)), -1, 0); s, c = np.sin(t), np.cos(t); m = (yf + yb) / 2 if cy is None else cy; e = 2 / p; L = np.where(c > 0, m - yf, yb - m) + off; return np.stack([(w + off) * np.sign(s) * np.abs(s) ** e, m - L * np.sign(c) * np.abs(c) ** e, z], -1)

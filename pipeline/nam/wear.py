@@ -7,10 +7,10 @@ def stitch(p, L, w, c=SIL, d=SILD, sh=.35):      # raised silver thread: its sha
 def tendril(p, T, a, c, r, a0, turns, sg=1, w=.12, col=SIL, d=SILD):      # a thread that leaves the cloud at `a` and rolls up round `c`
     S_ = spiral(c[0], c[1], r, a0, turns, sg, 34); t = np.radians(a0); tg = np.array([-math.sin(t), math.cos(t)]) * sg; L = np.linalg.norm(S_[0] - np.array(a, float)); H_ = np.linspace(0, 1, 16)[:-1, None]; q = (1 - H_) ** 2 * np.array(a, float) + 2 * H_ * (1 - H_) * (S_[0] - tg * L * .5) + H_ ** 2 * S_[0]; stitch(p, T(np.vstack([q, S_])), [w * .35, w, w * 1.05, w * .8, w * .55, w * .30], col, d)
 def cloudwork(p, s=1., ox=0., oy=0., fx=1):      # the big cloud in the corner of the skirt, in units; s: size
-    T = lambda L: [(ox + fx * x * s, oy + y * s) for x, y in L]; W = lambda *w: [v * s for v in w]; R_ = lambda *a, w=.12: tendril(p, T, *a, w=w * s)
+    T = lambda L: [(ox + fx * x * s, oy + y * s) for x, y in L]; W = lambda *w: [v * s * .68 for v in w]; R_ = lambda *a, w=.12: tendril(p, T, *a, w=w * s * .70, d=(128, 150, 206))
     p.poly(T([(0, 0), (.02, 1.2), (.35, 1.72), (.80, 1.86), (1.15, 1.70), (1.6, 1.5), (2.3, 1.25), (3.1, .85), (2.6, .50), (1.7, .30), (.8, .10)]), (74, 130, 228), 3, alpha=.6)
-    stitch(p, T([(.03, .03), (.9, .16), (1.7, .38), (2.35, .74), (3.0, 1.02), (3.7, 1.02)]), W(.08, .17, .17, .15, .10, .02)); stitch(p, T([(.05, .04), (.04, .7), (.14, 1.25), (.45, 1.64), (.85, 1.74), (1.15, 1.55), (1.22, 1.28)]), W(.10, .14, .17, .17, .15, .11, .05))
-    R_((1.02, 1.66), (1.62, 2.0), .42, 215, 1.45, -1, w=.17); R_((1.95, 1.70), (2.55, 2.12), .38, 215, 1.4, -1, w=.15); R_((2.7, 1.72), (3.22, 1.72), .24, 200, 1.3, -1, w=.10); stitch(p, T([(1.18, 1.40), (1.6, 1.24), (2.1, 1.42), (2.6, 1.42), (3.2, 1.28), (3.8, 1.42)]), W(.04, .12, .13, .11, .08, .02))
+    stitch(p, T([(.03, .03), (.9, .16), (1.7, .38), (2.35, .74), (3.0, 1.02), (3.7, 1.02)]), W(.08, .17, .17, .15, .10, .02), SIL, (128, 150, 206)); stitch(p, T([(.05, .04), (.04, .7), (.14, 1.25), (.45, 1.64), (.85, 1.74), (1.15, 1.55), (1.22, 1.28)]), W(.10, .14, .17, .17, .15, .11, .05), SIL, (128, 150, 206))
+    R_((1.02, 1.66), (1.62, 2.0), .42, 215, 1.45, -1, w=.17); R_((1.95, 1.70), (2.55, 2.12), .38, 215, 1.4, -1, w=.15); R_((2.7, 1.72), (3.22, 1.72), .24, 200, 1.3, -1, w=.10); stitch(p, T([(1.18, 1.40), (1.6, 1.24), (2.1, 1.42), (2.6, 1.42), (3.2, 1.28), (3.8, 1.42)]), W(.04, .12, .13, .11, .08, .02), SIL, (128, 150, 206))
     R_((.10, .95), (.52, 1.22), .24, 180, 1.3, -1); R_((.62, 1.60), (.92, 1.18), .22, 60, 1.3, 1, w=.10); R_((.06, .42), (.42, .62), .21, 190, 1.35, -1); R_((.60, .14), (.98, .60), .24, 270, 1.3, 1); R_((1.35, .30), (1.62, .72), .20, 270, 1.25, 1, w=.10); R_((2.0, .56), (2.2, .98), .15, 270, 1.2, 1, w=.08); R_((.98, .84), (1.36, 1.02), .13, 200, 1.2, -1, w=.07)
 def lace(p, h=1., ox=0., oy=0., fx=1, w=1.):      # the thinner clouds that climb the open edge
     T = lambda L: [(ox + fx * x * w, oy + y * h) for x, y in L]; C1, C2 = (198, 202, 215), (150, 166, 206); R_ = lambda *a, w=.05: tendril(p, T, *a, w=w, col=C1, d=C2); p.poly(T([(0, -2.2), (0, 3.6), (.10, 2.6), (.30, 1.5), (.95, .55), (.55, .05), (.26, -.9)]), (228, 236, 250), 3, blur=.10, alpha=.40)
@@ -48,7 +48,7 @@ def robe():
     for s in (1, -1):
         for a, b, c in (((100 * s, -3.4), (112 * s, -4.0), (104 * s, -4.6)), ((128 * s, -2.8), (138 * s, -3.8), (128 * s, -4.4))): p.pen([a, b, c], [.01, .12, .01], (214, 214, 228), blur=.06, alpha=.8)
     p.field(f); Tx = lambda L: [(float(np.interp(x, torso(np.linspace(-88, 88, 177), np.full(177, z))[:, 0], np.linspace(-88, 88, 177))), z) for x, z in L]
-    B_ = spline(np.array(SILV), 200); d_ = np.gradient(B_, axis=0); d_ = np.c_[d_[:, 1], -d_[:, 0]] / np.linalg.norm(d_, axis=1)[:, None]; at = lambda A, k: np.stack([np.interp(k, np.linspace(0, 1, 200), A[:, i]) for i in range(2)], -1); on = lambda k, off: at(B_, k) + at(d_, k) * np.reshape(off, (-1, 1)); C1, C2 = (170, 188, 228), (70, 92, 160)      # a spray of clouds along the border
+    B_ = spline(np.array(SILV), 200); d_ = np.gradient(B_, axis=0); d_ = np.c_[d_[:, 1], -d_[:, 0]] / np.linalg.norm(d_, axis=1)[:, None]; at = lambda A, k: np.stack([np.interp(k, np.linspace(0, 1, 200), A[:, i]) for i in range(2)], -1); on = lambda k, off: at(B_, k) + at(d_, k) * np.reshape(off, (-1, 1)); C1, C2 = (158, 166, 196), (60, 78, 140)      # a spray of clouds along the border
     k = np.linspace(.34, .93, 30); p.pen(Tx(on(k, .26 + .05 * np.sin(k * 40))), [.006, .018, .022, .018, .006], C1, 0); k = np.linspace(.42, .80, 24); p.pen(Tx(on(k, .40 + .05 * np.sin(k * 34 + 2))), [.004, .014, .004], C1, 0)
     for k, off, r, a, t, g in ((.80, .44, .20, 200, 1.5, -1), (.88, .50, .18, 200, 1.4, -1), (.73, .50, .16, 60, 1.4, 1), (.84, .74, .15, 180, 1.4, -1), (.66, .42, .11, 200, 1.3, -1), (.92, .28, .10, 40, 1.2, 1), (.76, .74, .10, 20, 1.2, 1), (.56, .36, .08, 200, 1.2, -1)): x, z = on(np.array([k]), off)[0]; stitch(p, Tx(spiral(x, z, r, a, t, g)), [.012, .034, .028, .012], C1, C2)
     for s in (1, -1):
@@ -89,7 +89,8 @@ def cape(low=False):
     for L in ([(.10, .95), (.35, .70), (.62, .50)], [(.20, .98), (.5, .80), (.85, .66)], [(.08, .80), (.28, .55), (.40, .40)]): p.pen(L, [.002, .005, .002], (40, 92, 200), alpha=.75)
     if not low:
         for x, y, r in ((.93, .06, .035), (.86, .12, .040), (.94, .18, .030), (.80, .05, .030), (.72, .10, .03), (.90, .26, .025)): p.pen(spiral(x, y, r, 200, 1.4, -1), [.002, .004, .002], (170, 210, 244), 0, alpha=.7)
-    p.pen([(-.1, .012), (1.1, .012)], .006, (220, 236, 248), 0); return p
+    if not low: p.pen([(-.1, .012), (1.1, .012)], .006, (220, 236, 248), 0)
+    return p
 def boot():
     """White leather with silver trim. x round (.25 is the front), y: height, 0 at the sole."""
     p = Paint(1024, 1536, (0, 1, -31, -22.2), (243, 243, 248)); S1, S2 = (186, 188, 198), (138, 141, 158); D = (214, 214, 228)

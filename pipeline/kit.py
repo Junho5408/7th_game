@@ -268,7 +268,12 @@ class Paint:
     def p(s, P): P = np.asarray(P, float).reshape(-1, 2); return [tuple(q) for q in np.c_[(P[:, 0] - s.box[0]) * s.kx, (s.box[3] - P[:, 1]) * s.ky]]
     def layer(s, fn, blur=0, alpha=1., mode=None, mask=None):
         """fn draws on a mask; colour via mode=(r, g, b)."""
-        L = Image.new('L', s.im.size, 0); fn(ImageDraw.Draw(L)); 
+        if not blur and mask is None and alpha >= 1:      # a plain shape goes straight on the picture
+            D = ImageDraw.Draw(s.im); c = tuple(int(v) for v in mode); fn(type('Ink', (), dict(ellipse=lambda _, b, fill: D.ellipse(b, fill=c), polygon=lambda _, b, fill: D.polygon(b, fill=c)))()); return
+        L = Image.new('L', s.im.size, 0); fn(ImageDraw.Draw(L)); bb = L.getbbox()
+        if bb is None: return
+        if mask is None:      # only the part that is touched
+            g = int(blur * s.ky * 3.2) + 2; bb = (max(0, bb[0] - g), max(0, bb[1] - g), min(L.width, bb[2] + g), min(L.height, bb[3] + g)); L = L.crop(bb); L = L.filter(ImageFilter.GaussianBlur(blur * s.ky)) if blur else L; L = L.point(lambda v: int(v * alpha)) if alpha < 1 else L; s.im.paste(Image.new('RGB', L.size, tuple(int(v) for v in mode)), bb[:2], L); return
         if blur: L = L.filter(ImageFilter.GaussianBlur(blur * s.ky))
         if mask is not None: L = Image.fromarray((np.asarray(L).astype(float) * np.asarray(mask) / 255).astype('uint8'))
         if alpha < 1: L = L.point(lambda v: int(v * alpha))

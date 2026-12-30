@@ -20,16 +20,16 @@ def comb(P):
     """Combed towards the knot: (angle round the knot's axis, angle away from it), degrees."""
     d = nrm(np.asarray(P) - V(0, .35, .70)); return np.degrees(np.arctan2(d @ _b, d @ _a)), np.degrees(np.arccos(np.clip(d @ AX, -1, 1)))
 EDGE = lambda phi: _edge(phi) - .35 * sm(-40, -52, phi_ := (np.asarray(phi, float) + 180) % 360 - 180) * sm(-74, -66, phi_)      # lower at her right temple, under the sweep
-_edge = lambda phi: np.interp(np.abs((np.asarray(phi, float) + 180) % 360 - 180), [0, 30, 48, 58, 66, 75, 78, 81, 86, 95, 101, 104, 107, 112, 118, 132, 180], [1.52, 1.50, 1.05, .30, -.10, -.20, .02, .44, .60, .60, .44, .16, -.20, -.48, -.68, -.86, -.98])
+_edge = lambda phi: np.interp(np.abs((np.asarray(phi, float) + 180) % 360 - 180), [0, 30, 48, 58, 66, 75, 78, 81, 86, 95, 100, 104, 109, 115, 122, 134, 150, 180], [1.52, 1.50, 1.05, .30, -.10, -.20, .02, .44, .60, .60, .44, .18, -.08, -.32, -.54, -.78, -.94, -.98])
 # ---------------------------------------------------------------- torso, skirt
 TT = table([(-1.70, .98, -.10, 1.40), (-1.95, 1.18, -.36, 1.54), (-2.25, 1.62, -.62, 1.68), (-2.55, 2.12, -.82, 1.80), (-2.9, 2.36, -1.05, 1.88), (-3.5, 2.34, -1.46, 1.92), (-4.2, 2.28, -1.84, 1.90), (-4.9, 2.20, -2.00, 1.82), (-5.5, 2.06, -1.98, 1.66), (-6.1, 1.90, -1.94, 1.50), (-7, 1.78, -1.93, 1.36), (-8.3, 1.86, -1.93, 1.42)])
 torso = lambda t, z, off=0.: sup(t, z, TT, 2.3, off)
 SK = table([(-7.9, 1.84, -1.90, 1.42), (-8.3, 1.98, -1.90, 1.55), (-8.96, 2.30, -1.90, 1.82), (-11.1, 3.05, -1.88, 2.45), (-13.3, 3.62, -1.80, 2.90), (-16, 4.10, -1.70, 3.32), (-20, 4.78, -1.60, 3.84), (-23.6, 5.40, -1.50, 4.35), (-24.8, 5.60, -1.46, 4.50)])
 def skirt(t, z, off=0.):
-    q = sup(t, z, SK, 2.05, 0); a = np.radians(np.asarray(t, float)); k = sm(-9.5, -21, z); f = np.cos(a * 13 + .9 * np.sin(a * 4)) * .055 * k * sm(60, 100, np.abs((np.asarray(t, float) + 180) % 360 - 180)); c = np.stack([0 * q[..., 0], np.full(q[..., 1].shape, .9), q[..., 2]], -1); d = q - c; r = np.linalg.norm(d, axis=-1, keepdims=True); return c + d * (1 + np.asarray(f)[..., None] + np.asarray(off)[..., None] / r)
+    q = sup(t, z, SK, 2.05, 0); a = np.radians(np.asarray(t, float)); k = sm(-9.5, -21, z); f = np.cos(a * 13 + .9 * np.sin(a * 4)) * .026 * k * sm(60, 100, np.abs((np.asarray(t, float) + 180) % 360 - 180)); c = np.stack([0 * q[..., 0], np.full(q[..., 1].shape, .9), q[..., 2]], -1); d = q - c; r = np.linalg.norm(d, axis=-1, keepdims=True); return c + d * (1 + np.asarray(f)[..., None] + np.asarray(off)[..., None] / r)
 XE = lambda z: np.interp(-np.asarray(z, float), [7.9, 8.5, 10.2, 12.4, 14.6, 19, 24.6], [.86, .97, 1.18, 1.58, 1.90, 2.48, 3.12])
 _g = np.linspace(2, 90, 353)
 def edge_deg(z):
     """Degrees of the open front edge at height z."""
     return np.array([np.interp(XE(q), skirt(_g, np.full(353, q))[:, 0], _g) for q in np.atleast_1d(z)])
-HEM = lambda t: np.interp(np.abs((np.asarray(t, float) + 180) % 360 - 180), [30, 60, 90, 130, 180], [-24.5, -24.2, -23.7, -23.6, -23.8])
+HEM = lambda t: np.interp(np.abs((np.asarray(t, float) + 180) % 360 - 180), [30, 60, 90, 130, 180], [-24.5, -24.2, -23.8, -23.95, -24.15])

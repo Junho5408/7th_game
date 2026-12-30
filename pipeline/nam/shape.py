@@ -68,3 +68,16 @@ EARIN = lambda phi, z: -.30 * np.exp(-((np.abs(np.asarray(phi, float)) - 96) / 1
 
 def onto(P, off):      # laid on the skull, wherever it was
     P = np.array(P, float); w, yf, yb = np.moveaxis(CAP(np.clip(P[..., 2], -1, TOP - .001).ravel()).reshape(P.shape), -1, 0); fr = P[..., 1] < YC; L = np.where(fr, YC - yf, yb - YC) + off; p = np.where(fr, 1.9, 2.1); k = ((np.abs(P[..., 0]) / (w + off)) ** p + (np.abs(P[..., 1] - YC) / L) ** p) ** (-1 / p); P[..., 0] *= k; P[..., 1] = YC + (P[..., 1] - YC) * k; return P
+# ---------------------------------------------------------------- the body: her sheet (55 px a unit), front, her left side, back
+bx = lambda px: (np.asarray(px, float) - 487) / 55; bz = lambda py: (308 - np.asarray(py, float)) / 55; by = lambda px: (np.asarray(px, float) - 523) / 55; bb = lambda px: -(np.asarray(px, float) - 520) / 55
+TT = table([(-1.70, .98, -.10, 1.36), (-1.95, 1.18, -.28, 1.50), (-2.25, 1.62, -.50, 1.62), (-2.55, 2.02, -.70, 1.72), (-2.9, 2.22, -.94, 1.80), (-3.5, 2.27, -1.40, 1.84), (-4.2, 2.28, -1.92, 1.84), (-4.9, 2.26, -2.20, 1.76), (-5.5, 2.16, -2.22, 1.64), (-6.2, 1.98, -2.10, 1.50), (-7, 1.88, -2.02, 1.42), (-8.0, 1.92, -2.04, 1.46), (-9.0, 2.05, -2.08, 1.58)])
+torso = lambda t, z, off=0.: sup(t, z, TT, 2.3, off)
+def outside(P, off=.06):      # nothing worn sinks into her
+    P = np.array(P, float); z = np.clip(P[..., 2], -9, -1.7); w, yf, yb = np.moveaxis(TT(z.ravel()).reshape(z.shape + (3,)), -1, 0); m = (yf + yb) / 2; L = (yb - yf) / 2 + off; g = (np.abs(P[..., 0]) / (w + off)) ** 2.3 + (np.abs(P[..., 1] - m) / L) ** 2.3; k = np.where(g < 1, np.maximum(g, .02) ** (-1 / 2.3), 1); P[..., 0] *= k; P[..., 1] = m + (P[..., 1] - m) * k; return P
+SK = table([(-8.5, 2.04, -2.12, 1.58), (-9.0, 2.20, -2.16, 1.72), (-11, 2.92, -2.28, 2.20), (-13.5, 3.62, -2.42, 2.75), (-16, 4.25, -2.55, 3.30), (-20, 5.22, -2.70, 4.10), (-24, 6.20, -2.80, 4.85), (-28.4, 7.1, -2.90, 5.6)])
+def skirt(t, z, off=0., fold=1.):
+    q = sup(t, z, SK, 2.05, 0); a = np.radians(np.asarray(t, float)); k = sm(-10, -23, z); f = np.cos(a * 11 + .9 * np.sin(a * 4)) * .032 * k * fold * sm(25, 70, np.abs((np.asarray(t, float) + 180) % 360 - 180)); c = np.stack([0 * q[..., 0], np.full(q[..., 1].shape, .7), q[..., 2]], -1); d = q - c; r = np.linalg.norm(d, axis=-1, keepdims=True); return c + d * (1 + np.asarray(f)[..., None] + np.asarray(off)[..., None] / r)
+_tf, _ts = np.linspace(-90, 90, 361), np.linspace(0, 180, 361)
+def at_x(x, z): return np.array([np.interp(a, skirt(_tf, np.full(361, b), 0, 0)[:, 0], _tf) for a, b in zip(np.atleast_1d(x), np.atleast_1d(z))])      # the angle of a front-view point
+def at_y(y, z): return np.array([np.interp(a, skirt(_ts, np.full(361, b), 0, 0)[:, 1], _ts) for a, b in zip(np.atleast_1d(y), np.atleast_1d(z))])      # of a point seen from her left
+def at_b(x, z): return np.array([np.interp(-a, -skirt(_ts[180:], np.full(181, b), 0, 0)[:, 0], _ts[180:]) for a, b in zip(np.atleast_1d(x), np.atleast_1d(z))])      # of a point seen from behind

@@ -1,11 +1,11 @@
 """The Namgung swordswoman (an original character). Her face starts from the white-hat lady's; the changes were read off her own turntable, see shape.py."""
 import sys, os, hashlib, inspect, pickle; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(HERE)]
-from shape import *; import paint as A
-OUT = os.environ.get('OUT', HERE + '/out'); os.makedirs(OUT, exist_ok=True); _pre = open(A.__file__).read(); _pre = _pre[:_pre.index('def face(')]
+from shape import *; import paint as A, wear as B, hand; PA, PB = A, B
+OUT = os.environ.get('OUT', HERE + '/out'); os.makedirs(OUT, exist_ok=True); _pre = open(A.__file__).read(); _pre = _pre[:_pre.index('def face(')]; _prw = open(B.__file__).read(); _prw = _prw[:_prw.index('def panel(')]
 def cached(n, *a, **k):
     """Pictures are only painted again when their code or their input changes."""
-    f = f'{OUT}/{n}_{hashlib.md5((_pre + inspect.getsource(getattr(A, n)) + repr((a, k))).encode()).hexdigest()[:8]}.pkl'
-    if not os.path.exists(f): p = getattr(A, n)(*a, **k); pickle.dump(p.done() if isinstance(p, Paint) else p, open(f, 'wb'))
+    A_, pre = (PA, _pre) if hasattr(PA, n) else (PB, _prw); f = f'{OUT}/{n}_{hashlib.md5((pre + inspect.getsource(getattr(A_, n)) + repr((a, k))).encode()).hexdigest()[:8]}.pkl'
+    if not os.path.exists(f): p = getattr(A_, n)(*a, **k); pickle.dump(p.done() if isinstance(p, Paint) else p, open(f, 'wb'))
     return pickle.load(open(f, 'rb'))
 C = Character(); R = C.rig; W = C.w; FLOOR = -31.
 R.bone('root', (0, 0, FLOOR), (0, 1, FLOOR)); R.bone('hips', (0, .1, -9.8), (0, .05, -7.9), 'root'); R.bone('spine', (0, .05, -7.9), (0, .15, -6.0), 'hips'); R.bone('chest', (0, .15, -6.0), (0, .55, -2.4), 'spine'); R.bone('neck', (0, .55, -2.4), (0, .45, -1.25), 'chest'); R.bone('head', (0, .45, -1.2), (0, .35, 2.6), 'neck')
@@ -21,5 +21,12 @@ sv = dict(thr=.36, soft=.50, cast=.1); C.mat('Silver', (206, 204, 206), (86, 84,
 gm = dict(shade=(214, 220, 236), thr=-.2, cast=0); C.mat('Gem', tex=cached('gempic'), **gm); C.mat('GemD', tex=cached('gempic', True), spec=((220, 235, 255), .95), **gm); C.mat('GemS', (84, 170, 236), (60, 136, 214), cast=0); C.mat('Enamel', (44, 70, 150), (32, 48, 112), spec=((200, 220, 255), .95), cast=0); C.mat('Cord', (40, 90, 200), (28, 60, 150), cast=0); C.mat('Silk', shade=(196, 200, 224), tex=cached('silkpic'), cast=0); C.mat('Cloth', shade=(170, 176, 208), tex=cached('clothpic'), cast=.1)
 exec(open(HERE + '/hair.py').read())
 exec(open(HERE + '/crown.py').read())
+exec(open(HERE + '/body.py').read())
+exec(open(HERE + '/robe.py').read())
 C.extras['warm'] = 0; C.extras['far'] = 0
-if __name__ == '__main__': C.glb(OUT + '/nam.glb')
+if __name__ == '__main__':
+    C.glb(OUT + '/nam.glb')
+    if '--sizes' in sys.argv:      # which parts are heavy
+        import re; from collections import Counter; c = Counter()
+        for q in C.parts: c[re.sub(r'[-\d]+.*', '', q['name'])] += len(q['T'])
+        print(c.most_common(45))

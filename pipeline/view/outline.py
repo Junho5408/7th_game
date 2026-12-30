@@ -6,13 +6,14 @@ HERE = os.path.dirname(os.path.abspath(__file__)); glb, out, D, L = sys.argv[1:5
 x0, zc, h = map(float, box.split(',')); W = 600; K = W / h; L = [(int(a.split(':')[0]), float(a.split(':')[1])) for a in L.split()]
 os.environ['BG'] = 'aaaaae'; subprocess.run(['node', HERE + '/shoot.cjs', glb, out + '.r.png', str(W), str(W), *[f'az={a},x={x0},y={AY},z={zc},h={h}' for _, a in L]], check=True); R = cv2.imread(out + '.r.png'); os.remove(out + '.r.png')
 def skin(a):      # warm and bright
-    q = cv2.cvtColor(cv2.GaussianBlur(a, (0, 0), 1.6), cv2.COLOR_BGR2LAB).astype(int); m = ((q[..., 0] > 150) & (q[..., 1] > 133) & (q[..., 2] > 136) & (q[..., 2] < 168)).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9))); return big(m)
+    q = cv2.cvtColor(cv2.GaussianBlur(a, (0, 0), 1.6), cv2.COLOR_BGR2LAB).astype(int); m = ((q[..., 0] > 150) & (q[..., 1] > 130) & (q[..., 2] > 132) & (q[..., 2] < 168)).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9))); return big(m)
 def big(m, k=700):
     n, l, s, _ = cv2.connectedComponentsWithStats(m); o = np.zeros_like(m)
     for i in range(1, n):
         if s[i, 4] > k: o[l == i] = 1
     return o
-def body(a, bg): return big(cv2.morphologyEx((np.abs(cv2.GaussianBlur(a, (0, 0), 1.2).astype(int) - bg).max(2) > 20).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3))), 3000)
+def body(a, bg): return big(cv2.morphologyEx((np.abs(cv2.GaussianBlur(a, (0, 0), 1.2).astype(int) - bg).max(2) > TH).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3))), 3000)
+TH = int(os.environ.get('TH', 20))      # lower it for white clothes on a light backdrop
 def edge(m): return cv2.findContours(m, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)[0]
 T = []
 for i, (f, a) in enumerate(L):

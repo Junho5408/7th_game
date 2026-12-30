@@ -70,3 +70,16 @@ export class Pane {
         o = mix(o, vec4(1.), pow(wash, 1.8)) + vec4(pow(vec3(wash), vec3(2.6, 1.5, 1.1)) * vec3(.9, .97, 1.) * (1. - pow(wash, 1.8)), 0.) * (1. - o.a); gl_FragColor = o; }`, { depthTest: false }), 30); this.m.visible = true; this.u = this.m.material.uniforms;
   }
 }
+
+// the light that goes with her on the stage: what shines bleeds, the blade carries a glow, and light comes up out of the floor
+export class Aura {
+  constructor(scene) { this.bloom = new Bloom(); this.halo = new Halo(scene, 3); this.core = new Halo(scene, 5); this.edge = new Edge(scene); this.shafts = new Shafts(scene, 120); this.L = []; this.k = 0; this.t = 0; }
+  // one point of light out of the floor: when it comes, how long it stands
+  rise(x, z, w, h, life = .7, wait = 0, lean = 0, point = 1) { if (this.L.length < 110) this.L.push({ x, z, w, h, life, l: -wait, lean, point }); }
+  // a torn line of them, one after another
+  row(p, dir, from, to, n, h, life, run) { const s = V(-dir.z, 0, dir.x); for (let i = 0; i < n; i++) { const u = (i + Math.random()) / n, d = from + (to - from) * u, o = (Math.random() * 2 - 1) * (1.2 + 3 * u); this.rise(p.x + dir.x * d + s.x * o, p.z + dir.z * d + s.z * o, .5 + .8 * Math.random(), h * (.45 + .75 * Math.random()) * (1 - .35 * u), life * (.7 + .5 * Math.random()), u * run, (Math.random() - .5) * .5); } }
+  clear() { this.L = []; this.k = 0; this.halo.m.visible = this.core.m.visible = this.edge.m.visible = this.shafts.m.visible = false; }
+  start(dt, want) { this.t += dt; this.k += (want - this.k) * (1 - Math.exp(-(want > this.k ? 22 : 5) * dt)); if (this.k < .01) this.k = 0; this.halo.m.visible = this.core.m.visible = this.edge.m.visible = false; const s = this.shafts; s.start(); this.L = this.L.filter(q => (q.l += dt) < q.life); for (const q of this.L) if (q.l > 0) { const u = q.l / q.life, up = 1 - (1 - Math.min(1, u * 5)) ** 3, out = 1 - Math.max(0, (u - .35) / .65) ** 1.5; s.add(q.x, 0, q.z, q.w * (.4 + .6 * out), q.h * up * (.55 + .45 * out), out, q.point, q.lean); } }
+  end() { this.shafts.end(this.t); }
+  draw(r) { if (this.k > 0) this.bloom.draw(r, this.k); }
+}

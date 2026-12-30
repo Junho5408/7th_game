@@ -1,5 +1,7 @@
 # 새 캐릭터 만드는 순서
 
+처음 작업하는 AI는 모델링과 스킬 모션의 큰 순서를 정리한 [AI_GUIDE.md](AI_GUIDE.md)를 먼저 읽습니다.
+
 레퍼런스(턴어라운드 시트 + 영상)를 받으면 이 순서대로 만듭니다. 목표는 언제나 하나, **레퍼런스와 똑같아 보이는 것**입니다.
 기준 수준은 이미 만든 두 캐릭터(`rabbit`, `lady`)이고, 새 캐릭터는 `lady` 폴더를 복사해서 시작합니다.
 
@@ -69,7 +71,7 @@ export THREE_DIR=/tmp/work/web/node_modules/three
 cd pipeline/lady && OUT=/tmp/work/out /tmp/work/v/bin/python build.py --still
 ```
 
-- `--still`은 동작을 빼고 빠르게(약 10초), 빼면 동작까지(약 17초), `--blend`는 Blender 파일도 저장합니다.
+- `--still`은 동작을 빼고 빠르게(1분 안쪽, 처음 한 번은 무늬를 그리느라 몇 분), 빼면 동작까지, `--blend`는 Blender 파일도 저장합니다.
 - `kit.py`에 있는 것: 뼈대(`rig.chain`), 관(`C.tube`), 공, 가중치, 그림판(`Paint`), 외곽선, GLB 저장.
 - 좌표는 x = 캐릭터의 왼쪽, -y = 앞, z = 위. 모든 뼈는 기본 자세에서 회전이 0입니다.
 

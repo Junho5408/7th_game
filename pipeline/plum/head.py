@@ -64,18 +64,19 @@ def sheet(name, A, B, depth, mat='Lock0', w8=HEAD, n=30, k=7, bulge=.05, off=0.,
 def low(y, x, z):      # towards the parting the locks lie down on the combed hair
     w, yf, _ = np.moveaxis(CAP(np.clip(z, -1, 2.84).ravel()).reshape(z.shape + (3,)), -1, 0); c = YC - (YC - yf) * np.maximum(0, 1 - np.minimum(1, np.abs(x) / w) ** 1.72) ** (1 / 1.72); k = sm(1.75, 2.35, z); return y * (1 - k) + np.maximum(y, c - .05) * k
 def YR(x, z):      # the big sweep over her right brow
-    y = np.interp(x, [-2.1, -1.9, -1.7, -1.45, -1.2, -.9, -.55, -.2, .1, .3, .5], [-.40, -.54, -.74, -1.00, -1.26, -1.50, -1.68, -1.74, -1.65, -1.50, -1.24]); return low(y + .62 * sm(1.5, 2.6, z) ** 1.3, x, z) + .16 * sm(1.0, 0, z) * sm(-1.4, -.6, x) + .22 * sm(.4, -.3, z) * sm(-1.3, -1.8, x)
+    y = np.interp(x, [-2.1, -1.9, -1.7, -1.45, -1.2, -.9, -.55, -.2, .1, .3, .5], [-.40, -.54, -.74, -1.00, -1.26, -1.50, -1.68, -1.74, -1.65, -1.50, -1.24]); return low(y + .62 * sm(1.5, 2.6, z) ** 1.3, x, z) + .16 * sm(1.0, 0, z) * sm(-1.4, -.6, x) + .50 * sm(.7, -.3, z) * sm(-1.15, -1.7, x)
 def YL(x, z):      # the small one over her left temple
     y = np.interp(x, [.35, .5, .75, 1.0, 1.2, 1.35, 1.5], [-1.32, -1.32, -1.28, -1.08, -.80, -.52, -.18]); return low(y + .45 * sm(1.6, 2.3, z) ** 1.3, x, z) + .10 * sm(.6, -.3, z)
 A_ = [H_(L) for L in ([(460, 372), (462, 325), (440, 285), (395, 258), (340, 252), (285, 268), (232, 306), (185, 356), (148, 412), (120, 470), (100, 522), (70, 553)],
      [(460, 372), (448, 322), (414, 290), (368, 278), (318, 292), (264, 328), (215, 376), (172, 432), (138, 492), (104, 560), (60, 615)],
      [(458, 372), (436, 330), (400, 312), (354, 316), (306, 346), (260, 392), (216, 446), (180, 502), (150, 552), (118, 600), (78, 640)],
      [(452, 376), (424, 346), (388, 344), (348, 372), (308, 416), (268, 466), (234, 516), (203, 560), (172, 602), (140, 642), (104, 672)],
-     [(440, 386), (412, 372), (384, 394), (352, 434), (320, 478), (284, 516), (246, 552), (212, 586), (186, 620), (162, 656), (134, 690)],
-     [(428, 398), (408, 398), (386, 420), (358, 462), (330, 504), (296, 538), (262, 566), (230, 588), (206, 616), (188, 652), (170, 698)])]
+     [(440, 386), (412, 372), (384, 394), (352, 434), (320, 478), (284, 516), (246, 552), (212, 584), (184, 614), (156, 646)],
+     [(428, 398), (408, 398), (386, 420), (358, 462), (330, 504), (296, 538), (262, 560), (232, 578), (204, 604), (178, 640)])]
 for i in range(5):
     a, b = [even(spline(np.array(q), 60), 24) for q in A_[i:i + 2]]; n_ = len(a); g = sm(.72, 1, np.linspace(0, 1, n_))[:, None]; tip = b[-1]
     if i < 4: a = a * (1 - g) + (b + (a - b) * .45 * (1 - g)) * g; b = b + (b - a) * .22 * (1 - g)
+    else: m_ = (a + b) / 2; g = sm(.55, 1, np.linspace(0, 1, n_))[:, None]; a, b = a + (m_ - a) * g, b + (m_ - b) * g
     sheet(f'Sweep{i}', a, b, YR, off=.10 - .025 * i, uvk=(0, 1), mat=f'Lock{i % 3}')
 B_ = [H_(L) for L in ([(458, 372), (470, 338), (500, 322), (540, 332), (576, 362), (600, 410), (612, 470), (612, 530), (604, 590), (580, 650), (520, 712)],
      [(458, 372), (474, 346), (498, 346), (524, 374), (548, 418), (566, 470), (576, 526), (578, 576), (574, 622), (560, 656), (532, 686)],
@@ -83,9 +84,14 @@ B_ = [H_(L) for L in ([(458, 372), (470, 338), (500, 322), (540, 332), (576, 362
 for i in range(2):
     a, b = [even(spline(np.array(q), 60), 24) for q in B_[i:i + 2]]; g = sm(.70, 1, np.linspace(0, 1, len(a)))[:, None]; b = b * (1 - g) + (a + (b - a) * .3 * (1 - g)) * g if i == 0 else b; a = a * (1 - g) + (b + (a - b) * .3 * (1 - g)) * g if i else a; sheet(f'Wing{i}', a, b, YL, off=.09 - .03 * i, mat=f'Lock{i + 1}')
 sheet('Wing2', H_([(520, 440), (538, 500), (543, 560), (546, 600)]), H_([(528, 440), (546, 500), (549, 560), (547, 600)]), YL, off=-.02, k=3, bulge=.01, lw=.006); sheet('Loose', H_([(421, 398), (424, 440), (411, 500), (376, 556), (338, 603)]), H_([(432, 398), (433, 442), (419, 504), (381, 560), (339, 604)]), lambda x, z: skin(x, np.minimum(z, 1.7)) - .16 - .10 * sm(.5, 1.6, z), k=3, bulge=.02, lw=.008, uvk=(0, 1))
-# wisps under the sweep: from her right the fringe ends in points of its own that flick out and back
-for i, (L, w_) in enumerate((([(-1.30, -1.22, .55), (-1.42, -1.14, .20), (-1.46, -1.05, -.12), (-1.52, -.88, -.40), (-1.62, -.66, -.58)], .115), ([(-1.38, -1.08, .50), (-1.50, -.98, .15), (-1.56, -.84, -.12), (-1.66, -.62, -.32), (-1.80, -.36, -.42)], .125), ([(-1.44, -.92, .48), (-1.57, -.80, .15), (-1.66, -.62, -.05), (-1.80, -.36, -.18), (-1.98, -.06, -.20)], .115), ([(-1.22, -1.32, .40), (-1.32, -1.28, .05), (-1.35, -1.20, -.22), (-1.38, -1.08, -.46), (-1.43, -.92, -.66)], .085), ([(-1.48, -.74, .50), (-1.60, -.58, .25), (-1.72, -.36, .10), (-1.90, -.08, .06)], .09))):
-    c_ = spline(np.array(L), 22); P_, F_, uv_ = strand(c_, w_, .035, nrm(V(-.75, -.65, 0)), np.interp(np.linspace(0, 1, 22), [0, .3, .65, .85, 1], [.4, 1, .85, .45, .02]), 7, .5); C.add(f'Flick{i}', P_, F_, 'LockS', HEAD, np.c_[uv_[:, 0], 1 - uv_[:, 1]], 'hair', .009)
+# the side of the sweep: one broad lock from the parting over her temple; it lies on the combed hair, so that no skin shows behind the fringe from her right
+def side(y, z, off):
+    w, yf, _ = np.moveaxis(CAP(np.clip(z, -.9, 2.84).ravel()).reshape(z.shape + (3,)), -1, 0); q = np.clip(np.abs(y - YC) / np.where(y < YC, YC - yf, 2.2), 0, .995); return -(w * (1 - q ** 1.72) ** (1 / 1.72) + off)
+def temple(name, A, B, off, n=34, k=11, mat='Lock1', ends=None, lw=.014):
+    a, b = even(spline(np.array(A, float), 90), n), even(spline(np.array(B, float), 90), n); f = np.linspace(0, 1, k)[None, :, None]; Q = a[:, None] * (1 - f) + b[:, None] * f; X = side(Q[..., 0], Q[..., 1], off * (1 - .9 * np.abs(2 * f[..., 0] - 1) ** 4)); P = np.stack([X, Q[..., 0], Q[..., 1]], -1); C.add(name, P.reshape(-1, 3), grid(k, n), mat, HEAD, np.stack(np.broadcast_arrays(f[..., 0], 1 - np.linspace(0, 1, n)[:, None]), -1).reshape(-1, 2), 'hair', lw, centre=V(0, YC, .5))
+temple('Temple0', [(-.95, 2.30), (-.70, 1.95), (-.42, 1.40), (-.30, .80), (-.28, .25), (-.34, -.40)], [(-1.05, 2.28), (-1.12, 1.70), (-1.08, 1.10), (-.98, .60), (-.78, .10), (-.36, -.42)], .13)
+for i_, (a_, b_) in enumerate(((V(-.62, .30), V(-.50, -.52)), (V(-.74, .44), V(-.70, -.34)))):      # its ends: short wedges, the hindmost longest
+    d_ = V(.13, .02); temple(f'Tip{i_}', [a_ + d_ + V(0, .5), a_ + d_, a_ * .45 + b_ * .55 + d_ * .7, b_], [a_ - d_ + V(-.06, .5), a_ - d_, a_ * .45 + b_ * .55 - d_ * .5, b_ - V(.004, .012)], .16 + .03 * i_, k=7, n=22, mat='Lock' + str(i_), lw=.010)
 # the two long locks before her ears
 for s in (-1, 1):
     S = 'L' if s > 0 else 'R'; c_ = V(s, 1, 1) * spline([cap(56, 1.25, -.34), cap(59, .85, -.24), cap(62, .42, -.05), cap(64.5, .0, .05), (1.215, -.36, -.55), (1.225, -.36, -1.3), (1.27, -.52, -2.1), (1.30, -1.08, -2.75), (1.18, -1.66, -3.45), (.82, -2.10, -4.0)], 46); R.chain('front_' + S, [c_[i] for i in (10, 18, 26, 34, 45)], HEAD, kind='lock'); w8 = W.chain('front_' + S, (.1, .9), W.one(HEAD))
@@ -93,8 +99,8 @@ for s in (-1, 1):
     for j, (dx, dy, dz, w_, k0, e_) in enumerate(((.24, .16, .10, .085, .45, 1), (-.17, .06, .22, .10, .55, .97), (.10, -.03, .42, .09, .60, .93), (.34, .24, .55, .05, .40, .92))):      # its end falls apart into thin wisps
         k = np.linspace(0, 1, 46); d_ = np.stack([np.interp(k * e_, k, c_[:, q]) for q in range(3)], 1) + np.outer(sm(k0, 1, k) ** 1.3, V(s * dx, dy, 0)); P_, F_, uv_ = strand(d_, w_, .05, out, np.interp(k, [0, .15, .35, .7, .86, 1], [.02, .3, .8, 1, .6, .02]), 6, .5); C.add(f'FrontB{j}' + S, P_, F_, 'LockS', w8, np.c_[uv_[:, 0], 1 - uv_[:, 1]], 'hair', .010)
 # short ends at the nape
-for i, a in enumerate(np.r_[np.arange(105, 180, 4.6), 360 - np.arange(105, 180, 4.6), 180]):
-    e = float(EDGE(a)); p0, p1 = cap(a, e + .55, -.05), cap(a, e + .02, .004); d = nrm(p1 - p0); h_ = (i * .618) % 1; ln = .10 + .20 * h_ + .26 * (h_ > .8); c_ = spline([p0, p1, p1 + d * ln * .5 + V(0, .02, 0), p1 + d * ln + V(0, .09, 0)], 10); P_, F_, uv_ = strand(c_, .085 if h_ < .8 else .045, .022, nrm((p1 - V(0, YC, p1[2]))), [.3, 1, .55, .02], 5); C.add(f'Nape{i}', P_, F_, 'HairS', HEAD, uv_, 'hair', .004)
+for i, a in enumerate(np.r_[np.arange(112, 178, 9.5), 360 - np.arange(112, 178, 9.5), 180]):
+    e = float(EDGE(a)); p0, p1 = cap(a, e + .70, -.09), cap(a, e + .06, -.012); d = nrm(p1 - p0); h_ = (i * .618) % 1; ln = .20 + .26 * h_ + .16 * (h_ > .8); c_ = spline([p0, p1, p1 + d * ln * .5 + V(0, .02, 0), p1 + d * ln + V(0, .09, 0)], 10); P_, F_, uv_ = strand(c_, .060 if h_ < .8 else .040, .018, nrm((p1 - V(0, YC, p1[2]))), [.3, 1, .55, .02], 5); C.add(f'Nape{i}', P_, F_, 'HairS', HEAD, uv_, 'hair', .004)
 # ---- bun
 bc = V(0, 1.49, 2.86); a_, b_ = np.meshgrid(np.linspace(0, 2 * np.pi, 61), np.linspace(.02, 1, 26)); ba = nrm(V(0, .80, -.60)); bs = V(1, 0, 0); bt = np.cross(ba, bs); f_ = 1 + .065 * np.abs(np.cos(a_ * 2.5 + 4.2 * b_)) ** .45 * sm(0, .3, np.sin(b_ * np.pi)); D_ = (np.cos(b_ * np.pi)[..., None] * ba + np.sin(b_ * np.pi)[..., None] * (np.cos(a_)[..., None] * bs + np.sin(a_)[..., None] * bt)); C.add('Bun', (bc + D_ * V(.82, .87, .81) * f_[..., None]).reshape(-1, 3), grid(61, 26), 'Bun', HEAD, np.c_[a_.ravel() / 2 / np.pi, 1 - b_.ravel()], 'hair', .020, centre=bc)
 for i in range(3):      # the hair wound round its foot: three strands laid round each other

@@ -98,13 +98,13 @@ def dress(seed=2):
                 """Ink wood: short straight runs with a knot at every bend."""
                 Q = np.array(Q, float); C = spline(Q, 12 * len(Q)); a = ar(C[len(C) // 2][0] % 360, -20.); C = C * [a, 1]; n = max(3, int(np.sum(np.linalg.norm(np.diff(C, axis=0), axis=1)) / .62)); C = even(C, n + 1); d = np.gradient(C, axis=0); d = np.c_[-d[:, 1], d[:, 0]] / np.linalg.norm(d, axis=1)[:, None]; z = r.uniform(.5, 1, n + 1) * np.where(np.arange(n + 1) % 2, 1, -1) * amp; z[0] = z[-1] = 0; return (C + d * z[:, None]) / [a, 1]
             def bough(Q, w, amp):
-                C = crook(Q, amp); p.pen(C, [v * 1.1 for v in w], INKB, 0); wi = np.interp(np.linspace(0, 1, len(C)), np.linspace(0, 1, len(w)), w); [p.disc(t, z, v * 1.35 / ar(t, z), v * 1.2, INKB) for (t, z), v in zip(C[1:-1], wi[1:-1])]
-                if w[0] > .07: p.pen([(t + .5 * m, z + .03) for t, z in C], [v * .34 for v in w], INKG, 0, blur=.03, alpha=.8)
+                C = crook(Q, amp); p.pen(C, [v * 1.1 for v in w], INKB, 0); wi = np.interp(np.linspace(0, 1, len(C)), np.linspace(0, 1, len(w)), w); [p.disc(t, z, v * 1.08 / ar(t, z), v * 1.02, INKB) for (t, z), v in zip(C[1:-1], wi[1:-1])]
+                if w[0] > .07: p.pen([(t + .5 * m, z + .03) for t, z in C], [v * .30 for v in w], INKG, 0, blur=.05, alpha=.35)
                 lines.append((C, wi)); return C
-            def bud(t, z, s): a = ar(t, z); p.disc(t, z, s / a, s * 1.1, (128, 12, 28)); p.disc(t, z + .1 * s, s * .82 / a, s * .86, RED); p.disc(t + .2 * s / a, z + .3 * s, s * .32 / a, s * .32, (220, 76, 88), blur=.02)
+            def bud(t, z, s): s *= .82; a = ar(t, z); p.disc(t, z, s / a, s * 1.1, (128, 12, 28)); p.disc(t, z + .1 * s, s * .82 / a, s * .86, RED); p.disc(t + .2 * s / a, z + .3 * s, s * .32 / a, s * .32, (206, 58, 72), blur=.03)
             for x, y, s in big[::2]: t, z = f([(x, y)])[0]; a = ar(t, z); q = s / k; p.disc(t - m * .9 * q / a, z - .5 * q, 1.4 * q / a, 1.2 * q, (240, 190, 194), blur=.20, alpha=.45)
             T = bough(f(trunk), (.24, .21, .17, .14, .115, .09, .065, .04, .02), .08)
-            t0, z0 = T[0]; a = ar(t0, z0); p.pen([T[0], T[1], T[2]], [.30, .22, .02], (188, 186, 198), blur=.12, alpha=.85)      # the ink runs dry at the foot
+            t0, z0 = T[0]; a = ar(t0, z0); p.pen([T[0], T[1], T[2]], [.26, .16, .02], (150, 148, 162), blur=.12, alpha=.7)      # the ink runs dry at the foot
             for L in twigs: bough(f(L), (.095, .065, .045, .015), .07)
             for C, wi in list(lines):      # short twigs with a few buds, to both sides
                 a = ar(C[len(C) // 2][0] % 360, -20.); g = r.choice([1, -1])

@@ -10,12 +10,12 @@ def make(A, C, G, bt, rest):
     def look(p, w=.75):
         """Whatever the body does, her eyes stay on the foe before her."""
         R = euler(p['tum']) @ A.trunk({**BASE, **p})[0]; N = R @ euler(p['neck']) @ euler(p['head']); f = N @ V(0, -1, 0); y = math.degrees(math.atan2(f[0], -f[1])); pi = math.degrees(math.asin(np.clip(-f[2], -1, 1)))
-        L = part(N.T @ euler((np.clip(.2 * pi - 5, -9, 5), 0, .15 * np.clip(y, -80, 80))), w); q = R.T @ N @ L; a = math.degrees(math.acos(np.clip((np.trace(q) - 1) / 2, -1, 1))); q = part(q, min(1, 72 / max(a, 1e-6)))      # level, toward the foe, as far as a neck goes
+        L = part(N.T @ euler((np.clip(.15 * pi - 9, -13, 3), 0, .15 * np.clip(y, -80, 80))), w); q = R.T @ N @ L; a = math.degrees(math.acos(np.clip((np.trace(q) - 1) / 2, -1, 1))); q = part(q, min(1, 80 / max(a, 1e-6)))      # level, toward the foe, as far as a neck goes
         n = part(q, .42); p['neck'] = angles(n); p['head'] = angles(n.T @ q); return p
-    def take(n, u, go=0., eyes=.9, lh=1, add=None, **k):
-        p = arr(T[n].pose(u, root=go, **k)); p = {q: v for q, v in p.items() if q in BASE}; p.update(arr(dict(FIST, sh=0, on=1, lh=lh, fw=1)))
+    def take(n, u, go=0., eyes=.9, lh=1, add=None, ls=0, lv=-1, **k):
+        p = arr(T[n].pose(u, root=go, **k)); p = {q: v for q, v in p.items() if q in BASE}; p.update(arr(dict(FIST, sh=0, on=1, lh=lh, fw=1, lv=lv)))
         for q, v in (add or {}).items(): p[q] = p[q] + np.asarray(v, float)
-        return look(p, eyes) if eyes else p
+        p.update(arr(dict(ls=ls))); return look(p, eyes) if eyes else p
     def world(p, go=0., **k): p = arr({**{q: BASE[q] for q in BASE}, **p, 'fw': 1, 'go': go, **k}); p['footL'] = p['footL'] - V(0, go, 0); p['footR'] = p['footR'] - V(0, go, 0); return p
     guard = lambda go=0., **k: world(bt, go, **k)
     def near(b, a):      # no turn unwinds: the later pose takes the round it is on
@@ -45,8 +45,9 @@ def make(A, C, G, bt, rest):
     A.fps = 60
     # 0 the draw, out of the walk of life: a low gathering over the sheath, one long cut with one hand, and the second hand closes round the grip
     g0 = lambda t: ez(t, (.10, 0), (.31, 17), (.54, 20)); u0 = lambda t: ip(t, (0, .19), (.15, .215), (.21, .262), (.245, .30), (.295, .365), (.60, .50), (1.06, .56))
-    def gather(t): q = take('dash', u0(t), g0(t), lh=0); q.update(arr(dict(sh=1, on=1, ls=1, curlL=(58, 40, 0), elbL=(1, .55, -.1), out=10.5 * sm(.11, .235, t), elbR=(-1, .2, -.3)))); return q
-    clip('Draw', 1.16, step(line((0, 0, lambda t: world(rest)), (0, .17, gather), (.225, .07, lambda t: take('dash', u0(t), g0(t), lh=0, ls=1 - float(sm(.28, .48, t)))), (.56, .42, lambda t: guard(20))), ('L', 0, .22, 2.4), ('R', .08, .31, 1.6), ('L', .62, .82, 1.5), ('R', .76, .98, 1.2)), g0, hit=.265, trail=[.225, .36])
+    lv0 = lambda t: -1 + .82 * float(sm(.02, .13, t) * sm(.62, .36, t))      # the sheath is laid level, its mouth to the foe
+    def gather(t): q = take('dash', u0(t), g0(t), lh=0); q.update(arr(dict(sh=1, on=1, ls=1, curlL=(58, 40, 0), elbL=(1, .55, -.1), lv=lv0(t), out=10.5 * sm(.11, .235, t), elbR=(-1, .2, -.3)))); return q
+    clip('Draw', 1.16, step(line((0, 0, lambda t: world(rest)), (0, .17, gather), (.225, .07, lambda t: take('dash', u0(t), g0(t), lh=0, lv=lv0(t), ls=1 - float(sm(.28, .48, t)))), (.56, .42, lambda t: guard(20))), ('L', 0, .22, 2.4), ('R', .08, .31, 1.6), ('L', .62, .82, 1.5), ('R', .76, .98, 1.2)), g0, hit=.265, trail=[.225, .36])
     # 1 the cleaving: the shoulders wind up, a step, and the blade goes flat through everything
     g1 = lambda t: ez(t, (.12, 0), (.27, 11), (.45, 12.5)); u1 = lambda t: ip(t, (0, .22), (.12, .36), (.19, .45), (.235, .53), (.275, .64), (.33, .74), (.55, .90), (1, 1.05))
     a1 = lambda t: dict(hips=v3(t, (0, (0, 0, 0)), (.17, (2, 5, -20)), (.29, (8, -5, 22)), (.55, (6, -3, 24)), (.9, (0, 0, 0))), chest=v3(t, (0, (0, 0, 0)), (.18, (-3, 6, -20)), (.31, (7, -5, 24)), (.55, (5, -3, 24)), (.9, (0, 0, 0))), move=v3(t, (0, (0, 0, -.6)), (.17, (-.5, .8, -1.8)), (.30, (.5, -1.2, -3.0)), (.55, (.4, -1.0, -3.0)), (.9, (0, 0, 0))))
@@ -66,13 +67,13 @@ def make(A, C, G, bt, rest):
     clip('Crash', 1.5, step(line((0, 0, lambda t: take('lunge', u4(t), g4(t), high=h4(t), tuck=.10 * float(sm(.12, .24, t) * sm(.40, .32, t)), add=a4(t))), (.92, .46, lambda t: guard(15))), ('L', .98, 1.18, 1.5), ('R', 1.12, 1.36, 1.2)), g4, hit=.43, trail=[.33, .50])
     # the skill: she sinks behind her shoulder with the sword drawn back, and is through the line before the dust rises
     g5 = lambda t: ez(t, (.30, 0), (.44, 46), (.72, 52)); b5 = lambda t: ip(t, (0, .10), (.30, .30)); u5 = lambda t: ip(t, (.30, .42), (.355, .52), (.42, .64), (.50, .76), (.80, .92), (1.4, 1.0)); a5 = lambda t: dict(hips=v3(t, (.28, (6, 6, -24)), (.44, (12, -6, 26)), (.85, (8, -4, 26)), (1.3, (0, 0, 0))), chest=v3(t, (.28, (4, 6, -24)), (.45, (10, -6, 28)), (.85, (7, -4, 28)), (1.3, (0, 0, 0))), move=v3(t, (.28, (0, 0, -4)), (.45, (0, -1.2, -5.2)), (.85, (0, -1.0, -4.8)), (1.3, (0, 0, 0))))
-    coil = lambda t: take('brace', b5(t), g5(t), wide=1.1, add=dict(move=V(0, 0, -.5 * float(sm(.1, .3, t))), chest=V(4, 0, -14)))
-    clip('March', 1.6, step(line((0, 0, lambda t: guard()), (0, .16, coil), (.29, .09, lambda t: take('sweep', u5(t), g5(t), wide=1.55, add=a5(t))), (.94, .50, lambda t: guard(52))), ('L', .03, .17, 1.4), ('L', .28, .44, 1.0), ('R', .30, .47, 1.6), ('L', 1.0, 1.22, 1.5), ('R', 1.16, 1.42, 1.2)), g5, hit=.385, trail=[.31, .50])
+    coil = lambda t: take('brace', b5(t), g5(t), wide=1.1, add=dict(move=V(0, 0, -.5 * float(sm(.1, .3, t))), chest=V(4, 0, -14)), lv=-1 + .5 * float(sm(.02, .16, t)))
+    clip('March', 1.6, step(line((0, 0, lambda t: guard()), (0, .16, coil), (.29, .09, lambda t: take('sweep', u5(t), g5(t), wide=1.55, add=a5(t), lv=-1 + .5 * float(sm(1.0, .8, t)))), (.94, .50, lambda t: guard(52))), ('L', .03, .17, 1.4), ('L', .28, .44, 1.0), ('R', .30, .47, 1.6), ('L', 1.0, 1.22, 1.5), ('R', 1.16, 1.42, 1.2)), g5, hit=.385, trail=[.31, .50])
     def toes(p, k, up):      # off the ground: the toes point down, the leading knee comes up
         p['fpL'] = p['fpL'] + np.array([34. * k, 0]); p['fpR'] = p['fpR'] + np.array([46. * k, 0]); p['footL'] = p['footL'] + V(0, .3, up) * k * (p['footL'][2] > G + .5); return p
     # held: the mountain. The sword goes up without haste, stands, and comes down with everything above it
     g6 = lambda t: ez(t, (.50, 0), (.74, 12), (1.0, 13)); u6 = lambda t: ip(t, (0, .05), (.34, .40), (.56, .54), (.66, .60), (.715, .68), (.75, .76), (.80, .90), (1.25, 1.10), (1.9, 1.25)); h6 = lambda t: 9 * math.sin(math.pi * min(1, max(0, (t - .475) / .255))) ** .9
-    a6 = lambda t: dict(chest=v3(t, (0, (0, 0, 0)), (.36, (2, 0, 0)), (.60, (-3, 0, 0)), (.78, (12, 0, 0)), (.90, (0, 0, 0)), (1.25, (-3, 0, 0)), (1.75, (0, 0, 0))), move=v3(t, (0, (0, 0, 0)), (.20, (0, -.6, -.6)), (.36, (0, -.7, -4.4)), (.42, (0, -.7, -4.4)), (.50, (0, -.6, .7)), (.60, (0, -.6, .3)), (.72, (0, 0, 0)), (.82, (0, -.8, -3.2)), (1.25, (0, -.7, -2.9)), (1.75, (0, 0, 0))), hips=v3(t, (0, (0, 0, 0)), (.70, (0, 0, 0)), (.80, (10, 0, 0)), (1.25, (8, 0, 0)), (1.75, (0, 0, 0))))
+    a6 = lambda t: dict(gp=v3(t, (0, (0, 0, 0)), (.30, (0, -1.0, 1.5)), (.66, (0, -1.0, 1.5)), (.76, (0, 0, 0))), chest=v3(t, (0, (0, 0, 0)), (.36, (2, 0, 0)), (.60, (-3, 0, 0)), (.78, (12, 0, 0)), (.90, (0, 0, 0)), (1.25, (-3, 0, 0)), (1.75, (0, 0, 0))), move=v3(t, (0, (0, 0, 0)), (.20, (0, -.6, -.6)), (.36, (0, -.7, -4.4)), (.42, (0, -.7, -4.4)), (.50, (0, -.6, .7)), (.60, (0, -.6, .3)), (.72, (0, 0, 0)), (.82, (0, -.8, -3.2)), (1.25, (0, -.7, -2.9)), (1.75, (0, 0, 0))), hips=v3(t, (0, (0, 0, 0)), (.70, (0, 0, 0)), (.80, (10, 0, 0)), (1.25, (8, 0, 0)), (1.75, (0, 0, 0))))
     clip('Mountain', 2.0, step(line((0, 0, lambda t: guard()), (0, .22, lambda t: toes(take('slam', u6(t), g6(t), high=h6(t), tuck=.16 * float(sm(.48, .56, t) * sm(.72, .62, t)), wide=1.3, add=a6(t)), float(sm(.42, .50, t) * sm(.74, .66, t)), 3.4)), (1.34, .52, lambda t: guard(13))), ('L', .04, .20, 1.4), ('L', 1.42, 1.64, 1.5), ('R', 1.58, 1.84, 1.2)), g6, hit=.76, trail=[.64, .81])
     # the great art: a salute, the sword to the sky, the leap, and the sky comes down with her
     base = dict(FIST, sh=0, on=1, lh=1, footL=(1.35, -.4, G), fpL=(0, 14), footR=(-1.35, .9, G), fpR=(0, -18), knL=(.1, -1, 0), knR=(-.3, -1, 0), elbL=(1, .2, -.5), elbR=(-1, .2, -.5))
@@ -83,7 +84,7 @@ def make(A, C, G, bt, rest):
         p = take('leap', u7(t), g7(t), high=h7(t), wide=1.15, add=a7(t)); k = float(sm(1.50, 1.74, t)); q = float(sm(2.02, 2.17, t))      # in the air both fists stand over her head; then they come down before her
         up_ = nrm(V(0, .42 * (1 - q) - .80 * q, .90 * (1 - q) - .42 * q) + V(0, -.95, .25) * math.sin(math.pi * q)); g_ = V(-.45, -4.5, 4.2) * (1 - q) + V(-.7, -7.0, -8.9) * q + V(0, -4.4, 1.6) * math.sin(math.pi * q)
         p['dw'] = nrm(p['dw'] * (1 - k) + k * up_); p['gp'] = p['gp'] * (1 - k) + k * g_; e_ = nrm(V(1, .2, -.5 * q)); p['elbL'] = nrm(p['elbL'] * (1 - k) + k * e_); p['elbR'] = nrm(p['elbR'] * (1 - k) + k * e_ * V(-1, 1, 1)); p['shL'] = p['shL'] + np.array([22., 0]) * k * (1 - q); p['shR'] = p['shR'] + np.array([22., 0]) * k * (1 - q)
-        return toes(p, float(sm(1.46, 1.53, t) * sm(2.16, 2.08, t)), 1.5)
+        k = float(sm(1.62, 1.80, t) * sm(2.13, 2.02, t)); p['footL'] = p['footL'] + V(0, -.9, 1.6) * k; p['footR'] = p['footR'] + V(0, 2.6, -1.2) * k; return toes(p, float(sm(1.46, 1.53, t) * sm(2.16, 2.08, t)), 1.5)
     clip('Heaven', 3.7, step(line((0, 0, lambda t: guard()), (0, .34, lambda t: salute), (.46, .52, lambda t: sky), (1.16, .26, leap), (2.92, .60, lambda t: guard(27))), ('L', .04, .26, 1.2), ('R', .10, .34, 1.2), ('L', 1.18, 1.36, 1.3), ('R', 1.24, 1.42, 1.2), ('L', 2.98, 3.24, 1.6), ('R', 3.16, 3.46, 1.3)), g7, hit=2.17, trail=[2.03, 2.23], raise_=.98)
     # home: the point along the mouth, the blade in, the hand stays on the guard a moment
     def there(t, out): q = world(dict(rest, chest=(4, 0, 14), hips=(0, 0, -4), head=(12, 0, 10), neck=(6, 0, 6), on=1, curlR=(76, 50, 0), elbR=(-1, .1, -.3), shR=(0, 8), out=out, sh=1)); return q

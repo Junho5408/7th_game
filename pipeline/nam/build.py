@@ -24,7 +24,7 @@ exec(open(HERE + '/crown.py').read())
 exec(open(HERE + '/body.py').read())
 exec(open(HERE + '/robe.py').read())
 if '--nosword' not in sys.argv: exec(open(HERE + '/sword.py').read())
-SW = dict(coat=dict(w=12, rel=.95, air=.34, keep=.55, hang=0), charm=dict(w=10, rel=.8, air=.10, keep=.2, hang=.9), lock=dict(w=13, rel=.86, air=.26, keep=.40, hang=0), long=dict(w=9, rel=.80, air=.30, keep=.38, hang=0, flow=[34, 52, 64, 70, 74, 76]), cape=dict(w=10, rel=.86, air=.34, keep=.45, hang=0))
+SW = dict(coat=dict(w=15.5, rel=1.0, air=.22, keep=.55, hang=0), charm=dict(w=10, rel=.8, air=.10, keep=.2, hang=.9), lock=dict(w=13, rel=.86, air=.26, keep=.40, hang=0), long=dict(w=12, rel=.90, air=.24, keep=.80, hang=.30, flow=[34, 52, 64, 70, 74, 76]), cape=dict(w=10, rel=.86, air=.34, keep=.45, hang=0))
 for n_, c in R.chains.items(): c['sway'] = SW['long' if n_ in ('tail', 'back') else 'cape' if n_[:4] == 'cape' else c['kind']]
 C.extras['warm'] = 0; C.extras['far'] = 0; C.extras['floor'] = 1.05; C.extras['room'] = .1; C.extras['torso'] = [[float(z_), *[float(v) for v in TT(np.array([z_]))[0]]] for z_ in np.arange(-8.4, -2.0, .4)]; C.extras['caps'] = [['thigh_L', 1.45, 1.85], ['thigh_R', 1.45, 1.85], ['shin_L', 1.7, 1.0], ['shin_R', 1.7, 1.0], ['hips', 1.8, 1.8]]
 if __name__ == '__main__':

@@ -20,7 +20,7 @@ class Fencer(Animator):
     def trunk(s, p): h = s.R.head; H = euler(p['hips']); Sp = H @ euler(p['spine']); M = Sp @ euler(p['chest']); o = h['hips'] + p['move'] + H @ (h['spine'] - h['hips']); return M, o + Sp @ (h['chest'] - h['spine'])
     def sheath(s, p):
         """The mouth of the sheath and its axes, in the rest coordinates of the chest."""
-        M, o = s.trunk(p); h = s.R.head; H = euler(p['hips']); m = h['hips'] + p['move'] + H @ (s.SO - h['hips']); R, c = euler(p['tum']), p['tc']; d = R @ H @ s.SB[:, 2]; z = (c + R @ (m - c) + p['up'])[2]; lo = min(.2, (-30.55 - z) / s.LS); s.tilt = np.eye(3)
+        M, o = s.trunk(p); h = s.R.head; H = euler(p['hips']); m = h['hips'] + p['move'] + H @ (s.SO - h['hips']); R, c = euler(p['tum']), p['tc']; d = R @ H @ s.SB[:, 2]; z = (c + R @ (m - c) + p['up'])[2]; lo = max(min(.2, (-30.55 - z) / s.LS), float(np.atleast_1d(p['lv'])[0])); s.tilt = np.eye(3)
         lo = d[2] + .25 * math.log1p(math.exp(min(60, (lo - d[2]) / .25 * 4))) / 4 if lo - d[2] > -.4 else d[2]      # deep in a lunge the sheath swings up behind her, and its point stays off the ground
         if lo > d[2] + 1e-4: e = np.append(nrm(d[:2]) * math.sqrt(1 - min(.98, lo) ** 2), min(.98, lo)); a = np.cross(d, e); s.tilt = H.T @ R.T @ rot(nrm(a), math.degrees(math.atan2(np.linalg.norm(a), d @ e))) @ R @ H
         return h['chest'] + M.T @ (m - o), M.T @ H @ s.tilt @ s.SB
@@ -79,7 +79,7 @@ def make(C):
     global BASE
     G = float(C.rig.head['foot_L'][2]); Fencer.twist = dict(L=-60., R=60.)
     B = dict(move=(0, 0, 0), hips=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), shL=(-3, 0), shR=(-3, 0), armL=(4.8, .3, -12.4), elbL=(.8, .9, 0), hdL=(.15, -.10, -1), hnL=(1, -.1, .1), armR=(-4.9, .1, -12.5), elbR=(-.8, .8, 0), hdR=(-.10, -.18, -1), hnR=(-1, -.1, .1), curlL=(18, 10, 3), curlR=(18, 10, 3),
-             footL=(1.0, .45, G), footR=(-1.0, .45, G), fpL=(0, 8), fpR=(0, -8), knL=(.08, -1, 0), knR=(-.08, -1, 0), gp=(-1.2, -6, -8), dw=(0, -1, .1), gs=.5, sh=1, on=0, out=0, lh=0, ls=0, lz=2.9, roll=0, tum=(0, 0, 0), up=(0, 0, 0), tc=(0, 0, -9.8), go=0, fw=0)
+             footL=(1.0, .45, G), footR=(-1.0, .45, G), fpL=(0, 8), fpR=(0, -8), knL=(.08, -1, 0), knR=(-.08, -1, 0), gp=(-1.2, -6, -8), dw=(0, -1, .1), gs=.5, sh=1, on=0, out=0, lh=0, ls=0, lz=2.9, roll=0, tum=(0, 0, 0), up=(0, 0, 0), tc=(0, 0, -9.8), go=0, fw=0, lv=-1)
     A = Fencer(C, B); A.base = {k: np.atleast_1d(v) for k, v in A.base.items()}; BASE = A.base; K = A.keys
     hold = dict(ls=1, curlL=(58, 40, 0), elbL=(1, .55, -.1), shL=(-1, 0)); fist = dict(curlR=(76, 50, 0), curlL=(76, 50, 0))
     # at rest: upright as a pillar, the left hand on the sheath, the right behind her back now and then
@@ -91,7 +91,7 @@ def make(C):
     A.clip('BattleIdle', 2.8, K([(0, bt), (1.35, dict(bt, move=(0, .6, -2.3), chest=(3.5, 0, 10), gp=(-1.0, -5.5, -8.9), dw=(.13, -.82, .55), head=(-4, 0, 8)))], loop=2.8), True)
     drag = dict(fist, sh=0, on=1, gs=.35, elbR=(-.8, .7, 0), curlL=(26, 14, 4))      # the sword carried low behind her
     def walk(ph, w):
-        c, a = c_(2 * ph), c_(ph - .105); o = dict(hold, move=V(.22 * s_(ph + .05), 0, -.55 - .20 * c), hips=V(0, -3.6 * s_(ph + .05), -8.5 * c_(ph)), spine=V(0, 2.2 * s_(ph + .05), 3.5 * c_(ph)), chest=V(-3, 1.9 * s_(ph + .05), 10.5 * c_(ph)), neck=V(1.5, -.8 * s_(ph), -3.4 * c_(ph)), head=V(2.0 - 1.1 * c_(2 * ph - .32), 1.0 * s_(ph + .05), -1.6 * c_(ph)), armR=V(-5.0, .2 - 3.7 * a, -12.2 + .4 * abs(a) + .5 * max(0, -a)), elbR=V(-.35, 1, 0), hdR=V(-.08, -.12 * a - .2, -1), toeout=5)
+        c, a = c_(2 * ph), c_(ph - .105); o = dict(hold, move=V(.22 * s_(ph + .05), 0, -.55 - .20 * c), hips=V(0, -3.6 * s_(ph + .05), -8.5 * c_(ph)), spine=V(0, 2.2 * s_(ph + .05), 3.5 * c_(ph)), chest=V(-3, 1.9 * s_(ph + .05), 10.5 * c_(ph)), neck=V(1.5, -.8 * s_(ph), -3.4 * c_(ph)), head=V(2.0 - 1.1 * c_(2 * ph - .32), 1.0 * s_(ph + .05), -1.6 * c_(ph)), armR=V(-5.0, .2 - 4.6 * a, -12.2 + .4 * abs(a) + .5 * max(0, -a)), elbR=V(-.35, 1, 0), hdR=V(-.08, -.12 * a - .2, -1), toeout=5)
         if w: o.update(drag, ls=0, armL=V(4.9, .2 + 2.4 * a, -12.0 + .4 * abs(a)), elbL=V(.4, 1, 0), hdL=V(.1, .1 * a - .2, -1), gp=V(-5.6, .1 - .7 * a, -11.6), dw=V(-.30, .40 + .06 * a, -.72))
         return o
     free = [(.34, 11.0, 5.0, 72), (.42, 11.2, 7.8, 92), (.50, 9.8, 9.3, 100), (.58, 7.0, 9.6, 96), (.66, 3.2, 8.9, 84), (.72, .2, 7.4, 66), (.78, -2.6, 5.8, 48), (.85, -5.8, 4.0, 26), (.92, -8.4, 2.0, 4)]; dash = [(.40, 13.0, 3.4, 62), (.48, 13.8, 5.6, 84), (.56, 11.9, 7.0, 97), (.64, 8.2, 7.0, 92), (.71, 3.2, 6.1, 76), (.77, -1.6, 5.0, 56), (.84, -6.0, 3.6, 30), (.92, -10.0, 1.8, 4)]

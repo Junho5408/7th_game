@@ -29,16 +29,11 @@ sheet('SkFL', lambda z: at_x(Xl(z), z), lambda z: at_y(Ys(z), z), hF, .10, 'Skir
 for s in (1, -1): sheet(f'SkB{s}', lambda z: at_b(Bk(z), z), lambda z: at_y(Ys(z) - .15 + .42 * sm(-11, -25, np.asarray(z, float)), z), hB, .04, 'SkirtB', 'SkirtIn', s, off0=.03)
 def zz(L): L = np.array(L, float); return lambda u: np.interp(u, L[:, 0], L[:, 1])      # the blue layer ends in points
 wave = lambda k, a, p=0: (lambda u: a * (np.abs(((u * k + p) % 1) * 4 - 2) - 1) - a * 1.2)
-def turned(name, ub, z0, z1, z2, z3, ea, eb, off, s, du=.17):      # a corner of the blue layer folded back: its pale side shows
-    n = 9; q = np.linspace(0, 1, n); A, B_ = np.array([(ub - du, z0), (ub, z1)]), np.array([(ub - du, z0), (ub + .015, z2)]); P, Td = [], []
-    for k in np.linspace(0, 1, 6):
-        L = (A[0] + (A[1] - A[0]) * q[:, None]) * (1 - k) + (B_[0] + (B_[1] - B_[0]) * q[:, None]) * k; T_ = np.array([ea(np.array([z]))[0] * (1 - u) + eb(np.array([z]))[0] * u for u, z in L]) * s; P.append(skirt(T_, L[:, 1], off, 1.)); Td.append(T_)
-    C.add(name, np.concatenate(P), grid(n, 6), 'UnderIn', skw(np.concatenate(Td)), np.c_[.30 + .05 * np.tile(q, 6), np.full(n * 6, .02) + np.repeat(np.linspace(.10, 0, 6), n)], 'blue', .022, centre=V(0, .7, -20))
 eF = lambda X, d: (lambda z: at_x(X(z) + d, z)); eS = lambda d: (lambda z: at_y(Ys(z) + d, z)); eR = lambda z: at_x(Xr(z) - .50 * float(sm(-11, -19, np.asarray(z).ravel()[0])) + .10, z); eK = lambda z: at_b(Bk(z) + .04, z)
-sheet('UnFL', eF(Xl, -.02), eS(.10), zz([(0, -27.2), (.49, -26.0), (.50, -28.3), (1, -25.5)]), -.24, 'Under', 'UnderIn', 1, off0=-.09, zig=wave(2, .15), line='blue', edge=None); turned('FoldFL', .50, -26.2, -25.8, -27.4, 0, eF(Xl, -.02), eS(.10), -.17, 1)
-sheet('UnFR', eR, eS(.10), zz([(0, -28.3), (.60, -26.2), (.61, -27.4), (1, -25.5)]), -.24, 'Under', 'UnderIn', -1, off0=-.09, zig=wave(2, .15), line='blue', edge=None); turned('FoldFR', .61, -26.6, -26.0, -27.1, 0, eR, eS(.10), -.17, -1, .2)
-for s in (1, -1): sheet(f'UnB{s}', eK, eS(-.10), zz([(0, -27.1), (.47, -26.0), (.48, -28.3), (1, -25.5)]), -.26, 'Under', 'UnderIn', s, off0=-.10, zig=wave(2, .15), line='blue', edge=None); turned(f'FoldB{s}', .48, -26.2, -25.8, -27.4, 0, eK, eS(-.10), -.19, s)
-for s in (1, -1): sheet(f'Slit{s}', eS(-.40), eS(.62), lambda u: -24.45 + 0 * u, -.07, 'White', 'White', s, off0=.0, edge=None, line=None)      # white silk inside the side slits
+sheet('UnFL', eF(Xl, -.02), eS(.10), zz([(0, -27.2), (.49, -26.0), (.50, -28.3), (1, -25.5)]), -.24, 'Under', 'UnderIn', 1, off0=-.09, zig=wave(2, .15), line='blue', edge=None)
+sheet('UnFR', eR, eS(.10), zz([(0, -28.3), (.60, -26.2), (.61, -27.4), (1, -25.5)]), -.24, 'Under', 'UnderIn', -1, off0=-.09, zig=wave(2, .15), line='blue', edge=None)
+for s in (1, -1): sheet(f'UnB{s}', eK, eS(-.10), zz([(0, -27.1), (.47, -26.0), (.48, -28.3), (1, -25.5)]), -.26, 'Under', 'UnderIn', s, off0=-.10, zig=wave(2, .15), line='blue', edge=None)
+for s in (1, -1): sheet(f'Slit{s}', eS(-.40), eS(.62), lambda u: -24.52 + 0 * u, -.05, 'White', 'White', s, off0=.0, edge=None, line=None)      # white silk inside the side slits
 # ---------------------------------------------------------------- sash and what hangs from it
 SA = table([(-6.66, 1.90, -2.12, 1.50), (-6.9, 1.85, -2.09, 1.46), (-7.6, 1.82, -2.05, 1.44), (-8.3, 2.00, -2.12, 1.54), (-8.95, 2.20, -2.22, 1.70)]); belt = lambda t, z, off=0.: sup(t, z, SA, 2.3, off + .075); t = np.linspace(-180, 180, 97); v = np.array([-.02, 0, .06, .18, .30, .42, .5, .58, .70, .82, .94, 1, 1.02]); of = np.array([-.12, 0, .03, .03, .01, .02, .0, .03, .03, .0, .03, 0, -.12]); T_, V_ = np.meshgrid(t, v); C.add('Sash', belt(T_, -6.68 - 2.24 * V_, of[:, None]).reshape(-1, 3), grid(97, 13), 'Sash', trunk, np.c_[np.abs((T_.ravel() + 180) / 180 - 1), 1 - np.clip(V_.ravel(), 0, 1)], 'navy', .018, centre=V(0, -.2, -7.8))
 ca = np.linspace(-180, 180, 181); C.tube('BeltCord', belt(ca, np.full(181, -7.74), .05), .055, .055, 'SkyC', trunk, 7, caps=False, line='blue', lw=.010)

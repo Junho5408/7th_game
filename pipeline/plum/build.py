@@ -22,7 +22,7 @@ exec(open(HERE + '/head.py').read())
 if os.path.exists(HERE + '/body.py'): exec(open(HERE + '/body.py').read())
 SW = dict(coat=dict(w=12, rel=.95, air=.34, keep=.55, hang=0), charm=dict(w=10, rel=.8, air=.10, keep=.2, hang=.9), lock=dict(w=13, rel=.86, air=.26, keep=.40, hang=0), tail=dict(w=9, rel=.80, air=.26, keep=.35, hang=0), long=dict(w=10, rel=.72, air=.30, keep=.40, hang=0, flow=[34, 54, 66, 72, 76, 78, 80, 80]), rib=dict(w=9, rel=.62, air=.36, keep=.40, hang=0, flow=[40, 62, 74, 80]))
 for n_, c in R.chains.items(): c['sway'] = SW['long' if n_ == 'tail' else 'rib' if n_[:3] == 'rib' else c['kind']]
-C.extras['warm'] = 0; C.extras['torso'] = [[float(z_), *[float(v) for v in TT(np.array([z_]))[0]]] for z_ in np.arange(-8.4, -2.0, .4)]; C.extras['far'] = 1; C.extras['caps'] = [['thigh_L', 1.45, 2.45], ['thigh_R', 1.45, 2.45], ['shin_L', 2.4, 1.2], ['shin_R', 2.4, 1.2], ['hips', 1.9, 1.9]]
+C.extras['warm'] = 0; C.extras['torso'] = [[float(z_), *[float(v) for v in TT(np.array([z_]))[0]]] for z_ in np.arange(-8.4, -2.0, .4)]; C.extras['far'] = 0; C.extras['caps'] = [['thigh_L', 1.45, 2.45], ['thigh_R', 1.45, 2.45], ['shin_L', 2.4, 1.2], ['shin_R', 2.4, 1.2], ['hips', 1.9, 1.9]]
 if __name__ == '__main__':
     if os.path.exists(HERE + '/moves.py') and '--still' not in sys.argv: import moves; moves.make(C)
     C.glb(OUT + ('/bare.glb' if '--nosword' in sys.argv else '/plum.glb'))

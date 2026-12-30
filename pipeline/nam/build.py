@@ -23,6 +23,7 @@ exec(open(HERE + '/hair.py').read())
 exec(open(HERE + '/crown.py').read())
 exec(open(HERE + '/body.py').read())
 exec(open(HERE + '/robe.py').read())
+if '--nosword' not in sys.argv: exec(open(HERE + '/sword.py').read())
 C.extras['warm'] = 0; C.extras['far'] = 0
 if __name__ == '__main__':
     C.glb(OUT + '/nam.glb')

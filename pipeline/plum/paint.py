@@ -59,7 +59,7 @@ def lockpic(seed=0, base=INK, hi=INKL, dark=INKD, bands=((.30, .05),), tint=None
     c = c * (1 - .25 * sm(.10, 0, v))[..., None]; return Image.fromarray(np.clip(c, 0, 255).astype('uint8'))
 def bunpic():
     """The bun, gathered at its foot: folds that run over the top. u round the gathering, v away from it."""
-    W, Hh = 1024, 512; u, v = np.meshgrid(np.linspace(0, 1, W), np.linspace(0, 1, Hh)); a = u * 2 * np.pi; q = (a * 4.5 + .55 * np.sin(v * 3)) / np.pi; f = np.abs(q - np.round(q)) * 2; c = np.array(INK, float) * np.ones((Hh, W, 3)); f = 1 - np.abs(np.cos(q * np.pi)); c = c * (1 - .62 * sm(.90, 1, f))[..., None] * (1 - .20 * sm(.45, .9, f))[..., None]
+    W, Hh = 1024, 512; u, v = np.meshgrid(np.linspace(0, 1, W), np.linspace(0, 1, Hh)); a = u * 2 * np.pi; q = (a * 1.5 + 4.2 * v) / np.pi; f = np.abs(q - np.round(q)) * 2; c = np.array(INK, float) * np.ones((Hh, W, 3)); f = 1 - np.abs(np.cos(q * np.pi)); c = c * (1 - .62 * sm(.90, 1, f))[..., None] * (1 - .20 * sm(.45, .9, f))[..., None]
     n = np.interp(u * 8191, np.arange(8192), streaks(4, 8192, 90)); c = c * (1 - .28 * sm(.34, .26, n))[..., None]; m = np.interp(u * 8191, np.arange(8192), streaks(9, 8192, 50)); k = np.exp(-((v - .60 - .06 * (m - .5)) / (.05 * (.3 + m))) ** 4) * sm(.55, .25, f) * sm(.35, .55, m); c = c + (np.array(INKL, float) - c) * (k * .7)[..., None]; return Image.fromarray(np.clip(c, 0, 255).astype('uint8'))
 def filigree():
     """Chased silver: leaves and scrolls; u along the band (0..8), v across."""

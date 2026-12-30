@@ -26,8 +26,10 @@ C.add('Jaw', np.vstack(J), grid(len(E0), 13), 'JawUnder', HEAD, None, 'skin', np
 jl = [j for j in range(nv) if zz[j] < -.30][::-1]; JL = even(np.vstack([FACE[jl, 0], FACE[0, 1:-1:4], FACE[jl[::-1], -1]]), 161); jq = np.abs(np.linspace(-1, 1, 161)); C.tube('JawInk', JL + V(0, .012, -.004), np.interp(jq, [0, .5, .85, 1], [.013, .012, .008, .001]), np.interp(jq, [0, .5, .85, 1], [.013, .012, .008, .001]), 'JawLine', HEAD, 6)
 neckw = W.ladder(V(0, 0, 1), ['chest', ((-2.5, -2.0), 'neck'), ((-1.7, -1.1), 'head')])
 C.tube('Neck', [(0, .62, -2.9), (0, .58, -2.4), (0, .54, -1.9), (0, .53, -1.4), (0, .52, -.9), (0, .50, -.4)], [.80, .72, .665, .65, .66, .70], [.52, .52, .51, .51, .52, .55], 'NeckT', neckw, 30, line='skin', lw=np.repeat([.014, .014, .012, .012, .008, 0], 31))
-sz = np.linspace(-.50, -1.70, 40); st = np.radians(mono(-sz, [.50, .9, 1.2, 1.42, 1.58, 1.67, 1.70], [106, 98, 82, 59, 34, 14, 1])); sr = lambda q: np.interp(-sz, [.4, .9, 1.4, 1.9, 2.4, 2.9], q) + .066; sg_ = np.linspace(-1, 1, 41)[None] * st[:, None]
+sz = np.linspace(-.50, -1.70, 40); st = np.radians(mono(-sz, [.50, .9, 1.2, 1.42, 1.58, 1.67, 1.70], [106, 98, 72, 51, 32, 14, 1])); sr = lambda q: np.interp(-sz, [.4, .9, 1.4, 1.9, 2.4, 2.9], q) + .066; sg_ = np.linspace(-1, 1, 41)[None] * st[:, None]
 C.add('NeckS', np.stack([sr([.70, .66, .65, .665, .72, .80])[:, None] * np.sin(sg_), sr([.50, .52, .53, .54, .58, .62])[:, None] - (sr([.55, .52, .51, .51, .52, .52])[:, None] + .03 * np.exp(-(sg_ / .35) ** 2)) * np.cos(sg_), np.broadcast_to(sz[:, None], sg_.shape)], -1).reshape(-1, 3), grid(41, 40), 'NeckS', neckw, centre=V(0, .55, -1.6))      # the shade her jaw throws, from the lobes down to the front of the collar
+# a sliver of light on the side of her neck
+sl_ = np.linspace(0, 1, 24); zl = -1.30 - .66 * sl_; xl, xr = np.interp(sl_, [0, .45, 1], [.46, .20, -.12]), np.interp(sl_, [0, .1, .45, 1], [.465, .475, .32, .10]); fl = np.linspace(0, 1, 7)[None]; XL = xl[:, None] * (1 - fl) + xr[:, None] * fl; ZL = np.broadcast_to(zl[:, None], XL.shape); rl = lambda q: np.interp(-ZL, [.4, .9, 1.4, 1.9, 2.4, 2.9], q) + .078; sn = np.clip(XL / rl([.70, .66, .65, .665, .72, .80]), -1, 1); C.add('NeckL', np.stack([XL, np.interp(-ZL, [.4, .9, 1.4, 1.9, 2.4, 2.9], [.50, .52, .53, .54, .58, .62]) + .066 - (rl([.55, .52, .51, .51, .52, .52]) + .03 * np.exp(-(np.arcsin(sn) / .35) ** 2)) * np.sqrt(1 - sn ** 2), ZL], -1).reshape(-1, 3), grid(7, 24), 'NeckT', neckw, centre=V(0, .55, -1.6))
 # ---- lids, lashes, brows
 cv = lambda L, x: (lambda q: np.interp(x, q[:, 0], q[:, 1]))(spline(L, 200)); EH = lambda L: [(float(hx(a)), float(hz(b))) for a, b in L]
 SHUT = EH([(434, 612), (448, 621), (466, 628), (486, 631), (506, 629), (524, 622), (540, 612), (554, 600)]); HAPPY = EH([(436, 618), (450, 606), (466, 599), (484, 596), (502, 598), (520, 604), (536, 612), (548, 619)])
@@ -49,7 +51,7 @@ eo = spline(np.array([(269, 640), (266, 612), (275, 585), (292, 565), (315, 557)
 for s in (-1, 1):
     R_, U_ = [], []
     for k, l in ((0, .00), (.35, .02), (.62, .05), (.84, .10), (.95, .11), (1, .08), (1, 0), (.9, -.08)):
-        y, z = ec[0] + (ey - ec[0]) * k, ec[1] + (ez - ec[1]) * k; x = 1.25 + .30 * (y + .22) + .05 * (z - .1) + l; R_.append(np.c_[s * x, y, z]); U_.append(np.c_[(y - ey.min()) / np.ptp(ey), (z - ez.min()) / np.ptp(ez)])
+        y, z = ec[0] + (ey - ec[0]) * k, ec[1] + (ez - ec[1]) * k; x = 1.245 + .30 * (y + .22) + .24 * np.minimum(z - .12, 0) + .05 * np.maximum(z - .12, 0) + .10 * sm(-.05, .45, z) * sm(-.25, .12, y) - .03 + l * (.55 + .45 * sm(-.45, .10, z)); R_.append(np.c_[s * x, y, z]); U_.append(np.c_[(y - ey.min()) / np.ptp(ey), (z - ez.min()) / np.ptp(ez)])
     C.add(f'Ear{s}', np.vstack(R_), grid(55, 8, True), 'Ear', HEAD, np.vstack(U_), 'skin', np.repeat([0, 0, 0, .008, .012, .014, .012, .006], 55), centre=V(s * 1.0, .32, .1))
 # ================================================================ hair
 R.chain('tail', TAILC, HEAD, kind='lock')
@@ -82,9 +84,9 @@ for i in range(5):
     if i < 4: a = a * (1 - g) + (b + (a - b) * .45 * (1 - g)) * g; b = b + (b - a) * .22 * (1 - g)
     else: m_ = (a + b) / 2; g = sm(.55, 1, np.linspace(0, 1, n_))[:, None]; a, b = a + (m_ - a) * g, b + (m_ - b) * g
     sheet(f'Sweep{i}', a, b, YR, off=.10 - .025 * i, uvk=(0, 1), mat=f'Lock{i % 3}')
-B_ = [H_(L) for L in ([(458, 372), (470, 338), (500, 322), (540, 332), (576, 362), (600, 410), (612, 470), (612, 530), (606, 588), (592, 640), (564, 690)],
-     [(458, 372), (474, 346), (498, 346), (524, 374), (548, 418), (566, 470), (576, 526), (578, 576), (576, 622), (568, 652), (550, 682)],
-     [(462, 380), (474, 372), (490, 382), (508, 410), (526, 450), (540, 496), (549, 540), (554, 580), (558, 616), (556, 640), (548, 664)])]
+B_ = [H_(L) for L in ([(458, 372), (470, 338), (500, 322), (540, 332), (576, 362), (600, 410), (612, 470), (612, 530), (605, 570), (596, 604), (584, 628)],
+     [(458, 372), (474, 346), (498, 346), (524, 374), (548, 418), (566, 470), (576, 526), (578, 576), (579, 602), (581, 616), (583, 626)],
+     [(462, 380), (474, 372), (490, 382), (508, 410), (526, 450), (540, 496), (549, 540), (554, 580), (560, 602), (568, 616), (579, 626)])]
 for i in range(2):
     a, b = [even(spline(np.array(q), 60), 24) for q in B_[i:i + 2]]; g = sm(.70, 1, np.linspace(0, 1, len(a)))[:, None]; b = b * (1 - g) + (a + (b - a) * .3 * (1 - g)) * g if i == 0 else b; a = a * (1 - g) + (b + (a - b) * .3 * (1 - g)) * g if i else a; sheet(f'Wing{i}', a, b, YL, off=.09 - .03 * i, mat=f'Lock{i + 1}')
 sheet('Wing2', H_([(520, 440), (538, 500), (543, 560), (546, 600)]), H_([(528, 440), (546, 500), (549, 560), (547, 600)]), YL, off=-.02, k=3, bulge=.01, lw=.006); sheet('Loose', H_([(424, 398), (425, 432), (416, 478), (396, 538), (362, 597)]), H_([(432, 398), (433, 432), (423, 480), (401, 541), (363, 598)]), lambda x, z: skin(x, np.minimum(z, 1.7)) - .16 - .10 * sm(.5, 1.6, z), k=3, bulge=.02, lw=.008, uvk=(0, 1))
@@ -98,16 +100,18 @@ def fx(y, z):      # how far out the skin is at (y, z), beside the nose
     return np.array(o).reshape(y.shape)
 def temple(name, A, B, off, n=34, k=11, mat='Lock1', root=0, lw=.014, s=1, on=None):
     a, b = even(spline(np.array(A, float), 90), n), even(spline(np.array(B, float), 90), n); f = np.linspace(0, 1, k)[None, :, None]; Q = a[:, None] * (1 - f) + b[:, None] * f; ro = sm(0, root, np.linspace(0, 1, n))[:, None] if root else 1; X = side(Q[..., 0], Q[..., 1], (off + .10) * ro * (1 - .9 * np.abs(2 * f[..., 0] - 1) ** 4) - .10 if root else off * (1 - .9 * np.abs(2 * f[..., 0] - 1) ** 4))
-    if on is not None: r = np.minimum(1, np.linalg.norm(a - b, axis=1) / .30)[:, None]; X = X + (off * .9 * (1 - np.abs(2 * f[..., 0] - 1) ** 4)) * (1 - r); q = -fx(Q[..., 0], Q[..., 1]) - on * (.5 + .5 * r * (1 - np.abs(2 * f[..., 0] - 1) ** 4)); d = X - q; X = np.where(Q[..., 1] < 1.7, (X + q - np.sqrt(d * d + .004)) / 2, X); X = np.minimum(X, -np.interp(Q[..., 1], [.2, .55, 1.0], [1.03, .985, 0]))
+    if on is not None: r = np.minimum(1, np.linalg.norm(a - b, axis=1) / .30)[:, None]; X = X + (off * .9 * (1 - np.abs(2 * f[..., 0] - 1) ** 4)) * (1 - r); q = -fx(Q[..., 0], Q[..., 1]) - on * (.5 + .5 * r * (1 - np.abs(2 * f[..., 0] - 1) ** 4)); d = X - q; X = np.where(Q[..., 1] < 1.7, (X + q - np.sqrt(d * d + .004)) / 2, X); X = np.minimum(X, -np.interp(Q[..., 1], [.2, .55, .85, 1.35], [1.03, .985, .93, 0]))
     if on is not None: lw = lw * np.repeat(np.clip(np.linalg.norm(a - b, axis=1) / .16, .15, 1), k)
     P = np.stack([X * s, Q[..., 0], Q[..., 1]], -1); C.add(name, P.reshape(-1, 3), grid(k, n), mat, HEAD, np.stack(np.broadcast_arrays(f[..., 0], 1 - np.linspace(0, 1, n)[:, None]), -1).reshape(-1, 2), 'hair', lw, centre=V(0, YC, .5))
 temple('Temple0', [(-.95, 2.30), (-.70, 1.95), (-.42, 1.40), (-.30, .80), (-.28, .25), (-.34, -.40)], [(-1.05, 2.28), (-1.12, 1.70), (-1.08, 1.10), (-.98, .60), (-.78, .10), (-.36, -.42)], .07, lw=0)
 for i_, (L2, w2, d2) in enumerate((([(-1.30, 1.15), (-1.34, .75), (-1.27, .35), (-1.13, .04), (-.97, -.18), (-.88, -.36)], .062, .10), ([(-1.44, 1.10), (-1.42, .70), (-1.34, .30), (-1.22, .00), (-1.10, -.32), (-1.07, -.56)], .055, .16), ([(-1.50, 1.40), (-1.64, 1.02), (-1.78, .74), (-1.97, .54), (-2.20, .46)], .125, -.05), ([(-1.46, 1.10), (-1.58, .70), (-1.68, .38), (-1.84, .12), (-2.06, -.02)], .115, .02), ([(-1.44, .90), (-1.52, .50), (-1.60, .16), (-1.72, -.10), (-1.90, -.27)], .09, .06))):      # short ends beside her eye: two hang, three flick out
     c2 = spline(np.array(L2), 30); t2 = nrm(np.c_[np.gradient(c2, axis=0), np.zeros(30)])[:, :2]; n2 = np.c_[t2[:, 1], -t2[:, 0]] * (w2 * np.interp(np.linspace(0, 1, 30), [0, .3, .5, .72, .88, 1], [.02, .8, 1, .62, .24, .005]))[:, None]; sheet(f'Tip{i_}', c2 - n2, c2 + n2, lambda x, z: YR(x, z) + d2 + .16 * sm(.7, -.3, z), mat=f'Lock{i_ % 3}', bulge=.05, lw=.010)
 # the wing goes on back to the lock before her left ear and ends in three points over the outer corner of the eye
-temple('Panel0', [(-1.00, 2.26), (-1.06, 1.75), (-1.13, 1.20), (-1.07, .80), (-1.035, .45), (-1.01, .14), (-.97, -.10), (-.86, -.42)], [(-1.03, 2.29), (-.74, 1.95), (-.50, 1.40), (-.48, .80), (-.62, .36), (-.79, .06), (-.86, -.16), (-.858, -.425)], .10, mat='Lock2', lw=.012, s=-1, on=.28)
+temple('Panel0', [(-1.00, 2.26), (-1.06, 1.75), (-1.13, 1.20), (-1.075, .80), (-1.07, .45), (-1.055, .14), (-1.00, -.12), (-.88, -.44)], [(-1.03, 2.29), (-.74, 1.95), (-.50, 1.40), (-.48, .80), (-.64, .38), (-.83, .12), (-.90, -.14), (-.878, -.445)], .10, mat='Lock2', lw=.012, s=-1, on=.28)
 temple('Panel1', [(-.84, 1.2), (-.88, .75), (-.86, .40), (-.80, .10), (-.73, -.18), (-.60, -.54)], [(-.62, 1.2), (-.42, .80), (-.36, .40), (-.48, .02), (-.60, -.28), (-.598, -.545)], .10, mat='Lock1', root=.35, lw=.011, s=-1, on=.10)
 temple('Panel2', [(-.62, .70), (-.62, .40), (-.58, .12), (-.50, -.10), (-.40, -.28)], [(-.50, .70), (-.32, .40), (-.29, .10), (-.37, -.12), (-.398, -.285)], .04, mat='HairS', root=.35, lw=.011, s=-1, on=.08)
+temple('Panel3', [(-.98, .70), (-.96, .36), (-.90, .06), (-.80, -.18), (-.70, -.35)], [(-.88, .70), (-.85, .36), (-.81, .06), (-.755, -.18), (-.698, -.353)], .06, mat='HairS', root=.35, lw=.009, s=-1, on=.24)
+temple('Panel4', [(-1.05, .60), (-1.05, .30), (-1.03, .05), (-.99, -.12), (-.965, -.27)], [(-.97, .60), (-.97, .30), (-.97, .05), (-.955, -.12), (-.963, -.273)], .05, mat='HairS', root=.35, lw=.008, s=-1, on=.30)
 # behind the edge of the sweep: hair from the edge back to her brow, so that no light falls through between them
 e_ = even(spline(np.array(A_[5]), 60), 32)
 E1 = np.stack([e_[:, 0] - .03, YR(e_[:, 0], e_[:, 1]) + .03, e_[:, 1]], 1); E2 = np.stack([e_[:, 0] - .16, skin(np.maximum(e_[:, 0] - .16, -1.12), np.clip(e_[:, 1], -1.2, 1.74)) + .05, e_[:, 1]], 1); E2[:, 1] = np.maximum(E2[:, 1], E1[:, 1]); k = sm(1.0, .28, e_[:, 1])[:, None]; E2 = E2 * (1 - k) + E1 * k

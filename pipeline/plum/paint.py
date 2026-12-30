@@ -8,7 +8,7 @@ def face(lid=False):
     p = Paint(1536, 1536, (-1.6, 1.6, -1.6, 1.6), SKIN); mir = lambda L: [(-x, z) for x, z in L]
     for s in (1, -1): p.disc(s * .80, -.26, .30, .16, (246, 212, 206), blur=.10, alpha=.38)
     if lid: return p
-    p.poly(H([(200, 330), (180, 560), (215, 600), (260, 560), (330, 500), (384, 432), (426, 420), (470, 425), (520, 470), (530, 540), (545, 640), (580, 640), (600, 330)]), (232, 192, 183), 3, blur=.006)      # the shade of the fringe on her brow
+    p.poly(H([(200, 330), (180, 560), (222, 618), (272, 588), (318, 556), (360, 510), (392, 462), (424, 436), (462, 428), (497, 468), (519, 540), (535, 640), (580, 640), (600, 330)]), (229, 188, 178), 3, blur=.007); p.pen(H([(452, 420), (446, 470), (430, 524), (408, 570), (386, 604)]), [.014, .022, .018, .010, .002], (238, 208, 200), blur=.010, alpha=.6)      # the shade of the fringe on her brow
     p.poly([(-1.4, 1.78), (-1.2, 1.10), (-.60, 1.22), (-.30, 1.36), (-.10, 1.48), (.08, 1.555), (.20, 1.57), (.33, 1.555), (.48, 1.49), (.62, 1.40), (.80, 1.24), (1.2, 1.00), (1.4, 1.78)], INKD, 4)      # her hairline, with fine roots
     r_ = np.random.RandomState(5)
     for i in range(64): x_ = .22 + .95 * (r_.rand() - .5) * (.35 + r_.rand()); l_ = (.03 + .15 * r_.rand() ** 1.6) * math.exp(-((x_ - .2) / .42) ** 2); z_ = 1.575 - .95 * (x_ - .2) ** 2; p.pen([(x_, z_ + .05), (x_ + (x_ - .2) * .10, z_ - l_ * .5), (x_ + (x_ - .2) * .26, z_ - l_)], [.016, .008, .0006], (33, 27, 29), alpha=.9)
@@ -31,8 +31,8 @@ def face(lid=False):
         p.poly(m(E([(200, 330), (240, 262), (330, 190), (520, 150), (740, 200), (712, 252), (640, 228), (520, 214), (380, 224), (290, 268), (240, 330)])), (186, 188, 198), blur=.004, mask=w)
         cx, cz = E([(437, 284)])[0]; cx *= s; rx, rz = .184, .160
         w2 = Image.new('L', p.im.size, 0); ImageDraw.Draw(w2).polygon(p.p([(cx + rx * math.cos(q), cz + rz * math.sin(q)) for q in np.linspace(0, 6.283, 90)]), fill=255); w = np.minimum(w, np.asarray(w2).astype(float))      # nothing of the iris runs out over the white
-        p.disc(cx, cz, rx, rz, (92, 26, 46), mask=w); p.disc(cx, cz - .004, rx - .017, rz - .016, (204, 68, 88), mask=w)
-        p.disc(cx, cz - .060, rx - .036, rz - .060, (243, 134, 140), blur=.028, mask=w); p.disc(cx, cz + .125, rx + .01, .085, (118, 30, 52), blur=.030, alpha=.95, mask=w)
+        p.disc(cx, cz, rx, rz, (92, 26, 46), mask=w); p.disc(cx, cz - .004, rx - .017, rz - .016, (222, 90, 104), mask=w)
+        p.disc(cx, cz - .060, rx - .036, rz - .060, (243, 134, 140), blur=.028, mask=w); p.disc(cx, cz + .125, rx + .01, .085, (146, 40, 62), blur=.034, alpha=.68, mask=w)
         for a in np.linspace(-168, -12, 11): p.pen([(cx + math.cos(math.radians(a)) * r * rx, cz + math.sin(math.radians(a)) * r * rz) for r in (.42, .62, .84)], [.001, .005, .001], (250, 160, 162), alpha=.30, blur=.003, mask=w)
         for q in (-1, 1): p.disc(cx + q * .120, cz + .002, .046, .017, (252, 206, 208), blur=.012, alpha=.6, mask=w); p.pen([(cx + q * .166, cz + .006), (cx + q * .115, cz + .004), (cx + q * .070, cz + .001)], [.001, .005, .001], (255, 232, 232), alpha=.6, blur=.003, mask=w)
         p.disc(cx, cz, .054, .062, (142, 34, 54), blur=.004, mask=w); p.disc(cx, cz, .043, .051, (46, 9, 19), mask=w)
@@ -45,6 +45,7 @@ def face(lid=False):
     p.field(lambda x, z, c: c * (1 - sm(1.42, 1.50, np.abs(x))[..., None]) + np.array(SKIN) * sm(1.42, 1.50, np.abs(x))[..., None]); return p
 def ear():
     p = Paint(256, 384, (0, 1, 0, 1), SKIN); L = (150, 104, 98); Q = lambda P: [((x - 1480) / 165, 1 - (y - 35) / 305) for x, y in P]
+    p.poly([(-.1, -.1), (.30, -.1), (.20, .16), (.17, .45), (.24, .72), (.30, 1.1), (-.1, 1.1)], (232, 200, 191), 5, blur=.03)      # its front edge lies in the shade of the hair
     p.poly(Q([(1528, 175), (1528, 130), (1542, 92), (1566, 72), (1588, 70), (1607, 92), (1616, 138), (1612, 178), (1602, 150), (1590, 108), (1578, 98), (1574, 118), (1578, 140), (1558, 152), (1540, 152)]), (218, 182, 172), 5, blur=.010)      # the hollow under the rim
     p.poly(Q([(1530, 156), (1555, 156), (1580, 174), (1587, 200), (1574, 224), (1552, 236), (1534, 256), (1516, 276), (1513, 260), (1526, 236), (1520, 214), (1530, 198), (1527, 180)]), (198, 154, 146), 5, blur=.008)      # the bowl
     p.pen(Q([(1521, 192), (1523, 150), (1532, 106), (1552, 74), (1580, 63), (1604, 82), (1617, 128), (1613, 178), (1600, 212)]), [.003, .012, .014, .014, .012, .012, .012, .008, .002], L)
@@ -69,7 +70,7 @@ def lockpic(seed=0, base=INK, hi=INKL, dark=INKD, bands=((.30, .05),), tint=None
     for q in r.uniform(.12, .88, lines): x = q + .05 * np.sin(v * 3 + r.uniform(0, 6)); c = c * (1 - .26 * np.exp(-((u - x) / .010) ** 2) * sm(0, .15, v))[..., None]
     for v0, ww in bands: b = v0 + .12 * (nn - .5); k = np.exp(-((v - b) / (ww * (.25 + 1.1 * m2))) ** 6) * sm(.42, .50, m2) * sm(1, .8, np.abs(u - .5) * 2); c = c + (np.array(hi, float) - c) * k[..., None]
     if halo:      # a broad sheen: soft above, below it breaks off in points
-        v0, dp = halo; saw = lambda m, sd: (lambda q: np.abs((q % 1) - .5) * 2)(u * m + .7 * np.interp(u * 511, np.arange(512), streaks(sd, 512, 3))); b = v0 + dp * (.55 * saw(4, seed + 1) ** 1.5 + .45 * saw(9, seed + 2) ** 2) + .05 * np.interp(u * 511, np.arange(512), streaks(seed + 5, 512, 2)); k = sm(b - dp * 1.9, b - dp * .5, v) * sm(b + .004, b - .004, v) * sm(1, .72, np.abs(u - .5) * 2); c = c + (np.array((88, 88, 94), float) - c) * (k * .80)[..., None]
+        v0, dp = halo; saw = lambda m, sd: (lambda q: np.abs((q % 1) - .5) * 2)(u * m + .7 * np.interp(u * 511, np.arange(512), streaks(sd, 512, 3))); b = v0 + dp * (.55 * saw(4, seed + 1) ** 1.5 + .45 * saw(9, seed + 2) ** 2) + .05 * np.interp(u * 511, np.arange(512), streaks(seed + 5, 512, 2)); k = sm(b - dp * 1.9, b - dp * .5, v) * sm(b + .012, b - .012, v) * sm(1, .72, np.abs(u - .5) * 2); c = c + (np.array((88, 88, 94), float) - c) * (k * .66)[..., None]
     c = c * (1 - .25 * sm(.10, 0, v))[..., None]; return Image.fromarray(np.clip(c, 0, 255).astype('uint8'))
 def bunpic():
     """The bun, gathered at its foot: folds that run over the top. u round the gathering, v away from it."""

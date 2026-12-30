@@ -1,0 +1,55 @@
+"""Measures of the Namgung swordswoman: how a pixel of her turntable becomes a unit, and the surfaces everything hangs on."""
+import os, sys; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
+from kit import *
+# head turntable (145 px a unit): front view (frames 211 to 214) and her left side (frame 271)
+hx = lambda px: (np.asarray(px, float) - 368) / 145; hz = lambda py: .182 - (np.asarray(py, float) - 667) / 145; hy = lambda px: (np.asarray(px, float) - 270) / 145
+F = lambda L: [(float(hx(a)), float(hz(b))) for a, b in L]
+SG = {'L': 1, 'R': -1}
+# ---------------------------------------------------------------- the face: the lady's, with these changes
+LADY = np.load(HERE + '/ladyface.npz')['P'].astype(float)
+# how far the middle line comes forward (height, amount): a straighter bridge, the tip a little higher, more hollow under it. Read off six pictures between 62 and 100 degrees
+NOSE = [(.60, 0), (.42, .015), (.23, .040), (.11, .072), (-.02, .092), (-.14, .098), (-.27, .078), (-.35, .028), (-.41, -.004), (-.51, -.034), (-.64, -.040), (-.74, -.008), (-.82, .012), (-.90, .010), (-1.01, -.030), (-1.14, -.012), (-1.26, 0), (-1.5, 0)]
+NOSW = [(.60, .20), (.23, .16), (-.14, .15), (-.35, .15), (-.51, .20), (-.64, .24), (-.90, .26), (-1.2, .22)]
+# the edge of the jaw seen from the side (depth, height): it climbs to the lobe of the ear
+JAWZ = [(-1.25, -1.485), (-1.0, -1.470), (-.76, -1.405), (-.47, -1.30), (-.23, -1.12), (.02, -.78), (.17, -.48), (.30, -.10)]
+NU = 141
+# half the width of the face from the front, by height (frames 211 to 214)
+WIDE = [(.45, 1.322), (.30, 1.328), (.10, 1.296), (0, 1.270), (-.10, 1.243), (-.25, 1.203), (-.40, 1.158), (-.53, 1.107), (-.67, 1.042), (-.80, .965), (-.94, .853), (-1.08, .708), (-1.22, .535), (-1.36, .335), (-1.50, .10)]
+def face():
+    """Rows of points from the chin to the brow, each from her right to her left. Every row runs on past the lady's, back to the ear, and stops at the edge of the jaw."""
+    from scipy.interpolate import CubicSpline; nz = np.array(NOSE); nw = np.array(NOSW); jz = np.array(JAWZ); c = LADY.shape[1] // 2; w = np.linspace(0, 1, NU // 2 + 1); w = .55 * w + .45 * w ** 1.6; O = []
+    for r in LADY:
+        x, y, z = r[c:, 0].copy(), r[c:, 1].copy(), r[0, 2]; zz = r[c:, 2]; h = z
+        y -= mono(np.array([h]), nz[:, 0], nz[:, 1])[0] * np.exp(-(x / np.interp(h, nw[::-1, 0], nw[::-1, 1])) ** 2.4); x += .055 * sm(-1.0, -.55, y) * mono(np.array([h]), [-1.47, -1.30, -1.05, -.80, -.55, -.20], [0, .85, 1.0, .75, .30, 0])[0]
+        k = np.r_[True, (np.diff(y) > -.002) | (x[1:] < .5)]; x, y, zz = x[k], y[k], zz[k]; m = 12; t = np.linspace(0, 1, m + 1)[1:]; ye = max(.40, y[-1] + .2); x = np.r_[x, np.full(m, x[-1])]; y = np.r_[y, y[-1] + (ye - y[-1]) * t]; zz = np.r_[zz, np.full(m, zz[-1])]
+        s = np.r_[0, np.cumsum(np.hypot(np.diff(x), np.diff(y)))]; g = np.r_[True, np.diff(s) > 1e-5]; s, x, y, zz = s[g], x[g], y[g], zz[g]; yc = np.interp(h, jz[:, 1], jz[:, 0]) if h < -.10 else .30; i = np.where(y > min(yc, y[-1] - .001))[0]; i = i[i > np.argmin(y)][0] if len(i) else len(y) - 1; e = s[i - 1] + (s[i] - s[i - 1]) * np.clip((yc - y[i - 1]) / (y[i] - y[i - 1] + 1e-9), 0, 1)
+        q = w * e; R = np.c_[np.interp(q, s, x), np.interp(q, s, y), np.interp(q, s, zz)] if 0 else np.c_[CubicSpline(s, x)(q), CubicSpline(s, y)(q), np.interp(q, s, zz)]; O.append(np.vstack([R[:0:-1] * V(-1, 1, 1), R]))
+    P = np.array(O); P[..., 1] += .075 * np.clip((-1.37 - P[..., 2]) / .115, 0, 1) ** 2 * sm(-.95, -1.10, P[..., 1])      # the chin is round from the side
+    P[..., 2] += .030 * np.exp(-(P[..., 0] / .15) ** 2) * sm(-1.28, -1.47, P[..., 2])      # and from the front
+    mid = np.exp(-(np.abs(P[..., 0]) / .30) ** 4)      # the fold under the nose and the lips run in one soft curve
+    for _ in range(5): D = P[..., 1].copy(); D[1:-1] = (D[:-2] + 2 * D[1:-1] + D[2:]) / 4; k = mid * sm(-.44, -.52, P[..., 2]) * (1 - .75 * np.exp(-((P[..., 2] + .87) / .07) ** 2)); P[..., 1] = P[..., 1] * (1 - k) + D * k
+    for s in (1, -1):      # seen from the front the cheek never folds over itself
+        H = P[:, NU // 2:, 0] if s > 0 else -P[:, NU // 2::-1, 0]; H[:] = np.maximum.accumulate(H, 1)
+        if s < 0: P[:, NU // 2::-1, 0] = -H
+    P[..., 2] -= .040 * sm(-1.05, -1.45, P[..., 2]); wd = np.array(WIDE)[::-1]
+    for turn in range(2):
+        for _ in range(3):
+            i = np.abs(P[..., 0]).argmax(1); r = np.arange(len(P)); hz_, hw = P[r, i, 2], np.abs(P[r, i, 0]); o = np.argsort(hz_); X = P[..., 0]; Z = P[..., 2]; now = np.maximum(np.interp(Z, hz_[o], hw[o]), .05); k = np.clip(mono(Z.ravel(), wd[:, 0], wd[:, 1]).reshape(Z.shape) / now, .8, 1.35); k = np.where(Z > .45, 1, k); k = 1 + (k - 1) * sm(-1.40, -1.30, Z); P[..., 0] = X * (1 + (k - 1) * np.where(k > 1, sm(.80, 1.0, np.abs(X) / now), sm(.35, .85, np.abs(X) / now)))
+        if turn: break
+        w = sm(.62, .86, np.abs(P[..., 0])) * sm(-1.12, -.85, P[..., 2]) * sm(.95, .55, P[..., 2])      # the cheek runs down in one line, whatever side it is seen from
+        for _ in range(150): D = P[..., :2].copy(); D[1:-1] = (D[:-2] + 2 * D[1:-1] + D[2:]) / 4; P[..., :2] += (D - P[..., :2]) * w[..., None]
+        w = sm(.10, .26, np.abs(P[..., 0])) * sm(-.98, -1.12, P[..., 2])      # and rounds into the chin without a corner
+        for _ in range(45): D = P.copy(); D[1:-1] = (D[:-2] + 2 * D[1:-1] + D[2:]) / 4; P += (D - P) * w[..., None]
+    # the eye stands on a wall that is nearly upright, so that the iris keeps its shape when she turns
+    from scipy.interpolate import LinearNDInterpolator; f = P[..., 1] < -.3; S = LinearNDInterpolator(P[f][:, [0, 2]], P[f][:, 1]); X, Z = P[..., 0], P[..., 2]; ax = np.abs(X); w = .8 * sm(-.24, -.02, Z) * sm(.58, .40, Z) * sm(.34, .50, ax) * sm(1.16, 1.0, ax); g = w > 0; P[g, 1] += w[g] * ((S(X[g], 0 * Z[g] + .18) + S(X[g], 0 * Z[g] + .34)) / 2 - .030 - P[g, 1])
+    for _ in range(2): P[1:-1, :NU // 2 - 25] = (P[:-2, :NU // 2 - 25] + 2 * P[1:-1, :NU // 2 - 25] + P[2:, :NU // 2 - 25]) / 4; P[1:-1, NU // 2 + 26:] = (P[:-2, NU // 2 + 26:] + 2 * P[1:-1, NU // 2 + 26:] + P[2:, NU // 2 + 26:]) / 4
+    return P
+# ---------------------------------------------------------------- the skull under the hair, round the axis x = 0, y = YC
+YC = .42
+CAP = table([(3.02, .02, .42, .55), (2.99, .40, .02, .95), (2.90, .72, -.35, 1.25), (2.72, 1.05, -.72, 1.55), (2.45, 1.35, -1.02, 1.80), (2.10, 1.56, -1.24, 2.00), (1.70, 1.68, -1.36, 2.12), (1.30, 1.72, -1.38, 2.16), (.90, 1.68, -1.30, 2.12), (.50, 1.58, -1.18, 2.02), (.10, 1.42, -1.02, 1.84), (-.30, 1.18, -.8, 1.56), (-.65, .95, -.6, 1.28), (-1.0, .78, -.4, 1.08)])
+def sup(t, z, tab, p=2.2, off=0., cy=None):
+    """A section by height: table z -> half width, front, back. t: degrees from the front towards her left."""
+    t, z = np.broadcast_arrays(np.radians(np.asarray(t, float)), np.asarray(z, float)); w, yf, yb = np.moveaxis(tab(z.ravel()).reshape(z.shape + (3,)), -1, 0); s, c = np.sin(t), np.cos(t); m = (yf + yb) / 2 if cy is None else cy; e = 2 / p; L = np.where(c > 0, m - yf, yb - m) + off; return np.stack([(w + off) * np.sign(s) * np.abs(s) ** e, m - L * np.sign(c) * np.abs(c) ** e, z], -1)
+def cap(phi, z, off=0.): f = np.cos(np.radians(np.asarray(phi, float))); return np.where((f > 0)[..., None], sup(phi, z, CAP, 1.9, off, YC), sup(phi, z, CAP, 2.1, off, YC))
+_EA = spline(np.array([(a, b) for a, b in zip([0, 20, 40, 52, 60, 66, 72, 78, 90, 100, 108, 114, 122, 135, 150, 180], [1.66, 1.62, 1.42, 1.15, .82, .50, .25, .10, -.05, -.12, -.22, -.36, -.62, -.86, -.97, -1.0])], float), 300); EDGE = lambda phi: np.interp(np.abs((np.asarray(phi, float) + 180) % 360 - 180), _EA[:, 0], _EA[:, 1])
+EARIN = lambda phi, z: -.30 * np.exp(-((np.abs(np.asarray(phi, float)) - 96) / 19) ** 4) * sm(.90, .58, z)      # the hair lies flat behind the ear

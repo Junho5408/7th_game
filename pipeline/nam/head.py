@@ -10,7 +10,7 @@ ax = np.abs(P[:, 0]); C.add('Face', P, grid(nu, nv), 'Face', HEAD, uvbox(fb, P[:
 f_ = C.parts[-1]; tn = normals(f_['P'], f_['T']); g_ = np.maximum(np.maximum(sm(.36, .56, ax), sm(-1.0, -1.12, P[:, 2])), sm(.36, .24, ax) * sm(.95, .60, P[:, 2]))[:, None]; f_['ON'] = nrm(f_['N'] * (1 - g_) + tn * g_)
 # a short line under the tip of the nose, that shows only when she turns
 nz_ = np.linspace(-.33, -.50, 16); ny_ = skin(0, nz_); nk = .017 * np.sin(np.pi * np.linspace(.12, 1, 16)) ** .8; C.add('NoseInk', np.vstack([np.c_[0 * nz_, ny_ + .01, nz_], np.c_[0 * nz_, ny_ - nk, nz_ - nk * .6]]), grid(16, 2), 'JawLine', HEAD)
-f_['lw'] = f_['lw'] * (1 - sm(.86, .74, -tn[:, 1] / np.maximum(np.hypot(tn[:, 0], tn[:, 1]), 1e-6)) * sm(.30, .22, ax) * sm(-.50, -.42, P[:, 2]) * sm(.75, .60, P[:, 2]))      # no ink along the bridge before the nose stands out against what is behind it
+f_['lw'] = f_['lw'] * (1 - sm(.93, .84, -tn[:, 1] / np.maximum(np.hypot(tn[:, 0], tn[:, 1]), 1e-6)) * sm(.30, .22, ax) * sm(-.50, -.42, P[:, 2]) * sm(.75, .60, P[:, 2]))      # no ink along the bridge before the nose stands out against what is behind it
 # under the jaw, and its ink from ear to ear
 e_ = [j for j in range(nv) if FACE[j, -1, 2] < .5][::-1]; E0 = np.vstack([FACE[e_, 0], FACE[0, 1:-1], FACE[e_[::-1], -1]]); J = []
 for t in np.linspace(0, 1, 13): q = E0 * (1 - t) + np.c_[E0[:, 0] * .45, np.maximum(E0[:, 1], -.35) * .3 + .32, np.maximum(-.98, E0[:, 2] + .12)] * t; q[:, 2] += .22 * np.sin(t * np.pi); J.append(q)

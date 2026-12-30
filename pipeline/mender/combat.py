@@ -4,7 +4,7 @@ the whole body: she drops to the floor, turns right round, goes over in the air.
   go   how far she has come (the game moves her by it: marks['go'])     footL/footR stand in the world of the first picture while fw = 1
   gp   the right fist in the rest coordinates of the chest    dw, dn  where the point and the flat of the blade look in the world
   pal, palw   a place in the world where the left palm lies, and how much it does      spin  turns of the spear in the open hand, round `sax` (world), degrees"""
-from kit import *; from motion import euler, rot, quat, twobone; from moves import unquat; import math
+from kit import *; from motion import euler, rot, quat, twobone; from moves import unquat; import math, os, capture
 H0 = V(0, -.3, -9.5); FLOOR = -27.45
 def install(A):
     base = dict(tum=(0, 0, 0), up=(0, 0, 0), tc=(0, 0, -9.5), go=0, fw=1, dw=(0, -1, 0), dn=(0, 0, 1), pal=(0, 0, 0), palw=0, spin=0, sax=(0, -1, 0)); A.base.update({k: np.atleast_1d(np.array(v, float)) for k, v in base.items()})
@@ -97,7 +97,7 @@ def make(A, bt, G, easywrist, stepping):
     install(A); g0 = guard(A, bt); A.fps = 60
     fists = {}
     def clip(name, K, hold, **m):
-        K = [(t, {**({} if i else {'raw': 1}), **p}) for i, (t, p) in enumerate(K)]; D = K[-1][0]; g = A.keys(K); f = world(A, follow(g, D)); n = int(D * 60) + 1
+        K = [(t, {**({} if i else {'raw': 1}), **p}) for i, (t, p) in enumerate(K)]; D = K[-1][0]; g = A.keys(K); tak = m.pop('taken', 0); f = world(A, g if tak else follow(g, D)); n = int(D * 60) + 1
         t0 = 0
         if name == 'Star':      # it grows out of the crouch of the other clip: the fist holds the shaft just as it did there
             t0, f1, h0 = .0775, f, np.asarray(fists['Clockwork'](.31)['hdR'], float); f = lambda t: {**f1(t), 'hdR': h0} if t <= t0 + 1e-6 else f1(t)
@@ -117,6 +117,22 @@ def make(A, bt, G, easywrist, stepping):
         (.233, end1), (.31, dict(end1, tum=(0, 0, 26), move=(0, -.7, -9.6), hips=(26, 0, -4), chest=(11, 0, 12), armL=(9.2, .8, -1.2), dw=(.84, .56, -.30))),
         (.48, dict(tum=(0, 0, 6), move=(0, .2, -5.0), hips=(10, 0, -16), spine=(6, 0, -2), chest=(6, 0, -2), neck=(-3, 0, 8), head=(-5, 0, 14), gp=(-3.4, -5.6, -7.6), dw=(.40, -.88, -.22), dn=(.8, .3, .4), footL=f(2.4, -18), armL=(5.8, -3.6, -6.8), hdL=(-.4, -.5, -.6))),
         (.66, dict(g0, go=11.6, tum=(0, 0, 0), lw=.3, footL=f(1.5, -15.3), footR=f(-1.7, -5.6, 1.2), fpR=(14, -62))), (.74, dict(g0, go=11.6, footL=f(1.5, -15.3), footR=f(-1.7, -7.3), fpR=(0, -62))), (1.04, dict(g0, go=11.6, footL=f(1.5, -15.3), footR=f(-1.7, -7.3)))], .70, hit=.188, trail=[.133, .26])
+    if not os.environ.get('NOTAKE'):      # 1, taken from free animation: she drops under the blow, drives off the back foot and the point tears up through the foe
+        tk = capture.Take(A, 'sword_combo', G); FEET = [(0, .35, 'L'), (.35, 1.2, 'R')]
+        def root(u, u0=0.):      # the foot that stands does not slide: what it runs back in the data is what she comes forward
+            r = 0.
+            for a, b, S in FEET:
+                x, y = np.clip([max(a, u0), min(b, u)], 0, 9)
+                if y > x: n = max(2, int((y - x) * 120)); q = [tk.at(v)['foot' + S][1] for v in np.linspace(x, y, n)]; r += float(q[-1] - q[0])
+            return r
+        def taken(name, W, u0, tail, hold, grip=-6., base=0., **m):
+            T, U = zip(*W); K = []; n = round(T[-1] * 60); g = A.keys([(t, dict(u=u)) for t, u in W])
+            for i in range(n + 1): t = i / 60; u = float(g(t)['u'][0]); p = tk.pose(u, root(u, u0) - base, gr=grip); K.append((t, p))
+            clip(name, [(t, {**({} if t else dict(g0, **lf)), **p}) for t, p in K] + tail(K[-1][1]), hold, taken=1, **m); return K
+        def rise(e):
+            r = e['go']; L, R_ = e['footL'], e['footR']; z = r + 1.0; end = dict(g0, tum=(0, 0, 0), up=(0, 0, 0), go=z, footL=f(1.5, -z - 3.7), footR=f(-1.7, -z + 4.3), fpR=(0, -62), fpL=(0, 0))
+            return [(.44, dict(move=e['move'] + V(0, 0, 2.6), footL=((L[0] + 1.5) / 2, (L[1] - z - 3.7) / 2, G + 3.4), fpL=(30, 0))), (.54, dict({k: v for k, v in end.items() if k not in ('footR', 'fpR')}, move=np.array(g0['move']) - V(0, 0, 2.2), go=r + .7)), (.62, dict(end, footR=((R_[0] - 1.7) / 2, (R_[1] - z + 4.3) / 2, G + 1.6), fpR=(16, -40))), (.72, end), (1.04, end)]
+        taken('Rend', [(0, .02), (.045, .10), (.085, .155), (.115, .178), (.150, .208), (.188, .25), (.225, .30), (.30, .365), (.35, .40)], .02, rise, .70, hit=.188, trail=[.133, .26])
     # ------------------------------------------------ 2: bent double, the point sweeps level over the floor, and its weight takes her right round on one foot
     s2 = {k: v for k, v in end1.items()}; e = 11.6
     for k in ('footL', 'footR'): s2[k] = (s2[k][0], s2[k][1] + e, s2[k][2])
@@ -132,6 +148,11 @@ def make(A, bt, G, easywrist, stepping):
         (.352, dict(tum=(0, 0, -338), move=(0, .2, -9.6), dw=(.10, .52, .85), head=(-25, 0, 15), footL=f(3.3, -14.8), fpL=(20, -318), footR=f(-3.4, -4.2, 1.8), fpR=(48, -364))), (.385, low), (.45, dict(low, tum=(0, 0, -376), move=(0, .2, -12.0), dw=(-.44, .84, .32))),
         (.62, dict(tum=(0, 0, -360), move=(0, .3, -6.0), hips=(16, 0, -24), spine=(8, 0, -4), chest=(6, 0, -4), neck=(-6, 0, 12), head=(-10, 0, 22), gp=(-6.8, -3.2, -7.0), dw=(-.50, -.74, .10), dn=(.8, .3, .3), gr=-5, palw=0, armL=(4.6, -6.0, -7.2), hdL=(-.5, -.7, -.3), footL=f(1.8, -13.7), fpL=(0, -368), footR=f(-2.0, -5.7), fpR=(10, -420), curlL=(60, 40, 2))),
         (.78, dict(g0, go=10, tum=(0, 0, -360), footL=f(1.5, -13.7), fpL=(0, -368), footR=f(-1.7, -5.7), fpR=(0, -422))), (1.05, dict(g0, go=10, tum=(0, 0, -360), footL=f(1.5, -13.7), fpL=(0, -368), footR=f(-1.7, -5.7), fpR=(0, -422)))], .74, hit=.110, trail=[.055, .25])
+    if not os.environ.get('NOTAKE'):      # 2: out of the raised blade she winds across herself, throws her whole length into a level cut and stays there, arm flung back
+        def rise2(e):
+            r = e['go']; L, R_ = e['footL'], e['footR']; z = r + 1.0; end = dict(g0, tum=(0, 0, 0), up=(0, 0, 0), go=z, footL=f(1.5, -z - 3.7), footR=f(-1.7, -z + 4.3), fpR=(0, -62), fpL=(0, 0))
+            return [(.58, dict(move=e['move'] + V(0, 0, 2.6), footL=((L[0] + 1.5) / 2, (L[1] - z - 3.7) / 2, G + 3.4), fpL=(30, 0))), (.68, dict({k: v for k, v in end.items() if k not in ('footR', 'fpR')}, move=np.array(g0['move']) - V(0, 0, 2.2), go=r + .7)), (.76, dict(end, footR=((R_[0] - 1.7) / 2, (R_[1] - z + 4.3) / 2, G + 1.6), fpR=(16, -40))), (.86, end), (1.05, end)]
+        taken('Reap', [(0, .40), (.045, .52), (.085, .625), (.115, .675), (.145, .71), (.172, .75), (.21, .80), (.32, .92), (.43, 1.03), (.47, 1.06)], .02, rise2, .86, hit=.145, trail=[.085, .23], base=root(.355, .02))
     # ------------------------------------------------ 3: out of the crouch one long low bound, then she stands crosswise while the spear goes round before her like the hand of a clock
     s3 = dict(low, tum=(0, 0, -12), go=0, footL=f(3.6, -5.5), fpL=(20, 10), footR=f(-3.4, 5.5), fpR=(44, -26), pal=(2.0, -8.6, -26.0))
     wheel = dict(tum=(0, 0, -40), go=20, move=(0, .8, -4.6), hips=(-6, 0, -6), spine=(-4, 0, 8), chest=(2, 0, 16), neck=(2, 0, 6), head=(2, 0, 14), gp=(-6.2, -9.2, -4.2), dw=(.10, .32, 1), dn=(0, 1, 0), sax=(.12, -1, .32), gr=3.0, elbR=(-1, .2, -.3), footL=f(-1.8, -20.5), fpL=(0, 8), footR=f(2.6, -15.0, .6), fpR=(26, -34), knL=(.1, -1, 0), knR=(.2, -1, 0), armL=(8.0, 2.2, -5.0), hdL=(.8, .4, -.1), hnL=(-.2, -.3, 1), curlR=(70, 46, 4), curlL=(8, 6, 14))

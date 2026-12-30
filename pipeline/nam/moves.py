@@ -16,11 +16,14 @@ class Fencer(Animator):
         super().__init__(C, base); h, t = s.R.head, s.R.tail; s.g = {}; O, B = C.extras['sword']; O, B = np.array(O), np.array(B).T; m = V(-1, 1, 1); s.B = B
         for S, g in (('R', -1), ('L', 1)):
             Hd = nrm(t['hand_' + S] - h['hand_' + S]); Ac = s.across * V(g, 1, 1); Ha = nrm(Ac - Hd * (Ac @ Hd)); Hn = np.cross(Hd, Ha); Hn *= np.sign(Hn[0]) * g; b = B if g < 0 else B * m[:, None]; s.g[S] = ((O if g < 0 else O * m) - h['hand_' + S], b, Hd, Hn)
-        O, B = C.extras['scabbard']; s.SO, s.SB, s.OUT = np.array(O), np.array(B).T, float(C.extras['home'])
+        O, B = C.extras['scabbard']; s.SO, s.SB, s.OUT = np.array(O), np.array(B).T, float(C.extras['home']); s.LS = 16.3; s.tilt = np.eye(3)
     def trunk(s, p): h = s.R.head; H = euler(p['hips']); Sp = H @ euler(p['spine']); M = Sp @ euler(p['chest']); o = h['hips'] + p['move'] + H @ (h['spine'] - h['hips']); return M, o + Sp @ (h['chest'] - h['spine'])
     def sheath(s, p):
         """The mouth of the sheath and its axes, in the rest coordinates of the chest."""
-        M, o = s.trunk(p); h = s.R.head; H = euler(p['hips']); return h['chest'] + M.T @ (h['hips'] + p['move'] + H @ (s.SO - h['hips']) - o), M.T @ H @ s.SB
+        M, o = s.trunk(p); h = s.R.head; H = euler(p['hips']); m = h['hips'] + p['move'] + H @ (s.SO - h['hips']); R, c = euler(p['tum']), p['tc']; d = R @ H @ s.SB[:, 2]; z = (c + R @ (m - c) + p['up'])[2]; lo = min(.2, (-30.55 - z) / s.LS); s.tilt = np.eye(3)
+        lo = d[2] + .25 * math.log1p(math.exp(min(60, (lo - d[2]) / .25 * 4))) / 4 if lo - d[2] > -.4 else d[2]      # deep in a lunge the sheath swings up behind her, and its point stays off the ground
+        if lo > d[2] + 1e-4: e = np.append(nrm(d[:2]) * math.sqrt(1 - min(.98, lo) ** 2), min(.98, lo)); a = np.cross(d, e); s.tilt = H.T @ R.T @ rot(nrm(a), math.degrees(math.atan2(np.linalg.norm(a), d @ e))) @ R @ H
+        return h['chest'] + M.T @ (m - o), M.T @ H @ s.tilt @ s.SB
     def keys(s, K, loop=0.): return super().keys([(t, {k: np.atleast_1d(np.array(v, float)) for k, v in p.items()}) for t, p in K], loop)
     def grip(s, S, p, at, d, deep=0.):
         """The hand round a haft that runs along d through `at`: of all the ways to hold it, the one that bends the wrist least."""
@@ -42,7 +45,7 @@ class Fencer(Animator):
         if on > 0: a, hd, hn, br = s.grip('R', p, gp, d); s.lay(p, 'R', a, hd, hn, on)
         if ls > 0: a, hd, hn, bl = s.grip('L', p, mo + Sb[:, 2] * one('lz') - Sb[:, 0] * .10, -Sb[:, 2], .22); s.lay(p, 'L', a, hd, hn, ls)
         if lh > 0: a, hd, hn, bl = s.grip('L', p, gp - d * SEP, d); s.lay(p, 'L', a, hd, hn, lh)
-        r, t = super().solve(p)
+        r, t = super().solve(p); s.sheath(p); r['scabbard'] = s.tilt
         def fist(S): Cl = r['clavicle_' + S]; SH, EL, WR = s.L[S][:3]; G1 = Cl @ r['upperarm_' + S]; G2 = G1 @ r['forearm_' + S]; return h['clavicle_' + S] + Cl @ (SH - h['clavicle_' + S]) + G1 @ (EL - SH) + G2 @ (WR - EL), G2 @ r['hand_' + S]
         wr, GR = fist('R'); wl, _ = fist('L'); off = s.g['R'][0]
         if sh: Sw, Ow = Sb, hilt
@@ -88,7 +91,7 @@ def make(C):
     A.clip('BattleIdle', 2.8, K([(0, bt), (1.35, dict(bt, move=(0, .6, -2.3), chest=(3.5, 0, 10), gp=(-1.0, -5.5, -8.9), dw=(.13, -.82, .55), head=(-4, 0, 8)))], loop=2.8), True)
     drag = dict(fist, sh=0, on=1, gs=.35, elbR=(-.8, .7, 0), curlL=(26, 14, 4))      # the sword carried low behind her
     def walk(ph, w):
-        c, a = c_(2 * ph), c_(ph - .105); o = dict(hold, move=V(.22 * s_(ph + .05), 0, -.55 - .20 * c), hips=V(0, -3.0 * s_(ph + .05), -7 * c_(ph)), spine=V(0, 2.2 * s_(ph + .05), 3.5 * c_(ph)), chest=V(-3, 1.6 * s_(ph + .05), 6.5 * c_(ph)), neck=V(1.5, -.8 * s_(ph), -1.6 * c_(ph)), head=V(2.0 - 1.1 * c_(2 * ph - .32), 1.0 * s_(ph + .05), -1.6 * c_(ph)), armR=V(-5.0, .2 - 2.7 * a, -12.2 + .4 * abs(a) + .5 * max(0, -a)), elbR=V(-.35, 1, 0), hdR=V(-.08, -.12 * a - .2, -1), toeout=5)
+        c, a = c_(2 * ph), c_(ph - .105); o = dict(hold, move=V(.22 * s_(ph + .05), 0, -.55 - .20 * c), hips=V(0, -3.6 * s_(ph + .05), -8.5 * c_(ph)), spine=V(0, 2.2 * s_(ph + .05), 3.5 * c_(ph)), chest=V(-3, 1.9 * s_(ph + .05), 10.5 * c_(ph)), neck=V(1.5, -.8 * s_(ph), -3.4 * c_(ph)), head=V(2.0 - 1.1 * c_(2 * ph - .32), 1.0 * s_(ph + .05), -1.6 * c_(ph)), armR=V(-5.0, .2 - 3.7 * a, -12.2 + .4 * abs(a) + .5 * max(0, -a)), elbR=V(-.35, 1, 0), hdR=V(-.08, -.12 * a - .2, -1), toeout=5)
         if w: o.update(drag, ls=0, armL=V(4.9, .2 + 2.4 * a, -12.0 + .4 * abs(a)), elbL=V(.4, 1, 0), hdL=V(.1, .1 * a - .2, -1), gp=V(-5.6, .1 - .7 * a, -11.6), dw=V(-.30, .40 + .06 * a, -.72))
         return o
     free = [(.34, 11.0, 5.0, 72), (.42, 11.2, 7.8, 92), (.50, 9.8, 9.3, 100), (.58, 7.0, 9.6, 96), (.66, 3.2, 8.9, 84), (.72, .2, 7.4, 66), (.78, -2.6, 5.8, 48), (.85, -5.8, 4.0, 26), (.92, -8.4, 2.0, 4)]; dash = [(.40, 13.0, 3.4, 62), (.48, 13.8, 5.6, 84), (.56, 11.9, 7.0, 97), (.64, 8.2, 7.0, 92), (.71, 3.2, 6.1, 76), (.77, -1.6, 5.0, 56), (.84, -6.0, 3.6, 30), (.92, -10.0, 1.8, 4)]

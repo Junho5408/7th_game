@@ -17,5 +17,5 @@ export async function loadModel(url, light, onProgress) { // light: the LightDep
   const face = v => { for (const m of morphs) for (const k in m.morphTargetDictionary) m.morphTargetInfluences[m.morphTargetDictionary[k]] = v[k] || 0; };
   for (const d of depth) d.material = light.mat;
   let tris = 0; for (const p of Object.values(parts)) tris += p.geometry.index.count / 3;
-  return { root, scene: g.scene, parts, bones, clips, face, depth, tris, rig: ex.rig, caps: ex.caps };
+  return { root, scene: g.scene, parts, bones, clips, face, depth, tris, rig: ex.rig, caps: ex.caps, extras: ex };
 }

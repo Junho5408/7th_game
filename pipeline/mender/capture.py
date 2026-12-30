@@ -5,14 +5,14 @@ C_ = np.array([[1., 0, 0], [0, 0, -1], [0, 1, 0]]); HERE = os.path.dirname(os.pa
 def mat(q): x, y, z, w = np.asarray(q, float) / np.linalg.norm(q); return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
 def deuler(R): return np.degrees([math.atan2(R[2, 1], R[2, 2]), -math.asin(np.clip(R[2, 0], -1, 1)), math.atan2(R[1, 0], R[0, 0])])
 class Take:
-    def __init__(s, A, name, G):
-        d = json.load(open(f'{HERE}/capture/{name}.json')); s.A, s.G, s.rate, s.start = A, G, d['rate'], d.get('start', 0.); B = d['bones']; h = A.R.head; b = {k: v for k, v in zip(B, d['bind'])}
-        P0 = {k: C_ @ np.array(v[:3]) for k, v in b.items()}; Q0 = {k: mat(v[3:]) for k, v in b.items()}; s.F = []; ln = lambda a, c: np.linalg.norm(P0[a] - P0[c])
+    def __init__(s, A, name, G, folder=None):
+        d = json.load(open(f'{folder or HERE + "/capture"}/{name}.json')); s.A, s.G, s.rate, s.start = A, G, d['rate'], d.get('start', 0.); B = d['bones']; h = A.R.head; b = {k: v for k, v in zip(B, d['bind'])}
+        P0 = {k: C_ @ np.array(v[:3]) for k, v in b.items()}; Q0 = {k: mat(v[3:]) for k, v in b.items()}; s.F = []; s.root = []; ln = lambda a, c: np.linalg.norm(P0[a] - P0[c])
         SH, EL, WR, HJ, KN, AN = A.L['R']; s.leg = (np.linalg.norm(KN - HJ) + np.linalg.norm(AN - KN)) / (ln('thigh_r', 'calf_r') + ln('calf_r', 'foot_r')); s.arm = (np.linalg.norm(EL - SH) + np.linalg.norm(WR - EL)) / (ln('upperarm_r', 'lowerarm_r') + ln('lowerarm_r', 'hand_r'))
         yaw = {}; hc = h['chest']
         def un(k, v): v = np.array(v, float); q = yaw.get(k, np.zeros(3) if k[:2] != 'fp' else 0 * v); v = v + 360 * np.round((q - v) / 360); yaw[k] = v; return v      # no turn jumps by a whole round
         for f in d['frames']:
-            f = dict(zip(B, f)); rt = np.array([f['root'][0], 0, f['root'][2]]); P = {k: C_ @ (np.array(v[:3]) - rt) for k, v in f.items()}; D = {k: C_ @ mat(f[k][3:]) @ Q0[k].T @ C_.T for k in B}; o = {}
+            f = dict(zip(B, f)); s.root.append((f['root'][0], f['root'][2])); rt = np.array([f['root'][0], 0, f['root'][2]]); P = {k: C_ @ (np.array(v[:3]) - rt) for k, v in f.items()}; D = {k: C_ @ mat(f[k][3:]) @ Q0[k].T @ C_.T for k in B}; o = {}
             hp = deuler(D['pelvis']); y = un('tum', (0, 0, hp[2])); o['tum'] = y; o['hips'] = np.array([hp[0], hp[1], 0.]); M = D['spine_03']
             for k, a, c in (('spine', 'pelvis', 'spine_02'), ('chest', 'spine_02', 'spine_03'), ('neck', 'spine_03', 'neck_01'), ('head', 'neck_01', 'head')): o[k] = un(k, deuler(D[a].T @ D[c]))
             pel = .5 * (P['thigh_l'] + P['thigh_r']); pel0 = .5 * (P0['thigh_l'] + P0['thigh_r']); hj = .5 * (A.L['L'][3] + A.L['R'][3]); hipz = G + s.leg * (pel[2] - P0['foot_l'][2])

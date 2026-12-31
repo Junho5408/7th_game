@@ -1,7 +1,7 @@
 // The swift chain. A pose is struck in one picture and the stroke is there with it; between two places she is simply gone, and only what she leaves behind is seen:
 // her outline in ink, a line through the air, petals. The stillness is kept for the end.
 import * as THREE from 'three';
-import { STAGE_R } from '../stage.js'; import { sfx } from '../sound.js'; import { V, cl, rnd, NOISE, OVER } from './magic.js';
+import { STAGE_R } from '../stage.js'; import { sfx } from '../sound.js'; import { V, cl, rnd, NOISE, OVER } from './magic.js'; import { Shades } from '../shades.js';
 export const FAST = ['Flit', 'Ghost', 'Storm', 'Moon', 'Pierce'];
 // next: from when the next one may cut in. back: how far the lens steps away. put: when the sword goes home
 export const SWIFT = { Flit: { next: .27, range: 135, put: .70 }, Ghost: { next: .31, range: 110, put: .72 }, Storm: { next: .49, range: 110, back: .16, put: .94 }, Moon: { next: .38, range: 110, back: .26, put: .85 }, Pierce: { next: .66, range: 120, back: .34, put: .87 } }; SWIFT.Star = { next: 1.12, range: 135, back: .30, put: .72 }; for (const m of Object.values(SWIFT)) m.swift = 1;
@@ -19,32 +19,14 @@ const arcMat = () => new THREE.ShaderMaterial({ ...OVER, uniforms: { c: { value:
   fragmentShader: NOISE + `varying vec2 u; uniform float t, seed; void main(){ float s = u.x, v = u.y, n = ns(vec2(s * 5. + seed, v * 26. + seed)) * .6 + ns(vec2(s * 16. + seed, v * 70.)) * .4; float eat = mix(1.25, -.35, smoothstep(0., .75, s)) * smoothstep(.0, .35, t) + t * 1.35 - .5 * smoothstep(.55, 1., v); float body = smoothstep(eat - .06, eat + .10, n + .10) * smoothstep(0., .10, v) * smoothstep(1., .985, s);
       float edge = smoothstep(.70 + .22 * t, .97, v) * smoothstep(t * 1.15 - .10, t * 1.15 + .15, s), first = smoothstep(.16, .10, t); vec3 c = mix(vec3(.30, .01, .05), vec3(.95, .07, .17), smoothstep(.05, .60, v)); c = mix(c, vec3(1., .50, .55), smoothstep(.55, .90, v)); c = mix(c, vec3(1., .97, .95), max(first * smoothstep(.0, .45, v), edge));
       float al = max(body * (.55 + .45 * v), edge) * (1. - smoothstep(.8, 1., t)); if (al < .01) discard; gl_FragColor = vec4(c * al * 1.08, al * mix(.92, .35, max(edge, first))); }` });
-// what is left of her where she just was: her outline, eaten by a dry brush
-const ghostMat = () => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { t: { value: 0 }, dir: { value: V() }, red: { value: 1 } }, vertexShader: `#include <common>
-    #include <skinning_pars_vertex>
-    varying vec3 w, nn; void main(){
-    #include <beginnormal_vertex>
-    #include <skinbase_vertex>
-    #include <skinnormal_vertex>
-    #include <begin_vertex>
-    #include <skinning_vertex>
-    vec4 q = modelMatrix * vec4(transformed, 1.); w = q.xyz; nn = normalize(mat3(viewMatrix) * objectNormal); gl_Position = projectionMatrix * viewMatrix * q; }`,
-  fragmentShader: NOISE + 'varying vec3 w, nn; uniform float t, red; uniform vec3 dir; void main(){ float a = dot(w, dir), n = ns(vec2(a * .10, w.y * 1.5)) * .7 + ns(vec2(a * .3, w.y * 4.)) * .3; if (n < t * 1.15 - .05) discard; float rim = pow(1. - abs(nn.z), 1.6); vec3 c = mix(mix(vec3(.05, .02, .04), vec3(.42, .01, .07), red), mix(vec3(.85, .06, .15), vec3(1., .42, .46), red), rim); c = mix(c, vec3(1., .85, .85), smoothstep(.10, .0, n - t * 1.15 + .05) * step(.02, t)); gl_FragColor = vec4(c, 1.); }' });
 const BODY = ['Face', 'Cap', 'Bun', 'Tail', 'TailI', 'Robe', 'SleeveT', 'Bracer', 'Sash', 'Dress', 'Panel', 'Trouser', 'Boot', 'Lacquer', 'Blade', 'CapSteel', 'Wrap'];
 export class Swift {
   constructor(p, scene) {
     this.p = p; this.g = new THREE.Group(); scene.add(this.g); this.arcs = Array.from({ length: 14 }, () => { const m = new THREE.Mesh(ARC, arcMat()); m.frustumCulled = false; m.visible = false; m.renderOrder = 8; this.g.add(m); return m; }); this.flash = 0;
-    const L = BODY.map(n => p.ch.parts[n]).filter(Boolean), src = this.src = L[0], g = new THREE.BufferGeometry(), N = L.reduce((s, m) => s + m.geometry.attributes.position.count, 0), at = { position: [Float32Array, 3], normal: [Float32Array, 3], skinIndex: [Uint16Array, 4], skinWeight: [Float32Array, 4] };
-    for (const k in at) { const [T, n] = at[k], A = new T(N * n); let o = 0; for (const m of L) { const b = m.geometry.attributes[k], c = b.count; for (let i = 0; i < c; i++) for (let j = 0; j < n; j++) A[(o + i) * n + j] = b.getComponent(i, j); o += c; } g.setAttribute(k, new THREE.BufferAttribute(A, n)); }
-    // an outline needs few faces: points of one small cell on one bone become one
-    { const I = [], P = g.attributes.position, S = g.attributes.skinIndex, W = g.attributes.skinWeight, cell = new Map(), to = new Uint32Array(N), seen = new Set(), q = .55; for (let i = 0; i < N; i++) { let b = 0; for (let j = 1; j < 4; j++) if (W.getComponent(i, j) > W.getComponent(i, b)) b = j; const k = `${Math.round(P.getX(i) / q)},${Math.round(P.getY(i) / q)},${Math.round(P.getZ(i) / q)},${S.getComponent(i, b)}`; if (!cell.has(k)) cell.set(k, i); to[i] = cell.get(k); }
-      let o = 0; for (const m of L) { const x = m.geometry.index; for (let i = 0; i < x.count; i += 3) { const a = to[x.getX(i) + o], b = to[x.getX(i + 1) + o], c = to[x.getX(i + 2) + o]; if (a === b || b === c || a === c) continue; const k = [a, b, c].sort((u, v) => u - v).join(); if (seen.has(k)) continue; seen.add(k); I.push(a, b, c); } o += m.geometry.attributes.position.count; } g.setIndex(I); this.faces = I.length / 3; }
-    this.ghosts = Array.from({ length: 6 }, () => { const m = new THREE.SkinnedMesh(g, ghostMat()), k = new THREE.Skeleton(src.skeleton.bones, src.skeleton.boneInverses); k.update = () => {}; m.bindMode = 'detached'; m.bind(k, src.bindMatrix);      /* frozen bones: her place then, moved by `off` */ m.frustumCulled = false; m.visible = false; m.life = 0; this.g.add(m); return m; });
+    this.shades = new Shades(p.ch, this.g, BODY, 6, [[.05, .02, .04], [.42, .01, .07], [.85, .06, .15], [1, .42, .46], [1, .85, .85]]); this.ghosts = this.shades.L; this.faces = this.shades.faces;
   }
   // her outline stays at `off` from where she is now
-  ghost(off = V(), life = .26, red = 1, age = 0, held = false) {
-    const m = this.ghosts.reduce((a, b) => b.life < a.life ? b : a), s = this.src.skeleton, k = m.skeleton; s.update(); if (!k.boneTexture) k.computeBoneTexture(); k.boneMatrices.set(s.boneMatrices.subarray(0, s.bones.length * 16)); k.boneTexture.needsUpdate = true; m.position.copy(off); m.updateMatrixWorld(true); const u = m.material.uniforms; u.t.value = age; u.red.value = red; const y = this.p.yaw; u.dir.value.set(Math.sin(y), 0, Math.cos(y)); m.len = life; m.life = life * (1 - age); m.held = held; m.at = this.p.pos.clone().add(off); m.visible = true;
-  }
+  ghost(off = V(), life = .26, red = 1, age = 0, held = false) { this.shades.add(this.p, { off, life, red, age, held }); }
   arc(o, len = .20) {
     const p = this.p, m = this.arcs.find(q => !q.visible) || this.arcs.reduce((a, b) => a.t > b.t ? a : b), u = m.material.uniforms, f = V(Math.sin(p.yaw), 0, Math.cos(p.yaw)), s = V(-f.z, 0, f.x), T = o.T * D; u.X.value.copy(s).multiplyScalar(Math.cos(T)).add(V(0, Math.sin(T), 0)); u.Y.value.copy(f); u.c.value.copy(p.pos).addScaledVector(f, o.at[0]).addScaledVector(s, o.at[2]).add(V(0, o.at[1], 0)); u.a.value.set(o.a * D, o.b * D, 0); u.R.value = o.R; u.w.value = o.w; u.seed.value = rnd(60); u.t.value = 0; m.t = 0; m.len = len; m.visible = true;
     const M = p.magic, n = o.thin ? 3 : 7; for (let i = 0; i < n; i++) { const g = o.a * D + (o.b - o.a) * D * rnd(.45, 1), d = u.X.value.clone().multiplyScalar(Math.cos(g)).addScaledVector(f, Math.sin(g)), q = u.X.value.clone().multiplyScalar(-Math.sin(g)).addScaledVector(f, Math.cos(g)).multiplyScalar(Math.sign(o.b - o.a) * rnd(25, 60)); M.petals.add(u.c.value.clone().addScaledVector(d, o.R * .95), q, { life: .9, drag: 4, size: .6 }); }
@@ -62,7 +44,7 @@ export class Swift {
   skill() {
     const p = this.p; this.hide(false); this.clearHeld(); p.aim(SWIFT.Star.range); p.yaw = p.yawTo; p.battle = 6; p.queue = null; p.speed = 0; p.combo = 0; p.comboT = 0; p.cool = 6; const t = p.target, f = V(Math.sin(p.yaw), 0, Math.cos(p.yaw)), c = t ? t.pos.clone().setY(0) : p.pos.clone().addScaledVector(f, 30); p.start('Star', { fade: .001, move: SWIFT.Star, k: 0, prey: t, c, way: [p.pos.clone()], L: [] }); sfx.draw();
   }
-  clearHeld() { for (const m of this.ghosts) if (m.held) { m.held = false; m.life = 0; m.visible = false; } this.night = false; }
+  clearHeld() { this.shades.drop(false); this.night = false; }
   star(a) {
     const p = this.p, M = p.magic, c = a.c, home = Math.atan2(p.eye.x - c.x, p.eye.z - c.z) - .50, spot = i => home + (i - 5) * 144 * D, R = 27;
     this.once(a, .02, 'set', () => { a.L = p.game.dummies.filter(d => !d.dead && d.pos.clone().sub(c).setY(0).length() < 36); this.night = true; M.petals.burst(p.pos.clone().setY(13), 14, 34, { size: .7 }); }); for (const d of a.L) if (!d.dead && a.t < .90) d.still = Math.max(d.still || 0, .05);
@@ -112,7 +94,7 @@ export class Swift {
   reap() { const L = this.wait; this.wait = null; if (!L) return; for (const d of L) if (!d.dead) this.p.bloom(d); this.p.energy = Math.min(1, this.p.energy + .08); }
   update(dt) {
     const p = this.p; if (this.wait && !(p.act && p.act.name === 'Pierce')) this.reap();
-    for (const m of this.arcs) if (m.visible) { m.t += dt; const u = m.t / m.len; m.material.uniforms.t.value = u; if (u >= 1) m.visible = false; } for (const m of this.ghosts) if (m.life > 0 && !m.held) { m.life -= dt; m.material.uniforms.t.value = 1 - Math.max(0, m.life) / m.len; if (m.life <= 0) m.visible = false; }
+    for (const m of this.arcs) if (m.visible) { m.t += dt; const u = m.t / m.len; m.material.uniforms.t.value = u; if (u >= 1) m.visible = false; } this.shades.update(dt);
     if (this.flash > 0) { this.flash -= dt; p.magic.dusk = 1; p.magic.night.position.copy(p.pos).setY(12); }
   }
   clear() { this.hide(false); this.wait = null; for (const m of [...this.arcs, ...this.ghosts]) { m.visible = false; m.life = 0; m.held = false; } this.night = false; }

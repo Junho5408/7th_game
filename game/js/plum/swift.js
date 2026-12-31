@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { STAGE_R } from '../stage.js'; import { sfx } from '../sound.js'; import { V, cl, rnd, NOISE, OVER } from './magic.js';
 export const FAST = ['Flit', 'Ghost', 'Storm', 'Moon', 'Pierce'];
 // next: from when the next one may cut in. back: how far the lens steps away. put: when the sword goes home
-export const SWIFT = { Flit: { next: .27, range: 135, put: .70 }, Ghost: { next: .31, range: 110, put: .72 }, Storm: { next: .49, range: 110, back: .16, put: .94 }, Moon: { next: .38, range: 110, back: .26, put: .85 }, Pierce: { next: .66, range: 120, back: .34, put: .87 } }; for (const m of Object.values(SWIFT)) m.swift = 1;
+export const SWIFT = { Flit: { next: .27, range: 135, put: .70 }, Ghost: { next: .31, range: 110, put: .72 }, Storm: { next: .49, range: 110, back: .16, put: .94 }, Moon: { next: .38, range: 110, back: .26, put: .85 }, Pierce: { next: .66, range: 120, back: .34, put: .87 } }; SWIFT.Star = { next: 1.12, range: 135, back: .30, put: .72 }; for (const m of Object.values(SWIFT)) m.swift = 1;
 const D = Math.PI / 180, NEAR = 17;
 // strokes: T the tilt of their plane, from a to b (0 = her right, 90 = before her), R how far they reach, at = forward, up, right of her
 const CUTS = {
@@ -36,12 +36,14 @@ export class Swift {
     this.p = p; this.g = new THREE.Group(); scene.add(this.g); this.arcs = Array.from({ length: 14 }, () => { const m = new THREE.Mesh(ARC, arcMat()); m.frustumCulled = false; m.visible = false; m.renderOrder = 8; this.g.add(m); return m; }); this.flash = 0;
     const L = BODY.map(n => p.ch.parts[n]).filter(Boolean), src = this.src = L[0], g = new THREE.BufferGeometry(), N = L.reduce((s, m) => s + m.geometry.attributes.position.count, 0), at = { position: [Float32Array, 3], normal: [Float32Array, 3], skinIndex: [Uint16Array, 4], skinWeight: [Float32Array, 4] };
     for (const k in at) { const [T, n] = at[k], A = new T(N * n); let o = 0; for (const m of L) { const b = m.geometry.attributes[k], c = b.count; for (let i = 0; i < c; i++) for (let j = 0; j < n; j++) A[(o + i) * n + j] = b.getComponent(i, j); o += c; } g.setAttribute(k, new THREE.BufferAttribute(A, n)); }
-    { const I = []; let o = 0; for (const m of L) { const x = m.geometry.index; for (let i = 0; i < x.count; i++) I.push(x.getX(i) + o); o += m.geometry.attributes.position.count; } g.setIndex(I); }
-    this.ghosts = Array.from({ length: 4 }, () => { const m = new THREE.SkinnedMesh(g, ghostMat()), k = new THREE.Skeleton(src.skeleton.bones, src.skeleton.boneInverses); k.update = () => {}; m.bindMode = 'detached'; m.bind(k, src.bindMatrix);      /* frozen bones: her place then, moved by `off` */ m.frustumCulled = false; m.visible = false; m.life = 0; this.g.add(m); return m; });
+    // an outline needs few faces: points of one small cell on one bone become one
+    { const I = [], P = g.attributes.position, S = g.attributes.skinIndex, W = g.attributes.skinWeight, cell = new Map(), to = new Uint32Array(N), seen = new Set(), q = .55; for (let i = 0; i < N; i++) { let b = 0; for (let j = 1; j < 4; j++) if (W.getComponent(i, j) > W.getComponent(i, b)) b = j; const k = `${Math.round(P.getX(i) / q)},${Math.round(P.getY(i) / q)},${Math.round(P.getZ(i) / q)},${S.getComponent(i, b)}`; if (!cell.has(k)) cell.set(k, i); to[i] = cell.get(k); }
+      let o = 0; for (const m of L) { const x = m.geometry.index; for (let i = 0; i < x.count; i += 3) { const a = to[x.getX(i) + o], b = to[x.getX(i + 1) + o], c = to[x.getX(i + 2) + o]; if (a === b || b === c || a === c) continue; const k = [a, b, c].sort((u, v) => u - v).join(); if (seen.has(k)) continue; seen.add(k); I.push(a, b, c); } o += m.geometry.attributes.position.count; } g.setIndex(I); this.faces = I.length / 3; }
+    this.ghosts = Array.from({ length: 6 }, () => { const m = new THREE.SkinnedMesh(g, ghostMat()), k = new THREE.Skeleton(src.skeleton.bones, src.skeleton.boneInverses); k.update = () => {}; m.bindMode = 'detached'; m.bind(k, src.bindMatrix);      /* frozen bones: her place then, moved by `off` */ m.frustumCulled = false; m.visible = false; m.life = 0; this.g.add(m); return m; });
   }
   // her outline stays at `off` from where she is now
-  ghost(off = V(), life = .26, red = 1, age = 0) {
-    const m = this.ghosts.reduce((a, b) => b.life < a.life ? b : a), s = this.src.skeleton, k = m.skeleton; s.update(); if (!k.boneTexture) k.computeBoneTexture(); k.boneMatrices.set(s.boneMatrices.subarray(0, s.bones.length * 16)); k.boneTexture.needsUpdate = true; m.position.copy(off); m.updateMatrixWorld(true); const u = m.material.uniforms; u.t.value = age; u.red.value = red; const y = this.p.yaw; u.dir.value.set(Math.sin(y), 0, Math.cos(y)); m.len = life; m.life = life * (1 - age); m.visible = true;
+  ghost(off = V(), life = .26, red = 1, age = 0, held = false) {
+    const m = this.ghosts.reduce((a, b) => b.life < a.life ? b : a), s = this.src.skeleton, k = m.skeleton; s.update(); if (!k.boneTexture) k.computeBoneTexture(); k.boneMatrices.set(s.boneMatrices.subarray(0, s.bones.length * 16)); k.boneTexture.needsUpdate = true; m.position.copy(off); m.updateMatrixWorld(true); const u = m.material.uniforms; u.t.value = age; u.red.value = red; const y = this.p.yaw; u.dir.value.set(Math.sin(y), 0, Math.cos(y)); m.len = life; m.life = life * (1 - age); m.held = held; m.at = this.p.pos.clone().add(off); m.visible = true;
   }
   arc(o, len = .20) {
     const p = this.p, m = this.arcs.find(q => !q.visible) || this.arcs.reduce((a, b) => a.t > b.t ? a : b), u = m.material.uniforms, f = V(Math.sin(p.yaw), 0, Math.cos(p.yaw)), s = V(-f.z, 0, f.x), T = o.T * D; u.X.value.copy(s).multiplyScalar(Math.cos(T)).add(V(0, Math.sin(T), 0)); u.Y.value.copy(f); u.c.value.copy(p.pos).addScaledVector(f, o.at[0]).addScaledVector(s, o.at[2]).add(V(0, o.at[1], 0)); u.a.value.set(o.a * D, o.b * D, 0); u.R.value = o.R; u.w.value = o.w; u.seed.value = rnd(60); u.t.value = 0; m.t = 0; m.len = len; m.visible = true;
@@ -56,9 +58,27 @@ export class Swift {
     if (n === 'Flit') k = t ? cl((d - NEAR) / 24, .02, 5) : 1.4; else if (n !== 'Pierce' && t && Math.abs(d - NEAR) > 6) { this.ghost(V(), .2); const f = V(Math.sin(p.yaw), 0, Math.cos(p.yaw)); this.blink(t.pos.clone().setY(0).addScaledVector(f, -NEAR)); }
     if (from === 'Pierce') this.reap(); p.start(n, { fade: .001, move: m, k, prey: t }); if (n === 'Flit') sfx.draw(); else sfx.swing(0);
   }
+  // five places round him, as a blossom has petals; her outline waits in each until the sword is home
+  skill() {
+    const p = this.p; this.hide(false); this.clearHeld(); p.aim(SWIFT.Star.range); p.yaw = p.yawTo; p.battle = 6; p.queue = null; p.speed = 0; p.combo = 0; p.comboT = 0; p.cool = 6; const t = p.target, f = V(Math.sin(p.yaw), 0, Math.cos(p.yaw)), c = t ? t.pos.clone().setY(0) : p.pos.clone().addScaledVector(f, 30); p.start('Star', { fade: .001, move: SWIFT.Star, k: 0, prey: t, c, way: [p.pos.clone()], L: [] }); sfx.draw();
+  }
+  clearHeld() { for (const m of this.ghosts) if (m.held) { m.held = false; m.life = 0; m.visible = false; } this.night = false; }
+  star(a) {
+    const p = this.p, M = p.magic, c = a.c, home = Math.atan2(p.eye.x - c.x, p.eye.z - c.z) - .50, spot = i => home + (i - 5) * 144 * D, R = 27;
+    this.once(a, .02, 'set', () => { a.L = p.game.dummies.filter(d => !d.dead && d.pos.clone().sub(c).setY(0).length() < 36); this.night = true; M.petals.burst(p.pos.clone().setY(13), 14, 34, { size: .7 }); }); for (const d of a.L) if (!d.dead && a.t < .90) d.still = Math.max(d.still || 0, .05);
+    [.066, .136, .206, .276, .346].forEach((t, i) => this.once(a, t, 'st' + i, () => {
+      this.ghost(V(), .32, i % 2 ? .35 : 1, 0, true); const g = spot(i + 1), to = c.clone().add(V(Math.sin(g), 0, Math.cos(g)).multiplyScalar(R)), from = p.pos.clone(), w = to.clone().sub(from).normalize(); this.blink(to, i < 4 ? Math.atan2(c.x - to.x, c.z - to.z) : g); a.way.push(p.pos.clone());
+      M.line(from.setY(12 + i), p.pos.clone().setY(16 - i), .030, .30); this.arc({ T: [24, -40, 58, -14, 36][i], a: i % 2 ? -30 : 210, b: i % 2 ? 210 : -30, R: 29, w: .42, at: [i < 4 ? 4 : -4, 14, 0] }, .24); sfx.edge(i % 3); p.fx.dust(p.pos, 3);
+      let hit = 0; for (const d of a.L) if (!d.dead) { hit++; for (let j = 0; j < 2; j++) M.cut(d.pos.clone().setY(d.pos.y + 14 + rnd(-3, 3)), w.clone().add(V(0, rnd(-.9, .9), 0)).normalize(), 46, .018, .22); this.hurt(a, d, 190, w, .02); d.vel.set(0, 0, 0); M.mark(d); } if (hit) sfx.hit(0, false); p.game.impact({ dir: w, kick: .4, shake: .2, zoom: .3, brisk: true });
+    }));
+    this.once(a, .90, 'home', () => {
+      this.night = false; sfx.clack(); let n = 0, ko = false; for (const m of this.ghosts) if (m.held) { m.held = false; M.petals.burst(m.at.clone().setY(13), 14, 46, { size: .8 }); } for (let i = 1; i < a.way.length; i++) M.line(a.way[i - 1].clone().setY(12 + i), a.way[i].clone().setY(16 - i), .044, .34);
+      for (const d of a.L) if (!d.dead) { d.still = 0; M.mark(d, 5); n++; ko = p.bloom(d, 1.35) || ko; } M.ring(c, 40); p.game.impact({ dir: V(0, 1, 0), kick: .8, shake: .7, zoom: 1.6, stop: .05, ko, brisk: true }); if (n) p.energy = Math.min(1, p.energy + .10 + .05 * n);
+    });
+  }
   once(a, t, k, f) { if (a.t >= t && !a.done[k]) { a.done[k] = 1; f(); } }
   act(dt) {      // where she is and whether she is seen
-    const p = this.p, a = p.act; if ((this.lagT = (this.lagT || 0) - dt) < 0) p.lag = 0; if (this.gone && !(a && a.move && a.move.swift)) this.hide(false); if (!a || !a.move || !a.move.swift) return; const M = p.magic, f = V(Math.sin(p.yaw), 0, Math.cos(p.yaw)), foe = a.prey && !a.prey.dead ? a.prey : null;
+    const p = this.p, a = p.act; if ((this.lagT = (this.lagT || 0) - dt) < 0) p.lag = 0; if (this.night && !(a && a.name === 'Star')) this.clearHeld(); if (this.gone && !(a && a.move && a.move.swift)) this.hide(false); if (!a || !a.move || !a.move.swift) return; if (a.name === 'Star') return this.star(a); const M = p.magic, f = V(Math.sin(p.yaw), 0, Math.cos(p.yaw)), foe = a.prey && !a.prey.dead ? a.prey : null;
     if (a.name === 'Flit') { this.once(a, .05, 'go', () => { const L = p.own('Flit') * a.k, z = p.along(a, a.t); p.lag = 7; this.lagT = .25; this.ghost(f.clone().multiplyScalar(-z), .26); if (L > 26) { this.ghost(f.clone().multiplyScalar(L * .36 - z), .26, .5, .12); this.ghost(f.clone().multiplyScalar(L * .70 - z), .24, 0, .22); } const b = p.pos.clone().addScaledVector(f, -z); M.line(b.clone().setY(11), b.clone().addScaledVector(f, L).setY(11), .010, .16); p.fx.dust(b, 6); }); }
     if (a.name === 'Ghost') {
       this.once(a, .034, 'go', () => { this.ghost(V(), .30); this.hide(true); M.petals.burst(p.pos.clone().setY(13), 16, 34, { size: .7 }); });
@@ -92,8 +112,8 @@ export class Swift {
   reap() { const L = this.wait; this.wait = null; if (!L) return; for (const d of L) if (!d.dead) this.p.bloom(d); this.p.energy = Math.min(1, this.p.energy + .08); }
   update(dt) {
     const p = this.p; if (this.wait && !(p.act && p.act.name === 'Pierce')) this.reap();
-    for (const m of this.arcs) if (m.visible) { m.t += dt; const u = m.t / m.len; m.material.uniforms.t.value = u; if (u >= 1) m.visible = false; } for (const m of this.ghosts) if (m.life > 0) { m.life -= dt; m.material.uniforms.t.value = 1 - Math.max(0, m.life) / m.len; if (m.life <= 0) m.visible = false; }
+    for (const m of this.arcs) if (m.visible) { m.t += dt; const u = m.t / m.len; m.material.uniforms.t.value = u; if (u >= 1) m.visible = false; } for (const m of this.ghosts) if (m.life > 0 && !m.held) { m.life -= dt; m.material.uniforms.t.value = 1 - Math.max(0, m.life) / m.len; if (m.life <= 0) m.visible = false; }
     if (this.flash > 0) { this.flash -= dt; p.magic.dusk = 1; p.magic.night.position.copy(p.pos).setY(12); }
   }
-  clear() { this.hide(false); this.wait = null; for (const m of [...this.arcs, ...this.ghosts]) { m.visible = false; m.life = 0; } }
+  clear() { this.hide(false); this.wait = null; for (const m of [...this.arcs, ...this.ghosts]) { m.visible = false; m.life = 0; m.held = false; } this.night = false; }
 }

@@ -54,3 +54,5 @@ def make(A, G, arr, look, away, line, clip, guard):
     clip('Moon', 1.05, line((0, 0, moon), (.58, .10, land)), zero, hits=[.10, .16, .22])
     g5 = lambda t: 26 * (1 - (1 - ease(t, .22, .52)) ** 3)
     clip('Pierce', 1.45, line((0, 0, struck([(F, F, hang), (.20, F, past), (.56, .30, stay)], g5)), *away(.60, None, 26, .50)), g5, hits=[.235], click=1.06)
+    # the skill: five places round the foe, five ways through him; then her back to him, and the sword goes home at once
+    clip('Star', 1.7, line((0, 0, struck([(F, F, coil), (.09, F, wide), (.16, F, chop), (.23, F, s2), (.30, F, s1), (.37, F, s3), (.46, F, past)], zero)), *away(.54, None, 0, .38)), zero, hits=[], click=.90)

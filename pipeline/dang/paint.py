@@ -53,3 +53,14 @@ def face(lid=False):
 def brow():
     """Along the brow (0 the inner end) and across it (1 the upper edge)."""
     p = Paint(512, 64, (0, 1, 0, 1), (58, 62, 54), ss=1); u = np.linspace(0, 1, p.im.size[0])[None, :, None]; v = np.linspace(1, 0, p.im.size[1])[:, None, None]; k = np.clip(sm(.16, .0, u) * .85 + .30 * sm(.40, .0, v) * sm(.75, .2, u), 0, .92); a = np.array(SKIN) * V(.96, .88, .88); p.im = Image.fromarray((np.array((58, 62, 54.)) * (1 - k) + a * k).astype('uint8')); return p
+def ropepic(seed, at=.40):
+    """A lock that lies under its upper neighbour: dark where it slips beneath, a lit rim along its lower edge."""
+    c = np.asarray(lockpic(seed, base=(24, 56, 46), light=(at,), lines=3, w=256, edge=.1, root=.35, m=(2, 5), dp=.07, th=.034)).astype(float); u = np.linspace(0, 1, 256)[None, :, None]; v = np.linspace(0, 1, len(c))[:, None, None]
+    c = c * (1 - .62 * sm(.45, .95, u)); c = c + (np.array((62, 122, 100.)) - c) * .42 * np.exp(-((u - .14) / .07) ** 2) * sm(.02, .2, v) * sm(.95, .7, v); return Image.fromarray(np.clip(c, 0, 255).astype('uint8'))
+def bandpic():
+    """Chased silver: scrolls between two raised rims. u: once round her, v: the height of the band."""
+    p = Paint(2048, 128, (0, 32, 0, 2), (158, 157, 164))
+    for i in range(32):
+        y = 1 + .22 * (-1) ** i; t = np.linspace(0, 9, 40); r = .62 * (1 - .8 * t / 9); L = [(i + .5 + r_ * .8 * math.cos(a * (-1) ** i), y + r_ * math.sin(a)) for a, r_ in zip(t, r)]; p.pen([(a + .03, b - .06) for a, b in L], [.09] * 8, (84, 83, 92)); p.pen(L, [.05] * 8, (232, 231, 235))
+    for y in (.12, 1.88): p.pen([(0, y), (32, y)], [.07, .07], (228, 227, 231)); p.pen([(0, y + (.13 if y < 1 else -.13)), (32, y + (.13 if y < 1 else -.13))], [.05, .05], (96, 95, 104))
+    return p

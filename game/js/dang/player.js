@@ -12,7 +12,7 @@ export class DangPlayer {
     Object.assign(this, { ch, fx, game, scene, pos: V(), eye: V(0, 20, 60), yaw: 0, yawTo: 0, y: 0, vy: 0, speed: 0, phase: 0, energy: 1, cool: 0, stamina: 1, tired: false, act: null, combo: 0, comboT: 0, battle: 0, queue: null, t: 0, blinkT: 2, blink: 0, follow: false, lagT: 0 }); scene.add(ch.root);
     this.mix = new THREE.AnimationMixer(ch.scene); this.A = {}; for (const [n, c] of Object.entries(ch.clips)) { const a = this.A[n] = this.mix.clipAction(c.clip); a.play(); a.setEffectiveWeight(0); } this.w = Object.fromEntries(Object.keys(this.A).map(n => [n, 0])); this.w.Idle = 1;
     this.sway = new Sway(ch, ch.extras.floor); this.sway.reset(); this.magic = new Magic(scene); this.shadeG = new THREE.Group(); scene.add(this.shadeG); this.shades = new Shades(ch, this.shadeG, BODY, 8, [[.035, .02, .09], [.17, .04, .42], [.10, .62, .44], [.72, .42, 1], [.95, .88, 1]], .55, true);
-    this.aura = { draw: r => { if (!this.warm) this.warm = warm(r); if (this.magic.lively && this.fx.cam) this.magic.lens.draw(r, this.magic.g, this.fx.cam, .72); } }; this.wait = new Set(); shared.uFarLine.value.set(.036, .040, .046); this.pets(); this.pose(0);
+    this.aura = { draw: r => { if (!this.warm) this.warm = warm(r); if (this.magic.lively && this.fx.cam) this.magic.lens.draw(r, this.magic.g, this.fx.cam, .5); } }; this.wait = new Set(); shared.uFarLine.value.set(.036, .040, .046); this.pets(); this.pose(0);
   }
   // two of them never leave her
   pets() { for (let i = 0; i < 2; i++) { const b = this.magic.flies.add(this.pos.clone().setY(20), V(), { size: 1.15 }); Object.assign(b, { pet: this, life: 1e9, R: 7 + 2.5 * i, h: 19 + 5 * i, f: i * 2.6, turn: i ? -.75 : .95 }); } }

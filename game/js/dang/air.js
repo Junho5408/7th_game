@@ -1,5 +1,5 @@
-// What the poison does to the air: smoke and blasts from simulated sheets, light that spills, sparks that burn out, and the picture itself bent by the shock.
-// The sheets are packed by pipeline/fx/sheets.py from the CC0 sequences of Unity Labs. Colours above 1 are meant: only they bleed.
+// What the poison does to the air: smoke and blasts from sheets of modelled clumps, light that spills, sparks that burn out, and the picture itself bent by the shock.
+// The sheets are made by pipeline/fx/bake.cjs and sheets.py. Colours above 1 are meant: only they bleed.
 import * as THREE from 'three';
 import { V, cl, sm, mix, rnd, NOISE, OVER } from '../plum/magic.js';
 const QUAD = [[-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], [0, 1, 2, 0, 2, 3]];
@@ -17,10 +17,12 @@ export class Puffs {
   constructor(scene, name, n = 90, order = 8) {
     this.L = []; this.b = batch(scene, n, ['at', 'r', 'h'], new THREE.ShaderMaterial({ ...OVER, uniforms: { map: { value: sheet(name) } }, vertexShader: 'attribute vec4 at, r, h; varying vec2 u; varying vec4 vr, vh; varying float y; void main(){ u = position.xy; vr = r; vh = h; float c = cos(r.x), s = sin(r.x); vec4 p = viewMatrix * vec4(at.xyz, 1.); vec2 q = mat2(c, s, -s, c) * position.xy * at.w * vec2(1., h.w); p.xy += q; vec3 w = (inverse(viewMatrix) * p).xyz; y = w.y; vr.z *= smoothstep(6., 6. + at.w * 1.1, -p.z); gl_Position = projectionMatrix * p; }',
       fragmentShader: `varying vec2 u; varying vec4 vr, vh; varying float y; uniform sampler2D map; vec3 cell(float f){ vec2 q = clamp(u * .5 + .5, .01, .99); f = min(35., floor(f)); return texture2D(map, (vec2(mod(f, 6.), 5. - floor(f / 6.)) + q) / 6.).rgb; }
-        void main(){ float f = vr.y * 34.99; vec3 s = mix(cell(f), cell(f + 1.), fract(f)); float a = s.b * vr.z, eat = vr.w * .9; a = smoothstep(eat, eat + .30, a * (.72 + .5 * s.g)) * min(1., vr.z * 1.6); a *= smoothstep(.2, 5., y); if (a < .004) discard;
-          float lit = s.g * (.9 + .35 * u.y), heat = clamp(s.r * vh.x, 0., 1.4); vec3 dark = mix(vec3(.040, .022, .075), vec3(.030, .060, .070), vh.y), mid = mix(vec3(.145, .085, .235), vec3(.085, .185, .175), vh.y), top = mix(vec3(.46, .37, .62), vec3(.38, .58, .52), vh.y);
-          vec3 c = mix(dark, mid, smoothstep(.10, .42, lit)); c = mix(c, top, smoothstep(.46, .82, lit) * .8); c += vec3(.42, .14, .90) * vh.z * exp(-dot(u, u) * 3.) * (.35 + lit);
-          vec3 hot = mix(vec3(.22, .03, .62), vec3(.50, .25, 1.12), smoothstep(.20, .58, heat)); hot = mix(hot, vec3(1.30, 1.12, 1.75), smoothstep(.55, 1.15, heat + .35 * (s.g - .5))) * (.62 + .62 * s.g); float k = smoothstep(.06, .34, heat); c = mix(c, hot, k); gl_FragColor = vec4(c * a, a * mix(1., .86, k)); }` }), order);
+        float cut(float e, float x, float w){ w = max(fwidth(x) * .8, w); return smoothstep(e - w, e + w, x); }
+        // shaded in few steps like the figures: shade, body, lit crown; the fire shows in the clefts and goes from near white to violet
+        void main(){ float f = vr.y * 34.99; vec3 s = cell(f); float eat = vr.w, al = cut(.32 + eat * .5, s.b * min(1., .45 + vr.z), .20) * smoothstep(.0, 3., y) * min(1., vr.z * 2.4); if (al < .004) discard;
+          float lit = s.g + .05 * u.y, heat = s.r * vh.x; vec3 dark = mix(vec3(.080, .050, .175), vec3(.040, .100, .125), vh.y), mid = mix(vec3(.170, .110, .290), vec3(.075, .195, .205), vh.y), top = mix(vec3(.355, .270, .520), vec3(.235, .410, .375), vh.y);
+          vec3 c = mix(dark, mid, cut(.42, lit, .05)); c = mix(c, top, cut(.66, lit, .055)); c *= .90 + .20 * lit; c += vec3(.22, .08, .52) * vh.z * (1. - smoothstep(.1, .9, length(u)));
+          vec3 hot = mix(vec3(.30, .08, .84), vec3(.62, .34, 1.16), cut(.42, heat, .05)); hot = mix(hot, vec3(1.20, 1.02, 1.50), cut(.90, heat * .60 + s.g * .50, .04)); float k = cut(.22, heat, .05); c = mix(c, hot, k); gl_FragColor = vec4(c * al, al); }` }), order);
   }
   add(p, size, o = {}) { if (this.L.length >= this.b.n) this.L.shift(); const q = { p: p.clone(), v: V(), size, to: size * 1.5, l: 0, life: .8, f0: 0, f1: 1, fp: .8, rot: rnd(6.28), spin: rnd(-.5, .5), a: 1, heat: 0, cool: 3, jade: 0, core: 0, flat: 1, drag: 3, up: 0, eat: 1, wait: 0, near: 0, ...o }; this.L.push(q); return q; }
   update(dt, cam) {

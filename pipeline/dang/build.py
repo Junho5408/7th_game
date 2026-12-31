@@ -24,11 +24,13 @@ exec(open(PIPE + '/nam/head.py').read())
 exec(open(HERE + '/hair.py').read())
 exec(open(HERE + '/body.py').read())
 exec(open(HERE + '/robe.py').read())
+exec(open(HERE + '/props.py').read())
 for s in (-1, 1): C.ball(f'Stud{s}', (s * 1.36, .36, -.38), .042, 'Silver', HEAD, 12, 8)      # ear studs
 C.extras['warm'] = 0; C.extras['far'] = 0; C.extras['floor'] = 1.05; C.extras['room'] = .1; C.extras['torso'] = [[float(z_), *[float(v) for v in TT(np.array([z_]))[0]]] for z_ in np.arange(-8.4, -2.0, .4)]; C.extras['caps'] = [['thigh_L', 1.45, 1.85], ['thigh_R', 1.45, 1.85], ['shin_L', 1.7, 1.0], ['shin_R', 1.7, 1.0], ['hips', 1.8, 1.8]]
-SW = dict(coat=dict(w=15.5, rel=1.0, air=.22, keep=.55, hang=0), charm=dict(w=10, rel=.8, air=.10, keep=.2, hang=.9), lock=dict(w=13, rel=.86, air=.26, keep=.40, hang=0), long=dict(w=12, rel=.90, air=.24, keep=.80, hang=.30, flow=[34, 52, 64, 70, 74, 76]), cape=dict(w=10, rel=.86, air=.34, keep=.45, hang=0))
+SW = dict(coat=dict(w=15.5, rel=1.0, air=.22, keep=.55, hang=0), charm=dict(w=10, rel=.8, air=.10, keep=.2, hang=.9), lock=dict(w=13, rel=.86, air=.26, keep=.40, hang=0), long=dict(w=12, rel=.90, air=.24, keep=.80, hang=.30, flow=[34, 52, 64, 70, 74, 76]), cape=dict(w=12, rel=1.0, air=.20, keep=.62, hang=.55))
 for n_, c in R.chains.items(): c['sway'] = SW['long' if n_ == 'back' else 'cape' if n_ == 'sleeve' else c['kind']]
-if __name__ == '__main__': 
+if __name__ == '__main__':
+    if '--still' not in sys.argv: import moves; moves.make(C); import check; check.report(C)
     C.glb(OUT + '/dang.glb')
     if '--sizes' in sys.argv:      # which parts are heavy
         from collections import Counter; c = Counter()

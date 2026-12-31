@@ -64,3 +64,90 @@ def bandpic():
         y = 1 + .22 * (-1) ** i; t = np.linspace(0, 9, 40); r = .62 * (1 - .8 * t / 9); L = [(i + .5 + r_ * .8 * math.cos(a * (-1) ** i), y + r_ * math.sin(a)) for a, r_ in zip(t, r)]; p.pen([(a + .03, b - .06) for a, b in L], [.09] * 8, (84, 83, 92)); p.pen(L, [.05] * 8, (232, 231, 235))
     for y in (.12, 1.88): p.pen([(0, y), (32, y)], [.07, .07], (228, 227, 231)); p.pen([(0, y + (.13 if y < 1 else -.13)), (32, y + (.13 if y < 1 else -.13))], [.05, .05], (96, 95, 104))
     return p
+# ---------------------------------------------------------------- silver embroidery, drawn flat in units and laid on the cloth by bake()
+TH, THD, THL = (166, 169, 167), (84, 93, 89), (200, 203, 200)
+def _at(c, r, a, L, sx=1): ca, sa = math.cos(a), math.sin(a); return [(c[0] + r * (sx * x * ca - y * sa), c[1] + r * (sx * x * sa + y * ca)) for x, y in L]
+def leaf(p, c, r, a, w=.30):
+    up = [(0, 0), (.22, w * .8), (.42, w * 1.05), (.50, w * .72), (.72, w * .74), (.78, w * .42), (1.05, .02)]; L = up + [(x, -y * .8) for x, y in up[::-1][1:]]; p.poly(_at(c, r, a, L), TH, 3); p.pen(_at(c, r, a, L + L[:1]), [.016] * 3, THD, alpha=.8); p.pen(_at(c, r, a, [(0, 0), (.5, .03), (.95, .0)]), [.02, .014, .004], THD)
+    for x in (.25, .45, .65): p.pen(_at(c, r, a, [(x, .02), (x + .13, w * .6)]), [.010, .004], THD); p.pen(_at(c, r, a, [(x, .0), (x + .13, -w * .45)]), [.010, .004], THD)
+def curl(p, c, r, a, s=1, w=.034): t = np.linspace(0, 5.2, 24); L = [(q / 5.2 * 1.0 - .28 * math.sin(q) * q / 5.2, s * .34 * (1 - math.cos(q)) * (q / 5.2)) for q in t]; p.pen(_at(c, r, a, L), [w * .7, w, w, w * .8], TH)
+def flower(p, c, r, a=0., heart=True):
+    """An opened lotus: rings of pointed petals, dark at their root and light at the tip, round a green heart."""
+    N = 8 if r > .3 else 6
+    for n, k, b in ((N, 1., 0), (N, .72, .5), (6, .46, .2)):
+        for i in range(n):
+            g = a + (b + i) * 2 * math.pi / n; h = 2.7 / n; q = _at(c, r * k, g, [(.10, 0), (.48, -h * .80), (.74, -h * .78), (.94, -.10), (1.04, 0), (.94, .10), (.74, h * .78), (.48, h * .80)]); p.poly(q, THL if k > .9 else TH, 4); p.pen(_at(c, r * k, g, [(.25, 0), (.80, 0)]), [r * k * .20, r * k * .015], (76, 85, 81), alpha=.75, blur=r * .05); p.pen(q[1:], [.011, .016, .011], (62, 72, 68))
+    p.disc(c[0], c[1], r * .27, r * .27, (52, 84, 62))
+    if heart: p.disc(c[0], c[1], r * .21, r * .21, (92, 146, 94)); p.disc(c[0] - r * .05, c[1] + r * .06, r * .08, r * .08, (170, 206, 160), blur=.012)
+def butterfly(p, c, r, a=0.):
+    for s in (1, -1):
+        up = [(.05, .06), (.20, .50), (.52, .92), (.86, 1.02), (.96, .82), (.84, .46), (.56, .14), (.10, .0)]; lo = [(.06, .0), (.42, -.04), (.62, -.24), (.58, -.52), (.40, -.60), (.30, -.92), (.22, -.62), (.08, -.22)]
+        for L in (lo, up): p.poly(_at(c, r, a, L, s), TH, 4); p.pen(_at(c, r, a, L + L[:1], s), [.014] * 3, THD)
+        for q in ((.24, .46), (.50, .78), (.76, .88), (.82, .62), (.62, .30)): p.pen(_at(c, r, a, [(.07, .06), q], s), [.016, .010, .006], THD)
+        for x, y, k in ((.58, .62, .11), (.36, .38, .08), (.74, .74, .06)): p.disc(*_at(c, r, a, [(x, y)], s)[0], r * k, r * k * 1.1, (74, 120, 98), alpha=.85)
+        for q in ((.44, -.18), (.42, -.42), (.24, -.46)): p.pen(_at(c, r, a, [(.07, -.04), q], s), [.014, .006], THD)
+        p.disc(*_at(c, r, a, [(.44, -.30)], s)[0], r * .07, r * .07, (74, 120, 98), alpha=.8); p.pen(_at(c, r, a, [(.02, .26), (.10, .56), (.26, .70), (.30, .60), (.22, .56)], s), [.012, .014, .014, .008], TH)
+    p.pen(_at(c, r, a, [(0, .30), (0, .1), (0, -.36)]), [.03, .055, .015], THL); p.pen(_at(c, r, a, [(0, .30), (0, .1), (0, -.36)]), [.006, .010, .004], THD)
+def cloth(p, base, seed, streak=.10, n=9):      # long soft folds down the cloth
+    r = np.random.default_rng(seed); X = r.uniform(p.box[0], p.box[1], n); W_ = r.uniform(.08, .30, n); A = r.uniform(-1, 1, n)
+    def f(x, y, im): k = sum(a * np.exp(-((x - x0 - .05 * (y - p.box[2]) * a) / w) ** 2) for x0, w, a in zip(X, W_, A)); return np.array(base, float) * (1 + streak * np.clip(k, -1.2, 1.2))[..., None]
+    p.field(f)
+def vine(kind='F'):
+    """A panel of the overskirt, spread flat: x from its front edge, y the height. A stem climbs beside the edge with flowers, leaves and a butterfly on top."""
+    p = Paint(1024, 2400, (0, 8.4, -28.4, -8.4), GREEN, ss=2); cloth(p, GREEN, 3 if kind == 'F' else 8, .10, 12)
+    for x, w in ((3.1, .10), (4.0, .14), (4.9, .10), (5.7, .13), (6.6, .10)): p.pen([(x * .72, -9.5), (x * .9, -18), (x, -28.4)], [.01, w, w * 1.2], (15, 47, 39), blur=.07, alpha=.8); p.pen([(x * .72 + .28, -11), (x * .9 + .30, -18), (x + .34, -28.4)], [.01, w * .8, w], (37, 94, 78), blur=.10, alpha=.55)
+    y0 = -13.6; X = lambda y: 1.08 + .20 * np.sin((np.asarray(y) + 14) * .85) + .20 * sm(-16, -26, np.asarray(y)); zs = np.linspace(-15.0, -26.6, 60); p.pen([(X(z), z) for z in zs], [.03, .045, .05, .055, .04], TH); curl(p, (X(-26.5), -26.4), .95, -2.1, 1, .05)
+    for x, z, r_, a in ((-.05, -19.6, 1.0, 2.75), (.05, -20.1, 1.0, .95), (-.03, -20.9, 1.15, 2.35), (.03, -21.4, 1.1, .75), (0, -22.0, .85, 2.5), (.05, -22.7, 1.1, 1.15), (-.05, -24.6, 1.15, 2.45), (.05, -25.9, 1.4, .35), (0, -25.8, .8, 2.0), (.1, -24.3, .8, .9), (-.05, -16.1, .7, 2.9), (.05, -17.9, .7, .1), (0, -18.6, .6, 3.5), (0, -23.6, .7, 3.3)): leaf(p, (X(z) + x, z), r_, a)
+    for z, r_, a, s in ((-17.6, .7, -.5, 1), (-18.2, .6, 2.6, -1), (-20.2, .8, 3.0, 1), (-22.0, .75, .2, -1), (-23.6, .8, 2.8, 1), (-24.9, 1.0, .5, 1), (-25.2, .7, 2.6, -1), (-26.2, .9, 2.9, 1), (-26.0, .8, -.4, -1), (-21.2, .7, 2.9, -1)): curl(p, (X(z), z), r_, a, s, .05)
+    for z, r_, h in ((-16.9, .72, 1), (-18.8, .60, 1), (-22.9, .44, 1), (-15.35, .48, 0)): flower(p, (X(z) + (0 if r_ > .5 else -.18), z), r_, z, h)
+    for x, z, r_ in ((-.58, -18.0, .26), (.72, -23.7, .28)): flower(p, (X(z) + x, z), r_, .4, False)
+    butterfly(p, (1.02, y0), .82, -.12)
+    if kind == 'F': butterfly(p, (.62, -10.5), .52, .4)
+    p.pen([(.05, -8.4), (.05, -28.4)], [.02, .02], (15, 45, 37)); p.pen([(.17, -8.4), (.17, -28.4)], [.012, .012], (17, 50, 42)); return p
+def sleevepic():
+    """The outside of the wide sleeve as seen from her left: x is how far back, y the height."""
+    p = Paint(1024, 1400, (-2.2, 6.0, -18, -2.4), GREEN); cloth(p, GREEN, 21, .09, 10); butterfly(p, (.85, -4.7), .62, .1); butterfly(p, (1.45, -9.4), 1.15, -.12); flower(p, (1.35, -11.7), .42, .3); leaf(p, (1.0, -11.5), .55, 2.4); leaf(p, (1.2, -12.0), .5, 4.4); flower(p, (2.15, -11.9), .30, .1, False); leaf(p, (2.0, -12.2), .45, 4.0); butterfly(p, (2.75, -13.6), .56, -.9); flower(p, (2.45, -10.7), .24, .1, False)
+    p.pen([(1.5, -11.9), (2.1, -12.3), (2.6, -12.0), (2.8, -11.3), (2.6, -10.6)], [.03, .045, .04, .02], TH); curl(p, (2.2, -12.3), .6, -.9); curl(p, (1.3, -11.3), .5, 1.9, -1); curl(p, (2.75, -11.6), .5, .4); leaf(p, (2.75, -11.4), .5, 1.0); leaf(p, (2.7, -12.2), .5, -.6); return p
+def bodicepic(back=False):
+    p = Paint(1200, 1400, (-2.6, 2.6, -9.0, -1.6), GREEN); cloth(p, GREEN, 5, .06, 8)
+    if back: p.pen([(0, -1.6), (0, -7)], [.012, .012], (20, 58, 47)); return p
+    for L in ([(-2.0, -6.2), (-1.0, -6.0), (.3, -5.75)], [(2.1, -5.9), (1.2, -5.95), (.2, -5.6)], [(1.9, -6.3), (1.0, -6.3), (.1, -5.9)], [(-1.9, -5.6), (-1.0, -5.75), (-.2, -5.6)]): p.pen(L, [.002, .05, .002], (22, 62, 50), blur=.012)
+    flower(p, (-1.42, -4.25), .46, .2); p.pen([(-1.3, -4.7), (-1.0, -5.0), (-1.05, -5.4)], [.02, .035, .03], TH); curl(p, (-1.35, -5.2), .55, 2.6); curl(p, (-1.0, -5.0), .5, .9); leaf(p, (-1.05, -5.3), .5, 3.3); leaf(p, (-1.0, -5.1), .4, .2); flower(p, (-.80, -5.72), .38, .5, False); butterfly(p, (.88, -4.85), .62, -.35); return p
+def tint(seed, base, n=7, streak=.13): p = Paint(256, 512, (0, 1, 0, 1), base); cloth(p, base, seed, streak, n); return p
+def sashpic():
+    p = Paint(1024, 256, (0, 1, 0, 1), BLACK); r = np.random.default_rng(4)
+    for y in (.93, .80, .66, .60, .40, .33, .22, .10): x = np.linspace(0, 1, 30); p.pen([(a, y + .02 * math.sin(a * 9 + y * 20)) for a in x], [.008] * 5, (20, 19, 22)); p.pen([(a, y + .045 + .02 * math.sin(a * 9 + y * 20)) for a in x], [.012] * 5, (54, 53, 56), blur=.004)
+    return p
+def vialpic(c, l, full):
+    """Round a vial (x) and up it (y): poison that glows at the bottom of dark glass. full: how high it is coloured."""
+    p = Paint(128, 256, (0, 1, 0, 1), (30, 28, 36)); dk = [q * .30 + 8 for q in c]; p.field(lambda x, y, im: np.stack([np.interp(y, [0, .08, .20, full, full + .10, .70, .73, .80, 1], [c[i], l[i], c[i], c[i] * .75, dk[i] * .8, 34, 150, 176, 120]) for i in range(3)], -1))
+    for x in (.12, .62): p.pen([(x, .10), (x, .68)], [.045, .045], (226, 228, 240), alpha=.80, blur=.01)
+    for x in (.45, .95): p.pen([(x, .16), (x, .70)], [.10, .10], (10, 9, 16), alpha=.35, blur=.03)
+    return p
+def sleeveRpic():
+    """The black sleeve round (x) and up (y) her right arm: folds at the shoulder and the elbow, a band where the upper part ends."""
+    p = Paint(768, 1200, (0, 1, 0, 1), BLACK); r = np.random.default_rng(12); L_, D_ = (58, 57, 61), (12, 11, 14)
+    for y0, y1, n in ((.60, .70, 12), (.70, .90, 8), (.18, .34, 13), (.40, .54, 5)):
+        for _ in range(n): x, y, w, k = r.uniform(0, .9), r.uniform(y0, y1), r.uniform(.12, .28), r.uniform(-.05, .05); q = [(x, y), (x + w * .5, y - .018 + k * .5), (x + w, y + k)]; p.pen(q, [.0005, .0045, .0005], D_); p.pen([(a, b - .008) for a, b in q], [.0005, .0050, .0005], L_, blur=.003)
+    p.poly([(0, .535), (1, .535), (1, .580), (0, .580)], (24, 23, 26)); [p.pen([(0, y), (1, y)], [.0022, .0022], c) for y, c in ((.535, D_), (.580, D_), (.541, L_), (.586, L_))]; return p
+def apronpic():
+    p = Paint(700, 900, (-2.2, 2.2, -14.6, -8.4), BLACK); cloth(p, BLACK, 31, .16, 8)
+    for a, b in ((-9.0, -10.4), (-9.4, -11.6), (-10.0, -12.8)): p.pen([(-1.6, a), (-.3, (a + b) / 2 - .35), (1.3, b)], [.004, .022, .006], (17, 16, 19))
+    butterfly(p, (-.05, -11.6), .56, -.35); return p
+def drapepic():
+    p = Paint(1024, 512, (0, 1, 0, 1), GREEN); cloth(p, GREEN, 33, .05, 6)
+    for y in (.86, .62, .34): p.pen([(0, y + .05), (.3, y - .02), (.6, y), (1, y + .06)], [.004, .016, .014, .004], (20, 58, 46), blur=.006); p.pen([(0, y + .10), (.3, y + .03), (.6, y + .05), (1, y + .11)], [.004, .020, .018, .004], (42, 104, 84), blur=.02, alpha=.7)
+    return p
+def bootpic():
+    """Black leather: round the boot from her outer side over the front (.25) and inner side (.5) to the back (.75), sole to top."""
+    p = Paint(1024, 1400, (0, 1, 0, 1), (33, 32, 35)); H = lambda z: (z + 31) / 11.2; p.field(lambda x, y, im: im * (1 + .75 * np.exp(-((x - .22) / .030) ** 2) * sm(.02, .15, y) * sm(.98, .80, y) + .30 * np.exp(-((x - .36) / .05) ** 2))[..., None])
+    for d, c, w in ((0, (13, 12, 15), .0035), (-.006, (72, 71, 76), .0016)): p.pen([(.02, H(-20.9) + d), (.12, H(-21.4) + d), (.25, H(-22.35) + d)], [w] * 3, c, smooth=6); p.pen([(.48, H(-20.9) + d), (.38, H(-21.4) + d), (.25, H(-22.35) + d)], [w] * 3, c, smooth=6); p.pen([(.02, H(-20.9) + d), (-.02, H(-20.8) + d)], [w] * 2, c); p.pen([(.48, H(-20.9) + d), (.75, H(-20.8) + d), (1.02, H(-20.9) + d)], [w] * 3, c)
+    for z, a, b in ((-27.35, .10, .34), (-27.75, .16, .42), (-28.1, .08, .30), (-28.45, .18, .44)): L = [(x, H(z - .22 * math.sin((x - a) / (b - a) * math.pi))) for x in np.linspace(a, b, 7)]; p.pen(L, [.0004, .0030, .0004], (12, 11, 14)); p.pen([(x, y - .010) for x, y in L], [.0004, .0030, .0004], (60, 59, 64), blur=.002)
+    p.pen([(.25, H(-28.6)), (.25, H(-30.2))], [.0025, .0025], (14, 13, 16)); return p
+def launchpic():
+    """The leather under the launcher on her right forearm."""
+    p = Paint(512, 512, (0, 1, 0, 1), (34, 33, 37)); p.field(lambda x, y, im: im * (1 + .9 * np.exp(-((x - .12) / .03) ** 2) + .7 * np.exp(-((x - .33) / .025) ** 2))[..., None])
+    for x in (.05, .20, .42, .60, .80): p.pen([(x, .0), (x, 1)], [.006, .006], (12, 11, 14)); p.pen([(x + .014, .0), (x + .014, 1)], [.003, .003], (74, 73, 80))
+    return p
+def glovepic():
+    import hand; im = np.asarray(hand.picture(SKIN, (232, 194, 184), (250, 224, 218), (212, 162, 152))).copy(); H, W = im.shape[:2]; a = (1 - (np.arange(H) + .5) / H) * 4.45 - .65; b = ((np.arange(W) + .5) / W * 2 % 1) * 3.2 - 1.6; A_, B_ = np.meshgrid(a, b, indexing='ij'); k = A_ < 1.30 - .5 * B_ ** 2 * .5; e = np.abs(A_ - (1.30 - .25 * B_ ** 2)) < .035; im[k] = (36, 35, 38); im[e] = (13, 12, 15); return Image.fromarray(im)

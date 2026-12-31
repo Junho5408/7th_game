@@ -1,11 +1,11 @@
 """The daughter of the Tang clan (an original character: hidden weapons and poison). Face shape and nose are the Namgung swordswoman's, the rest was read off her own sheets and turntable."""
-import sys, os, hashlib, inspect, pickle; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(HERE)]
-from shape import *; import paint as A
-OUT = os.environ.get('OUT', HERE + '/out'); os.makedirs(OUT, exist_ok=True); _pre = repr((A.INK, A.INKD, A.INKL, A.SKIN))
+import re, sys, os, hashlib, inspect, pickle; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(HERE)]
+from shape import *; import paint as A; PA = A
+OUT = os.environ.get('OUT', HERE + '/out'); os.makedirs(OUT, exist_ok=True); _pre = repr((A.INK, A.INKD, A.INKL, A.SKIN)); _cl = _pre + repr((A.GREEN, A.BLACK, A.TH, A.THD)) + ''.join(inspect.getsource(getattr(A, q)) for q in ('leaf', 'curl', 'flower', 'butterfly', 'cloth')); CLOTH = ('vine', 'sleevepic', 'bodicepic', 'tint', 'sashpic', 'apronpic', 'drapepic', 'sleeveRpic')
 def cached(n, *a, **k):
     """Pictures are only painted again when their code or their input changes."""
-    f = f'{OUT}/{n}_{hashlib.md5((_pre + inspect.getsource(getattr(A, n)) + repr((a, k))).encode()).hexdigest()[:8]}.pkl'
-    if not os.path.exists(f): p = getattr(A, n)(*a, **k); pickle.dump(p.done() if isinstance(p, Paint) else p, open(f, 'wb'))
+    f = f'{OUT}/{n}_{hashlib.md5(((_cl if n in CLOTH else _pre) + inspect.getsource(getattr(PA, n)) + repr((a, k))).encode()).hexdigest()[:8]}.pkl'
+    if not os.path.exists(f): p = getattr(PA, n)(*a, **k); pickle.dump(p.done() if isinstance(p, Paint) else p, open(f, 'wb'))
     return pickle.load(open(f, 'rb'))
 C = Character(); R = C.rig; W = C.w; FLOOR = -31.
 R.bone('root', (0, 0, FLOOR), (0, 1, FLOOR)); R.bone('hips', (0, .1, -9.8), (0, .05, -7.9), 'root'); R.bone('spine', (0, .05, -7.9), (0, .15, -6.0), 'hips'); R.bone('chest', (0, .15, -6.0), (0, .55, -2.4), 'spine'); R.bone('neck', (0, .55, -2.4), (0, .45, -1.25), 'chest'); R.bone('head', (0, .45, -1.2), (0, .35, 2.6), 'neck')
@@ -22,7 +22,15 @@ lp('Plait', 46, light=tuple((.5 + j) / 7.2 for j in range(7)), lines=16, edge=.2
 C.mat('SilverPic', shade=(118, 118, 128), thr=.02, soft=.4, cast=.1, tex=cached('bandpic')); C.mat('Jade', (150, 214, 150), (74, 146, 88), thr=.0, soft=.35, spec=((236, 255, 238), .93), cast=.1); C.mat('Cord', (60, 110, 72), (40, 80, 54), cast=0); C.line('jade', (34, 78, 46))
 exec(open(PIPE + '/nam/head.py').read())
 exec(open(HERE + '/hair.py').read())
-sv = dict(thr=.36, soft=.50, cast=.1); C.mat('Silver', (180, 179, 184), (62, 61, 70), spec=((228, 228, 232), .965), **sv)
+exec(open(HERE + '/body.py').read())
+exec(open(HERE + '/robe.py').read())
 for s in (-1, 1): C.ball(f'Stud{s}', (s * 1.36, .36, -.38), .042, 'Silver', HEAD, 12, 8)      # ear studs
-C.extras['warm'] = 0; C.extras['far'] = 0; C.extras['floor'] = 1.05; C.extras['room'] = .1
-if __name__ == '__main__': C.glb(OUT + '/dang.glb')
+C.extras['warm'] = 0; C.extras['far'] = 0; C.extras['floor'] = 1.05; C.extras['room'] = .1; C.extras['torso'] = [[float(z_), *[float(v) for v in TT(np.array([z_]))[0]]] for z_ in np.arange(-8.4, -2.0, .4)]; C.extras['caps'] = [['thigh_L', 1.45, 1.85], ['thigh_R', 1.45, 1.85], ['shin_L', 1.7, 1.0], ['shin_R', 1.7, 1.0], ['hips', 1.8, 1.8]]
+SW = dict(coat=dict(w=15.5, rel=1.0, air=.22, keep=.55, hang=0), charm=dict(w=10, rel=.8, air=.10, keep=.2, hang=.9), lock=dict(w=13, rel=.86, air=.26, keep=.40, hang=0), long=dict(w=12, rel=.90, air=.24, keep=.80, hang=.30, flow=[34, 52, 64, 70, 74, 76]), cape=dict(w=10, rel=.86, air=.34, keep=.45, hang=0))
+for n_, c in R.chains.items(): c['sway'] = SW['long' if n_ == 'back' else 'cape' if n_ == 'sleeve' else c['kind']]
+if __name__ == '__main__': 
+    C.glb(OUT + '/dang.glb')
+    if '--sizes' in sys.argv:      # which parts are heavy
+        from collections import Counter; c = Counter()
+        for q in C.parts: c[re.sub(r'[-\d]+.*', '', q['name'])] += len(q['T'])
+        print(c.most_common(45))

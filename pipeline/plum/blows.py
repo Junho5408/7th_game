@@ -69,4 +69,5 @@ def make(A, C, G, bt, rest):
     def slow(go):      # upright, without haste
         g = guard(go, still); m = {**g, **arr(home(g, 6.4))}; fl = {**g, **arr(dict(sh=0, on=1, gp=(-6.6, -4.6, -5.4), dw=(-.72, -.40, -.56)))}; return [(.62, .24, lambda t: fl), (.86, .20, lambda t: m), (1.06, 1e-3, lambda t: {**g, **arr(dict(sh=1, gl=(3.1, -1.0 - 1.8 * sm(1.06, 1.30, t), -8.3), out=6.4 - 4.9 * sm(1.06, 1.30, t) - 1.5 * sm(1.42, 1.455, t)))}), (1.80, .30, lambda t: guard(go))]
     clip('Thread', 2.15, step(line((0, 0, lambda t: guard(0)), (0, .13, lambda t: {**low(g6(t), .19), **arr(dict(out=1.2 * sm(.10, .14, t) + 6 * sm(.20, .235, t)))}), (.235, .03, lambda t: take('dash', u6(t), g6(t))), *slow(68)), ('L', .64, .86, 1.6), ('R', .82, 1.02, 1.2), ('L', 1.82, 2.05, 1.2), ('R', 1.9, 2.1, .9)), g6, hit=.27, trail=[.235, .36], click=1.45)
+    import swift; swift.make(A, G, arr, look, away, line, clip, guard)
     A.fps = 30

@@ -3,7 +3,7 @@
 처음 작업하는 AI는 모델링과 스킬 모션의 큰 순서를 정리한 [AI_GUIDE.md](AI_GUIDE.md)를 먼저 읽습니다.
 
 레퍼런스(턴어라운드 시트 + 영상)를 받으면 이 순서대로 만듭니다. 목표는 언제나 하나, **레퍼런스와 똑같아 보이는 것**입니다.
-기준 수준은 이미 만든 두 캐릭터(`rabbit`, `lady`)이고, 새 캐릭터는 `lady` 폴더를 복사해서 시작합니다.
+기준 수준은 **독접 소저(`dang`)** 이고, 새 캐릭터는 `pipeline/dang/` 폴더를 복사해서 시작합니다. 얼굴, 모션 속도, 이펙트를 그 수준으로 만드는 방법은 [AI_GUIDE.md의 3장](AI_GUIDE.md#3-새-캐릭터를-독접-소저-수준으로-만들기)에 있습니다.
 
 ## 한눈에 보기
 
@@ -109,7 +109,7 @@ ffmpeg -ss 95.8 -t 5.8 -i ref.mp4 -vf "fps=4.4,scale=480:-1,tile=5x5" -frames:v 
 ## 8. 게임에 넣기
 
 - 모델은 `game/model/<이름>.glb`, 불러오기는 `game/js/model.js`(공용)입니다.
-- `game/js/lady/`를 본보기로 `player.js`(조작과 판정), `magic.js`(이펙트), `ult.js`(필살기 컷)를 만듭니다.
+- `game/js/dang/`을 본보기로 `player.js`(조작과 판정), `magic.js`(이펙트), `ult.js`(필살기 컷)를 만듭니다.
 - `game/js/main.js`에서 `WHO`로 갈라지는 줄과 `game/index.html`의 선택 화면에 한 줄씩 추가합니다.
 - 선택 화면 사진은 이렇게 만듭니다.
 

@@ -1,6 +1,6 @@
-"""Hidden weapons from everywhere at once, in real seconds. Poses are struck, not travelled to; where she is, and that she is gone, is drawn by the game.
-The fast chain of plum/swift.py is the measure: most throws fall within a third of a second, the one stillness is the snap of her fingers at the end, when the poison bursts."""
-from kit import *; from motion import euler, rot
+"""Hidden weapons thrown from afar, in real seconds. She never goes to the foe: she gives ground, turns and throws. Every throw is drawn back, let go and followed through; `hits` are the moments
+they leave the hand, `hands` which hand. The pace is that of plum/swift.py: poses are struck within two pictures, the one stillness is the snap of her fingers at the end, when the poison bursts."""
+from kit import *; from motion import euler, rot, mirror
 def make(A, C, G, bt, rest):
     import moves as M_; BASE = M_.BASE; mix = M_.mixp; UP = V(0, 0, 1); arr = lambda p: {k: np.atleast_1d(np.asarray(v, float)) for k, v in p.items()}; ease = lambda t, a, b: float(np.clip((t - a) / (b - a), 0, 1)); L = lambda x, y, z=0: (x, y, G + z)
     def look(p, w=.8, down=0.):
@@ -12,7 +12,7 @@ def make(A, C, G, bt, rest):
         p = arr({**BASE, 'fw': 0 if air else 1, 'curlL': HOLD, 'curlR': HOLD, 'knL': (.35, -1, 0), 'knR': (-.35, -1, 0), **k}); W = (euler(p['tum']) @ A.trunk(p)[0]).T
         for S, a, g in (('R', aR, -1), ('L', aL, 1)):
             if a is None: continue
-            d, r, hn, el = (*a, .97, None, None)[:4] if len(a) == 1 else (*a, None, None)[:4]; d = nrm(V(*d)); SH, EL, WR = A.L[S][:3]; p['arm' + S] = SH + W @ d * r * (np.linalg.norm(EL - SH) + np.linalg.norm(WR - EL)); p['hd' + S] = W @ d; p['hn' + S] = W @ (UP if hn is None else V(*hn)); p['elb' + S] = W @ (V(g * .7, .3, -.7) if el is None else V(*el))
+            d, r, hn, el = (*a, .97, None, None)[:4] if len(a) == 1 else (*a, None, None)[:4]; d = nrm(V(*d)); SH, EL, WR = A.L[S][:3]; p['arm' + S] = SH + W @ d * r * (np.linalg.norm(EL - SH) + np.linalg.norm(WR - EL)); p['hd' + S] = W @ d; p['hn' + S] = W @ (UP if hn is None else V(*hn)); p['elb' + S] = W @ (V(g * .5, .3 - d[2], d[1] - .3) if el is None else V(*el))      # hanging, the elbow points back; before her, down; behind her, up
         return look(p, eyes, down) if eyes else p
     def struck(K, go=lambda t: 0.):
         """[(time of arrival, seconds it takes, pose), ...]: snaps into each pose, then leans a little towards the next."""
@@ -47,51 +47,68 @@ def make(A, C, G, bt, rest):
             return o
         return g
     def guard(go=0., p=bt, **k): p = arr({**BASE, **p, 'fw': 1, 'go': go, **k}); p['footL'] = p['footL'] - V(0, go, 0); p['footR'] = p['footR'] - V(0, go, 0); return p
-    def calm(t0, go=0., D=.30):      # the sleeves fall; a turn of both wrists and there are knives again
-        m = guard(go, fL=0, fR=0, armL=(6.2, -5.4, -8.2), hdL=(.4, -.8, -.4), armR=(-6.6, -2.2, -7.2), hdR=(-.5, -.6, .3), curlL=(14, 10, 6), curlR=(14, 10, 6)); return [(t0, .6 * D, lambda t: m), (t0 + .6 * D, .7 * D, lambda t: guard(go))]
+    def turned(p, z=0., x=0.):
+        """The same pose with the whole of her turned round on the spot."""
+        p = dict(p); R = rot((0, 0, 1), z); p['tum'] = V(x, 0, z)
+        for S in 'LR': p['foot' + S] = R @ p['foot' + S]; p['fp' + S] = p['fp' + S] + np.array([0, z]); p['kn' + S] = R @ p['kn' + S]
+        return p
+    def calm(t0, go=0., D=.44, z=0., x=0.):      # the sleeves fall; a turn of both wrists and there are knives again
+        place = lambda p: (lambda o: {**o, 'footL': o['footL'] - V(0, go, 0), 'footR': o['footR'] - V(0, go, 0)})(turned(p, z, x)); g = arr({**BASE, **bt, 'fw': 1, 'go': go}); m = {**g, **arr(dict(fL=0, fR=0, armL=(6.2, -5.4, -8.2), hdL=(.4, -.8, -.4), elbL=(.9, .3, -.6), armR=(-8.6, -1.4, -9.0), elbR=(-.6, .8, -.4), hdR=(-.7, -.3, -.6), curlL=(14, 10, 6), curlR=(14, 10, 6)))}; m, g = place(m), place(g); return [(t0, .6 * D, lambda t: m), (t0 + .6 * D, .7 * D, lambda t: g)]
     clip = lambda n, D, f, go=lambda t: 0., **marks: A.clip(n, D, f, marks=dict(go=[[round(i / 60, 4), round(float(go(i / 60)), 3)] for i in range(round(D * 60) + 1)], **marks))
     A.fps = 60; F = 1 / 60; zero = lambda t: 0.
     # ---------------------------------------------------------------- the poses
-    cross = dict(armR=(2.3, -4.6, -5.6), elbR=(-.9, -.1, -.8), hdR=(.55, -.35, .80), hnR=(-.3, -.9, .0), armL=(-2.1, -5.4, -6.4), elbL=(.9, -.1, -.8), hdL=(-.55, -.35, .80), hnL=(.3, -.9, .0)); cock = dict(armR=(-4.6, 1.4, -2.0), elbR=(-1, .5, .1), hdR=(.35, -.25, .95), hnR=(-.6, .6, .3), shR=(6, -14)); cockL = dict(armL=(4.6, 1.2, -2.2), elbL=(1, .5, .1), hdL=(-.35, -.25, .95), hnL=(.6, .6, .3), shL=(6, -14))
-    coil = P(**cross, fL=1, fR=1, move=(.4, 2.0, -8.4), hips=(32, 0, 30), spine=(8, 0, 6), chest=(12, 0, 10), footL=L(3.0, 7.2, 1.4), footR=L(-2.6, -4.6), fpL=(34, 30), fpR=(0, -6))
-    dart = P(((-.34, .92, .06), .95), ((.34, .92, .10), .95), fL=1, fR=1, move=(0, -2.5, -7.6), hips=(48, 0, 18), spine=(12, 0, 4), chest=(14, 0, 6), footL=L(2.4, 11.5, 4.0), footR=L(-1.8, -5.0, .6), fpL=(62, 12), fpR=(-8, 0))
-    castR = P(((-.10, -.99, .10), .985, (-.25, 0, 1)), ((.72, .66, .22), .95), curlR=OPEN, fL=1, move=(0, -3.6, -8.6), hips=(24, 4, 34), spine=(6, 2, 12), chest=(6, 0, 22), footL=L(4.2, 8.2, 1.6), footR=L(-2.4, -7.6), fpL=(36, 46), fpR=(0, -4), shR=(2, 16))      # the right arm, straight at him
-    castL = P(None, ((.20, -.96, .16), .985, (.5, 0, 1)), **cock, curlL=OPEN, fR=1, move=(.6, -2.2, -6.6), hips=(16, -8, -40), spine=(4, -4, -12), chest=(4, -4, -24), footL=L(2.8, -7.2), footR=L(-3.0, 6.6, 1.6), fpL=(0, 6), fpR=(36, -44), shL=(2, 16))      # the wide sleeve goes over
-    veil = P(((-.60, .72, -.34), .92), None, armL=(-.6, -5.2, -1.9), elbL=(1, -.3, -.25), hdL=(-.94, .05, .12), hnL=(.0, -1, .15), shL=(6, 12), fR=1, move=(.4, 1.4, -10.2), hips=(30, 0, -40), spine=(8, 0, 2), chest=(8, 0, 4), footL=L(3.6, -3.4), footR=L(-3.4, 5.4, 1.4), fpL=(0, 26), fpR=(34, -40))      # she sinks behind the sleeve
-    rise = P(((-.12, -.62, .78), .985, (-.4, .7, .5)), ((.66, .60, -.44), .95), curlR=OPEN, fL=1, move=(-.3, -1.2, .8), hips=(-10, -6, 32), spine=(-8, -4, 10), chest=(-14, -4, 18), footL=L(1.0, -.6, .9), footR=L(-2.2, 9.4, 7.0), fpL=(22, 6), fpR=(78, -10), knR=(-.35, -.8, -.4))
-    slam = P(((-.24, -.82, -.52), .985), ((.24, -.84, -.48), .985), curlR=OPEN, curlL=OPEN, move=(.3, -3.4, -8.8), hips=(40, 0, 14), spine=(12, 0, 2), chest=(16, 0, 2), footL=L(3.2, 8.0, 1.6), footR=L(-2.8, -7.0), fpL=(38, 24), fpR=(0, -10), shR=(0, 14), shL=(0, 14))
-    s1 = P(((-.40, -.90, -.16), .985, (-.5, 0, 1)), ((.80, .44, .40), .94), curlR=OPEN, fL=1, move=(-1.6, -1.6, -9.8), hips=(24, -12, 26), spine=(6, -6, 8), chest=(4, -4, 18), footL=L(5.6, 5.4, 1.2), footR=L(-4.6, -5.6), fpL=(28, 58), fpR=(0, -22), shR=(0, 16))
-    s2 = P(((-.62, .62, .48), .94), ((-.16, -.97, .16), .985, (.3, 0, 1)), curlL=OPEN, fR=1, move=(1.6, -1.6, -8.4), hips=(20, 12, -34), spine=(6, 6, -10), chest=(8, 4, -26), footL=L(4.8, -5.4), footR=L(-6.4, 4.6, 1.2), fpL=(0, 16), fpR=(28, -58), shL=(0, 16))
-    s4 = P(((.30, -.94, .20), .985, (.1, .2, 1)), ((.50, .70, -.50), .94), curlR=OPEN, fL=1, move=(-.6, -1.6, -5.2), hips=(10, 6, 46), spine=(4, 4, 12), chest=(4, 6, 26), footL=L(2.6, 6.0, 1.8), footR=L(-2.2, -5.8), fpL=(44, 40), fpR=(0, 2), shR=(4, 16))
-    both = P(((-.10, -.99, .06), .985, (-.9, 0, .5)), ((.10, -.99, .06), .985, (.9, 0, .5)), curlR=(-4, 0, 14), curlL=(-4, 0, 14), move=(0, -4.8, -10.2), hips=(34, 0, 4), spine=(8, 0, 0), chest=(6, 0, 0), footL=L(3.4, 10.4, 2.0), footR=L(-2.6, -8.6), fpL=(44, 20), fpR=(0, -8), shR=(0, 18), shL=(0, 18))      # both palms: everything that was left in the sleeves
-    dip = P(**cross, fL=1, fR=1, move=(0, .6, -11.0), hips=(42, 0, 20), spine=(14, 0, 4), chest=(16, 0, 6), footL=L(3.0, -2.8), footR=L(-3.2, 4.0, 1.2), fpL=(0, 14), fpR=(30, -22))
-    def ball(y, h, th=0): R = euler((16, 24, y)); d = lambda x, y_, z: R @ V(x, y_, z); return P((d(-.95, -.20, -.15), .95), (d(.95, .20, .05), .95), eyes=0, air=1, fL=1 - th, fR=1 - th, curlL=OPEN if th else HOLD, curlR=OPEN if th else HOLD, tum=(16, 24, y), up=(0, 0, h), hips=(12, 0, 0), spine=(6, 0, -6), chest=(6, 0, -10), footL=(2.0, 1.0, -21.5), footR=(-1.6, 5.5, -20.0), fpL=(50, 0), fpR=(70, 0))
-    hang = P(((-.30, -.34, -.89), .985), ((.30, -.34, -.89), .985), eyes=.9, down=62, air=1, curlR=OPEN, curlL=OPEN, tum=(150, 0, -720), up=(0, 0, 15), hips=(-10, 0, 14), spine=(-10, 0, 4), chest=(-16, 0, 6), footL=(1.4, -3.6, -21.5), footR=(-2.0, 6.0, -18.5), knR=(-.2, -1, .3), fpL=(56, 0), fpR=(70, 0))      # head down over him, both hands emptied
-    past = P(((-.86, .40, .10), .985, (-.1, .2, 1)), None, eyes=0, armL=(1.2, -5.2, -4.2), elbL=(1, -.2, -.6), hdL=(-.90, .05, .35), hnL=(.2, -1, .2), curlR=OPEN, curlL=(18, 12, 5), move=(0, -4.0, -11.2), hips=(34, 0, -26), spine=(10, 0, -8), chest=(8, 0, -12), neck=(-6, 0, 10), head=(-8, 0, 14), footL=L(4.8, 9.6, .6), footR=L(-3.0, -7.0), fpL=(16, 58), fpR=(0, -8), knL=(.8, -1, 0))
-    up_ = dict(eyes=0, move=(-.3, -1.4, -2.6), hips=(4, 2, -22), spine=(-1, 0, -6), chest=(-5, -2, -10), neck=(1, 0, 10), head=(2, 4, 14), footL=L(2.4, 3.6), footR=L(-1.4, -3.4), fpL=(0, 40), fpR=(0, -8), knL=(.5, -1, 0), armL=(4.6, 2.0, -11.4), elbL=(.9, .8, 0), hdL=(.2, .1, -1), hnL=(1, 0, .1), curlL=(20, 12, 4))
-    press = P(((-.50, -.42, .60), .62, (-.75, .2, .5), (-.6, .1, -1)), curlR=(50, 58, 0), fxR=(-36, 6, 24, 24), **up_); snap = P(((-.52, -.42, .62), .64, (-.75, .2, .5), (-.6, .1, -1)), curlR=(74, 14, 0), fxR=(-66, 12, 6, 4), **{**up_, 'chest': (-7, -2, -10), 'head': (4, 5, 15)})      # her back to him: finger on thumb, and then not
+    A_ = dict(footL=L(1.9, -4.0), footR=L(-2.0, 4.4), fpL=(0, 4), fpR=(6, -52)); up = dict(armR=(-4.7, 1.8, -2.2), elbR=(-1, .5, .15), hdR=(.30, .30, .95), hnR=(-.6, -.6, .3), shR=(8, -14)); M = lambda p: arr(mirror(p))
+    # over the shoulder: the weight back and the other hand towards him; the arm like a whip; then it goes on across her
+    ovA = P(None, ((.16, -.97, .16), .97), **up, **A_, fR=1, fL=1, move=(-.5, 2.2, -3.4), hips=(-7, -5, -44), spine=(-4, -3, -10), chest=(-10, -4, -22), knR=(-.7, -.8, 0))
+    ovB = P(((-.06, -.97, .24), .985, (-.2, .2, 1)), ((.66, .60, -.44), .86), **{**A_, 'footR': L(-2.0, 4.6, 1.2), 'fpR': (30, -34)}, curlR=OPEN, fL=1, move=(.3, -1.8, -2.9), hips=(12, 3, 14), spine=(6, 2, 8), chest=(8, 0, 24), shR=(4, 18))
+    ovC = P(((.50, -.62, -.60), .97, (-.5, -.3, .8)), ((.70, .70, .10), .92), **{**A_, 'footR': L(-1.8, 4.2, 2.0), 'fpR': (44, -20)}, curlR=OPEN, fL=1, move=(.4, -2.4, -3.8), hips=(24, 4, 30), spine=(9, 2, 10), chest=(14, 0, 26), shR=(0, 16))
+    # the back of the hand: from the far shoulder, flicked open
+    bkA = P(None, ((.62, .62, -.48), .90), **A_, armR=(2.6, -4.0, -3.4), elbR=(-.7, -.7, -.2), hdR=(.80, .40, .45), hnR=(.1, -1, .2), fR=1, fL=1, move=(.5, 1.6, -3.0), hips=(2, 5, 30), spine=(2, 3, 10), chest=(4, 3, 30), shR=(2, 16))
+    bkB = P(((-.30, -.94, .14), .985, (-.7, .3, .6)), ((.70, .66, -.28), .92), **A_, curlR=OPEN, fL=1, move=(-.2, -.6, -2.5), hips=(4, -2, -8), spine=(1, -2, -4), chest=(-2, -2, -6), shR=(4, 8))
+    bkC = P(((-.96, -.16, .22), .985, (-.1, .5, .9)), ((.80, .50, -.34), .92), **A_, curlR=OPEN, fL=1, move=(-.6, .6, -2.7), hips=(-3, -5, -34), spine=(-3, -3, -10), chest=(-9, -4, -18), shR=(3, -8))
+    # from the hip, upwards
+    unA = P(((-.40, .80, -.45), .96, (-.8, -.4, .3)), ((.20, -.92, .20), .80), **A_, fR=1, fL=1, move=(-.4, 1.8, -4.2), hips=(12, -4, -40), spine=(5, -2, -10), chest=(6, -3, -20))
+    unB = P(((-.08, -.98, -.10), .985, (0, -.2, -1)), ((.70, .60, -.40), .9), **{**A_, 'footR': L(-2.0, 4.6, 1.0), 'fpR': (26, -36)}, curlR=OPEN, fL=1, move=(.2, -1.4, -3.0), hips=(8, 2, 10), spine=(2, 2, 6), chest=(0, 0, 20), shR=(0, 16))
+    unC = P(((-.10, -.62, .78), .985, (0, -.8, -.6)), ((.74, .62, -.26), .94), **{**A_, 'footR': L(-1.9, 4.4, 1.8), 'fpR': (42, -26)}, curlR=OPEN, fL=1, move=(.2, -1.8, -1.6), hips=(-2, 3, 22), spine=(-4, 2, 8), chest=(-10, 0, 20), shR=(8, 14))
+    ovLA, ovLB, ovLC, bkLA, bkLB, bkLC, unLA, unLB, unLC = map(M, (ovA, ovB, ovC, bkA, bkB, bkC, unA, unB, unC))
+    def twirl(y, h, th): R = euler((0, 10, y)); d = lambda x, y_, z: R @ V(x, y_, z); return P((d(-.90, -.30, .30), .97), (d(.90, .34, -.20), .97), eyes=0, air=1, fR=1 - th, fL=1, curlR=OPEN if th else HOLD, tum=(0, 10, y), up=(0, 0, h), hips=(-4, 0, 0), spine=(-3, 0, -8), chest=(-6, 0, -12), footL=(.5, .3, -28.0), footR=(-.7, 4.2, -23.5), fpL=(56, 0), fpR=(70, 0), knL=(.1, -1, 0), knR=(-.3, -1, 0))
+    # over backwards, away from him, throwing as the world is upside down
+    spring = P(((-.16, .30, .94), .97), ((.16, .30, .94), .97), fL=1, fR=1, move=(0, 1.4, -4.6), hips=(-10, 0, 0), spine=(-8, 0, 0), chest=(-14, 0, 0), footL=L(1.4, -.6, .8), footR=L(-1.4, .8, .8), fpL=(22, 6), fpR=(22, -6))
+    def flip(x, h, aR, aL, th): R = euler((x, 0, 0)); s = math.sin(math.pi * min(1, -x / 360)); return P((aR, .985), (aL, .985), eyes=.6 * s, air=1, fR=1 - th, fL=1 - th, curlR=OPEN if th else HOLD, curlL=OPEN if th else HOLD, tum=(x, 0, 0), up=(0, 0, h), hips=(-8, 0, 8), spine=(-9, 0, 2), chest=(-14, 0, 4), footL=(1.0, -8.0 * s, -26.0 + 6 * s), footR=(-1.2, 6.5 * s, -26.5 + 5 * s), fpL=(56, 0), fpR=(66, 0), knL=(.1, -1, .1), knR=(-.2, -1, 0))
+    skid = P(((-.76, .62, -.12), .96), None, armL=(2.2, -6.6, -10.2), elbL=(.9, 0, -.5), hdL=(-.1, -.5, -.9), hnL=(.6, -.7, .3), curlR=OPEN, curlL=(8, 6, 10), down=-4, move=(0, -.4, -9.6), hips=(38, 0, -14), spine=(12, 0, -4), chest=(12, 0, -4), footL=L(3.0, -5.6), footR=L(-3.2, 6.8, 1.6), fpL=(0, 16), fpR=(40, -30), knR=(-.6, -1, -.2))
+    # everything at once: both arms from the breast, open like wings
+    fold = P(None, None, armR=(2.3, -4.6, -4.4), elbR=(-.9, -.2, -.6), hdR=(.62, .1, .78), hnR=(-.1, -1, .1), armL=(-2.1, -5.4, -5.2), elbL=(.9, -.2, -.6), hdL=(-.62, .1, .78), hnL=(.1, -1, .1), fL=1, fR=1, move=(0, 2.0, -5.4), hips=(20, 0, -20), spine=(8, 0, 0), chest=(14, 0, 4), footL=L(2.6, -4.4), footR=L(-2.6, 5.0), fpL=(0, 8), fpR=(4, -50))
+    castB = P(((-.34, -.93, .14), .985, (-.6, .2, .8)), ((.34, -.93, .14), .985, (.6, .2, .8)), curlR=OPEN, curlL=OPEN, move=(0, -1.8, -4.0), hips=(8, 0, -8), spine=(0, 0, 0), chest=(-4, 0, 2), footL=L(2.4, -4.6), footR=L(-2.4, 5.0, 1.0), fpL=(0, 8), fpR=(26, -44), shR=(2, 14), shL=(2, 14))
+    wing = P(((-.90, -.30, .32), .985, (-.2, .5, .8)), ((.90, -.30, .32), .985, (.2, .5, .8)), curlR=OPEN, curlL=OPEN, move=(0, -.8, -2.8), hips=(-4, 0, -14), spine=(-4, 0, 0), chest=(-13, 0, 4), footL=L(2.4, -4.6), footR=L(-2.4, 5.0, 1.0), fpL=(0, 8), fpR=(26, -44), shR=(6, -4), shL=(6, -4))
+    up_ = dict(eyes=0, move=(-.3, -.4, -1.4), hips=(1, 2, -14), spine=(-1, 0, -4), chest=(-5, -2, -6), neck=(1, 0, 10), head=(2, 4, 14), footL=L(1.7, 1.6), footR=L(-1.3, -2.2), fpL=(0, 30), fpR=(0, -8), knL=(.4, -1, 0), armL=(4.6, 2.0, -11.6), elbL=(.9, .8, 0), hdL=(.2, .1, -1), hnL=(1, 0, .1), curlL=(20, 12, 4))
+    press = P(((-.50, -.42, .60), .62, (-.75, .2, .5), (-.6, .1, -1)), curlR=(50, 58, 0), fxR=(-36, 6, 24, 24), **up_); snap = P(((-.52, -.42, .62), .64, (-.75, .2, .5), (-.6, .1, -1)), curlR=(74, 14, 0), fxR=(-66, 12, 6, 4), **{**up_, 'chest': (-7, -2, -6), 'head': (4, 5, 15)})      # finger on thumb, and then not
     for q in (press, snap): W = (euler(q['tum']) @ A.trunk(q)[0]).T; q['hdR'] = W @ V(-.10, -.35, 1); q['hnR'] = W @ V(-.80, .45, .1)
+    dip = P(None, None, armR=(2.3, -4.6, -5.6), elbR=(-.9, -.1, -.8), hdR=(.55, -.35, .80), hnR=(-.3, -.9, .0), armL=(-2.1, -5.4, -6.4), elbL=(.9, -.1, -.8), hdL=(-.55, -.35, .80), hnL=(.3, -.9, .0), fL=1, fR=1, move=(0, .6, -11.0), hips=(42, 0, 20), spine=(14, 0, 4), chest=(16, 0, 6), footL=L(3.0, -2.8), footR=L(-3.2, 4.0, 1.2), fpL=(0, 14), fpR=(30, -22))
     knees = P(((-.70, .62, -.20), .95), None, eyes=0, armL=(2.4, -6.0, -8.8), elbL=(.9, 0, -.5), hdL=(-.5, -.5, -.7), hnL=(.6, -.6, .3), curlR=OPEN, curlL=(10, 8, 6), move=(0, .4, -12.4), hips=(30, 0, -20), spine=(10, 0, -4), chest=(8, 0, -4), neck=(4, 0, 4), head=(8, 0, 8), footL=L(2.4, -5.2), footR=L(-2.2, 6.6, 2.2), fpL=(0, 14), fpR=(52, -12), knR=(-.45, -1, -.4))
-    A.poses = dict(coil=coil, dart=dart, castR=castR, castL=castL, veil=veil, rise=rise, slam=slam, s1=s1, s2=s2, s4=s4, both=both, dip=dip, spin=ball(-300, 15), hang=hang, past=past, press=press, snap=snap, knees=knees)
-    # ---------------------------------------------------------------- the chain
-    g1 = lambda t: 20 * ease(t, .04, .09)
-    clip('Swallow', 1.0, step(line((0, 0, struck([(F, F, coil), (.06, F, dart), (.10, F, castR), (.20, 2 * F, castL)], g1)), *calm(.42, 20)), ('L', .44, .60, 1.2), ('R', .52, .70, 1.2)), g1, hits=[.10, .20])
-    clip('Veil', 1.05, step(line((0, 0, struck([(F, F, veil), (.10, F, dip), (.15, F, rise), (.255, 2 * F, slam)])), *calm(.46)), ('L', .48, .66, 1.2), ('R', .56, .74, 1.2)), zero, hits=[.15, .255])
-    clip('Swarm', 1.25, step(line((0, 0, struck([(.03, 2 * F, s1), (.08, F, s2), (.13, F, s4), (.18, F, s2), (.23, F, s1), (.28, F, castL), (.33, F, dip), (.42, F, both)])), *calm(.66)), ('L', .68, .86, 1.2), ('R', .76, .94, 1.2)), zero, hits=[.03, .08, .13, .18, .23, .28, .33, .42])
+    A.poses = dict(ovA=ovA, ovB=ovB, ovC=ovC, bkA=bkA, bkB=bkB, bkC=bkC, unA=unA, unB=unB, unC=unC, fold=fold, castB=castB, wing=wing, skid=skid, press=press, snap=snap)
+    # ---------------------------------------------------------------- the chain. go < 0: she gives ground
+    out = lambda D, a, b: (lambda t: -D * (1 - (1 - ease(t, a, b)) ** 2.4))
+    g1 = out(8, .04, .34)
+    clip('Swallow', 1.0, step(line((0, 0, struck([(F, F, ovA), (.075, F, ovB), (.125, 2 * F, ovC), (.175, 2 * F, bkLA), (.215, F, bkLB), (.27, 2 * F, bkLC)], g1)), *calm(.46, -8)), ('L', .48, .64, 1.2), ('R', .56, .74, 1.2)), g1, hits=[.075, .215], hands='RL')
+    def veil_(t):
+        y = -360 * float(sm(.02, .20, t)); h = 4.5 * math.sin(math.pi * ease(t, .02, .22)); o = twirl(y, h, t >= .12)
+        if t < .033: return mix(ovA, o, t / .033)
+        return o if t < .20 else struck([(0, 0, turned(ovLA, -360)), (.235, F, turned(ovLB, -360)), (.29, 2 * F, turned(ovLC, -360))])(t)
+    clip('Veil', 1.05, step(line((0, 0, veil_), *calm(.48, 0, .44, -360)), ('L', .50, .66, 1.2), ('R', .58, .76, 1.2)), zero, hits=[.12, .235], hands='RL')
+    clip('Swarm', 1.25, step(line((0, 0, struck([(.03, 2 * F, ovB), (.08, F, bkLB), (.13, F, unB), (.18, F, ovLB), (.23, F, bkB), (.28, F, unLB), (.33, F, ovB), (.36, F, fold), (.42, F, castB), (.50, 3 * F, wing)])), *calm(.70)), ('L', .72, .90, 1.2), ('R', .80, .98, 1.2)), zero, hits=[.03, .08, .13, .18, .23, .28, .33, .42], hands='RLRLRLRB')
+    g4 = out(22, .05, .70)
     def tumble(t):
-        if t < .05: return struck([(2 * F, 2 * F, dip)])(t)
-        u = ease(t, .05, .25); h = 15 * (1 - (1 - min(1, u * 1.25)) ** 2)
-        if t < .25: return ball(-720 * u, h, int(t * 60) % 4 < 2)
-        e = ease(t, .25, .27); o = mix(ball(-720, 15, 1), {**hang, 'up': hang['up'] + V(0, 0, 1.0 * ease(t, .30, .46))}, e)
-        if t > .46: o = mix(o, {**ball(-720, 15 - 15 * ease(t, .46, .64) ** 1.6, 0), 'tum': arr(dict(a=(360, 0, -720)))['a']}, float(sm(.46, .60, t)))      # on over, feet first
-        return o
-    def land(t): u = ease(t, .64, .92); p = guard(0, move=np.array(bt['move']) + V(0, 0, -5.5 * (1 - sm(0, 1, u))), tum=(360, 0, -720)); p['fpL'] = p['fpL'] - np.array([0, 720.]); p['fpR'] = p['fpR'] - np.array([0, 720.]); return p
-    clip('Tumble', 1.05, line((0, 0, tumble), (.56, .10, land)), zero, hits=[.10, .17, .28])
-    g5 = lambda t: 22 * (1 - (1 - ease(t, .20, .46)) ** 3)
-    clip('Snap', 1.55, step(line((0, 0, struck([(F, F, hang), (.20, F, past)], g5)), (.50, .26, lambda t: struck([(0, 0, press)], g5)(t)), (.95, 2 * F, lambda t: struck([(0, 0, snap)], g5)(t)), *calm(1.16, 22, .26)), ('L', .52, .72, 1.4), ('R', .60, .80, 1.2), ('L', 1.18, 1.34, 1.0), ('R', 1.26, 1.44, 1.0)), g5, hits=[.235], click=.96)
-    # the skill: a net out of five places round him; then the threads are pulled
-    pull = P(None, None, eyes=.8, armR=(1.6, -3.6, -4.2), elbR=(-1, .2, -.5), hdR=(.75, -.1, .65), hnR=(-.2, -1, 0), armL=(-1.6, -4.4, -5.0), elbL=(1, .2, -.5), hdL=(-.75, -.1, .65), hnL=(.2, -1, 0), curlR=(82, 52, 0), curlL=(82, 52, 0), move=(0, 2.4, -6.4), hips=(4, 0, -16), spine=(-2, 0, -4), chest=(-8, 0, -6), footL=L(3.2, -5.0), footR=L(-3.2, 5.4), fpL=(0, 10), fpR=(0, -48)); reach = P(((-.62, -.76, .14), .97), ((.62, -.76, .14), .97), curlR=(40, 24, 8), curlL=(40, 24, 8), move=(0, -.8, -7.2), hips=(16, 0, -14), spine=(4, 0, -2), chest=(2, 0, -2), footL=L(3.2, -5.0), footR=L(-3.2, 5.4), fpL=(0, 10), fpR=(0, -48))
-    clip('Net', 1.6, step(line((0, 0, struck([(F, F, coil), (.09, F, castR), (.16, F, castL), (.23, F, slam), (.30, F, s1), (.37, F, s2), (.46, F, reach), (.90, 2 * F, pull)])), *calm(1.16)), ('L', 1.18, 1.34, 1.0), ('R', 1.26, 1.44, 1.0)), zero, hits=[], click=.90)
+        if t < .05: return struck([(2 * F, 2 * F, spring)], g4)(t)
+        x = -360 * ease(t, .05, .50); u = ease(t, .05, .50); h = 13 * 4 * u * (1 - u); aim = V(-.14, -.96, -.22); wait = V(-.90, .15, .05); k = lambda a, b: float(ease(t, a, a + F) - ease(t, b, b + .05)); r, l = k(.12, .20) + k(.32, .36), k(.215, .30) + k(.32, .36); m_ = V(-1, 1, 1)
+        o = flip(x, h, nrm(wait * (1 - r) + aim * r), nrm(wait * m_ * (1 - l) + aim * m_ * l), t > .32); o['curlR'] = np.array(OPEN if r > .5 else HOLD, float); o['curlL'] = np.array(OPEN if l > .5 else HOLD, float)
+        return mix(spring, o, ease(t, .05, .083)) if t < .50 else o
+    def landed(t): p = turned(skid, 0, -360); g = g4(t); p['go'] = np.array([g]); p['footL'] = p['footL'] - V(0, g, 0); p['footR'] = p['footR'] - V(0, g, 0); return p
+    clip('Tumble', 1.2, step(line((0, 0, tumble), (.48, .07, landed), *calm(.76, -22, .42, 0, -360)), ('L', .82, .98, 1.0), ('R', .90, 1.08, 1.2)), g4, hits=[.13, .225, .33], hands='RLB')
+    g5 = out(5, .19, .45)
+    clip('Snap', 1.95, step(line((0, 0, struck([(F, F, unA), (.07, 2 * F, fold), (.20, F, castB), (.26, 3 * F, wing)], g5)), (.50, .26, lambda t: struck([(0, 0, turned(press, -150))], g5)(t)), (.95, 2 * F, lambda t: struck([(0, 0, turned(snap, -150))], g5)(t)), *calm(1.20, -5, .56, -360)), ('L', .50, .68, 1.4), ('R', .60, .78, 1.2), ('R', 1.20, 1.46, 1.4), ('L', 1.36, 1.64, 1.4)), g5, hits=[.20], hands='B', click=.96)
+    # the skill: a net thrown out of five places far round him; then the threads are pulled
+    pull = P(None, None, eyes=.8, armR=(1.6, -3.6, -4.2), elbR=(-1, .2, -.5), hdR=(.75, -.1, .65), hnR=(-.2, -1, 0), armL=(-1.6, -4.4, -5.0), elbL=(1, .2, -.5), hdL=(-.75, -.1, .65), hnL=(.2, -1, 0), curlR=(82, 52, 0), curlL=(82, 52, 0), move=(0, 2.4, -4.4), hips=(-2, 0, -16), spine=(-2, 0, -4), chest=(-8, 0, -6), footL=L(3.0, -4.6), footR=L(-3.0, 5.4), fpL=(0, 10), fpR=(0, -48)); reach = P(((-.50, -.85, .14), .97), ((.50, -.85, .14), .97), curlR=(40, 24, 8), curlL=(40, 24, 8), move=(0, -1.2, -4.6), hips=(12, 0, -14), spine=(4, 0, -2), chest=(2, 0, -2), footL=L(3.0, -4.6), footR=L(-3.0, 5.4), fpL=(0, 10), fpR=(0, -48))
+    clip('Net', 1.6, step(line((0, 0, struck([(F, F, ovA), (.09, F, ovB), (.16, F, bkLB), (.23, F, unB), (.30, F, ovLB), (.37, F, bkB), (.40, F, fold), (.46, F, reach), (.90, 2 * F, pull)])), *calm(1.16)), ('L', 1.18, 1.34, 1.0), ('R', 1.26, 1.44, 1.0)), zero, hits=[.09, .16, .23, .30, .37, .46], hands='RLRLRB', click=.90)
     # ---------------------------------------------------------------- rain that fills the sky
     float_ = lambda h, o, **k: P(((-1, .10 - .25 * o, -.35 + .75 * o), .97, (-.2, .3, 1)), ((1, .10 - .25 * o, -.35 + .75 * o), .97, (.2, .3, 1)), eyes=.35, air=1, curlR=OPEN, curlL=OPEN, up=(0, 0, h), hips=(-4 - 6 * o, 0, 10), spine=(-4 - 6 * o, 0, 2), chest=(-6 - 12 * o, 0, 0), footL=(1.0, .6, -28.4), footR=(-1.0, 4.6, -25.4), fpL=(58, 0), fpR=(68, 0), knL=(.1, -1, 0), knR=(-.2, -1, 0), **k)
     fall = P(((-.16, -.80, -.58), .985), ((.16, -.80, -.58), .985), down=24, air=1, curlR=(-4, 0, 14), curlL=(-4, 0, 14), up=(0, 0, 18), hips=(26, 0, 6), spine=(12, 0, 0), chest=(16, 0, 0), footL=(1.2, 5.0, -26.0), footR=(-1.2, 8.8, -21.0), fpL=(60, 0), fpR=(72, 0), shR=(0, 16), shL=(0, 16))

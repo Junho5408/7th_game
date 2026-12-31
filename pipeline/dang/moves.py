@@ -53,8 +53,8 @@ def make(C):
     A.clip('Idle', 9., K([(0, rest), (1.7, dict(rest, move=(-.62, .1, -.26), chest=(-5, -3, -4), shL=(-1, 0), shR=(3, -4))), (3.4, rest), (4.2, dict(rest, armL=(4.6, -4.0, -8.6), elbL=(1, .3, -.4), hdL=(-.3, -.8, .3), hnL=(.6, -.3, .6))), (4.8, veil), (6.4, dict(veil, head=(5, 10, -4), chest=(-2.5, -1, -8), armL=(-.35, -4.4, -3.3))), (7.2, dict(rest, armL=(5.4, -3.4, -8.9), elbL=(1, .3, -.4), hdL=(.2, -.8, -.2), hnL=(.7, -.2, .6))), (8.2, rest)], loop=9.), True)
     # on guard: side on and low, one fan of knives before her, the other drawn back beside her cheek
     kn = dict(fL=1, fR=1, curlL=(30, 34, 9), curlR=(30, 34, 9))
-    bt = dict(kn, move=(.1, .5, -2.9), hips=(9, 0, -38), spine=(4, 0, -4), chest=(4, 0, -8), neck=(-4, 0, 22), head=(-7, 0, 24), footL=(1.7, -3.6, G), fpL=(0, 0), knL=(.15, -1, 0), footR=(-1.9, 4.0, G), fpR=(4, -58), knR=(-.75, -.8, 0), armL=(4.3, -6.6, -5.6), elbL=(.7, .1, -1), hdL=(-.35, -.80, .55), hnL=(.55, -.5, .5), shL=(0, 10), armR=(-4.9, .2, -3.2), elbR=(-1, .7, -.45), hdR=(.45, -.55, .72), hnR=(-.75, .15, .65), shR=(6, -10))
-    A.clip('BattleIdle', 2.0, K([(0, bt), (.95, dict(bt, move=(.1, .6, -3.2), chest=(5.5, 0, -8), armL=(4.3, -6.5, -5.9), armR=(-4.9, .3, -3.5), head=(-8, 0, 24)))], loop=2.0), True)
+    bt = dict(kn, move=(.1, .7, -2.1), hips=(6, 0, -38), spine=(4, 0, -4), chest=(4, 0, -8), neck=(-4, 0, 22), head=(-7, 0, 24), footL=(1.7, -3.6, G), fpL=(0, 0), knL=(.15, -1, 0), footR=(-1.9, 4.0, G), fpR=(4, -58), knR=(-.75, -.8, 0), armL=(4.3, -6.6, -5.6), elbL=(.7, .1, -1), hdL=(-.35, -.80, .55), hnL=(.55, -.5, .5), shL=(0, 10), armR=(-4.9, .2, -3.2), elbR=(-1, .7, -.45), hdR=(.45, -.55, .72), hnR=(-.75, .15, .65), shR=(6, -10))
+    A.clip('BattleIdle', 2.0, K([(0, bt), (.95, dict(bt, move=(.1, .8, -2.4), chest=(5.5, 0, -8), armL=(4.3, -6.5, -5.9), armR=(-4.9, .3, -3.5), head=(-8, 0, 24)))], loop=2.0), True)
     def walk(ph):
         # a line of steps, each foot set before the other; the hips lead, the rest comes a little later
         c, a = c_(2 * ph), c_(ph - .115); g = c_(2 * ph - .20); y = lambda k: s_(ph + .05 - k); h = c_(ph - .21)
@@ -62,11 +62,19 @@ def make(C):
             armR=V(-5.0 - .15 * a, .4 - 4.2 * a, -12.0 + .5 * abs(a) + .8 * max(0, a)), elbR=V(-.5, 1, 0), hdR=V(-.10, -.02 - .20 * h, -1), curlR=V(28, 16, 5), armL=V(5.1 - .15 * a, .3 + 3.2 * a, -12.0 + .4 * abs(a) + .8 * max(0, -a)), elbL=V(.5, 1, 0), hdL=V(.10, -.02 + .20 * h, -1), curlL=V(24, 14, 5), toeout=5)
     A.clip('Walk', 1.12, A.gait(1.12, 17.2, .60, .85, .55, walk, heel=2.3, late=1.9, roll=1.5), True, props=dict(speed=17.2))
     free = [(.34, 11.0, 5.0, 72), (.42, 11.2, 7.8, 92), (.50, 9.8, 9.3, 100), (.58, 7.0, 9.6, 96), (.66, 3.2, 8.9, 84), (.72, .2, 7.4, 66), (.78, -2.6, 5.8, 48), (.85, -5.8, 4.0, 26), (.92, -8.4, 2.0, 4)]; dash = [(.40, 13.0, 3.4, 62), (.48, 13.8, 5.6, 84), (.56, 11.9, 7.0, 97), (.64, 8.2, 7.0, 92), (.71, 3.2, 6.1, 76), (.77, -1.6, 5.0, 56), (.84, -6.0, 3.6, 30), (.92, -10.0, 1.8, 4)]
+    SA = {S: (A.L[S][0], sum(np.linalg.norm(A.L[S][k + 1] - A.L[S][k]) for k in (0, 1))) for S in 'LR'}
+    def arm(o, S, d, r, hand):
+        """An arm let go: where it hangs is told in upright axes (arm lengths from the shoulder), whatever the chest does under it."""
+        M = (euler(o['hips']) @ euler(o['spine']) @ euler(o['chest'])).T; g = 1 if S == 'L' else -1; o['arm' + S] = SA[S][0] + M @ nrm(d) * r * SA[S][1]; o['hd' + S] = M @ nrm(hand); o['hn' + S] = M @ V(g, -.15, .35); d = nrm(d); o['elb' + S] = M @ V(g * .5, .2 - d[2], d[1] - .2)
     def run(ph, q):
-        """A shadow's run: the trunk goes first and the arms are left behind, working only a little; flat out they stream."""
-        k = c_(ph + .055) - .10 * c_(2 * ph + .11); r = c_(ph + .09) - .14 * c_(2 * ph + .18); h = c_(2 * ph + .30)
-        if q: return dict(move=V(.12 * s_(ph), 0, -4.0 + .60 * c_(2 * ph + .2)), hips=V(26, -3 * s_(ph), -10 * k), spine=V(14, 2 * s_(ph), 5.5 * k), chest=V(12, 1.5 * s_(ph), 8 * k), neck=V(-16, 0, -2 * k), head=V(-23, 2 * c_(ph + .2), -2 * k), armR=V(-5.9 - .3 * k, 5.6 - .8 * k, -7.0 + .5 * h), elbR=V(-.8, .4, .3), hdR=V(-.30, .88, -.20 - .08 * h), hnR=V(-.5, .2, .85), curlR=V(24, 14, 5), shR=V(3, -12), armL=V(5.9 - .3 * k, 5.6 + .8 * k, -7.0 + .5 * h), elbL=V(.8, .4, .3), hdL=V(.30, .88, -.20 - .08 * h), hnL=V(.5, .2, .85), curlL=V(24, 14, 5), shL=V(3, -12), toeout=3)
-        return dict(move=V(.14 * s_(ph), 0, -1.5 + .60 * c_(2 * ph + .22)), hips=V(19, -3 * s_(ph), -11 * k), spine=V(9, 2 * s_(ph), 6.5 * k), chest=V(7, 1.5 * s_(ph), 9.5 * k), neck=V(-12, 0, -2 * k), head=V(-19, 2.0 * c_(ph + .12), -2 * k), armR=V(-5.7 + .3 * k, 2.6 - 3.4 * r, -9.4 + 1.9 * r), elbR=V(-.6, .85, .05), hdR=V(-.18, .30 - .6 * k, -.70), hnR=V(-1, 0, .3), curlR=V(34, 20, 5), shR=V(1, -5 + 4 * k), armL=V(5.7 + .3 * k, 2.8 + 2.8 * r, -9.4 - 1.6 * r), elbL=V(.6, .85, .05), hdL=V(.18, .34 + .5 * k, -.70), hnL=V(1, 0, .3), curlL=V(34, 20, 5), shL=V(1, -5 - 4 * k), toeout=3)
+        """The trunk goes first; both arms are long and loose, swinging from the shoulder behind her. Flat out they stream."""
+        k = c_(ph + .055) - .10 * c_(2 * ph + .11); r = c_(ph + .09) - .12 * c_(2 * ph + .18); l = c_(ph + .02); h = c_(2 * ph + .30)
+        if q: o = dict(move=V(.12 * s_(ph), 0, -4.0 + .60 * c_(2 * ph + .2)), hips=V(26, -3 * s_(ph), -10 * k), spine=V(14, 2 * s_(ph), 5.5 * k), chest=V(12, 1.5 * s_(ph), 8 * k), neck=V(-16, 0, -2 * k), head=V(-23, 2 * c_(ph + .2), -2 * k), shR=V(1, -12), shL=V(1, -12))
+        else: o = dict(move=V(.14 * s_(ph), 0, -1.5 + .60 * c_(2 * ph + .22)), hips=V(17, -3 * s_(ph), -11 * k), spine=V(8, 2 * s_(ph), 6.5 * k), chest=V(6, 1.5 * s_(ph), 10 * k), neck=V(-10, 0, -2 * k), head=V(-17, 2.0 * c_(ph + .12), -2 * k), shR=V(-1, -5 + 5 * k), shL=V(-1, -5 - 5 * k))
+        for S, g, w, lag in (('R', -1, r, l), ('L', 1, -r, -l)):
+            if q: arm(o, S, V(g * .36, .88 - .07 * w, -.34 - .06 * w + .02 * h), .975, V(g * .30, .92 - .05 * lag, -.24 - .10 * lag))
+            else: arm(o, S, V(g * .34, .44 - .46 * w, -.86 + .10 * abs(w)), .965 - .02 * max(0, w), V(g * .22, .46 - .52 * lag, -.80))
+        o.update(curlR=V(20, 12, 5), curlL=V(20, 12, 5), toeout=3); return o
     A.clip('Run', .64, A.gait(.64, 86, .28, 0, .42, lambda ph: run(ph, 0), heel=2.4, roll=1.5, way=free), True, props=dict(speed=86)); A.clip('Sprint', .50, A.gait(.50, 110, .35, 0, .42, lambda ph: run(ph, 1), heel=2.4, roll=1.5, way=dash), True, props=dict(speed=110))
     arms = lambda y, z, **k: dict(armR=(-7.2, y, z), elbR=(-.4, .8, -.6), hdR=(-.8, .3, .2), hnR=(-.3, .2, 1), curlR=(14, 8, 6), armL=(7.2, y, z), elbL=(.4, .8, -.6), hdL=(.8, .3, .2), hnL=(.3, .2, 1), curlL=(14, 8, 6), **k)
     air = arms(1.4, -5.6, hips=(8, 0, -10), spine=(-2, 0, 2), chest=(-4, 0, 5), neck=(2, 0, 2), head=(6, 0, 3), footL=(1.0, 3.2, G + 1.0), fpL=(48, 4), footR=(-1.0, -1.8, G + 5.6), fpR=(34, -4)); low = arms(2.6, -10.6)
